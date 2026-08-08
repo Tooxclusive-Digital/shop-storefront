@@ -179,28 +179,30 @@ export function ServiceBookingClient({
           ) : (
             <form
               onSubmit={submit}
-              className="space-y-6 rounded-lg border p-6"
+              className="space-y-6 rounded-lg border p-6 text-base"
             >
               <div>
-                <Label htmlFor="booking-date">Date</Label>
+                <Label htmlFor="booking-date" className="text-base">
+                  Date
+                </Label>
                 <Input
                   id="booking-date"
                   type="date"
                   min={todayISO()}
                   value={date}
                   onChange={(e) => setDate(e.target.value)}
-                  className="mt-2"
+                  className="mt-2 h-12 text-base"
                 />
               </div>
 
               <div>
-                <Label>Time</Label>
+                <Label className="text-base">Time</Label>
                 {slotsLoading ? (
-                  <p className="mt-2 text-sm text-muted-foreground">
+                  <p className="mt-2 text-base text-muted-foreground">
                     Loading available times…
                   </p>
                 ) : slots.length === 0 ? (
-                  <p className="mt-2 text-sm text-muted-foreground">
+                  <p className="mt-2 text-base text-muted-foreground">
                     No open times on this date — try another day.
                   </p>
                 ) : (
@@ -217,7 +219,7 @@ export function ServiceBookingClient({
                           key={`${slot.startAt}-${slot.resourceId}`}
                           type="button"
                           onClick={() => setSelectedSlot(slot)}
-                          className={`rounded-md border px-4 py-2 text-sm transition-colors ${
+                          className={`rounded-md border px-4 py-2.5 text-base transition-colors ${
                             selected
                               ? "border-primary bg-primary text-primary-foreground"
                               : "hover:border-primary/50"
@@ -233,39 +235,45 @@ export function ServiceBookingClient({
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <Label htmlFor="guest-name">Your name</Label>
+                  <Label htmlFor="guest-name" className="text-base">
+                    Your name
+                  </Label>
                   <Input
                     id="guest-name"
                     value={guestName}
                     onChange={(e) => setGuestName(e.target.value)}
-                    className="mt-2"
+                    className="mt-2 h-12 text-base"
                     required
                   />
                 </div>
                 <div>
-                  <Label htmlFor="guest-email">Email</Label>
+                  <Label htmlFor="guest-email" className="text-base">
+                    Email
+                  </Label>
                   <Input
                     id="guest-email"
                     type="email"
                     value={guestEmail}
                     onChange={(e) => setGuestEmail(e.target.value)}
-                    className="mt-2"
+                    className="mt-2 h-12 text-base"
                     required
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <Label htmlFor="guest-phone">Phone (optional)</Label>
+                  <Label htmlFor="guest-phone" className="text-base">
+                    Phone (optional)
+                  </Label>
                   <Input
                     id="guest-phone"
                     value={guestPhone}
                     onChange={(e) => setGuestPhone(e.target.value)}
-                    className="mt-2"
+                    className="mt-2 h-12 text-base"
                   />
                 </div>
               </div>
 
               {hasDeposit && (
-                <label className="flex items-start gap-2 text-sm text-foreground">
+                <label className="flex items-start gap-2 text-base text-foreground">
                   <input
                     type="checkbox"
                     checked={payDepositOnly}
