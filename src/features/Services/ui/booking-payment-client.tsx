@@ -164,7 +164,9 @@ export function BookingPaymentClient({
   if (status === "confirmed" || amountDueMinor <= 0) {
     return (
       <div className="mx-auto w-[95%] max-w-lg py-16 text-center">
-        <h1 className="font-heading text-3xl">Booking confirmed</h1>
+        <h1 className="font-heading text-3xl md:text-4xl font-normal text-foreground">
+          Booking confirmed
+        </h1>
         <p className="mt-3 text-muted-foreground">
           {guestEmail
             ? `We've sent a confirmation to ${guestEmail}.`
@@ -179,7 +181,9 @@ export function BookingPaymentClient({
 
   return (
     <div className="mx-auto w-[95%] max-w-lg py-12 md:py-16">
-      <h1 className="font-heading text-3xl">Complete your booking</h1>
+      <h1 className="font-heading text-3xl md:text-4xl font-normal text-foreground">
+        Complete your booking
+      </h1>
       <p className="mt-2 text-muted-foreground">
         {serviceName} — order {orderNumber}
       </p>
