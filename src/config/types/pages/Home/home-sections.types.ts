@@ -23,7 +23,8 @@ export type HomeSectionV1 =
   | BestSellersProductsSectionV1
   | CategoryShowcaseSectionV1
   | LocalGallerySectionV1
-  | PricingCardsSectionV1;
+  | PricingCardsSectionV1
+  | FeaturedServicesSectionV1;
 
 export type TopCategoriesSectionV1 = {
   type: "topCategories";
@@ -333,6 +334,38 @@ export type PricingCardsSectionV1 = {
   ctaHref?: string;
 
   tiers: PricingTierV1[];
+
+  layout?: {
+    columns?: 2 | 3 | 4; // default 4
+  };
+};
+
+// Merchant-curated homepage teaser for real, DB-backed services — the
+// intended replacement for PricingCardsSectionV1's hand-typed tiers on
+// stores using the booking/services system. One section holds the whole
+// pick list (unlike categoryShowcase's one-section-per-item), since this
+// is a single "Services & Pricing" block showing several services
+// together, not several independent shop-this-category rails.
+// serviceSlug is denormalized (same precedent as categoryShowcase's
+// categorySlug) so the storefront can link out without a lookup even if
+// the resolved fetch fails for one item.
+export type FeaturedServicePickV1 = {
+  serviceId: string;
+  serviceSlug: string;
+};
+
+export type FeaturedServicesSectionV1 = {
+  type: "featuredServices";
+  enabled?: boolean;
+
+  eyebrow?: string;
+  title?: string;
+  subtitle?: string;
+
+  ctaLabel?: string;
+  ctaHref?: string;
+
+  services: FeaturedServicePickV1[];
 
   layout?: {
     columns?: 2 | 3 | 4; // default 4

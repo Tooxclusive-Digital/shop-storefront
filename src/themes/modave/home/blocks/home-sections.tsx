@@ -15,6 +15,7 @@ import BestSellersProductsSection from "./product-rails/best-sellers-products/be
 import CategoryShowcaseSection from "./product-rails/category-showcase/category-showcase";
 import ProductCategoryGridSection from "./categories/product-category-grid/product-category-grid";
 import { PricingCardsSection } from "./pricing-cards/pricing-cards";
+import FeaturedServicesSection from "./featured-services/featured-services";
 import {
   CategoryGridSkeleton,
   ProductRailSkeleton,
@@ -122,6 +123,19 @@ export function HomeSections({ sections }: { sections?: HomeSectionV1[] }) {
           case "pricingCards":
             if (section.enabled === false) return null;
             return <PricingCardsSection key={key} config={section} />;
+
+          case "featuredServices":
+            if (section.enabled === false) return null;
+            return (
+              <Suspense
+                key={key}
+                fallback={
+                  <ProductRailSkeleton count={section.services?.length ?? 4} />
+                }
+              >
+                <FeaturedServicesSection config={section} />
+              </Suspense>
+            );
 
           default:
             return null;
