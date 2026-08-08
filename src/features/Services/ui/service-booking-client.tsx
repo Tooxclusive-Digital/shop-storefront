@@ -127,7 +127,7 @@ export function ServiceBookingClient({
   };
 
   return (
-    <div className="mx-auto w-[95%] max-w-6xl py-12 md:py-16">
+    <div className="mx-auto w-[95%] max-w-6xl pt-4 pb-12 md:pt-6 md:pb-16">
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-2">
         {/* Info column */}
         <div>
