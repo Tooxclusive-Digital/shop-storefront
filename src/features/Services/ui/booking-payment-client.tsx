@@ -15,27 +15,41 @@ async function verifyPaystack(reference: string) {
   return json;
 }
 
-// Booking-checkout is gateway-only (no bank transfer/cash/WhatsApp for a
-// slot hold that expires in 30 minutes) — reuses the same Paystack/Stripe
-// initialize+verify actions the product checkout flow already uses
-// (both are order-id/amount-agnostic at the API layer), just without the
-// rest of CheckoutPaymentSection's manual-payment-method UI.
-export function BookingPaymentClient({ orderId }: { orderId: string }) {
+type Props = {
+  orderId: string;
+  orderNumber: string;
+  currency: string;
+  remainingMinor: number;
+  serviceName: string;
+  guestEmail: string;
+  guestName: string;
+  orderStatus: string;
+};
+
+// Booking-checkout is gateway-only (no bank transfer/cash/WhatsApp — a
+// booking hold expires in 30 minutes, manual payment methods don't fit).
+// Reuses the same Paystack inline.js flow and Stripe hosted-checkout
+// redirect the product checkout already uses (both are order-agnostic at
+// the API layer). Everything here is derived from real server-fetched
+// order data (see the page component), not URL query params — the page
+// is fully recoverable from just /booking-checkout/[orderId], even if
+// the guest returns days later or on a different device.
+export function BookingPaymentClient({
+  orderId,
+  orderNumber,
+  currency,
+  remainingMinor,
+  serviceName,
+  guestEmail,
+  orderStatus,
+}: Props) {
   const router = useRouter();
   const params = useSearchParams();
-
-  const paymentId = params.get("paymentId") ?? "";
-  const amountDueMinor = Number(params.get("amountDueMinor") ?? 0);
-  const currency = params.get("currency") ?? "NGN";
-  const orderNumber = params.get("orderNumber") ?? orderId;
-  const serviceName = params.get("serviceName") ?? "your booking";
-  const guestEmail = params.get("guestEmail") ?? "";
-  const isDeposit = params.get("isDeposit") === "true";
 
   const { data, isLoading } = usePaymentMethods();
   const [isPaying, setIsPaying] = useState(false);
   const [status, setStatus] = useState<"idle" | "confirming" | "confirmed">(
-    "idle",
+    orderStatus === "paid" ? "confirmed" : "idle",
   );
 
   const { resumeCheckout } = usePaystackCheckout(verifyPaystack);
@@ -65,7 +79,7 @@ export function BookingPaymentClient({ orderId }: { orderId: string }) {
     (m): m is ApiGateway => m.method === "gateway",
   );
 
-  const amountMajor = amountDueMinor / 100;
+  const amountMajor = remainingMinor / 100;
   const formattedAmount = new Intl.NumberFormat(undefined, {
     style: "currency",
     currency,
@@ -82,8 +96,8 @@ export function BookingPaymentClient({ orderId }: { orderId: string }) {
           email: guestEmail,
           amount: amountMajor,
           currency,
-          reference: `${orderNumber}-${paymentId}`,
-          metadata: { orderId, paymentId },
+          reference: `${orderNumber}-${Date.now()}`,
+          metadata: { orderId },
         }),
       });
       const json = await res.json().catch(() => null);
@@ -123,12 +137,12 @@ export function BookingPaymentClient({ orderId }: { orderId: string }) {
         body: JSON.stringify({
           amount: amountMajor,
           currency,
-          reference: `${orderNumber}-${paymentId}`,
+          reference: `${orderNumber}-${Date.now()}`,
           customerEmail: guestEmail,
-          successUrl: `${window.location.origin}/booking-checkout/${orderId}?${params.toString()}&stripeSession={CHECKOUT_SESSION_ID}`,
+          successUrl: `${window.location.origin}/booking-checkout/${orderId}?stripeSession={CHECKOUT_SESSION_ID}`,
           cancelUrl: window.location.href,
           productName: serviceName,
-          metadata: { orderId, paymentId },
+          metadata: { orderId },
         }),
       });
       const json = await res.json().catch(() => null);
@@ -147,12 +161,14 @@ export function BookingPaymentClient({ orderId }: { orderId: string }) {
     }
   };
 
-  if (status === "confirmed") {
+  if (status === "confirmed" || remainingMinor <= 0) {
     return (
       <div className="mx-auto w-[95%] max-w-lg py-16 text-center">
         <h1 className="font-heading text-3xl">Booking confirmed</h1>
         <p className="mt-3 text-muted-foreground">
-          We&apos;ve sent a confirmation to {guestEmail}.
+          {guestEmail
+            ? `We've sent a confirmation to ${guestEmail}.`
+            : "Your booking is fully paid."}
         </p>
         <Button variant="pill" className="mt-6" onClick={() => router.push("/")}>
           Back to home
@@ -169,9 +185,7 @@ export function BookingPaymentClient({ orderId }: { orderId: string }) {
       </p>
 
       <div className="mt-6 rounded-lg border p-4">
-        <p className="text-sm text-muted-foreground">
-          {isDeposit ? "Deposit due now" : "Amount due"}
-        </p>
+        <p className="text-sm text-muted-foreground">Amount due</p>
         <p className="text-2xl font-semibold text-primary">
           {formattedAmount}
         </p>
@@ -191,6 +205,11 @@ export function BookingPaymentClient({ orderId }: { orderId: string }) {
         <p className="mt-6 text-sm text-muted-foreground">
           No online payment method is available for this store yet.
         </p>
+      ) : !guestEmail ? (
+        <p className="mt-6 text-sm text-destructive">
+          We couldn&apos;t find contact details for this booking. Please
+          contact us directly to complete payment.
+        </p>
       ) : (
         <div className="mt-6 space-y-3">
           {gateways.map((g) => (
@@ -198,7 +217,7 @@ export function BookingPaymentClient({ orderId }: { orderId: string }) {
               key={g.provider}
               variant="pill"
               className="w-full"
-              disabled={isPaying || !guestEmail}
+              disabled={isPaying}
               onClick={
                 g.provider === "paystack" ? payWithPaystack : payWithStripe
               }

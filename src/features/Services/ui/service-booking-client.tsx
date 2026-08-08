@@ -109,16 +109,12 @@ export function ServiceBookingClient({
       }
 
       const result = json?.data ?? json;
-      const qs = new URLSearchParams({
-        paymentId: result.paymentId,
-        amountDueMinor: String(result.amountDueMinor),
-        currency: result.currency,
-        orderNumber: result.orderNumber,
-        serviceName: service.name,
-        guestEmail,
-        isDeposit: String(!!result.isDeposit),
-      });
-      router.push(`/booking-checkout/${result.orderId}?${qs.toString()}`);
+      // The payment page derives everything it needs (amount owed, guest
+      // email, service name) from the real order server-side — nothing
+      // needs to ride along in the URL, so this link stays durable even
+      // if the guest bookmarks it, loses it, or opens it on another
+      // device later.
+      router.push(`/booking-checkout/${result.orderId}`);
     } catch {
       toast.error("Unable to start booking checkout.");
     } finally {
