@@ -20,6 +20,7 @@ type StorefrontOrderDetail = {
   currency: string;
   status: string;
   remainingMinor?: number;
+  amountDueNowMinor?: number;
   items?: StorefrontOrderItem[];
 };
 
@@ -71,7 +72,7 @@ export default async function BookingCheckoutPage({
       orderId={order.id}
       orderNumber={order.orderNumber}
       currency={order.currency}
-      remainingMinor={order.remainingMinor ?? 0}
+      amountDueMinor={order.amountDueNowMinor ?? order.remainingMinor ?? 0}
       serviceName={serviceItem.name}
       guestEmail={guestEmail}
       guestName={guestName}

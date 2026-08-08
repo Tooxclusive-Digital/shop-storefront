@@ -19,7 +19,7 @@ type Props = {
   orderId: string;
   orderNumber: string;
   currency: string;
-  remainingMinor: number;
+  amountDueMinor: number;
   serviceName: string;
   guestEmail: string;
   guestName: string;
@@ -38,7 +38,7 @@ export function BookingPaymentClient({
   orderId,
   orderNumber,
   currency,
-  remainingMinor,
+  amountDueMinor,
   serviceName,
   guestEmail,
   orderStatus,
@@ -79,7 +79,7 @@ export function BookingPaymentClient({
     (m): m is ApiGateway => m.method === "gateway",
   );
 
-  const amountMajor = remainingMinor / 100;
+  const amountMajor = amountDueMinor / 100;
   const formattedAmount = new Intl.NumberFormat(undefined, {
     style: "currency",
     currency,
@@ -161,7 +161,7 @@ export function BookingPaymentClient({
     }
   };
 
-  if (status === "confirmed" || remainingMinor <= 0) {
+  if (status === "confirmed" || amountDueMinor <= 0) {
     return (
       <div className="mx-auto w-[95%] max-w-lg py-16 text-center">
         <h1 className="font-heading text-3xl">Booking confirmed</h1>
