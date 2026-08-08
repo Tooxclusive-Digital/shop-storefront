@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { Button } from "@/shared/ui/button";
 import type { StorefrontService } from "@/features/Services/types/services";
+import { ServiceFeaturesList } from "@/features/Services/ui/service-features-list";
+
+const CARD_FEATURES_LIMIT = 4;
 
 export function formatServicePrice(service: StorefrontService) {
   if (service.pricingType === "custom" || service.priceMinor === null) {
@@ -49,9 +52,10 @@ export function ServiceCard({ service }: { service: StorefrontService }) {
       )}
 
       {service.featuresHtml && (
-        <div
-          className="mt-6 flex-1 space-y-2 text-lg text-foreground [&_ul]:space-y-2 [&_li]:flex [&_li]:items-start [&_li]:gap-2"
-          dangerouslySetInnerHTML={{ __html: service.featuresHtml }}
+        <ServiceFeaturesList
+          featuresHtml={service.featuresHtml}
+          limit={CARD_FEATURES_LIMIT}
+          className="mt-6 flex-1 space-y-2 text-lg text-foreground"
         />
       )}
 

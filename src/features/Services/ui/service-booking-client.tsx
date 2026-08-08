@@ -8,6 +8,7 @@ import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import type { StorefrontService } from "@/features/Services/types/services";
 import type { AvailableSlot } from "@/features/Services/actions/services";
+import { ServiceFeaturesList } from "@/features/Services/ui/service-features-list";
 
 function formatPrice(service: StorefrontService) {
   if (service.pricingType === "custom" || service.priceMinor === null) {
@@ -152,9 +153,9 @@ export function ServiceBookingClient({
       )}
 
       {service.featuresHtml && (
-        <div
-          className="mt-6 space-y-2 text-lg text-foreground [&_ul]:space-y-2 [&_li]:flex [&_li]:items-start [&_li]:gap-2"
-          dangerouslySetInnerHTML={{ __html: service.featuresHtml }}
+        <ServiceFeaturesList
+          featuresHtml={service.featuresHtml}
+          className="mt-6 space-y-2 text-lg text-foreground"
         />
       )}
 
