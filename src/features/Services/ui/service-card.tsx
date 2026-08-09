@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Button } from "@/shared/ui/button";
 import type { StorefrontService } from "@/features/Services/types/services";
 import { ServiceFeaturesList } from "@/features/Services/ui/service-features-list";
+import { formatMoneyFromMinor } from "@/shared/utils/format-money";
 
 const CARD_FEATURES_LIMIT = 4;
 
@@ -10,11 +11,7 @@ export function formatServicePrice(service: StorefrontService) {
     return "Enquire";
   }
 
-  const amount = new Intl.NumberFormat(undefined, {
-    style: "currency",
-    currency: service.currency,
-    minimumFractionDigits: 2,
-  }).format(service.priceMinor / 100);
+  const amount = formatMoneyFromMinor(service.priceMinor, service.currency);
 
   if (service.pricingType === "perPerson") return `${amount} / person`;
   if (service.pricingType === "fromPrice") return `From ${amount}`;

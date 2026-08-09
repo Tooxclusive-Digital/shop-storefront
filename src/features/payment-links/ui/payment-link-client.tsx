@@ -15,6 +15,7 @@ import { BsWhatsapp } from "react-icons/bs";
 import { usePaystackCheckout } from "@/features/checkout/hooks/use-paystack-checkout";
 import { UploadPaymentEvidenceModal } from "@/features/orders/ui/upload-payment-evidence-modal";
 import type { StorefrontConfigV1 } from "@/config/types/types";
+import { formatMoneyFromMinor } from "@/shared/utils/format-money";
 
 async function fetchJson(url: string, init?: RequestInit) {
   const res = await fetch(url, { cache: "no-store", ...init });
@@ -159,12 +160,7 @@ function CopyRow({ label, value }: { label: string; value: string }) {
 }
 
 function formatAmount(amountMinor: number, currency: string) {
-  const major = amountMinor / 100;
-  return new Intl.NumberFormat("en-NG", {
-    style: "currency",
-    currency,
-    minimumFractionDigits: 2,
-  }).format(major);
+  return formatMoneyFromMinor(amountMinor, currency);
 }
 
 export function PaymentLinkClient({ link, token, config }: Props) {

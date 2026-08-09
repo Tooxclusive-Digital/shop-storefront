@@ -8,21 +8,7 @@ import type {
 } from "@/features/Services/types/services";
 import { ServiceFeaturesList } from "@/features/Services/ui/service-features-list";
 import { BookingModal } from "@/features/Services/ui/booking-modal";
-
-function formatPrice(service: StorefrontService) {
-  if (service.pricingType === "custom" || service.priceMinor === null) {
-    return "Enquire";
-  }
-  const amount = new Intl.NumberFormat(undefined, {
-    style: "currency",
-    currency: service.currency,
-    minimumFractionDigits: 2,
-  }).format(service.priceMinor / 100);
-
-  if (service.pricingType === "perPerson") return `${amount} / person`;
-  if (service.pricingType === "fromPrice") return `From ${amount}`;
-  return amount;
-}
+import { formatServicePrice } from "@/features/Services/ui/service-card";
 
 export function ServiceBookingClient({
   service,
@@ -45,7 +31,7 @@ export function ServiceBookingClient({
 
           <div className="mt-3 flex items-baseline gap-1.5">
             <span className="text-3xl font-semibold text-primary">
-              {formatPrice(service)}
+              {formatServicePrice(service)}
             </span>
             {service.priceSuffix && service.pricingType !== "custom" && (
               <span className="text-base text-muted-foreground">

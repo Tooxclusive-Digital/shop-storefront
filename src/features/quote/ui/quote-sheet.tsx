@@ -116,7 +116,11 @@ function QuoteSheetFooter({
   );
 }
 
-const normalizeNumber = (value: string) => value.replace(/[₦,\s]/g, "").trim();
+// Strips any currency symbol (₦, £, $, €, etc. — not just NGN's ₦) plus
+// thousands separators/whitespace before parsing, so this works
+// regardless of the store's actual currency.
+const normalizeNumber = (value: string) =>
+  value.replace(/[\p{Sc},\s]/gu, "").trim();
 
 export function parsePrice(
   value: number | string | null | undefined,

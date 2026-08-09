@@ -25,6 +25,7 @@ import { NG_REGION_CODES } from "@/shared/constants/ng-regions";
 
 import { Loader2 } from "lucide-react";
 import { CheckoutStepHeading } from "./checkout-step-heading";
+import { useMoney } from "@/shared/hooks/use-money";
 
 type ShippingOption = {
   id: string;
@@ -51,14 +52,6 @@ interface CheckoutShippingSectionProps {
   isSettingPickup: boolean;
 }
 
-function formatNGN(n: number) {
-  return new Intl.NumberFormat("en-NG", {
-    style: "currency",
-    currency: "NGN",
-    minimumFractionDigits: 0,
-  }).format(n);
-}
-
 function prettyState(s: string) {
   return (s ?? "").replace(/_/g, " ");
 }
@@ -72,6 +65,7 @@ export function CheckoutShippingSection({
   isSettingShipping,
   isSettingPickup,
 }: CheckoutShippingSectionProps) {
+  const money = useMoney();
   const deliveryMethod = useWatch({
     control: form.control,
     name: "deliveryMethod",
@@ -391,7 +385,7 @@ export function CheckoutShippingSection({
                               selected ? "text-primary" : "text-foreground",
                             )}
                           >
-                            {formatNGN(opt.price)}
+                            {money(opt.price)}
                           </span>
                         </label>
                       );

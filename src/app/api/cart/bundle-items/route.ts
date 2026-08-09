@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { storefrontFetch } from "@/shared/api/fetch";
 import { auth } from "@/lib/auth/auth";
+import { getStorefrontConfig } from "@/config/runtime/get-storefront-config";
 
 function errorResponse(statusCode: number, message: string, extra?: any) {
   return NextResponse.json(
@@ -60,9 +61,12 @@ async function ensureCartSession() {
   const customerId = session?.user?.id ?? null;
 
   if (!cartId || !cartToken || !cartRefresh) {
+    const config = await getStorefrontConfig();
+    const currency = config.store.currency?.code ?? "NGN";
+
     const cart = await storefrontFetch<any>("/api/storefront/carts", {
       method: "POST",
-      body: { channel: "online", currency: "NGN", customerId },
+      body: { channel: "online", currency, customerId },
       cache: "no-store",
     });
 
@@ -75,9 +79,12 @@ async function ensureCartSession() {
 }
 
 async function createFreshCart(customerId: string | null) {
+  const config = await getStorefrontConfig();
+  const currency = config.store.currency?.code ?? "NGN";
+
   const cart = await storefrontFetch<any>("/api/storefront/carts", {
     method: "POST",
-    body: { channel: "online", currency: "NGN", customerId },
+    body: { channel: "online", currency, customerId },
     cache: "no-store",
   });
 

@@ -1,6 +1,7 @@
 import { getStorefrontConfig } from "@/config/runtime/get-storefront-config";
 import Link from "next/link";
 import { FiCheckCircle, FiAlertCircle } from "react-icons/fi";
+import { formatMoney } from "@/shared/utils/format-money";
 
 type VerifyResult = {
   verified: boolean;
@@ -84,15 +85,11 @@ export default async function PaymentLinkSuccessPage({
 
   const formattedAmount =
     verification?.amount != null && verification?.currency
-      ? new Intl.NumberFormat("en-NG", {
-          style: "currency",
-          currency: verification.currency,
-          minimumFractionDigits: 2,
-        }).format(verification.amount)
+      ? formatMoney(verification.amount, verification.currency)
       : null;
 
   const formattedDate = verification?.paidAt
-    ? new Date(verification.paidAt).toLocaleString("en-NG", {
+    ? new Date(verification.paidAt).toLocaleString(undefined, {
         dateStyle: "medium",
         timeStyle: "short",
       })

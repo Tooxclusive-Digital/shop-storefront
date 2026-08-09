@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import { useAppDispatch } from "@/store/hooks";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { addToQuote } from "@/store/quoteSlice";
 import { Button } from "@/shared/ui/button";
 import { gaEvent } from "@/features/integrations/config/ga";
@@ -46,6 +46,7 @@ export function SereneAddToCartSection({
   onAddedToCart,
 }: SereneAddToCartSectionProps) {
   const dispatch = useAppDispatch();
+  const storeCurrency = useAppSelector((s) => s.runtimeConfig.currency.code);
 
   // Always parse to number for logic — string only lives in the input
   const qtyNum = Math.max(1, Number(quantity) || 1);
@@ -132,7 +133,7 @@ export function SereneAddToCartSection({
     );
 
     gaEvent("add_to_cart", {
-      currency: "NGN",
+      currency: storeCurrency,
       value: (Number(product.price) || 0) * qtyNum,
       items: [
         {

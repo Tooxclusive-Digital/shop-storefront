@@ -65,7 +65,7 @@ export default function OrdersTabClient({
                   <div>
                     <p className="text-muted-foreground">Order placed</p>
                     <p className="font-medium">
-                      {new Date(order.createdAt).toLocaleDateString("en-NG", {
+                      {new Date(order.createdAt).toLocaleDateString(undefined, {
                         dateStyle: "medium",
                       })}
                     </p>

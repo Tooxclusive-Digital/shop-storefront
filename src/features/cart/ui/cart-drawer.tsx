@@ -27,6 +27,7 @@ import { prepareForCheckout } from "@/store/cart-commands";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
 import { toast } from "sonner";
+import { useMoney } from "@/shared/hooks/use-money";
 
 const clamp = (n: number, min: number, max: number) =>
   Math.min(max, Math.max(min, n));
@@ -48,15 +49,7 @@ export function CartDrawer() {
     );
   }, [items]);
 
-  const currencyFormatter = useMemo(
-    () =>
-      new Intl.NumberFormat("en-NG", {
-        style: "currency",
-        currency: "NGN",
-        minimumFractionDigits: 2,
-      }),
-    [],
-  );
+  const money = useMoney();
 
   const checkoutId = useMemo(() => {
     const m = pathname?.match(/^\/checkout\/([^/]+)$/);
@@ -257,7 +250,7 @@ export function CartDrawer() {
                               )}
 
                             <div className="mt-2 text-base font-semibold">
-                              <span>{currencyFormatter.format(lineTotal)}</span>
+                              <span>{money(lineTotal)}</span>
                             </div>
 
                             {isOutOfStock ? (
@@ -370,7 +363,7 @@ export function CartDrawer() {
               <div className="flex items-center justify-between text-sm mb-5 mt-10">
                 <span className="text-muted-foreground">Subtotal</span>
                 <span className="text-xl font-semibold">
-                  {currencyFormatter.format(subtotal)}
+                  {money(subtotal)}
                 </span>
               </div>
             </>
