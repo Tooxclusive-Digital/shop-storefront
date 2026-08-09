@@ -572,7 +572,7 @@ export function PaymentLinkClient({ link, token, config }: Props) {
           <div className="space-y-4">
             <div className="rounded-2xl border bg-card overflow-hidden">
               {/* Gradient header band */}
-              <div className="relative overflow-hidden bg-gradient-to-br from-primary via-primary to-primary/70 px-6 py-6 text-primary-foreground">
+              <div className="relative overflow-hidden bg-linear-to-br from-primary via-primary to-primary/70 px-6 py-6 text-primary-foreground">
                 <h2 className="text-lg font-bold">Payment Request</h2>
                 <p className="text-xs opacity-80 mt-0.5">
                   Please confirm the details before paying.
