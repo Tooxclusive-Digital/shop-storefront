@@ -16,12 +16,12 @@ export function SiteHeader({ config }: Props) {
   const [searchOpen, setSearchOpen] = React.useState(false);
 
   const nav = config?.header?.nav;
-  const ui = config?.ui?.headerMenu; // { blog?: boolean; about?: boolean; contact?: boolean }
+  const ui = config?.ui?.headerMenu; // { shop?: boolean; blog?: boolean; about?: boolean; contact?: boolean }
   const logoUrl = config?.theme?.assets?.logoUrl;
   const storeName = config?.store?.name ?? "";
 
   // Filter nav items based on headerMenu toggles.
-  // Home + Shop are always shown. About/Contact/Blog are controlled by ui.headerMenu flags.
+  // Home is always shown. Shop/About/Contact/Blog are controlled by ui.headerMenu flags.
   const filteredNavItems = React.useMemo(() => {
     const items = nav.items ?? [];
     return items.filter((item) => emphasizesAlwaysShowOrAllowed(item, ui));
@@ -120,35 +120,36 @@ export function SiteHeader({ config }: Props) {
 }
 
 /**
- * Home + Shop are always shown.
- * About/Contact/Blog are gated by config.ui.headerMenu flags.
+ * Home is always shown.
+ * Shop/About/Contact/Blog are gated by config.ui.headerMenu flags.
  *
  * This is intentionally tolerant:
+ * - supports various hrefs for "shop" (e.g. /shop, /products, /collections)
  * - supports various hrefs for "about" (e.g. /about, /about-us)
  * - supports various hrefs for "contact" (e.g. /contact, /contact-us)
  * - supports blog under /blog (and any nested routes)
  */
 function emphasizesAlwaysShowOrAllowed(
   item: { label: string; href: string },
-  ui?: { blog?: boolean; about?: boolean; contact?: boolean },
+  ui?: { shop?: boolean; blog?: boolean; about?: boolean; contact?: boolean },
 ) {
   const label = (item.label ?? "").trim().toLowerCase();
   const href = (item.href ?? "").trim().toLowerCase();
 
-  // Always show these (by label OR by path)
+  // Always show this (by label OR by path)
   const isHome = label === "home" || href === "/";
+
+  if (isHome) return true;
+
+  // If ui.headerMenu is missing, keep current behavior (show everything)
+  if (!ui) return true;
+
   const isShop =
     label === "shop" ||
     href === "/shop" ||
     href.startsWith("/shop/") ||
     href.startsWith("/products") ||
     href.startsWith("/collections");
-
-  if (isHome || isShop) return true;
-
-  // If ui.headerMenu is missing, keep current behavior (show everything)
-  if (!ui) return true;
-
   const isBlog =
     label === "blog" || href === "/blog" || href.startsWith("/blog/");
   const isContact =
@@ -163,7 +164,8 @@ function emphasizesAlwaysShowOrAllowed(
     href === "/about-us" ||
     href.startsWith("/about");
 
-  if (isBlog) return ui.blog !== false; // default: show unless explicitly false
+  if (isShop) return ui.shop !== false; // default: show unless explicitly false
+  if (isBlog) return ui.blog !== false;
   if (isContact) return ui.contact !== false;
   if (isAbout) return ui.about !== false;
 

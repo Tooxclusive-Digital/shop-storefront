@@ -78,6 +78,7 @@ export type StorefrontConfigV1 = {
       };
     };
     headerMenu?: {
+      shop?: boolean;
       blog?: boolean;
       about?: boolean;
       contact?: boolean;

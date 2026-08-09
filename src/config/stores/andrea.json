@@ -103,11 +103,12 @@
       "variant": "V3",
       "items": [
         { "label": "Home", "href": "/" },
+        { "label": "Shop", "href": "/shop" },
         { "label": "About", "href": "/about-us" },
         { "label": "Gallery", "href": "/gallery" },
         { "label": "Testimonials", "href": "/testimonials" },
-        { "label": "Contact", "href": "/contact" },
-        { "label": "Book Appointment", "href": "/book" }
+        { "label": "Services", "href": "/services" },
+        { "label": "Contact", "href": "/contact" }
       ],
       "icons": {
         "search": false,
@@ -354,7 +355,7 @@
           ]
         },
         {
-          "type": "pricingCards",
+          "type": "featuredServices",
           "enabled": true,
           "eyebrow": "Bridal & Beauty",
           "title": "Services & Pricing",
@@ -364,36 +365,7 @@
           "layout": {
             "columns": 4
           },
-          "tiers": [
-            {
-              "id": "bridal-trial",
-              "title": "Bridal Trial",
-              "price": "£80",
-              "priceSuffix": "/Onwards",
-              "features": ["Full consultation", "Soft glam or full glam", "Skin prep & longevity test", "Photos for reference"]
-            },
-            {
-              "id": "bridal-day",
-              "title": "Bridal Packages",
-              "price": "£180",
-              "priceSuffix": "/Onwards",
-              "features": ["Full bridal makeup", "Skin prep for all-day wear", "False lashes included", "Touch-up kit"]
-            },
-            {
-              "id": "bridal-party",
-              "title": "Bridal Party",
-              "price": "£60",
-              "priceSuffix": "/person",
-              "features": ["Soft or full glam", "Matched to bridal look", "On-location available", "Group booking discounts"]
-            },
-            {
-              "id": "editorial-events",
-              "title": "Editorial & Events",
-              "price": "£70",
-              "priceSuffix": "/Onwards",
-              "features": ["Photoshoots & campaigns", "Graduations & birthdays", "Baby showers", "Camera-ready finish"]
-            }
-          ]
+          "services": []
         }
       ],
       "contact": {
@@ -756,48 +728,6 @@
             "heightClass": "min-h-[55svh]",
             "maxWidthClassName": "max-w-3xl"
           }
-        },
-        {
-          "type": "pricingCards",
-          "enabled": true,
-          "eyebrow": "Bridal & Beauty",
-          "title": "Services & Pricing",
-          "subtitle": "Pricing is less than you think!",
-          "ctaLabel": "Enquire Now",
-          "ctaHref": "/contact",
-          "layout": {
-            "columns": 4
-          },
-          "tiers": [
-            {
-              "id": "bridal-trial",
-              "title": "Bridal Trial",
-              "price": "£80",
-              "priceSuffix": "/Onwards",
-              "features": ["Full consultation", "Soft glam or full glam", "Skin prep & longevity test", "Photos for reference"]
-            },
-            {
-              "id": "bridal-day",
-              "title": "Bridal Packages",
-              "price": "£180",
-              "priceSuffix": "/Onwards",
-              "features": ["Full bridal makeup", "Skin prep for all-day wear", "False lashes included", "Touch-up kit"]
-            },
-            {
-              "id": "bridal-party",
-              "title": "Bridal Party",
-              "price": "£60",
-              "priceSuffix": "/person",
-              "features": ["Soft or full glam", "Matched to bridal look", "On-location available", "Group booking discounts"]
-            },
-            {
-              "id": "editorial-events",
-              "title": "Editorial & Events",
-              "price": "£70",
-              "priceSuffix": "/Onwards",
-              "features": ["Photoshoots & campaigns", "Graduations & birthdays", "Baby showers", "Camera-ready finish"]
-            }
-          ]
         }
       ]
     }
