@@ -22,3 +22,28 @@ export type StorefrontService = {
   isActive: boolean;
   isBookableOnline: boolean;
 };
+
+// Mirrors the storefront categories list response shape from
+// backend: src/domains/booking/services/service-categories.service.ts `list()`.
+export type StorefrontServiceCategory = {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  sortOrder: number;
+  isActive: boolean;
+  serviceCount: number;
+};
+
+// Mirrors the storefront addons list response shape from
+// backend: src/domains/booking/services/service-addons.service.ts `list()`.
+// Store-wide optional charges, not tied to a specific service.
+export type StorefrontServiceAddon = {
+  id: string;
+  name: string;
+  description: string | null;
+  priceMinor: number;
+  currency: string;
+  sortOrder: number;
+  isActive: boolean;
+};

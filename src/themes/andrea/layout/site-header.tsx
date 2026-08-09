@@ -80,22 +80,22 @@ export function SiteHeader({ config }: Props) {
 
 function isAlwaysShownOrAllowed(
   item: { label: string; href: string },
-  ui?: { blog?: boolean; about?: boolean; contact?: boolean },
+  ui?: { shop?: boolean; blog?: boolean; about?: boolean; contact?: boolean },
 ) {
   const label = (item.label ?? "").trim().toLowerCase();
   const href = (item.href ?? "").trim().toLowerCase();
 
   const isHome = label === "home" || href === "/";
+
+  if (isHome) return true;
+  if (!ui) return true;
+
   const isShop =
     label === "shop" ||
     href === "/shop" ||
     href.startsWith("/shop/") ||
     href.startsWith("/products") ||
     href.startsWith("/collections");
-
-  if (isHome || isShop) return true;
-  if (!ui) return true;
-
   const isBlog =
     label === "blog" || href === "/blog" || href.startsWith("/blog/");
   const isContact =
@@ -110,6 +110,7 @@ function isAlwaysShownOrAllowed(
     href === "/about-us" ||
     href.startsWith("/about");
 
+  if (isShop) return ui.shop !== false;
   if (isBlog) return ui.blog !== false;
   if (isContact) return ui.contact !== false;
   if (isAbout) return ui.about !== false;

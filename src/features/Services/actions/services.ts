@@ -1,5 +1,9 @@
 import "server-only";
-import type { StorefrontService } from "@/features/Services/types/services";
+import type {
+  StorefrontService,
+  StorefrontServiceCategory,
+  StorefrontServiceAddon,
+} from "@/features/Services/types/services";
 import { storefrontFetchSafe } from "@/shared/api/fetch";
 
 export async function listServices() {
@@ -10,6 +14,40 @@ export async function listServices() {
 
   if (!res.ok) {
     console.error("listServices failed", {
+      statusCode: res.statusCode,
+      error: res.error,
+    });
+    return [];
+  }
+
+  return res.data;
+}
+
+export async function listServiceCategories() {
+  const res = await storefrontFetchSafe<StorefrontServiceCategory[]>(
+    "/api/storefront-services/categories",
+    { revalidate: 60, tags: ["services", "service-categories"] },
+  );
+
+  if (!res.ok) {
+    console.error("listServiceCategories failed", {
+      statusCode: res.statusCode,
+      error: res.error,
+    });
+    return [];
+  }
+
+  return res.data;
+}
+
+export async function listServiceAddons() {
+  const res = await storefrontFetchSafe<StorefrontServiceAddon[]>(
+    "/api/storefront-services/addons",
+    { revalidate: 60, tags: ["services", "service-addons"] },
+  );
+
+  if (!res.ok) {
+    console.error("listServiceAddons failed", {
       statusCode: res.statusCode,
       error: res.error,
     });

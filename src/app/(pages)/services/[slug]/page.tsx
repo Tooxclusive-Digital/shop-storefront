@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getServiceBySlug } from "@/features/Services/actions/services";
+import {
+  getServiceBySlug,
+  listServiceAddons,
+} from "@/features/Services/actions/services";
 import { getStorefrontConfig } from "@/config/runtime/get-storefront-config";
 import { buildMetadata } from "@/shared/seo/build-metadata";
 import { ServiceBookingClient } from "@/features/Services/ui/service-booking-client";
@@ -38,9 +41,12 @@ export default async function ServiceDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const service = await getServiceBySlug(slug);
+  const [service, addons] = await Promise.all([
+    getServiceBySlug(slug),
+    listServiceAddons(),
+  ]);
 
   if (!service || !service.isActive) return notFound();
 
-  return <ServiceBookingClient service={service} />;
+  return <ServiceBookingClient service={service} addons={addons} />;
 }

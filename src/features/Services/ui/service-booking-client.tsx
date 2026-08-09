@@ -1,14 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
-import type { StorefrontService } from "@/features/Services/types/services";
+import type {
+  StorefrontService,
+  StorefrontServiceAddon,
+} from "@/features/Services/types/services";
 import type { AvailableSlot } from "@/features/Services/actions/services";
 import { ServiceFeaturesList } from "@/features/Services/ui/service-features-list";
+import { useEffect } from "react";
 
 function formatPrice(service: StorefrontService) {
   if (service.pricingType === "custom" || service.priceMinor === null) {
@@ -31,11 +34,11 @@ function todayISO() {
 
 export function ServiceBookingClient({
   service,
+  addons = [],
 }: {
   service: StorefrontService;
+  addons?: StorefrontServiceAddon[];
 }) {
-  const router = useRouter();
-
   const [date, setDate] = useState(todayISO());
   const [slots, setSlots] = useState<AvailableSlot[]>([]);
   const [slotsLoading, setSlotsLoading] = useState(false);
@@ -44,8 +47,14 @@ export function ServiceBookingClient({
   const [guestName, setGuestName] = useState("");
   const [guestEmail, setGuestEmail] = useState("");
   const [guestPhone, setGuestPhone] = useState("");
-  const [payDepositOnly, setPayDepositOnly] = useState(false);
+  const [selectedAddonIds, setSelectedAddonIds] = useState<string[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // Set once checkout succeeds — WhatsApp opens in a new tab, so this page
+  // stays alive and switches to a confirmation state instead of the guest
+  // being left staring at the form they just submitted.
+  const [bookedWhatsappUrl, setBookedWhatsappUrl] = useState<string | null>(
+    null,
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -74,6 +83,14 @@ export function ServiceBookingClient({
 
   const hasDeposit = !!service.depositPercent;
 
+  const toggleAddon = (addonId: string) => {
+    setSelectedAddonIds((prev) =>
+      prev.includes(addonId)
+        ? prev.filter((id) => id !== addonId)
+        : [...prev, addonId],
+    );
+  };
+
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedSlot) {
@@ -97,26 +114,30 @@ export function ServiceBookingClient({
           guestName,
           guestEmail,
           guestPhone: guestPhone || undefined,
-          payDepositOnly: hasDeposit ? payDepositOnly : false,
+          addonIds: selectedAddonIds.length ? selectedAddonIds : undefined,
         }),
       });
 
       const json = await res.json().catch(() => null);
 
       if (!res.ok) {
-        toast.error(json?.message ?? "Unable to start booking checkout.");
+        toast.error(json?.message ?? "Unable to start booking.");
         return;
       }
 
       const result = json?.data ?? json;
-      // The payment page derives everything it needs (amount owed, guest
-      // email, service name) from the real order server-side — nothing
-      // needs to ride along in the URL, so this link stays durable even
-      // if the guest bookmarks it, loses it, or opens it on another
-      // device later.
-      router.push(`/booking-checkout/${result.orderId}`);
+      if (!result?.whatsappUrl) {
+        toast.error("Unable to start booking.");
+        return;
+      }
+
+      // New tab so this page survives — the guest can come back to it if
+      // they close WhatsApp or the popup gets blocked (see the fallback
+      // link in the confirmation state below).
+      window.open(result.whatsappUrl, "_blank", "noopener,noreferrer");
+      setBookedWhatsappUrl(result.whatsappUrl);
     } catch {
-      toast.error("Unable to start booking checkout.");
+      toast.error("Unable to start booking.");
     } finally {
       setIsSubmitting(false);
     }
@@ -156,14 +177,37 @@ export function ServiceBookingClient({
           {service.featuresHtml && (
             <ServiceFeaturesList
               featuresHtml={service.featuresHtml}
-              className="mt-6 space-y-2 text-lg text-foreground"
+              className="mt-6 space-y-2 text-base text-foreground"
             />
           )}
         </div>
 
         {/* Booking column */}
         <div className="lg:sticky lg:top-8 lg:self-start">
-          {!service.isBookableOnline ? (
+          {bookedWhatsappUrl ? (
+            <div className="rounded-lg border p-6 text-center">
+              <p className="text-lg font-medium text-foreground">
+                Slot held — check WhatsApp to confirm
+              </p>
+              <p className="mt-2 text-base text-muted-foreground">
+                We&apos;ve opened WhatsApp in a new tab. Send the message to
+                confirm your booking and arrange payment. Didn&apos;t open?
+              </p>
+              <Button
+                asChild
+                variant="pill"
+                className="mt-4 bg-[#25D366]! hover:bg-[#1DA851]!"
+              >
+                <a
+                  href={bookedWhatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Open WhatsApp
+                </a>
+              </Button>
+            </div>
+          ) : !service.isBookableOnline ? (
             <div className="rounded-lg border p-6 text-center">
               <p className="text-base text-foreground">
                 This service isn&apos;t bookable online yet.
@@ -268,26 +312,61 @@ export function ServiceBookingClient({
                 </div>
               </div>
 
-              {hasDeposit && (
-                <label className="flex items-start gap-2 text-base text-foreground">
-                  <input
-                    type="checkbox"
-                    checked={payDepositOnly}
-                    onChange={(e) => setPayDepositOnly(e.target.checked)}
-                    className="mt-1"
-                  />
-                  Pay {service.depositPercent}% deposit now, rest later —
-                  instead of paying in full today.
-                </label>
+              {addons.length > 0 && (
+                <div>
+                  <Label className="text-base">Add-ons (optional)</Label>
+                  <div className="mt-2 space-y-2">
+                    {addons.map((addon) => {
+                      const checked = selectedAddonIds.includes(addon.id);
+                      const price = new Intl.NumberFormat(undefined, {
+                        style: "currency",
+                        currency: addon.currency,
+                        minimumFractionDigits: 2,
+                      }).format(addon.priceMinor / 100);
+
+                      return (
+                        <label
+                          key={addon.id}
+                          className="flex items-start gap-3 rounded-md border px-4 py-3 text-base cursor-pointer hover:border-primary/50"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => toggleAddon(addon.id)}
+                            className="mt-1"
+                          />
+                          <span className="flex-1">
+                            <span className="flex items-baseline justify-between gap-2">
+                              <span>{addon.name}</span>
+                              <span className="text-muted-foreground">
+                                {price}
+                              </span>
+                            </span>
+                            {addon.description && (
+                              <span className="mt-1 block text-sm text-muted-foreground">
+                                {addon.description}
+                              </span>
+                            )}
+                          </span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
               )}
+
+              <p className="text-sm text-muted-foreground">
+                We&apos;ll hold this slot while you message us on WhatsApp to
+                confirm and arrange payment.
+              </p>
 
               <Button
                 type="submit"
                 variant="pill"
-                className="w-full"
+                className="w-full bg-[#25D366]! hover:bg-[#1DA851]!"
                 disabled={isSubmitting || !selectedSlot}
               >
-                {isSubmitting ? "Starting checkout…" : "Continue to payment"}
+                {isSubmitting ? "Starting booking…" : "Continue on WhatsApp"}
               </Button>
             </form>
           )}

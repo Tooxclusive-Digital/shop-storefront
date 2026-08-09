@@ -55,18 +55,21 @@ export function ServiceCard({ service }: { service: StorefrontService }) {
         <ServiceFeaturesList
           featuresHtml={service.featuresHtml}
           limit={CARD_FEATURES_LIMIT}
-          className="mt-6 flex-1 space-y-2 text-lg text-foreground"
+          className="mt-6 space-y-2 text-base text-foreground"
         />
       )}
 
+      {/* mt-auto (not flex-1 on the content above) so the button pins to
+          the card's bottom regardless of which optional content is
+          present — keeps every card in a grid row bottom-aligned. */}
       {service.isBookableOnline ? (
-        <Link href={`/services/${service.slug}`} className="mt-8">
+        <Link href={`/services/${service.slug}`} className="mt-auto pt-8">
           <Button variant="pill" className="w-full">
             Book now
           </Button>
         </Link>
       ) : (
-        <Link href={`/contact?service=${service.slug}`} className="mt-8">
+        <Link href={`/contact?service=${service.slug}`} className="mt-auto pt-8">
           <Button variant="pill" className="w-full">
             Enquire now
           </Button>
