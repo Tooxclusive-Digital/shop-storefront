@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -18,6 +18,7 @@ import { HiLockClosed } from "react-icons/hi";
 import { FiMinus, FiPlus, FiX } from "react-icons/fi";
 import { CartUpsellRail } from "@/features/cart/ui/cart-upsell-rail";
 import type { Product } from "@/features/Products/types/products";
+import { useMoney } from "@/shared/hooks/use-money";
 
 const clamp = (n: number, min: number, max: number) =>
   Math.min(max, Math.max(min, n));
@@ -41,15 +42,7 @@ export function CartPageClient({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const currencyFormatter = useMemo(
-    () =>
-      new Intl.NumberFormat("en-NG", {
-        style: "currency",
-        currency: "NGN",
-        minimumFractionDigits: 2,
-      }),
-    [],
-  );
+  const money = useMoney();
 
   async function updateQty(item: (typeof items)[number], nextQty: number) {
     const rawMax = typeof item.maxQty === "number" ? Number(item.maxQty) : null;
@@ -288,7 +281,7 @@ export function CartPageClient({
                       </div>
 
                       <span className="text-base font-semibold">
-                        {currencyFormatter.format(lineTotal)}
+                        {money(lineTotal)}
                       </span>
                     </div>
                   </div>
@@ -307,7 +300,7 @@ export function CartPageClient({
               <div className="flex items-center justify-between">
                 <span className="text-muted-foreground">Subtotal</span>
                 <span className="text-xl font-semibold">
-                  {currencyFormatter.format(subtotal)}
+                  {money(subtotal)}
                 </span>
               </div>
 

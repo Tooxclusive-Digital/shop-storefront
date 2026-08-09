@@ -10,6 +10,7 @@ import {
   DialogDescription,
 } from "@/shared/ui/dialog";
 import { Button } from "@/shared/ui/button";
+import { formatMoneyFromMinor } from "@/shared/utils/format-money";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import type {
@@ -451,11 +452,10 @@ export function BookingModal({
                 <div className="mt-2 max-h-56 space-y-2 overflow-y-auto">
                   {addons.map((addon) => {
                     const checked = selectedAddonIds.includes(addon.id);
-                    const price = new Intl.NumberFormat(undefined, {
-                      style: "currency",
-                      currency: addon.currency,
-                      minimumFractionDigits: 2,
-                    }).format(addon.priceMinor / 100);
+                    const price = formatMoneyFromMinor(
+                      addon.priceMinor,
+                      addon.currency,
+                    );
 
                     return (
                       <label

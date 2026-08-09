@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import { HiLockClosed, HiCheckCircle, HiClock } from "react-icons/hi";
 import { cn } from "@/lib/utils";
-import { formatPriceDisplay } from "@/shared/utils/format-naira";
+import { usePriceDisplay } from "@/shared/hooks/use-price-display";
 import {
   getOrderStatusClasses,
   orderStatusLabel,
@@ -30,6 +30,7 @@ export function OrderDetails({ orderId }: Props) {
   const qc = useQueryClient();
   const router = useRouter();
   const searchParams = useSearchParams();
+  const formatPriceDisplay = usePriceDisplay();
 
   // Fetch available payment methods (includes bank details)
   const {
@@ -153,7 +154,7 @@ export function OrderDetails({ orderId }: Props) {
           <p className="mt-1.5 text-sm text-muted-foreground">
             Placed{" "}
             {order?.createdAt
-              ? new Date(order.createdAt).toLocaleDateString("en-NG", {
+              ? new Date(order.createdAt).toLocaleDateString(undefined, {
                   dateStyle: "long",
                 })
               : "—"}

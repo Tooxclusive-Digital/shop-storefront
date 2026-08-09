@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useMoney } from "@/shared/hooks/use-money";
 
 interface CartItem {
   id: number | string;
@@ -16,6 +17,8 @@ interface CartItemRowProps {
 }
 
 export function CartItemRow({ item }: CartItemRowProps) {
+  const money = useMoney();
+
   return (
     <div
       className="flex gap-5 mt-3 space-y-3"
@@ -68,10 +71,7 @@ export function CartItemRow({ item }: CartItemRowProps) {
 
           <div className="flex items-center justify-end text-md font-medium px-3">
             <span className="font-semibold">
-              {new Intl.NumberFormat("en-NG", {
-                style: "currency",
-                currency: "NGN",
-              }).format(item.unitPrice * item.quantity)}
+              {money(item.unitPrice * item.quantity)}
             </span>
           </div>
         </div>

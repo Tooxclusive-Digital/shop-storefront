@@ -6,17 +6,11 @@ import { useWatch } from "react-hook-form";
 import { useRouter } from "next/navigation";
 import { useCheckoutForm } from "@/features/checkout/config/checkout-form";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useAppDispatch } from "@/store/hooks";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { refreshCartAndHydrate } from "@/store/cart-refresh-thunk";
 import { toast } from "sonner";
 import { usePaystackCheckout } from "@/features/checkout/hooks/use-paystack-checkout";
-
-function formatNGN(amount: number) {
-  return new Intl.NumberFormat("en-NG", {
-    style: "currency",
-    currency: "NGN",
-  }).format(Number.isFinite(amount) ? amount : 0);
-}
+import { useMoney } from "@/shared/hooks/use-money";
 
 /**
  * ✅ IMPORTANT:
@@ -96,6 +90,8 @@ export function useCheckoutController(checkoutId: string) {
   const qc = useQueryClient();
   const dispatch = useAppDispatch();
   const [isSummaryOpen, setIsSummaryOpen] = useState(false);
+  const money = useMoney();
+  const storeCurrency = useAppSelector((s) => s.runtimeConfig.currency.code);
 
   const { resumeCheckout } = usePaystackCheckout(async (reference: string) => {
     const res = await fetchJson(`/api/paystack/verify/${reference}`);
@@ -484,7 +480,7 @@ export function useCheckoutController(checkoutId: string) {
             body: JSON.stringify({
               email,
               amount: Number(order.total ?? order.totalAmount ?? 0),
-              currency: order.currency ?? "NGN",
+              currency: order.currency ?? storeCurrency,
               reference: order.reference ?? order.orderNumber ?? order.id,
               callbackUrl: `${window.location.origin}/order/${order.id}`,
               metadata: {
@@ -547,7 +543,7 @@ export function useCheckoutController(checkoutId: string) {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               amount: Number(order.total ?? order.totalAmount ?? 0),
-              currency: order.currency ?? "NGN",
+              currency: order.currency ?? storeCurrency,
               reference: order.reference ?? order.orderNumber ?? order.id,
               customerEmail: email,
               successUrl: `${window.location.origin}/order/${order.id}?stripeSession={CHECKOUT_SESSION_ID}`,
@@ -605,16 +601,16 @@ export function useCheckoutController(checkoutId: string) {
   const total = Number(checkout?.total ?? subtotal + shippingTotal - discountTotal);
   const appliedDiscountCodeId = checkout?.appliedDiscountCodeId ?? null;
 
-  const formattedSubtotal = useMemo(() => formatNGN(subtotal), [subtotal]);
+  const formattedSubtotal = useMemo(() => money(subtotal), [money, subtotal]);
   const formattedShipping = useMemo(
-    () => (deliveryMethod === "pickup" ? null : formatNGN(shippingTotal)),
-    [deliveryMethod, shippingTotal],
+    () => (deliveryMethod === "pickup" ? null : money(shippingTotal)),
+    [deliveryMethod, money, shippingTotal],
   );
   const formattedDiscount = useMemo(
-    () => (discountTotal > 0 ? formatNGN(discountTotal) : null),
-    [discountTotal],
+    () => (discountTotal > 0 ? money(discountTotal) : null),
+    [discountTotal, money],
   );
-  const formattedTotal = useMemo(() => formatNGN(total), [total]);
+  const formattedTotal = useMemo(() => money(total), [money, total]);
 
   const mobileAmount = canCalculateShipping
     ? formattedTotal

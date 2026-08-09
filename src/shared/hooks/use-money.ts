@@ -1,14 +1,10 @@
 "use client";
 import { useAppSelector } from "@/store/hooks";
+import { formatMoney } from "@/shared/utils/format-money";
 
 export function useMoney() {
   const currency = useAppSelector((s) => s.runtimeConfig.currency);
 
   return (value: number) =>
-    value.toLocaleString(currency.locale, {
-      style: "currency",
-      currency: currency.code,
-      minimumFractionDigits: currency.fractionDigits ?? 2,
-      maximumFractionDigits: currency.fractionDigits ?? 2,
-    });
+    formatMoney(value, currency.code, currency.fractionDigits ?? 2);
 }

@@ -61,6 +61,7 @@ export function ProductDetailsQuoteOne({
   const showWishListButton = useAppSelector(
     (s) => s.runtimeConfig.ui.product.showWishlistButton,
   );
+  const storeCurrency = useAppSelector((s) => s.runtimeConfig.currency.code);
 
   const pricePrefix = priceRange ? "From " : "";
   const [quantity, setQuantity] = useState<string>("1");
@@ -323,7 +324,7 @@ export function ProductDetailsQuoteOne({
     );
 
     gaEvent("add_to_cart", {
-      currency: "NGN",
+      currency: storeCurrency,
       value: (Number(product.price) || 0) * qtyNum,
       items: [
         {

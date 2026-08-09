@@ -22,7 +22,7 @@ const LEDGER_BADGE_CLASS: Record<LoyaltyLedgerEntry["type"], string> = {
 };
 
 function formatDate(iso: string) {
-  return new Date(iso).toLocaleDateString("en-NG", {
+  return new Date(iso).toLocaleDateString(undefined, {
     day: "numeric",
     month: "short",
     year: "numeric",
