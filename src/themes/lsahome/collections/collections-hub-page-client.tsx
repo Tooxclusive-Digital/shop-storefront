@@ -70,7 +70,14 @@ export function CollectionsHubPageClient({
     [groups],
   );
 
-  const [activeSlug, setActiveSlug] = useState<string>("all");
+  const sectionRefs = useRef<Record<string, HTMLDivElement | null>>({});
+
+  const scrollToSection = (categorySlug: string) => {
+    sectionRefs.current[categorySlug]?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  };
 
   const exploreMoreRef = useRef<HTMLDivElement>(null);
   const scrollExploreMore = (direction: "left" | "right") => {
@@ -99,11 +106,6 @@ export function CollectionsHubPageClient({
     (sum, g) => sum + (g.products?.length ?? 0),
     0,
   );
-
-  const visibleGroups =
-    activeSlug === "all"
-      ? nonEmptyGroups
-      : nonEmptyGroups.filter((g) => g.category.slug === activeSlug);
 
   return (
     <div className="w-full">
@@ -137,17 +139,9 @@ export function CollectionsHubPageClient({
           <div className="flex gap-2">
             <button
               type="button"
-              onClick={() => setActiveSlug("all")}
-              className={`shrink-0 px-4 py-2 text-base font-medium transition-colors ${
-                activeSlug === "all"
-                  ? "bg-foreground text-background"
-                  : "text-foreground hover:bg-muted"
-              }`}
-              style={
-                activeSlug === "all"
-                  ? undefined
-                  : { backgroundColor: "oklch(0.966 0.004 56.4)" }
-              }
+              onClick={() => scrollToSection(nonEmptyGroups[0]?.category.slug)}
+              className="shrink-0 px-4 py-2 text-base font-medium text-foreground transition-colors hover:bg-muted"
+              style={{ backgroundColor: "oklch(0.966 0.004 56.4)" }}
             >
               All Products <span className="ml-1 opacity-60">{totalCount}</span>
             </button>
@@ -155,17 +149,9 @@ export function CollectionsHubPageClient({
               <button
                 key={g.category.id}
                 type="button"
-                onClick={() => setActiveSlug(g.category.slug)}
-                className={`shrink-0 px-4 py-2 text-base font-medium transition-colors ${
-                  activeSlug === g.category.slug
-                    ? "bg-foreground text-background"
-                    : "text-foreground hover:bg-muted"
-                }`}
-                style={
-                  activeSlug === g.category.slug
-                    ? undefined
-                    : { backgroundColor: "oklch(0.966 0.004 56.4)" }
-                }
+                onClick={() => scrollToSection(g.category.slug)}
+                className="shrink-0 px-4 py-2 text-base font-medium text-foreground transition-colors hover:bg-muted"
+                style={{ backgroundColor: "oklch(0.966 0.004 56.4)" }}
               >
                 {g.category.name}
                 <span className="ml-1 opacity-60">
@@ -180,20 +166,27 @@ export function CollectionsHubPageClient({
       <CategoryBrowserSection config={LSAHOME_SHOP_BY_ROOM_COMPACT} />
 
       <div className="space-y-4 py-4">
-        {visibleGroups.map(({ category, products }) => (
-          <Suspense
+        {nonEmptyGroups.map(({ category, products }) => (
+          <div
             key={category.id}
-            fallback={
-              <ProductRailSkeleton sectionClassName="w-[95%] mx-auto max-w-7xl py-8" />
-            }
+            ref={(el) => {
+              sectionRefs.current[category.slug] = el;
+            }}
+            className="scroll-mt-20 md:scroll-mt-24"
           >
-            <ProductRail
-              title={category.name}
-              products={products}
-              sectionClassName="w-[95%] mx-auto max-w-7xl py-8"
-              showItemCount
-            />
-          </Suspense>
+            <Suspense
+              fallback={
+                <ProductRailSkeleton sectionClassName="w-[95%] mx-auto max-w-7xl py-8" />
+              }
+            >
+              <ProductRail
+                title={category.name}
+                products={products}
+                sectionClassName="w-[95%] mx-auto max-w-7xl py-8"
+                showItemCount
+              />
+            </Suspense>
+          </div>
         ))}
       </div>
 
