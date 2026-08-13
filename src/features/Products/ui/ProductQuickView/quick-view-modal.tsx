@@ -4,12 +4,14 @@
 import * as React from "react";
 import { useThemeKey } from "@/themes/use-theme-key";
 import { QuickViewDialog as ModaveQuickViewDialog } from "@/themes/modave/product/ProductQuickView/quick-view-modal";
+import { QuickViewDialog as LsaHomeQuickViewDialog } from "@/themes/lsahome/product/ProductQuickView/quick-view-modal";
 
 const BY_THEME: Record<
   string,
   React.ComponentType<React.ComponentProps<typeof ModaveQuickViewDialog>>
 > = {
   modave: ModaveQuickViewDialog,
+  lsahome: LsaHomeQuickViewDialog,
 };
 
 export function QuickViewDialog(

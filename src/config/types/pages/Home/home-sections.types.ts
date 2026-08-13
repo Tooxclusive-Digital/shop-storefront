@@ -24,7 +24,14 @@ export type HomeSectionV1 =
   | CategoryShowcaseSectionV1
   | LocalGallerySectionV1
   | PricingCardsSectionV1
-  | FeaturedServicesSectionV1;
+  | FeaturedServicesSectionV1
+  | CategoryBrowserSectionV1
+  | FabricBrowserSectionV1
+  | ColorSwatchSectionV1
+  | EditorialStorySectionV1
+  | TrustPressSectionV1
+  | FabricGuideTeaserSectionV1
+  | BlogTeaserSectionV1;
 
 export type TopCategoriesSectionV1 = {
   type: "topCategories";
@@ -241,6 +248,7 @@ export type OnSaleProductsSectionV1 = {
 export type BestSellersProductsSectionV1 = {
   type: "bestSellersProducts";
   enabled?: boolean;
+  eyebrow?: string;
   title?: string;
   subtitle?: string;
   limit?: number;
@@ -369,5 +377,221 @@ export type FeaturedServicesSectionV1 = {
 
   layout?: {
     columns?: 2 | 3 | 4; // default 4
+  };
+};
+
+// ─────────────────────────────────────────────────────────────────────────
+// lsahome theme sections — built for the lsahome (bed/bath/home essentials)
+// reference port. Each type is owned by lsahome and rendered by its own
+// component under src/themes/lsahome/home/blocks/ — no reuse of an
+// existing section type or component, even where shapes are close (e.g.
+// CategoryBrowserSectionV1 vs ProductCategoryGridSectionV1) by design.
+// ─────────────────────────────────────────────────────────────────────────
+
+export type CategoryBrowserItemV1 = {
+  id: string;
+  name: string;
+  image: { src: string; alt?: string };
+  href: string;
+};
+
+export type CategoryBrowserSectionV1 = {
+  type: "categoryBrowserSection";
+  enabled?: boolean;
+
+  eyebrow?: string;
+  title?: string;
+  ctaLabel?: string; // e.g. "Explore All"
+  ctaHref?: string;
+
+  /** Static fallback/preview tiles — ignored when `useLiveCategories` is
+   * true and the backend returns at least one real category. */
+  items: CategoryBrowserItemV1[];
+
+  /** When true, fetch real storefront categories from the backend and
+   * render those instead of `items` (falls back to `items` if the fetch
+   * returns none). Used for the homepage's real "Shop by Category"
+   * section; leave unset/false for fixed, non-category tile sets like
+   * "Shop by Room". */
+  useLiveCategories?: boolean;
+  /** Max categories to fetch when `useLiveCategories` is true. Default 6. */
+  liveCategoriesLimit?: number;
+
+  layout?: {
+    columns?: 2 | 3 | 6; // default 6
+    /** Overrides the tile's aspect ratio — default "aspect-[3/4]". Pass
+     * a shorter ratio (e.g. "aspect-[16/9]" or "aspect-square") when
+     * reusing this section somewhere the tall default reads too big,
+     * e.g. as a cross-sell strip at the bottom of a collection page. */
+    aspectRatioClassName?: string;
+    /** Overrides the section's own vertical padding — default
+     * "py-14 md:py-20". Pass a tighter value when reusing this section
+     * somewhere it directly follows another section that already has its
+     * own bottom padding, e.g. as a cross-sell strip at the bottom of a
+     * collection page. */
+    paddingClassName?: string;
+    /** On mobile, render as a horizontally-scrollable row (2 tiles
+     * visible) with left/right arrow nav instead of a wrapping grid.
+     * Desktop/tablet always uses the wrapping grid. Default false. */
+    scrollableOnMobile?: boolean;
+  };
+};
+
+export type FabricCardV1 = {
+  id: string;
+  name: string; // e.g. "Egyptian Cotton"
+  feel: string; // badge text, e.g. "Cool & Crisp"
+  description: string; // truncated in the UI, not here
+  image: { src: string; alt?: string };
+  href: string;
+};
+
+export type FabricBrowserSectionV1 = {
+  type: "fabricBrowserSection";
+  enabled?: boolean;
+
+  eyebrow?: string;
+  title?: string;
+  subtitle?: string;
+
+  items: FabricCardV1[];
+
+  layout?: {
+    columns?: 2 | 3 | 4; // default 4
+  };
+};
+
+export type ColorSwatchItemV1 = {
+  id: string;
+  name: string;
+  hex: string; // e.g. "#8A9A7E" — drives the swatch overlay color
+  image: { src: string; alt?: string };
+  href: string;
+};
+
+export type ColorSwatchSectionV1 = {
+  type: "colorSwatchSection";
+  enabled?: boolean;
+
+  eyebrow?: string;
+  title?: string;
+  subtitle?: string;
+
+  items: ColorSwatchItemV1[];
+
+  layout?: {
+    columns?: 2 | 3 | 6; // default 6
+  };
+};
+
+export type EditorialStorySectionV1 = {
+  type: "editorialStorySection";
+  enabled?: boolean;
+
+  image: { src: string; alt?: string };
+
+  overlay?: {
+    className?: string; // e.g. "bg-black/30"
+  };
+
+  content: {
+    eyebrow?: string;
+    title: string;
+    paragraph?: string;
+    cta?: CtaConfig;
+  };
+
+  layout?: {
+    heightClass?: string; // default "h-[500px] md:h-[700px]"
+    align?: "left" | "center"; // default "left"
+  };
+};
+
+export type TrustPressReviewItemV1 = {
+  id: string;
+  name: string;
+  quote: string;
+  rating: 1 | 2 | 3 | 4 | 5;
+  date?: string; // pre-formatted, e.g. "March 2026"
+  verified?: boolean;
+};
+
+export type TrustPressLogoItemV1 = {
+  id: string;
+  label: string; // e.g. "VOGUE"
+  caption?: string; // e.g. "Featured"
+};
+
+export type TrustPressSectionV1 = {
+  type: "trustPressSection";
+  enabled?: boolean;
+
+  eyebrow?: string;
+  title?: string;
+  subtitle?: string;
+
+  reviews: TrustPressReviewItemV1[];
+
+  press?: {
+    logos: TrustPressLogoItemV1[];
+    pullQuote?: string;
+    pullQuoteAttribution?: string;
+  };
+
+  stat?: {
+    ratingValue: string; // e.g. "4.9"
+    reviewCountLabel: string; // e.g. "from 1,200+ reviews"
+    caption?: string;
+  };
+
+  layout?: {
+    columns?: 2 | 3; // reviews grid, default 3
+  };
+};
+
+export type FabricGuideTeaserSectionV1 = {
+  type: "fabricGuideTeaserSection";
+  enabled?: boolean;
+
+  image: { src: string; alt?: string };
+
+  content: {
+    eyebrow?: string;
+    title: string;
+    paragraph?: string;
+    checklist?: string[];
+    cta?: CtaConfig;
+  };
+
+  layout?: {
+    imagePosition?: "left" | "right"; // default "left"
+    backgroundClassName?: string; // e.g. "bg-primary text-primary-foreground"
+  };
+};
+
+export type BlogTeaserItemV1 = {
+  id: string;
+  title: string;
+  excerpt: string;
+  category?: string;
+  date?: string; // pre-formatted
+  image: { src: string; alt?: string };
+  href: string;
+};
+
+export type BlogTeaserSectionV1 = {
+  type: "blogTeaserSection";
+  enabled?: boolean;
+
+  eyebrow?: string;
+  title?: string;
+
+  items: BlogTeaserItemV1[];
+
+  ctaLabel?: string; // e.g. "View All"
+  ctaHref?: string; // e.g. "/blog"
+
+  layout?: {
+    columns?: 2 | 3; // default 3
   };
 };

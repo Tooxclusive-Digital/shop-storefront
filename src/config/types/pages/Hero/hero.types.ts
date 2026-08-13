@@ -10,7 +10,8 @@ export type HeroConfigV1 =
   | (HeroBaseConfigV1 & HeroOneConfigV1)
   | (HeroBaseConfigV1 & HeroTwoConfigV1)
   | (HeroBaseConfigV1 & HeroThreeConfigV1)
-  | (HeroBaseConfigV1 & HeroFourConfigV1);
+  | (HeroBaseConfigV1 & HeroFourConfigV1)
+  | (HeroBaseConfigV1 & HeroFiveConfigV1);
 
 export type HeroOneConfigV1 = {
   variant: "V1";
@@ -170,5 +171,68 @@ export type HeroFourConfigV1 = {
      * content side.
      */
     overlayClassName?: string;
+  };
+};
+
+export type HeroFiveContentV1 = {
+  eyebrow?: string;
+  heading: string;
+  description?: string;
+  cta?: { label: string; href: string };
+};
+
+export type HeroFiveConfigV1 = {
+  variant: "V5";
+
+  /**
+   * lsahome's hero: a full-bleed background with a bottom-weighted
+   * gradient overlay and left-aligned content — eyebrow, one heading, one
+   * paragraph, one CTA. Built for the lsahome theme; owns its own variant
+   * rather than reusing HeroTwo's shape.
+   *
+   * Background can be a single static image (`image`) or a rotating
+   * slideshow (`images`, 2+ entries, each with its own optional content
+   * override) — `image`/`content` still work alone for backward
+   * compatibility; when `images` is present it takes over, and each
+   * slide falls back to the top-level `content` for any field it
+   * doesn't override.
+   *
+   * Since hero text renders white, background images (whichever source)
+   * should be dark or dark-toned enough for white text to stay legible
+   * under the overlay — avoid bright/high-key photos.
+   */
+
+  image: {
+    src: string;
+    alt?: string;
+  };
+
+  /** 2+ images to rotate through as a slideshow background, each
+   * optionally with its own content. When set, this takes over from the
+   * single `image` field above. Images should be dark/moody enough for
+   * white overlaid text to read clearly. */
+  images?: {
+    src: string;
+    alt?: string;
+    /** Overrides top-level `content` for this slide only; unset fields
+     * fall back to the top-level `content`. */
+    content?: Partial<HeroFiveContentV1>;
+  }[];
+
+  overlay?: {
+    className?: string; // e.g. "bg-gradient-to-b from-black/30 via-black/15 to-black/40"
+  };
+
+  content: HeroFiveContentV1;
+
+  autoplay?: {
+    enabled?: boolean; // default true when `images` has 2+ entries
+    intervalMs?: number; // default 6000
+  };
+
+  layout?: {
+    heightClass?: string; // default "h-[600px] md:h-[850px]"
+    align?: "left" | "center"; // default "left"
+    showDots?: boolean; // default true when `images` has 2+ entries
   };
 };

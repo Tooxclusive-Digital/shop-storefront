@@ -33,6 +33,18 @@ const buttonVariants = cva(
         // for secondary CTAs sitting next to a pill button.
         pillClean:
           "bg-black text-white hover:bg-black/90 font-semibold text-lg !rounded-tl-[15px] !rounded-tr-none !rounded-br-[15px] !rounded-bl-none hover:!rounded-tl-none hover:!rounded-tr-[15px] hover:!rounded-br-none hover:!rounded-bl-[15px]",
+        // lsahome's CTA shape — near-square corners (not the app-wide
+        // rounded-xl default) with a solid primary fill and reliable
+        // contrast text, since `clean`'s white-bg/secondary-foreground
+        // text goes invisible on lsahome's config (secondaryForeground is
+        // white there too, for the dark-green secondary swatch).
+        lsahome:
+          "!rounded-xs bg-primary text-primary-foreground hover:bg-primary/90 font-semibold",
+        // Inverted lsahome CTA — for use on a primary-colored surface
+        // (e.g. the fabric guide teaser's dark-green section background),
+        // where the solid `lsahome` variant would blend into its own bg.
+        lsahomeInverted:
+          "!rounded-xs bg-primary-foreground text-primary hover:bg-primary-foreground/90 font-semibold",
       },
       size: {
         default: "2xl:h-15 sm:h-13 h-12 px-10 py-2 has-[>svg]:px-3",
