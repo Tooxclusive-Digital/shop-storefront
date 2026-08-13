@@ -19,9 +19,9 @@
     },
     "mode": { "default": "light", "strategy": "class", "darkClass": "dark" },
     "fonts": {
-      "sans": "Open Sans, ui-sans-serif, system-ui, sans-serif",
-      "heading": "Fraunces, Georgia, ui-serif, serif",
-      "mono": "Open Sans, ui-sans-serif, system-ui, sans-serif"
+      "sans": "Plus Jakarta Sans, ui-sans-serif, system-ui, sans-serif",
+      "heading": "Cormorant Garamond, Georgia, ui-serif, serif",
+      "mono": "Plus Jakarta Sans, ui-sans-serif, system-ui, sans-serif"
     },
     "colors": {
       "light": {
