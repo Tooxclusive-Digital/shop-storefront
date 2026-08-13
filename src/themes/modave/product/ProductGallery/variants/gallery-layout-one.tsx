@@ -136,7 +136,10 @@ export function GalleryLayoutOne({
         {/* ✅ Mobile thumbs (under main) */}
         {hasMultiple && (
           <div className="md:hidden px-2 pb-3">
-            <div className="flex gap-3 overflow-x-auto">
+            <div
+              style={{ scrollbarWidth: "none" }}
+              className="flex gap-3 overflow-x-auto [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+            >
               {safeImages.slice(0, 9).map((thumbSrc, index) => (
                 <button
                   key={`${thumbSrc}-${index}`}

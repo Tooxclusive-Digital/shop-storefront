@@ -10,12 +10,14 @@
 import * as React from "react";
 import { useThemeKey } from "@/themes/use-theme-key";
 import { ProductRail as ModaveProductRail } from "@/themes/modave/product/ProductRail/product-rail";
+import { ProductRail as LsaHomeProductRail } from "@/themes/lsahome/product/ProductRail/product-rail";
 
 const BY_THEME: Record<
   string,
   React.ComponentType<React.ComponentProps<typeof ModaveProductRail>>
 > = {
   modave: ModaveProductRail,
+  lsahome: LsaHomeProductRail,
 };
 
 export function ProductRail(

@@ -6,12 +6,17 @@ import { Button } from "@/shared/ui/button";
 export function CategoryAfterContent({
   html,
   ui,
+  className,
 }: {
   html?: string;
   ui?: {
     afterContentExpandable?: boolean;
     afterContentCollapsedHeightPx?: number;
   };
+  /** Overrides the section's own top margin (default "mt-12") — pass a
+   * tighter value when the caller's wrapper already provides spacing
+   * above this component (e.g. its own pt-* + a border-t). */
+  className?: string;
 }) {
   const [expanded, setExpanded] = useState(false);
   const [contentTooTall, setContentTooTall] = useState(false);
@@ -38,10 +43,10 @@ export function CategoryAfterContent({
   if (!html) return null;
 
   return (
-    <section className="mt-12 max-w-none relative">
+    <section className={`max-w-none relative ${className ?? "mt-12"}`}>
       <div
         ref={contentRef}
-        className="prose prose-neutral transition-all overflow-hidden max-w-none"
+        className="prose prose-neutral transition-all overflow-hidden max-w-none [&>*:first-child]:mt-0"
         style={{ maxHeight: expanded ? "none" : `${collapsedPx}px` }}
         dangerouslySetInnerHTML={{ __html: html }}
       />

@@ -122,16 +122,24 @@ export function ProductPageClient({
         <Breadcrumb
           items={[
             { label: "Home", href: "/" },
-            ...product.categories.map((cat) => ({
-              label: cat.name,
-              href: getCategoryHref(cat),
-            })),
+            // Only the product's primary category — a product may carry
+            // additional curation-only tags (e.g. lsahome's room-section
+            // categories like "Bathroom — Towels") that shouldn't surface
+            // here as if they were part of the real catalog hierarchy.
+            ...(product.categories[0]
+              ? [
+                  {
+                    label: product.categories[0].name,
+                    href: getCategoryHref(product.categories[0]),
+                  },
+                ]
+              : []),
             { label: product.name },
           ]}
         />
 
         <div className="grid md:grid-cols-[1.3fr_1fr] gap-3 md:gap-3 items-start mt-6">
-          <div className="md:sticky md:top-24 self-start">
+          <div className="min-w-0 md:sticky md:top-24 self-start">
             <ProductGallery
               product={product}
               selectedColor={selectedColor}

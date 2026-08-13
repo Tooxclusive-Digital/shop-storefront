@@ -1,146 +1,29 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import { Suspense, useMemo } from "react";
-import { ProductRailSkeleton } from "@/features/Products/ui/ProductRail/product-rail-skeleton";
-import { ProductRail } from "@/features/Products/ui/ProductRail/product-rail";
-import { Breadcrumb } from "@/shared/seo/breadcrumb";
-import { CategoryAfterContent } from "@/features/Collections/ui/category-after-content";
-import { ExploreMoreCard } from "./explore-more-category-card";
+/**
+ * Theme-dispatching facade — see Products/ui/ProductRail/product-rail.tsx
+ * for the pattern. Theme implementations live under
+ * src/themes/<key>/collections and must NOT import this facade.
+ */
+import * as React from "react";
+import { useThemeKey } from "@/themes/use-theme-key";
+import { CollectionsHubPageClient as ModaveCollectionsHubPageClient } from "@/themes/modave/collections/collections-hub-page-client";
+import { CollectionsHubPageClient as LsaHomeCollectionsHubPageClient } from "@/themes/lsahome/collections/collections-hub-page-client";
 
-type HubParent = {
-  id: string;
-  name: string;
-  slug: string;
-  description?: string | null;
-  afterContentHtml?: string | null;
-  metaTitle?: string | null;
-  metaDescription?: string | null;
-  imageUrl?: string | null;
-  imageAltText?: string | null;
+const BY_THEME: Record<
+  string,
+  React.ComponentType<
+    React.ComponentProps<typeof ModaveCollectionsHubPageClient>
+  >
+> = {
+  modave: ModaveCollectionsHubPageClient,
+  lsahome: LsaHomeCollectionsHubPageClient,
 };
 
-type HubCategory = {
-  id: string;
-  name: string;
-  slug: string;
-  description?: string | null;
-  afterContentHtml?: string | null;
-  imageUrl?: string | null;
-  imageAltText?: string | null;
-};
-
-type HubGroup = { category: HubCategory; products: any[] };
-
-type ExploreMoreItem = {
-  id: string;
-  name: string;
-  slug: string;
-  imageUrl: string | null;
-};
-
-export function CollectionsHubPageClient({
-  slug,
-  parent,
-  groups,
-  exploreMore,
-  storeName,
-  config,
-}: {
-  slug: string;
-  parent: HubParent;
-  groups: HubGroup[];
-  exploreMore: ExploreMoreItem[];
-  storeName: string;
-  config: any; // keep only for ui props if needed
-}) {
-  const title = parent?.name ?? slug;
-
-  const breadcrumbItems = useMemo(
-    () => [{ label: "Home", href: "/" }, { label: title }],
-    [title],
-  );
-
-  const description =
-    parent?.metaDescription ??
-    parent?.description ??
-    `Explore our full ${title.toLowerCase()} collection at ${storeName}.`;
-
-  return (
-    <div className="w-[95%] mx-auto py-10 space-y-10">
-      <header>
-        <Breadcrumb items={breadcrumbItems} />
-
-        <h1 className="text-3xl md:text-4xl font-semibold capitalize">
-          {title}
-        </h1>
-
-        {description ? (
-          <p className="mt-2 text-muted-foreground">{description}</p>
-        ) : null}
-      </header>
-
-      {groups.map(({ category, products }) =>
-        !products || products.length === 0 ? null : (
-          <Suspense
-            key={category.id}
-            fallback={<ProductRailSkeleton sectionClassName="w-full py-8" />}
-          >
-            <ProductRail
-              title={category.name}
-              subtitle={undefined}
-              products={products}
-              sectionClassName="w-full py-8"
-              collections={category.slug}
-            />
-          </Suspense>
-        ),
-      )}
-
-      {/* ✅ Explore More (from API) */}
-      {exploreMore?.length ? (
-        <section className="pt-10 space-y-6">
-          <header>
-            <h2 className="text-3xl font-semibold text-center mb-10">
-              Explore more
-            </h2>
-          </header>
-
-          <div
-            className={[
-              "grid gap-6",
-              config?.pages?.collections?.ui?.exploreMoreColumns === 3
-                ? "md:grid-cols-3"
-                : "md:grid-cols-2",
-            ].join(" ")}
-          >
-            {exploreMore.slice(0, 3).map((item) => (
-              <ExploreMoreCard
-                key={item.id}
-                item={
-                  {
-                    // adapt to your card props if needed
-                    id: item.id,
-                    name: item.name,
-                    imageUrl: item.imageUrl,
-                    href: `/collections/${item.slug}`,
-                  } as any
-                }
-              />
-            ))}
-          </div>
-        </section>
-      ) : null}
-
-      {/* ✅ Hub after content (from API parent) */}
-      {parent?.afterContentHtml ? (
-        <div className="border-t">
-          <CategoryAfterContent
-            html={parent.afterContentHtml}
-            ui={config?.pages?.collections?.ui}
-          />
-        </div>
-      ) : null}
-    </div>
-  );
+export function CollectionsHubPageClient(
+  props: React.ComponentProps<typeof ModaveCollectionsHubPageClient>,
+) {
+  const key = useThemeKey();
+  const Impl = BY_THEME[key] ?? BY_THEME.modave;
+  return <Impl {...props} />;
 }

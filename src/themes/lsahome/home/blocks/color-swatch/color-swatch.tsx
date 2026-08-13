@@ -1,0 +1,70 @@
+import Image from "next/image";
+import Link from "next/link";
+import type { ColorSwatchSectionV1 } from "@/config/types/pages/Home/home-sections.types";
+
+export function ColorSwatchSection({
+  config,
+}: {
+  config: ColorSwatchSectionV1;
+}) {
+  if (config.enabled === false) return null;
+
+  const columns = config.layout?.columns ?? 6;
+  const gridColsClass =
+    columns === 2
+      ? "grid-cols-2"
+      : columns === 3
+        ? "grid-cols-2 md:grid-cols-3"
+        : "grid-cols-2 md:grid-cols-3 lg:grid-cols-6";
+
+  return (
+    <section className="w-full bg-background py-14 md:py-20">
+      <div className="mx-auto w-[95%] max-w-7xl">
+        <div className="mb-10">
+          {config.eyebrow ? (
+            <p className="text-xs font-semibold tracking-widest text-primary uppercase mb-2">
+              {config.eyebrow}
+            </p>
+          ) : null}
+          {config.title ? (
+            <h2 className="font-heading text-2xl md:text-3xl font-semibold text-foreground">
+              {config.title}
+            </h2>
+          ) : null}
+          {config.subtitle ? (
+            <p className="mt-3 text-sm md:text-base text-muted-foreground">
+              {config.subtitle}
+            </p>
+          ) : null}
+        </div>
+
+        <div className={`grid gap-4 md:gap-6 ${gridColsClass}`}>
+          {config.items.map((item) => (
+            <Link
+              key={item.id}
+              href={item.href}
+              className="group block text-center"
+            >
+              <div className="relative aspect-square overflow-hidden rounded-xl">
+                <Image
+                  src={item.image.src}
+                  alt={item.image.alt ?? item.name}
+                  fill
+                  sizes="(min-width: 1024px) 16vw, (min-width: 768px) 33vw, 50vw"
+                  className="object-cover transition-transform duration-500 group-hover:scale-105"
+                />
+                <span
+                  className="absolute bottom-3 right-3 h-6 w-6 rounded-full border-2 border-white shadow"
+                  style={{ backgroundColor: item.hex }}
+                />
+              </div>
+              <p className="mt-3 text-sm font-medium text-foreground">
+                {item.name}
+              </p>
+            </Link>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
