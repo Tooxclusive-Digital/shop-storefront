@@ -4,12 +4,14 @@
 import * as React from "react";
 import { useThemeKey } from "@/themes/use-theme-key";
 import { ProductCardSwitch as ModaveProductCardSwitch } from "@/themes/modave/product/ProductCard/product-card-switch";
+import { ProductCardSwitch as LsaHomeProductCardSwitch } from "@/themes/lsahome/product/ProductCard/product-card-switch";
 
 const BY_THEME: Record<
   string,
   React.ComponentType<React.ComponentProps<typeof ModaveProductCardSwitch>>
 > = {
   modave: ModaveProductCardSwitch,
+  lsahome: LsaHomeProductCardSwitch,
 };
 
 export function ProductCardSwitch(

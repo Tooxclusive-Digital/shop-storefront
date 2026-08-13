@@ -9,7 +9,12 @@ export async function getStorefrontConfig(): Promise<StorefrontConfigV1> {
   const forceLocal =
     process.env.NEXT_PUBLIC_FORCE_LOCAL_STORE_CONFIG === "true";
 
-  if (forceLocal) return loadLocalStorefrontConfig("default");
+  if (forceLocal) {
+    const preset =
+      (process.env.NEXT_PUBLIC_LOCAL_STORE_PRESET as LocalPreset) ||
+      "lsahome";
+    return loadLocalStorefrontConfig(preset);
+  }
 
   const result = await fetchRemoteStorefrontConfig();
 
@@ -38,7 +43,8 @@ type LocalPreset =
   | "maintenance"
   | "not-found"
   | "andrea"
-  | "serene";
+  | "serene"
+  | "lsahome";
 
 export async function loadLocalStorefrontConfig(
   preset: LocalPreset,
@@ -54,6 +60,10 @@ export async function loadLocalStorefrontConfig(
     }
     case "andrea": {
       const mod = await import("../stores/andrea.json");
+      return mod.default as StorefrontConfigV1;
+    }
+    case "lsahome": {
+      const mod = await import("../stores/lsahome.json");
       return mod.default as StorefrontConfigV1;
     }
     default: {
