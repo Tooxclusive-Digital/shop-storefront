@@ -19,12 +19,14 @@ type ResolvedHotspot = {
 const HIDE_DELAY_MS = 300;
 
 /**
- * "Shop the look" hero — a lifestyle photo with clickable dots pinned to
- * individual products in the scene. Clicking a dot navigates straight to
- * the product page. The hover preview lingers briefly after the cursor
- * leaves (HIDE_DELAY_MS) instead of vanishing instantly, so a small
- * overshoot off the dot doesn't feel twitchy, but still clears once the
- * user is genuinely done hovering.
+ * "Shop the look" hero — a lifestyle photo with dots pinned to individual
+ * products in the scene. The dot itself only triggers the hover preview
+ * (not a link) so hovering it doesn't immediately navigate away — the
+ * preview card's image is the actual click target, taking the user to
+ * the product page. The preview lingers briefly after the cursor leaves
+ * (HIDE_DELAY_MS) instead of vanishing instantly, so a small overshoot
+ * off the dot doesn't feel twitchy, but still clears once the user is
+ * genuinely done hovering.
  */
 export function RoomHeroHotspot({
   hero,
@@ -89,9 +91,9 @@ export function RoomHeroHotspot({
             onFocus={() => show(h.id)}
             onBlur={scheduleHide}
           >
-            <Link
-              href={href}
-              aria-label={`Shop ${product.name}`}
+            <button
+              type="button"
+              aria-label={`Preview ${product.name}`}
               className="relative block"
             >
               <span className="absolute inset-0 -m-2 rounded-full bg-white/40 animate-ping" />
@@ -100,19 +102,26 @@ export function RoomHeroHotspot({
               >
                 <Plus className="h-4 w-4" />
               </span>
-            </Link>
+            </button>
 
-            {/* Hover preview — image + name + price. Lingers for
-                HIDE_DELAY_MS after mouseleave/blur instead of vanishing
-                instantly. Flips above/left near the hero's edges so it
-                never renders off-screen. */}
+            {/* Hover preview — image + name + price. The image itself is
+                the click target (navigates to the product page); the dot
+                above only toggles this preview so hovering it doesn't
+                immediately navigate away. Lingers for HIDE_DELAY_MS after
+                mouseleave/blur instead of vanishing instantly. Flips
+                above/left near the hero's edges so it never renders
+                off-screen. */}
             {isActive && (
               <div
-                className={`pointer-events-none absolute z-50 w-32 overflow-hidden border bg-background shadow-xl ${
+                className={`absolute z-50 w-32 overflow-hidden border bg-background shadow-xl ${
                   flipUp ? "bottom-full mb-2" : "top-full mt-2"
                 } ${flipLeft ? "right-0" : "left-1/2 -translate-x-1/2"}`}
               >
-                <div className="relative aspect-square w-full bg-muted">
+                <Link
+                  href={href}
+                  aria-label={`Shop ${product.name}`}
+                  className="relative block aspect-square w-full bg-muted"
+                >
                   <Image
                     src={product.images?.[0]?.src ?? ""}
                     alt={product.name}
@@ -120,8 +129,8 @@ export function RoomHeroHotspot({
                     sizes="128px"
                     className="object-cover"
                   />
-                </div>
-                <div className="p-2">
+                </Link>
+                <div className="pointer-events-none p-2">
                   <p className="line-clamp-1 text-xs font-medium text-foreground">
                     {product.name}
                   </p>
