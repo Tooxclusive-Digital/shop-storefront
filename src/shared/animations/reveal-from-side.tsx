@@ -45,8 +45,15 @@ export function RevealFromSide({
     <motion.div
       className={className}
       initial={initial}
+      // amount: "some" (~any pixel visible) instead of a 0.25 fraction —
+      // on mobile, a tall section (e.g. "Shop by Category"'s grid) can
+      // need a long scroll before 25% of its height is on screen, so the
+      // section sat fully transparent (opacity: 0) the whole time: a
+      // real blank gap, and on some mobile browsers the observer never
+      // fired at all, leaving it invisible for good. margin gives it a
+      // head start so it's revealed just before entering the viewport.
       whileInView={{ opacity: 1, x: 0, y: 0 }}
-      viewport={{ once: true, amount: 0.25 }}
+      viewport={{ once: true, amount: "some", margin: "0px 0px -10% 0px" }}
       transition={{
         duration: 0.55,
         ease: "easeOut",
