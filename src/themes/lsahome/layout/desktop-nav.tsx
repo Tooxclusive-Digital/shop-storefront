@@ -179,6 +179,35 @@ function MegaPanel({
               >
                 Shop all {item.label} →
               </Link>
+
+              <div className="border-t border-border pt-5">
+                <p className="mb-3 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+                  {LSAHOME_SHOP_BY_ROOM.title}
+                </p>
+                <div className="grid grid-cols-4 gap-4">
+                  {LSAHOME_SHOP_BY_ROOM.items.map((room) => (
+                    <Link
+                      key={room.id}
+                      href={room.href}
+                      onClick={onNavigate}
+                      className="group block"
+                    >
+                      <div className="relative h-20 w-full overflow-hidden">
+                        <Image
+                          src={room.image.src}
+                          alt={room.image.alt ?? room.name}
+                          fill
+                          sizes="15vw"
+                          className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                        />
+                      </div>
+                      <p className="mt-1.5 text-sm font-medium text-foreground group-hover:text-primary">
+                        {room.name}
+                      </p>
+                    </Link>
+                  ))}
+                </div>
+              </div>
             </div>
 
             {features.length ? (
@@ -209,35 +238,6 @@ function MegaPanel({
                 ))}
               </div>
             ) : null}
-          </div>
-
-          <div className="mt-8 border-t border-border pt-6">
-            <p className="mb-3 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-              {LSAHOME_SHOP_BY_ROOM.title}
-            </p>
-            <div className="grid grid-cols-4 gap-4">
-              {LSAHOME_SHOP_BY_ROOM.items.map((room) => (
-                <Link
-                  key={room.id}
-                  href={room.href}
-                  onClick={onNavigate}
-                  className="group block"
-                >
-                  <div className="relative h-24 w-full overflow-hidden">
-                    <Image
-                      src={room.image.src}
-                      alt={room.image.alt ?? room.name}
-                      fill
-                      sizes="(min-width: 1024px) 15vw, 45vw"
-                      className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                    />
-                  </div>
-                  <p className="mt-1.5 text-sm font-medium text-foreground group-hover:text-primary">
-                    {room.name}
-                  </p>
-                </Link>
-              ))}
-            </div>
           </div>
         </div>
       </div>
