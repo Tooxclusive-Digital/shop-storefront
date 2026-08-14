@@ -192,7 +192,7 @@ function MegaPanel({
                       onClick={onNavigate}
                       className="group block"
                     >
-                      <div className="relative h-20 w-full overflow-hidden">
+                      <div className="relative aspect-square w-full overflow-hidden">
                         <Image
                           src={room.image.src}
                           alt={room.image.alt ?? room.name}
