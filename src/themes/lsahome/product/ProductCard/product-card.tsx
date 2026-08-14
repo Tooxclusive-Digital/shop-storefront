@@ -127,21 +127,15 @@ export function ProductCard({
     : null;
   const displayedImageSrc = activeColorImage || imageSrc;
 
-  const priceHtmlFormatted = formatPrice(priceHtml);
+  // priceHtml is already a fully-formatted currency string/range from the
+  // backend (e.g. "₦8,500.00 – ₦35,000.00") — formatPrice() expects raw
+  // numeric strings and returns null for anything it can't parse as a
+  // number, so running priceHtml through it always failed and silently
+  // fell back to the single regularPrice, hiding the price range.
+  const priceHtmlFormatted = priceHtml ?? null;
   const regularFormatted = formatPrice(regularPrice);
   const saleFormatted = formatPrice(salePrice);
   const pricePrefix = priceRange ? "From " : "";
-
-  console.log("[ProductCard] price display for:", name, {
-    priceHtml,
-    priceHtmlFormatted,
-    regularPrice,
-    regularFormatted,
-    salePrice,
-    saleFormatted,
-    canSee,
-    colorOptionsCount: colorOptions.length,
-  });
 
   const handleMarkRecentlyViewed = useCallback(() => {
     dispatch(
