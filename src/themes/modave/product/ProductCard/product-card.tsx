@@ -66,7 +66,11 @@ export function ProductCard({
   const formatPrice = usePriceDisplay();
   const { canSee, rule, isLoggedIn, priceRange } = useCanSeePrice();
   const hasQuickView = Boolean(quickViewProduct);
-  const priceHtmlFormatted = formatPrice(priceHtml);
+  // priceHtml is already a fully-formatted currency string/range from the
+  // backend — formatPrice() expects a raw numeric string and returns null
+  // for anything it can't parse as a number, so running priceHtml through
+  // it always failed and silently hid the price (or the range).
+  const priceHtmlFormatted = priceHtml ?? null;
   const regularFormatted = formatPrice(regularPrice);
   const saleFormatted = formatPrice(salePrice);
 
