@@ -90,6 +90,12 @@ export default async function CollectionsHubPage({
     getRequestBaseUrl(),
   ]);
 
+  console.log(
+    "[CollectionsHubPage] server response for slug:",
+    slug,
+    JSON.stringify(hub, null, 2),
+  );
+
   const storeName = config.store?.name ?? "Store";
 
   const parent = hub?.parent ?? null;

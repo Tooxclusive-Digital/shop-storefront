@@ -88,6 +88,12 @@ export async function generateMetadata({
 async function CollectionPageContent({ slug }: { slug: string }) {
   const { config, data } = await loadCollectionPage(slug);
 
+  console.log(
+    "[CollectionPage] server response for slug:",
+    slug,
+    JSON.stringify(data, null, 2),
+  );
+
   if (!data?.category) return notFound();
 
   const baseUrl = await getRequestBaseUrl();
