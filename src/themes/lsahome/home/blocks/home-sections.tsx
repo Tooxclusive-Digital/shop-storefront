@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import type { HomeSectionV1 } from "@/config/types/pages/Home/home-sections.types";
+import { RevealFromSide } from "@/shared/animations/reveal-from-side";
 import { CategoryBrowserSection } from "./category-browser/category-browser";
 import { CategoryBrowserSectionLive } from "./category-browser/category-browser-live";
 import { FabricBrowserSection } from "./fabric-browser/fabric-browser";
@@ -17,6 +18,9 @@ import { ProductRailSkeleton } from "@/features/skeletons";
  * HomeSectionV1 member (built for another theme) is skipped rather than
  * delegated, since this theme deliberately shares no rendering code with
  * modave or any other theme.
+ *
+ * Every section slides up + fades in on scroll via the shared
+ * RevealFromSide wrapper.
  */
 export function HomeSections({ sections }: { sections?: HomeSectionV1[] }) {
   if (!sections?.length) return null;
@@ -26,38 +30,45 @@ export function HomeSections({ sections }: { sections?: HomeSectionV1[] }) {
       {sections.map((section, idx) => {
         const key = `${section.type}-${idx}`;
 
-        switch (section.type) {
-          case "categoryBrowserSection":
-            return section.useLiveCategories ? (
-              <CategoryBrowserSectionLive key={key} config={section} />
-            ) : (
-              <CategoryBrowserSection key={key} config={section} />
-            );
-          case "fabricBrowserSection":
-            return <FabricBrowserSection key={key} config={section} />;
-          case "colorSwatchSection":
-            return <ColorSwatchSection key={key} config={section} />;
-          case "editorialStorySection":
-            return <EditorialStorySection key={key} config={section} />;
-          case "trustPressSection":
-            return <TrustPressSection key={key} config={section} />;
-          case "fabricGuideTeaserSection":
-            return <FabricGuideTeaserSection key={key} config={section} />;
-          case "blogTeaserSection":
-            return <BlogTeaserSection key={key} config={section} />;
-          case "bestSellersProducts":
-            if (section.enabled === false) return null;
-            return (
-              <Suspense
-                key={key}
-                fallback={<ProductRailSkeleton count={section.limit ?? 8} />}
-              >
-                <BestSellersProductsSection config={section} />
-              </Suspense>
-            );
-          default:
-            return null;
-        }
+        const content = (() => {
+          switch (section.type) {
+            case "categoryBrowserSection":
+              return section.useLiveCategories ? (
+                <CategoryBrowserSectionLive config={section} />
+              ) : (
+                <CategoryBrowserSection config={section} />
+              );
+            case "fabricBrowserSection":
+              return <FabricBrowserSection config={section} />;
+            case "colorSwatchSection":
+              return <ColorSwatchSection config={section} />;
+            case "editorialStorySection":
+              return <EditorialStorySection config={section} />;
+            case "trustPressSection":
+              return <TrustPressSection config={section} />;
+            case "fabricGuideTeaserSection":
+              return <FabricGuideTeaserSection config={section} />;
+            case "blogTeaserSection":
+              return <BlogTeaserSection config={section} />;
+            case "bestSellersProducts":
+              if (section.enabled === false) return null;
+              return (
+                <Suspense
+                  fallback={<ProductRailSkeleton count={section.limit ?? 8} />}
+                >
+                  <BestSellersProductsSection config={section} />
+                </Suspense>
+              );
+            default:
+              return null;
+          }
+        })();
+
+        if (!content) return null;
+
+        return (
+          <RevealFromSide key={key}>{content}</RevealFromSide>
+        );
       })}
     </div>
   );

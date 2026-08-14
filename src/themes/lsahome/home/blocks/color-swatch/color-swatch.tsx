@@ -19,20 +19,20 @@ export function ColorSwatchSection({
 
   return (
     <section className="w-full bg-background py-14 md:py-20">
-      <div className="mx-auto w-[95%] max-w-7xl">
-        <div className="mb-10">
+      <div className="mx-auto w-[95%] max-w-[88rem]">
+        <div className="mx-auto mb-10 max-w-xl text-center md:mb-14">
           {config.eyebrow ? (
-            <p className="text-xs font-semibold tracking-widest text-primary uppercase mb-2">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-primary">
               {config.eyebrow}
             </p>
           ) : null}
           {config.title ? (
-            <h2 className="font-heading text-2xl md:text-3xl font-semibold text-foreground">
+            <h2 className="font-heading text-4xl font-semibold text-foreground md:text-5xl">
               {config.title}
             </h2>
           ) : null}
           {config.subtitle ? (
-            <p className="mt-3 text-sm md:text-base text-muted-foreground">
+            <p className="mt-4 text-sm leading-relaxed text-muted-foreground md:text-base">
               {config.subtitle}
             </p>
           ) : null}

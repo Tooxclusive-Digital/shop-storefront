@@ -24,7 +24,7 @@ export function HeaderComposition({ config }: Props) {
           </div>
         ) : null}
 
-        <SiteHeader config={config} />
+        <SiteHeader config={config} showTopBar={showTopBar} />
       </header>
 
       {/* Header is fixed (out of document flow) — this spacer reserves

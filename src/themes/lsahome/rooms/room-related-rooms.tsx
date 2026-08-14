@@ -11,7 +11,7 @@ export function RoomRelatedRooms({ currentSlug }: { currentSlug: string }) {
 
   return (
     <section className="w-full bg-background py-8 md:py-12">
-      <div className="mx-auto w-[95%] max-w-7xl">
+      <div className="mx-auto w-[95%] max-w-[88rem]">
         <h2 className="mt-20 mb-6 font-heading text-2xl md:text-3xl font-semibold text-foreground text-center">
           Shop More Rooms
         </h2>

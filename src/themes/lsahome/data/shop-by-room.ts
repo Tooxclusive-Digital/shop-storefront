@@ -62,7 +62,7 @@ export const LSAHOME_SHOP_BY_ROOM_COMPACT: CategoryBrowserSectionV1 = {
   layout: {
     columns: 3,
     aspectRatioClassName: "aspect-[16/9]",
-    paddingClassName: "pt-0 pb-14 md:pt-6 md:pb-20",
+    paddingClassName: "pt-6 pb-6 md:pt-8 md:pb-8",
     scrollableOnMobile: true,
   },
   items: [

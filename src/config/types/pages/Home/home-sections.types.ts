@@ -393,6 +393,13 @@ export type CategoryBrowserItemV1 = {
   name: string;
   image: { src: string; alt?: string };
   href: string;
+  /** Short line shown below the image — only rendered when
+   * layout.cardStyle is "detail". */
+  description?: string;
+  /** Small pill badge overlaid bottom-left on the image — only rendered
+   * when layout.cardStyle is "detail". E.g. a one-word mood/tag like
+   * "Restful" or "Everyday". */
+  badge?: string;
 };
 
 export type CategoryBrowserSectionV1 = {
@@ -401,6 +408,9 @@ export type CategoryBrowserSectionV1 = {
 
   eyebrow?: string;
   title?: string;
+  /** Short line under the title — only rendered when
+   * layout.headerAlign is "center". */
+  subtitle?: string;
   ctaLabel?: string; // e.g. "Explore All"
   ctaHref?: string;
 
@@ -419,6 +429,14 @@ export type CategoryBrowserSectionV1 = {
 
   layout?: {
     columns?: 2 | 3 | 6; // default 6
+    /** Overrides the section's own max container width — default
+     * "max-w-7xl". Pass a wider value to make all tiles read bigger while
+     * keeping the same column count. */
+    maxWidthClassName?: string;
+    /** Background class applied to each tile behind its image — default
+     * "bg-muted". Shows through as letterboxing/loading-state color, or
+     * as a tint if the image has transparency. */
+    tileBackgroundClassName?: string;
     /** Overrides the tile's aspect ratio — default "aspect-[3/4]". Pass
      * a shorter ratio (e.g. "aspect-[16/9]" or "aspect-square") when
      * reusing this section somewhere the tall default reads too big,
@@ -434,6 +452,22 @@ export type CategoryBrowserSectionV1 = {
      * visible) with left/right arrow nav instead of a wrapping grid.
      * Desktop/tablet always uses the wrapping grid. Default false. */
     scrollableOnMobile?: boolean;
+    /** "left" (default): eyebrow/title on the left, CTA + scroll arrows
+     * on the right, matching "Shop by Category". "center": eyebrow,
+     * title, and subtitle all centered, no CTA row — matching the demo's
+     * "Shop by Fabric" header treatment. */
+    headerAlign?: "left" | "center";
+    /** Raw CSS color (e.g. "oklch(0.966 0.004 56.4)", the isabelline tone
+     * used on collection page headers) applied via inline style, matching
+     * how that color is used elsewhere in this theme. Overrides the
+     * default bg-background. */
+    backgroundColor?: string;
+    /** "overlay" (default): name + CTA caption dark-overlaid on the
+     * image, matching "Shop by Category". "detail": image on top, then
+     * name + item.description in a text block below it (card background
+     * = tileBackgroundClassName) — matches the demo's "Shop by Fabric"
+     * card structure. */
+    cardStyle?: "overlay" | "detail";
   };
 };
 

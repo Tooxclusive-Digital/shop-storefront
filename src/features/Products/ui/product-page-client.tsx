@@ -4,12 +4,14 @@
 import * as React from "react";
 import { useThemeKey } from "@/themes/use-theme-key";
 import { ProductPageClient as ModaveProductPageClient } from "@/themes/modave/product/product-page-client";
+import { ProductPageClient as LsaHomeProductPageClient } from "@/themes/lsahome/product/product-page-client";
 
 const BY_THEME: Record<
   string,
   React.ComponentType<React.ComponentProps<typeof ModaveProductPageClient>>
 > = {
   modave: ModaveProductPageClient,
+  lsahome: LsaHomeProductPageClient,
 };
 
 export function ProductPageClient(

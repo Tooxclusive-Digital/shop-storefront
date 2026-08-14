@@ -37,6 +37,9 @@ export function CollectionPageClient({
     colors: [],
     sizes: [],
     tags: [],
+    availability: [],
+    minPrice: "",
+    maxPrice: "",
   });
 
   const filteredProducts = useMemo(

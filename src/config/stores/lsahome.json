@@ -17,11 +17,15 @@
     "assets": {
       "logoUrl": "https://lsahome.co/cdn/shop/files/LSA-final-logo_light_green_transparent.png?v=1717590899&width=180"
     },
-    "mode": { "default": "light", "strategy": "class", "darkClass": "dark" },
+    "mode": {
+      "default": "light",
+      "strategy": "class",
+      "darkClass": "dark"
+    },
     "fonts": {
-      "sans": "Open Sans, ui-sans-serif, system-ui, sans-serif",
-      "heading": "Fraunces, Georgia, ui-serif, serif",
-      "mono": "Open Sans, ui-sans-serif, system-ui, sans-serif"
+      "sans": "Plus Jakarta Sans, ui-sans-serif, system-ui, sans-serif",
+      "heading": "Cormorant Garamond, Georgia, ui-serif, serif",
+      "mono": "Plus Jakarta Sans, ui-sans-serif, system-ui, sans-serif"
     },
     "colors": {
       "light": {
@@ -37,65 +41,276 @@
   "header": {
     "topBar": {
       "enabled": true,
-      "slides": [{ "text": "Free shipping on orders over ₦50,000" }]
+      "slides": [
+        {
+          "text": "Free shipping on orders over ₦50,000"
+        }
+      ]
     },
     "nav": {
       "enabled": true,
       "variant": "V2",
       "items": [
-        { "label": "Shop All", "href": "/collections" },
-        { "label": "Mattress", "href": "/collections/hubs/mattress" },
-        { "label": "Bedding", "href": "/collections/hubs/bedding" },
-        { "label": "Bath", "href": "/collections/hubs/bath" },
-        { "label": "Fragrances", "href": "/collections/hubs/fragrances" },
-        { "label": "Decor", "href": "/collections/hubs/decor" },
-        { "label": "Bed Frames", "href": "/collections/hubs/bed-frames" }
+        {
+          "label": "Shop All",
+          "href": "/shop"
+        },
+        {
+          "label": "Mattress",
+          "href": "/collections/hubs/mattress",
+          "type": "mega",
+          "sections": [
+            {
+              "title": "Shop by category",
+              "items": [
+                { "label": "Mattress Toppers", "href": "/collections/mattress-topper" },
+                { "label": "Mattress Protectors", "href": "/collections/mattress-protector" },
+                { "label": "Mattress Accessories", "href": "/collections/mattress-accessories" },
+                { "label": "Protectors", "href": "/collections/protectors" }
+              ]
+            }
+          ],
+          "feature": {
+            "label": "Shop Mattress",
+            "href": "/collections/hubs/mattress",
+            "image": {
+              "src": "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=800&h=1000&fit=crop&auto=format",
+              "alt": "Mattress"
+            }
+          }
+        },
+        {
+          "label": "Bedding",
+          "href": "/collections/hubs/bedding",
+          "type": "mega",
+          "sections": [
+            {
+              "title": "Shop by category",
+              "items": [
+                { "label": "Sheet Sets + Duvet Covers", "href": "/collections/sheet-sets-duvet-covers" },
+                { "label": "Sheet Sets", "href": "/collections/sheet-sets" },
+                { "label": "Duvet Cover Sets", "href": "/collections/duvet-cover-sets" },
+                { "label": "6pc Bedding Sets", "href": "/collections/6pc-bedding-sets" },
+                { "label": "Duvets + Quilts", "href": "/collections/duvets-quilts" },
+                { "label": "Bed Essentials", "href": "/collections/bed-essentials" },
+                { "label": "Pillows", "href": "/collections/pillows" },
+                { "label": "Kids Bedding", "href": "/collections/kids-bedding" },
+                { "label": "Bedframes", "href": "/collections/bedframes" }
+              ]
+            }
+          ],
+          "feature": {
+            "label": "Shop Bedding",
+            "href": "/collections/hubs/bedding",
+            "image": {
+              "src": "https://images.unsplash.com/photo-1616627561950-9f746e330187?w=800&h=1000&fit=crop&auto=format",
+              "alt": "Bedding"
+            }
+          }
+        },
+        {
+          "label": "Bath",
+          "href": "/collections/hubs/bath",
+          "type": "mega",
+          "sections": [
+            {
+              "title": "Shop by category",
+              "items": [
+                { "label": "Towels", "href": "/collections/towels" },
+                { "label": "Bathrobes", "href": "/collections/bathrobes" },
+                { "label": "Bath Mats + Bath Rugs", "href": "/collections/bath-mats-bath-rugs" },
+                { "label": "Bathroom Accessories", "href": "/collections/bathroom-accessories" },
+                { "label": "Deluxe Collection", "href": "/collections/deluxe-collection" },
+                { "label": "Luxe Collection", "href": "/collections/luxe-collection" }
+              ]
+            }
+          ],
+          "feature": {
+            "label": "Shop Bath",
+            "href": "/collections/hubs/bath",
+            "image": {
+              "src": "https://images.unsplash.com/photo-1620626011761-996317b8d101?w=800&h=1000&fit=crop&auto=format",
+              "alt": "Bath linens"
+            }
+          }
+        },
+        {
+          "label": "Fragrances",
+          "href": "/collections/hubs/fragrances",
+          "type": "mega",
+          "sections": [
+            {
+              "title": "Shop by category",
+              "items": [
+                { "label": "Scented Candles", "href": "/collections/scented-candles" },
+                { "label": "Reed Diffusers", "href": "/collections/reed-diffusers" },
+                { "label": "Linen Spray", "href": "/collections/linen-spray" },
+                { "label": "Body Products and Brushes", "href": "/collections/body-products-and-brushes" }
+              ]
+            }
+          ],
+          "feature": {
+            "label": "Shop Fragrances",
+            "href": "/collections/hubs/fragrances",
+            "image": {
+              "src": "https://images.unsplash.com/photo-1587017539504-67cfbddac569?w=800&h=1000&fit=crop&auto=format",
+              "alt": "Home fragrances"
+            }
+          }
+        },
+        {
+          "label": "Decor",
+          "href": "/collections/hubs/decor",
+          "type": "mega",
+          "sections": [
+            {
+              "title": "Shop by category",
+              "items": [
+                { "label": "Throw Blankets", "href": "/collections/throw-blankets" },
+                { "label": "Decorative Pillows", "href": "/collections/decorative-pillows" },
+                { "label": "Baskets + Bins + Boxes", "href": "/collections/baskets-bins-boxes" },
+                { "label": "Table Cover + Table Mats", "href": "/collections/table-cover-table-mats" }
+              ]
+            }
+          ],
+          "feature": {
+            "label": "Shop Decor",
+            "href": "/collections/hubs/decor",
+            "image": {
+              "src": "https://images.unsplash.com/photo-1615529182904-14819c35db37?w=800&h=1000&fit=crop&auto=format",
+              "alt": "Home decor"
+            }
+          }
+        },
+        {
+          "label": "Bed Frames",
+          "href": "/collections/hubs/bed-frames"
+        }
       ],
       "icons": {
         "search": true,
         "account": true,
+        "wishlist": true,
         "cart": true
       }
     }
   },
   "footer": {
     "brand": {
-      "logoUrl": "https://images.unsplash.com/photo-1600585152220-90363fe7e115?w=200&h=60&fit=crop&auto=format",
-      "blurb": "Premium bedding, bath linens, and home fragrances crafted with quality materials and elevated design."
+      "logoUrl": "https://lsahome.co/cdn/shop/files/LSA-final-logo_light_green_transparent.png?v=1717590899&width=180",
+      "blurb": "Your one-stop shop for premium bed and bath furnishings, mattresses, and accessories that help elevate your comfort and well-being."
     },
     "columns": [
       {
         "title": "Shop",
         "links": [
-          { "label": "Mattress", "href": "/collections/hubs/mattress" },
-          { "label": "Bedding", "href": "/collections/hubs/bedding" },
-          { "label": "Bath", "href": "/collections/hubs/bath" },
-          { "label": "Fragrances", "href": "/collections/hubs/fragrances" },
-          { "label": "Decor", "href": "/collections/hubs/decor" }
+          {
+            "label": "Shop all",
+            "href": "/shop"
+          },
+          {
+            "label": "Mattress",
+            "href": "/collections/hubs/mattress"
+          },
+          {
+            "label": "Bedding",
+            "href": "/collections/hubs/bedding"
+          },
+          {
+            "label": "Bath",
+            "href": "/collections/hubs/bath"
+          },
+          {
+            "label": "Fragrances",
+            "href": "/collections/hubs/fragrances"
+          },
+          {
+            "label": "Decor",
+            "href": "/collections/hubs/decor"
+          }
         ]
       },
       {
         "title": "Customer Service",
         "links": [
-          { "label": "Contact Us", "href": "/contact" },
-          { "label": "Shipping & Returns", "href": "/shipping-returns" },
-          { "label": "FAQ", "href": "/faq" }
+          {
+            "label": "Contact Us",
+            "href": "/contact"
+          },
+          {
+            "label": "Shipping & Delivery",
+            "href": "/shipping"
+          },
+          {
+            "label": "Returns & Exchanges",
+            "href": "/returns"
+          },
+          {
+            "label": "Care Guide",
+            "href": "/fabric-guide"
+          },
+          {
+            "label": "FAQ",
+            "href": "/faqs"
+          }
         ]
       },
       {
         "title": "Company",
         "links": [
-          { "label": "About Us", "href": "/about" },
-          { "label": "Blog", "href": "/blog" },
-          { "label": "Fabric Guide", "href": "/fabric-guide" }
+          {
+            "label": "About Us",
+            "href": "/about-us"
+          },
+          {
+            "label": "Our Story",
+            "href": "/about-us"
+          },
+          {
+            "label": "Hospitality",
+            "href": "/hospitality"
+          },
+          {
+            "label": "Careers",
+            "href": "/careers"
+          },
+          {
+            "label": "Press",
+            "href": "/press"
+          }
+        ]
+      },
+      {
+        "title": "Resources",
+        "links": [
+          {
+            "label": "Blog",
+            "href": "/blog"
+          },
+          {
+            "label": "Fabric Guide",
+            "href": "/fabric-guide"
+          },
+          {
+            "label": "Sleep Tips",
+            "href": "/blog/sleep-tips"
+          },
+          {
+            "label": "Gift Cards",
+            "href": "/gift-cards"
+          }
         ]
       }
     ],
     "contacts": {
-      "title": "Our Locations",
+      "title": "Visit Our Stores",
       "lines": [
-        "Lekki, Lagos — +234 800 000 0001",
-        "Wuse 2, Abuja — +234 800 000 0002"
+        "Lekki, Lagos",
+        "Plot 8A, Omoine Johnson Street, Lekki Phase 1",
+        "+234 904 552 2367",
+        "Wuse 2, Abuja",
+        "Suite F001, Trend Plaza, Adebunmi Adesola Crescent, Wuse 2",
+        "+234 817 667 7720"
       ]
     },
     "newsletter": {
@@ -106,12 +321,25 @@
       "ctaLabel": "Subscribe"
     },
     "social": [
-      { "platform": "instagram", "href": "https://instagram.com/lsahome" },
-      { "platform": "facebook", "href": "https://facebook.com/lsahome" },
-      { "platform": "twitter", "href": "https://twitter.com/lsahome" }
+      {
+        "platform": "instagram",
+        "href": "https://instagram.com/lsahome"
+      },
+      {
+        "platform": "facebook",
+        "href": "https://facebook.com/lsahome"
+      },
+      {
+        "platform": "twitter",
+        "href": "https://twitter.com/lsahome"
+      }
     ],
     "bottomBar": {
-      "leftText": "© {year} LSA Home. All rights reserved."
+      "leftText": "© {year} LSA HOME. All rights reserved.",
+      "links": [
+        { "label": "Privacy Policy", "href": "/policies/privacy-policy" },
+        { "label": "Terms of Service", "href": "/policies/terms-of-service" }
+      ]
     }
   },
   "pages": {
@@ -144,7 +372,10 @@
           "eyebrow": "Made for comfort. Made for you.",
           "heading": "Premium Home Essentials",
           "description": "Discover bed and bath furnishings, mattresses, pillows, and home fragrances crafted with care.",
-          "cta": { "label": "Shop Now", "href": "/collections" }
+          "cta": {
+            "label": "Shop Now",
+            "href": "/shop"
+          }
         },
         "layout": {
           "heightClass": "h-[600px] md:h-[850px]",
@@ -158,8 +389,11 @@
           "eyebrow": "Explore",
           "title": "Shop by Category",
           "ctaLabel": "Explore All",
-          "ctaHref": "/collections",
+          "ctaHref": "/shop",
           "useLiveCategories": true,
+          "layout": {
+            "maxWidthClassName": "max-w-[88rem]"
+          },
           "items": [
             {
               "id": "mattress",
@@ -218,24 +452,25 @@
           ]
         },
         {
-          "type": "bestSellersProducts",
-          "enabled": true,
-          "title": "Bestsellers",
-          "subtitle": "Loved by our customers, again and again.",
-          "limit": 8,
-          "windowDays": 30
-        },
-        {
           "type": "categoryBrowserSection",
           "enabled": true,
-          "eyebrow": "Curated for Every Space",
+          "eyebrow": "Rooms & Spaces",
           "title": "Shop by Room",
-          "layout": { "columns": 3 },
+          "subtitle": "Every room tells a story. Choose the space that speaks to how you want to sleep, rest, and live.",
+          "layout": {
+            "columns": 3,
+            "headerAlign": "center",
+            "backgroundColor": "oklch(0.966 0.004 56.4)",
+            "tileBackgroundClassName": "bg-secondary/15",
+            "cardStyle": "detail"
+          },
           "items": [
             {
               "id": "bedroom",
               "name": "Bedroom",
               "href": "/rooms/bedroom",
+              "description": "Layered bedding, considered bed frames, and the finishing touches for a restful night.",
+              "badge": "Restful",
               "image": {
                 "src": "https://images.unsplash.com/photo-1615874959474-d609969a20ed?w=600&h=800&fit=crop&auto=format",
                 "alt": "Bedroom"
@@ -245,6 +480,8 @@
               "id": "bathroom",
               "name": "Bathroom",
               "href": "/rooms/bathroom",
+              "description": "Premium towels, bath mats, and robes for an everyday ritual that feels elevated.",
+              "badge": "Elevated",
               "image": {
                 "src": "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?w=600&h=800&fit=crop&auto=format",
                 "alt": "Bathroom"
@@ -254,6 +491,8 @@
               "id": "kitchen",
               "name": "Kitchen",
               "href": "/rooms/kitchen",
+              "description": "Table linens and finishing touches for everyday meals and entertaining.",
+              "badge": "Everyday",
               "image": {
                 "src": "https://images.unsplash.com/photo-1556911220-e15b29be8c8f?w=600&h=800&fit=crop&auto=format",
                 "alt": "Kitchen"
@@ -263,12 +502,110 @@
               "id": "living-room",
               "name": "Living Room",
               "href": "/rooms/living-room",
+              "description": "Warm textiles and decor for the room you gather in most.",
+              "badge": "Gather",
               "image": {
                 "src": "https://images.unsplash.com/photo-1567016432779-094069958ea5?w=600&h=800&fit=crop&auto=format",
                 "alt": "Living room"
               }
             }
           ]
+        },
+        {
+          "type": "bestSellersProducts",
+          "enabled": true,
+          "title": "Bestsellers",
+          "subtitle": "Loved by our customers, again and again.",
+          "limit": 8,
+          "windowDays": 30
+        },
+        {
+          "type": "editorialStorySection",
+          "enabled": true,
+          "image": {
+            "src": "https://images.unsplash.com/photo-1616594039964-ae9021a400a0?w=1600&h=1000&fit=crop&auto=format",
+            "alt": "Cozy living room styled with home essentials"
+          },
+          "overlay": {
+            "className": "bg-black/30"
+          },
+          "content": {
+            "eyebrow": "Our Philosophy",
+            "title": "Home Happens Here",
+            "paragraph": "We believe a home should feel as good as it looks — thoughtfully sourced materials, honest craftsmanship, and pieces built to be lived in.",
+            "cta": {
+              "label": "Our Story",
+              "href": "/about-us"
+            }
+          },
+          "layout": {
+            "heightClass": "h-[500px] md:h-[700px]",
+            "align": "left"
+          }
+        },
+        {
+          "type": "trustPressSection",
+          "enabled": true,
+          "eyebrow": "Trusted & Loved",
+          "title": "What People Say",
+          "subtitle": "Real experiences from real homes. See why customers and publications trust LSA Home.",
+          "reviews": [
+            {
+              "id": "amara-o",
+              "name": "Amara O.",
+              "quote": "The sheets are unbelievably soft — worth every naira. My whole bedroom feels like a hotel suite now.",
+              "rating": 5,
+              "date": "March 2026",
+              "verified": true
+            },
+            {
+              "id": "james-k",
+              "name": "James K.",
+              "quote": "Fast delivery and the quality exceeded my expectations. Will definitely be ordering again.",
+              "rating": 5,
+              "date": "February 2026",
+              "verified": true
+            },
+            {
+              "id": "fatima-b",
+              "name": "Fatima B.",
+              "quote": "Beautiful packaging, beautiful product. The fabric guide helped me pick exactly what I needed.",
+              "rating": 4,
+              "date": "January 2026",
+              "verified": true
+            }
+          ],
+          "press": {
+            "logos": [
+              {
+                "id": "vogue",
+                "label": "VOGUE",
+                "caption": "Featured"
+              },
+              {
+                "id": "elle-decor",
+                "label": "ELLE DECOR",
+                "caption": "Editor's Pick"
+              },
+              {
+                "id": "architectural-digest",
+                "label": "ARCHITECTURAL DIGEST",
+                "caption": "Recommended"
+              },
+              {
+                "id": "living",
+                "label": "LIVING",
+                "caption": "Best Buy"
+              }
+            ],
+            "pullQuote": "LSA Home is redefining what it means to shop for the bedroom — quality, comfort, and design in equal measure.",
+            "pullQuoteAttribution": "Home & Design Nigeria, 2026"
+          },
+          "stat": {
+            "ratingValue": "4.9",
+            "reviewCountLabel": "from 1,200+ reviews",
+            "caption": "Trusted by homes across Nigeria"
+          }
         },
         {
           "type": "colorSwatchSection",
@@ -340,71 +677,6 @@
           ]
         },
         {
-          "type": "editorialStorySection",
-          "enabled": true,
-          "image": {
-            "src": "https://images.unsplash.com/photo-1616594039964-ae9021a400a0?w=1600&h=1000&fit=crop&auto=format",
-            "alt": "Cozy living room styled with home essentials"
-          },
-          "overlay": { "className": "bg-black/30" },
-          "content": {
-            "eyebrow": "Our Philosophy",
-            "title": "Home Happens Here",
-            "paragraph": "We believe a home should feel as good as it looks — thoughtfully sourced materials, honest craftsmanship, and pieces built to be lived in.",
-            "cta": { "label": "Our Story", "href": "/about" }
-          },
-          "layout": {
-            "heightClass": "h-[500px] md:h-[700px]",
-            "align": "left"
-          }
-        },
-        {
-          "type": "trustPressSection",
-          "enabled": true,
-          "title": "What People Say",
-          "reviews": [
-            {
-              "id": "amara-o",
-              "name": "Amara O.",
-              "quote": "The sheets are unbelievably soft — worth every naira. My whole bedroom feels like a hotel suite now.",
-              "rating": 5,
-              "date": "March 2026",
-              "verified": true
-            },
-            {
-              "id": "james-k",
-              "name": "James K.",
-              "quote": "Fast delivery and the quality exceeded my expectations. Will definitely be ordering again.",
-              "rating": 5,
-              "date": "February 2026",
-              "verified": true
-            },
-            {
-              "id": "fatima-b",
-              "name": "Fatima B.",
-              "quote": "Beautiful packaging, beautiful product. The fabric guide helped me pick exactly what I needed.",
-              "rating": 4,
-              "date": "January 2026",
-              "verified": true
-            }
-          ],
-          "press": {
-            "logos": [
-              { "id": "vogue", "label": "VOGUE" },
-              { "id": "elle-decor", "label": "ELLE DECOR" },
-              { "id": "architectural-digest", "label": "ARCHITECTURAL DIGEST" },
-              { "id": "living", "label": "LIVING" }
-            ],
-            "pullQuote": "LSA Home is redefining what it means to shop for the bedroom — quality, comfort, and design in equal measure.",
-            "pullQuoteAttribution": "Home & Design Nigeria, 2026"
-          },
-          "stat": {
-            "ratingValue": "4.9",
-            "reviewCountLabel": "from 1,200+ reviews",
-            "caption": "Trusted by homes across Nigeria"
-          }
-        },
-        {
           "type": "fabricGuideTeaserSection",
           "enabled": true,
           "image": {
@@ -421,7 +693,10 @@
               "Find the right feel for your climate",
               "Care instructions for every fabric type"
             ],
-            "cta": { "label": "Read the Guide", "href": "/fabric-guide" }
+            "cta": {
+              "label": "Read the Guide",
+              "href": "/fabric-guide"
+            }
           },
           "layout": {
             "imagePosition": "left",
@@ -441,7 +716,7 @@
               "title": "Choosing the Right Bed Size for Your Space",
               "excerpt": "A practical guide to matching your bed frame and bedding to the room you have.",
               "category": "Guides",
-              "date": "March 2026",
+              "date": "Jul 15, 2026",
               "href": "/blog/choosing-the-right-bed-size",
               "image": {
                 "src": "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=800&h=600&fit=crop&auto=format",
@@ -453,7 +728,7 @@
               "title": "Sleep Better, Live Better",
               "excerpt": "Small changes to your bedding routine that make a real difference to your rest.",
               "category": "Wellness",
-              "date": "February 2026",
+              "date": "Jul 2, 2026",
               "href": "/blog/sleep-better-live-better",
               "image": {
                 "src": "https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=800&h=600&fit=crop&auto=format",
@@ -465,7 +740,7 @@
               "title": "Love Your Space: A Styling Primer",
               "excerpt": "Layer textures, colors, and scents to make any room feel like home.",
               "category": "Styling",
-              "date": "January 2026",
+              "date": "Jun 18, 2026",
               "href": "/blog/love-your-space",
               "image": {
                 "src": "https://images.unsplash.com/photo-1616594039964-ae9021a400a0?w=800&h=600&fit=crop&auto=format",
@@ -475,6 +750,117 @@
           ]
         }
       ]
+    },
+    "account": {
+      "version": 1,
+      "pages": {
+        "login": {
+          "version": 1,
+          "seo": {
+            "title": "Sign in",
+            "description": "Sign in to your LSA Home account to view orders, manage your profile, and save items for later."
+          },
+          "ui": {
+            "variant": "V1",
+            "content": {
+              "header": {
+                "eyebrow": "Welcome back",
+                "heading": "Sign in to your account",
+                "description": "Manage your account and pick up where you left off."
+              },
+              "marketing": {
+                "badge": "Member access",
+                "heading": "Home, made easier.",
+                "description": "Sign in to save your details, track orders, and enjoy a faster checkout every time you shop LSA Home.",
+                "bullets": [
+                  {
+                    "title": "Track your orders",
+                    "description": "See order status and history in one place."
+                  },
+                  {
+                    "title": "Save items for later",
+                    "description": "Keep a wishlist of favourites so you can come back anytime."
+                  },
+                  {
+                    "title": "Faster checkout",
+                    "description": "Use saved details to complete future orders more quickly."
+                  }
+                ],
+                "footerNote": "Need help signing in? Visit our support page or contact us.",
+                "media": {
+                  "image": {
+                    "src": "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=1200&h=900&fit=crop&auto=format",
+                    "alt": "Premium bedroom styled with linen bedding"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "register": {
+          "version": 1,
+          "seo": {
+            "title": "Create account",
+            "description": "Create an LSA Home account to save your details, track orders, and enjoy a smoother experience."
+          },
+          "ui": {
+            "variant": "V1",
+            "content": {
+              "header": {
+                "eyebrow": "Get started",
+                "heading": "Create your account",
+                "description": "Sign up in minutes and enjoy a more personalised experience with LSA Home."
+              },
+              "marketing": {
+                "badge": "Member access",
+                "heading": "Everything for your home, in one place.",
+                "description": "An account helps you move faster, track orders, and pick up where you left off.",
+                "bullets": [
+                  {
+                    "title": "Track your orders",
+                    "description": "See order status and history in one place."
+                  },
+                  {
+                    "title": "Save items for later",
+                    "description": "Bookmark favourites so they're easy to find anytime."
+                  },
+                  {
+                    "title": "Faster checkout",
+                    "description": "Complete future orders quickly with saved details."
+                  }
+                ],
+                "footerNote": "Already have an account? You can sign in anytime.",
+                "media": {
+                  "image": {
+                    "src": "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?w=1200&h=900&fit=crop&auto=format",
+                    "alt": "Premium towels, bath mats, and robes"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "account": {
+          "version": 1,
+          "seo": {
+            "title": "My Account"
+          },
+          "ui": {
+            "variant": "V1",
+            "greetingLines": ["Hello, welcome", "back home."],
+            "userLabel": "My space",
+            "nav": [
+              { "label": "Dashboard", "href": "/account" },
+              { "label": "My orders", "href": "/account/orders" },
+              { "label": "My products", "href": "/account/products" },
+              { "label": "My credits", "href": "/account/credits" },
+              { "label": "My information", "href": "/account/information" },
+              { "label": "Address Book", "href": "/account/addresses" },
+              { "label": "Log Out", "action": "logout" }
+            ]
+          }
+        }
+      }
     }
   }
 }

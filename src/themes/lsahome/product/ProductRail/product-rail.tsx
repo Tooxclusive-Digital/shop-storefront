@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { Product as WooProduct } from "@/features/Products/types/products";
 import { createStableKey } from "@/shared/utils/unique-key";
 import { isProductInStock } from "@/shared/utils/product-stock";
@@ -29,6 +29,9 @@ interface ProductRailProps {
   /** Overrides each card's image aspect ratio — default "aspect-[4/5]".
    * Pass "aspect-[16/9]" to match Shop by Room's tiles. */
   imageAspectClassName?: string;
+  /** Desktop cards visible per row in "rail" layout — default 4. Mobile
+   * stays ~2 regardless. */
+  cardsPerRow?: 3 | 4;
 }
 
 function productCategorySlug(product: WooProduct): string | undefined {
@@ -43,20 +46,41 @@ export function ProductRail({
   subtitle,
   eyebrow,
   products,
-  sectionClassName = "w-[95%] mx-auto max-w-7xl py-14 md:py-20",
+  sectionClassName = "w-[95%] mx-auto max-w-[88rem] py-14 md:py-20",
   filters,
   showItemCount,
   layout = "rail",
   imageAspectClassName,
+  cardsPerRow = 4,
 }: ProductRailProps) {
   const isWrap = layout === "wrap";
+  const desktopCardWidthClassName =
+    cardsPerRow === 3
+      ? "md:w-[calc((100%-3rem)/3)]"
+      : "md:w-[calc((100%-4.5rem)/4)]";
   const trackRef = useRef<HTMLDivElement | null>(null);
   const [activeFilter, setActiveFilter] = useState<string>("all");
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(true);
 
   const filteredProducts = useMemo(() => {
     if (activeFilter === "all") return products;
     return products.filter((p) => productCategorySlug(p) === activeFilter);
   }, [products, activeFilter]);
+
+  const checkScroll = () => {
+    const track = trackRef.current;
+    if (!track) return;
+    setCanScrollLeft(track.scrollLeft > 0);
+    setCanScrollRight(
+      track.scrollLeft < track.scrollWidth - track.clientWidth - 1,
+    );
+  };
+
+  useEffect(() => {
+    checkScroll();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filteredProducts]);
 
   if (!products?.length) return null;
 
@@ -68,6 +92,7 @@ export function ProductRail({
     const gap = parseFloat(getComputedStyle(track).gap || "0");
     const step = firstCard.getBoundingClientRect().width + gap;
     track.scrollBy({ left: dir === "left" ? -step : step, behavior: "smooth" });
+    setTimeout(checkScroll, 350);
   };
 
   return (
@@ -81,7 +106,7 @@ export function ProductRail({
           ) : null}
           {title ? (
             <div className="flex items-baseline gap-3">
-              <h2 className="font-heading text-2xl md:text-3xl font-semibold text-foreground">
+              <h2 className="font-heading text-4xl md:text-5xl font-semibold text-foreground">
                 {title}
               </h2>
               {showItemCount ? (
@@ -101,18 +126,28 @@ export function ProductRail({
             <button
               type="button"
               onClick={() => scrollByAmount("left")}
+              disabled={!canScrollLeft}
               aria-label={`Previous in ${title}`}
-              className="flex h-10 w-10 items-center justify-center border text-foreground hover:bg-muted"
+              className={`flex h-10 w-10 items-center justify-center rounded-full border transition-all duration-300 md:h-11 md:w-11 ${
+                canScrollLeft
+                  ? "cursor-pointer border-foreground/30 text-foreground hover:bg-muted"
+                  : "cursor-not-allowed border-muted text-muted-foreground/50"
+              }`}
             >
-              <ChevronLeft className="h-4 w-4" />
+              <ArrowLeft className="h-4 w-4" />
             </button>
             <button
               type="button"
               onClick={() => scrollByAmount("right")}
+              disabled={!canScrollRight}
               aria-label={`Next in ${title}`}
-              className="flex h-10 w-10 items-center justify-center border text-foreground hover:bg-muted"
+              className={`flex h-10 w-10 items-center justify-center rounded-full border transition-all duration-300 md:h-11 md:w-11 ${
+                canScrollRight
+                  ? "cursor-pointer border-foreground/30 text-foreground hover:bg-muted"
+                  : "cursor-not-allowed border-muted text-muted-foreground/50"
+              }`}
             >
-              <ChevronRight className="h-4 w-4" />
+              <ArrowRight className="h-4 w-4" />
             </button>
           </div>
         )}
@@ -126,7 +161,7 @@ export function ProductRail({
           <button
             type="button"
             onClick={() => setActiveFilter("all")}
-            className={`shrink-0 px-4 py-2 text-sm font-medium transition-colors ${
+            className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
               activeFilter === "all"
                 ? "bg-primary text-primary-foreground"
                 : "bg-muted text-foreground hover:bg-muted/70"
@@ -139,7 +174,7 @@ export function ProductRail({
               key={f.slug}
               type="button"
               onClick={() => setActiveFilter(f.slug)}
-              className={`shrink-0 px-4 py-2 text-sm font-medium transition-colors ${
+              className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
                 activeFilter === f.slug
                   ? "bg-primary text-primary-foreground"
                   : "bg-muted text-foreground hover:bg-muted/70"
@@ -163,10 +198,12 @@ export function ProductRail({
               slug={product.slug}
               permalink={product.permalink}
               imageSrc={product.images?.[0]?.src}
+              hoverImageSrc={product.images?.[1]?.src}
               priceHtml={product.price_html}
               averageRating={Number(product.average_rating ?? 0)}
               ratingCount={product.rating_count ?? 0}
               badgeLabel={product.tags?.[0]?.name}
+              categoryLabel={product.categories?.[0]?.name}
               quickViewProduct={product}
               regularPrice={product.regular_price}
               salePrice={product.sale_price}
@@ -184,13 +221,14 @@ export function ProductRail({
           <div className="relative">
             <div
               ref={trackRef}
+              onScroll={checkScroll}
               style={{ scrollbarWidth: "none" }}
               className="flex gap-4 overflow-x-auto scroll-smooth snap-x snap-mandatory [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden md:gap-6"
             >
               {filteredProducts.map((product, idx) => (
                 <div
                   key={createStableKey("product", product?.id ?? "noid", idx)}
-                  className="w-[calc(50%-0.5rem)] shrink-0 snap-start md:w-[calc((100%-4.5rem)/4)]"
+                  className={`w-[calc(50%-0.5rem)] shrink-0 snap-start ${desktopCardWidthClassName}`}
                 >
                   <ProductCardSwitch
                     id={product.id}
@@ -198,10 +236,12 @@ export function ProductRail({
                     slug={product.slug}
                     permalink={product.permalink}
                     imageSrc={product.images?.[0]?.src}
+                    hoverImageSrc={product.images?.[1]?.src}
                     priceHtml={product.price_html}
                     averageRating={Number(product.average_rating ?? 0)}
                     ratingCount={product.rating_count ?? 0}
                     badgeLabel={product.tags?.[0]?.name}
+                    categoryLabel={product.categories?.[0]?.name}
                     quickViewProduct={product}
                     regularPrice={product.regular_price}
                     salePrice={product.sale_price}

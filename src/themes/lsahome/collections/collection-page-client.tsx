@@ -7,7 +7,9 @@ import { ProductRail } from "@/themes/lsahome/product/ProductRail/product-rail";
 import {
   applyCollectionFilters,
   CollectionFiltersState,
+  CollectionSortOption,
   getCollectionFilterMeta,
+  sortCollectionProducts,
 } from "@/features/Collections/actions/filters";
 import { CategoryAfterContent } from "@/features/Collections/ui/category-after-content";
 import { CollectionsPageConfigV1 } from "@/config/types/pages/Collections/collections-page.types";
@@ -47,11 +49,15 @@ export function CollectionPageClient({
     colors: [],
     sizes: [],
     tags: [],
+    availability: [],
+    minPrice: "",
+    maxPrice: "",
   });
+  const [sortBy, setSortBy] = useState<CollectionSortOption>("featured");
 
   const filteredProducts = useMemo(
-    () => applyCollectionFilters(products, filters),
-    [products, filters],
+    () => sortCollectionProducts(applyCollectionFilters(products, filters), sortBy),
+    [products, filters, sortBy],
   );
 
   const description =
@@ -79,7 +85,7 @@ export function CollectionPageClient({
         className="border-b"
         style={{ backgroundColor: "oklch(0.966 0.004 56.4)" }}
       >
-        <header className="mx-auto w-[95%] max-w-7xl flex flex-col gap-3 pt-8 pb-10 md:pt-10 md:pb-12">
+        <header className="mx-auto w-[95%] max-w-[88rem] flex flex-col gap-3 pt-8 pb-10 md:pt-10 md:pb-12">
           <Breadcrumb items={breadcrumbItems} />
 
           <div className="flex flex-col gap-2">
@@ -96,7 +102,34 @@ export function CollectionPageClient({
         </header>
       </div>
 
-      <section className="mx-auto w-[95%] max-w-7xl pt-10 pb-2">
+      <CategoryBrowserSection config={LSAHOME_SHOP_BY_ROOM_COMPACT} />
+
+      <section className="mx-auto w-[95%] max-w-[88rem] pt-6 pb-2 border-t">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+          <span className="text-sm text-muted-foreground">
+            {filteredProducts.length}{" "}
+            {filteredProducts.length === 1 ? "Result" : "Results"}
+          </span>
+          <div className="flex items-center gap-2">
+            <label className="hidden sm:inline text-xs font-medium text-muted-foreground">
+              Sort By:
+            </label>
+            <select
+              value={sortBy}
+              onChange={(e) =>
+                setSortBy(e.target.value as CollectionSortOption)
+              }
+              className="border border-muted bg-background px-3 py-2 text-xs text-foreground outline-none focus:border-foreground/30"
+            >
+              <option value="featured">Featured</option>
+              <option value="alpha-asc">Alphabetically, A-Z</option>
+              <option value="alpha-desc">Alphabetically, Z-A</option>
+              <option value="price-asc">Price, Low to High</option>
+              <option value="price-desc">Price, High to Low</option>
+            </select>
+          </div>
+        </div>
+
         {hasFilters ? (
           <div className="grid grid-cols-1 gap-10 md:grid-cols-[260px_minmax(0,1fr)]">
             <CollectionFiltersSidebar
@@ -104,17 +137,19 @@ export function CollectionPageClient({
               filters={filters}
               onChange={setFilters}
             />
-            <ProductRail products={filteredProducts} layout="wrap" />
+            <ProductRail
+              products={filteredProducts}
+              layout="wrap"
+              sectionClassName=""
+            />
           </div>
         ) : (
           <ProductRail products={filteredProducts} layout="wrap" />
         )}
       </section>
 
-      <CategoryBrowserSection config={LSAHOME_SHOP_BY_ROOM_COMPACT} />
-
       {afterHtml ? (
-        <div className="mx-auto w-[95%] max-w-7xl border-t pt-6 pb-14">
+        <div className="mx-auto w-[95%] max-w-[88rem] border-t pt-6 pb-14">
           <CategoryAfterContent
             html={afterHtml}
             ui={collectionsConfig?.ui}
