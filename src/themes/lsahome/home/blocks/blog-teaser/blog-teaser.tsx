@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import type { BlogTeaserSectionV1 } from "@/config/types/pages/Home/home-sections.types";
 
 export function BlogTeaserSection({
@@ -14,8 +15,11 @@ export function BlogTeaserSection({
     columns === 2 ? "grid-cols-1 md:grid-cols-2" : "grid-cols-1 md:grid-cols-3";
 
   return (
-    <section className="w-full bg-background py-14 md:py-20">
-      <div className="mx-auto w-[95%] max-w-7xl">
+    <section
+      className="w-full py-14 md:py-20"
+      style={{ backgroundColor: "oklch(0.966 0.004 56.4)" }}
+    >
+      <div className="mx-auto w-[95%] max-w-[88rem]">
         <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
           <div>
             {config.eyebrow ? (
@@ -24,7 +28,7 @@ export function BlogTeaserSection({
               </p>
             ) : null}
             {config.title ? (
-              <h2 className="font-heading text-2xl md:text-3xl font-semibold text-foreground">
+              <h2 className="font-heading text-4xl md:text-5xl font-semibold text-foreground">
                 {config.title}
               </h2>
             ) : null}
@@ -33,9 +37,10 @@ export function BlogTeaserSection({
           {config.ctaHref ? (
             <Link
               href={config.ctaHref}
-              className="text-sm font-semibold text-primary hover:underline"
+              className="group/cta inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline"
             >
               {config.ctaLabel ?? "View All"}
+              <ArrowRight className="h-4 w-4 transition-transform group-hover/cta:translate-x-1" />
             </Link>
           ) : null}
         </div>
@@ -51,21 +56,21 @@ export function BlogTeaserSection({
                   sizes="(min-width: 768px) 33vw, 100vw"
                   className="object-cover transition-transform duration-500 group-hover:scale-105"
                 />
-              </div>
-
-              <div className="mt-4">
                 {item.category ? (
-                  <span className="rounded-full bg-muted px-3 py-1 text-xs font-semibold text-muted-foreground">
+                  <span className="absolute top-3 left-3 rounded-full bg-background/90 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-foreground">
                     {item.category}
                   </span>
                 ) : null}
+              </div>
+
+              <div className="mt-4">
                 {item.date ? (
-                  <span className="ml-2 text-xs text-muted-foreground">
+                  <p className="mb-2 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
                     {item.date}
-                  </span>
+                  </p>
                 ) : null}
 
-                <h3 className="mt-3 font-heading text-lg font-semibold text-foreground">
+                <h3 className="font-heading text-lg font-semibold text-foreground">
                   {item.title}
                 </h3>
                 <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">

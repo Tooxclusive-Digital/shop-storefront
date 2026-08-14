@@ -35,6 +35,8 @@ export type FooterConfigV1 = {
       enabled: boolean;
       methods: { [key in PaymentMethod]?: boolean }; // selected in admin
     };
+    /** Right-aligned links, e.g. Privacy Policy / Terms of Service. */
+    links?: Array<{ label: string; href: string }>;
   };
 
   // ✅ NEW

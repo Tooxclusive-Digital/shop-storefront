@@ -29,6 +29,10 @@ export interface ProductCardProps {
   slug?: string;
   permalink?: string;
   imageSrc?: string | null;
+  /** Second gallery image — accepted for prop-shape parity with
+   * lsahome's card (shared callers like ShopPageClient pass it
+   * unconditionally); modave doesn't yet crossfade to it on hover. */
+  hoverImageSrc?: string | null;
   priceHtml?: string | null; // 👈 bring this back
   averageRating?: number;
   ratingCount?: number;
@@ -66,7 +70,11 @@ export function ProductCard({
   const formatPrice = usePriceDisplay();
   const { canSee, rule, isLoggedIn, priceRange } = useCanSeePrice();
   const hasQuickView = Boolean(quickViewProduct);
-  const priceHtmlFormatted = formatPrice(priceHtml);
+  // priceHtml is already a fully-formatted currency string/range from the
+  // backend — formatPrice() expects a raw numeric string and returns null
+  // for anything it can't parse as a number, so running priceHtml through
+  // it always failed and silently hid the price (or the range).
+  const priceHtmlFormatted = priceHtml ?? null;
   const regularFormatted = formatPrice(regularPrice);
   const saleFormatted = formatPrice(salePrice);
 
@@ -252,6 +260,8 @@ export function ProductCard({
 
             {showWishListButton && (
               <WishlistButton
+                size="size-8"
+                className="bg-transparent hover:bg-transparent"
                 item={{
                   id,
                   slug,
