@@ -260,6 +260,8 @@ export function ProductCard({
 
             {showWishListButton && (
               <WishlistButton
+                size="size-8"
+                className="bg-transparent hover:bg-transparent"
                 item={{
                   id,
                   slug,
