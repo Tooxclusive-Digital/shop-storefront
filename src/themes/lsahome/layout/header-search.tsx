@@ -4,12 +4,37 @@ import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { X } from "lucide-react";
+import { Search } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { searchProductsQuickAction } from "@/features/Products/actions/search-products";
 import { usePriceDisplay } from "@/shared/hooks/use-price-display";
 import { useCanSeePrice } from "@/shared/hooks/use-can-see-price";
+
+const HISTORY_KEY = "lsahome:search-history";
+const HISTORY_LIMIT = 8;
+
+// Shown in place of history for first-time visitors with nothing saved yet.
+const SUGGESTED_TERMS = ["Bath", "Bathrobe", "Mattress", "Towel"];
+
+function readHistory(): string[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(HISTORY_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed.filter((v) => typeof v === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeHistory(history: string[]) {
+  try {
+    window.localStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+  } catch {
+    // Storage unavailable (private mode, quota) — history just won't persist.
+  }
+}
 
 type QuickProduct = {
   id: string | number;
@@ -30,9 +55,9 @@ type QuickProduct = {
 
 export function HeaderSearch({
   onClose,
-  placeholder = "Search products...",
+  placeholder = "What are you looking for?",
 }: {
-  onClose: () => void;
+  onClose?: () => void;
   placeholder?: string;
 }) {
   const router = useRouter();
@@ -46,16 +71,36 @@ export function HeaderSearch({
   const [open, setOpen] = React.useState(false);
   const [loading, setLoading] = React.useState(false);
   const [results, setResults] = React.useState<QuickProduct[]>([]);
+  const [history, setHistory] = React.useState<string[]>([]);
   const lastReqId = React.useRef(0);
   const rootRef = React.useRef<HTMLDivElement | null>(null);
 
   React.useEffect(() => {
-    inputRef.current?.focus();
+    setHistory(readHistory());
   }, []);
+
+  const addToHistory = React.useCallback((query: string) => {
+    setHistory((prev) => {
+      const next = [query, ...prev.filter((v) => v !== query)].slice(
+        0,
+        HISTORY_LIMIT,
+      );
+      writeHistory(next);
+      return next;
+    });
+  }, []);
+
+  const clearHistory = () => {
+    setHistory([]);
+    writeHistory([]);
+  };
 
   React.useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") {
+        setOpen(false);
+        onClose?.();
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
@@ -76,7 +121,6 @@ export function HeaderSearch({
 
     if (!query) {
       setResults([]);
-      setOpen(false);
       setLoading(false);
       return;
     }
@@ -107,15 +151,27 @@ export function HeaderSearch({
     const query = q.trim();
     if (!query) return;
 
+    addToHistory(query);
     router.push(`/search?q=${encodeURIComponent(query)}`);
-    onClose();
+    setOpen(false);
+    onClose?.();
   };
 
   const viewAll = () => {
     const query = q.trim();
     if (!query) return;
+    addToHistory(query);
     router.push(`/search?q=${encodeURIComponent(query)}`);
-    onClose();
+    setOpen(false);
+    onClose?.();
+  };
+
+  const applyHistoryTerm = (term: string) => {
+    setQ(term);
+    addToHistory(term);
+    router.push(`/search?q=${encodeURIComponent(term)}`);
+    setOpen(false);
+    onClose?.();
   };
 
   const getLabel = (p: QuickProduct) => p.name ?? p.title ?? "Product";
@@ -186,36 +242,77 @@ export function HeaderSearch({
   };
 
   return (
-    <div
-      ref={rootRef}
-      className="grid grid-cols-[auto_1fr] items-center gap-3 relative"
-    >
-      <button
-        type="button"
-        aria-label="Close search"
-        className="inline-flex h-10 w-10 items-center justify-center text-foreground hover:text-primary"
-        onClick={onClose}
-      >
-        <X className="h-5 w-5" />
-      </button>
-
-      <div className="relative w-full">
-        <form onSubmit={submit} className="w-full">
-          <Input
-            ref={inputRef}
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            onFocus={() => {
-              if (q.trim()) setOpen(true);
-            }}
-            placeholder={placeholder}
-            className="h-10 md:h-12 border-muted focus:border-foreground/30"
-          />
-        </form>
+    <div ref={rootRef} className="relative w-full">
+      <form onSubmit={submit} className="w-full">
+        <Input
+          ref={inputRef}
+          leftIcon={<Search className="h-4 w-4" />}
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          onFocus={() => setOpen(true)}
+          placeholder={placeholder}
+          className="h-10 rounded-full border-transparent bg-muted pr-4 focus-visible:ring-1"
+        />
+      </form>
 
         {open ? (
           <div className="absolute left-0 right-0 mt-2 overflow-hidden border border-muted bg-background shadow-sm">
-            {loading ? (
+            {!q.trim() ? (
+              history.length ? (
+                <div className="max-h-80 overflow-auto p-2">
+                  <div className="flex items-center justify-between px-1 pb-2">
+                    <span className="text-sm text-muted-foreground">
+                      Your search history
+                    </span>
+                    <button
+                      type="button"
+                      onClick={clearHistory}
+                      className="text-sm font-medium underline underline-offset-4 text-foreground hover:text-primary"
+                    >
+                      Clear
+                    </button>
+                  </div>
+                  <ul>
+                    {history.map((term) => (
+                      <li key={term}>
+                        <button
+                          type="button"
+                          onClick={() => applyHistoryTerm(term)}
+                          className="flex w-full items-center gap-3 rounded px-2 py-2 text-left hover:bg-muted"
+                        >
+                          <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
+                          <span className="truncate text-sm font-medium text-foreground">
+                            {term}
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : (
+                <div className="p-2">
+                  <p className="px-1 pb-2 text-sm text-muted-foreground">
+                    Popular searches
+                  </p>
+                  <ul>
+                    {SUGGESTED_TERMS.map((term) => (
+                      <li key={term}>
+                        <button
+                          type="button"
+                          onClick={() => applyHistoryTerm(term)}
+                          className="flex w-full items-center gap-3 rounded px-2 py-2 text-left hover:bg-muted"
+                        >
+                          <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
+                          <span className="truncate text-sm font-medium text-foreground">
+                            {term}
+                          </span>
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )
+            ) : loading ? (
               <div className="p-3 text-sm text-muted-foreground">
                 Searching…
               </div>
@@ -231,7 +328,10 @@ export function HeaderSearch({
                       <Link
                         href={href}
                         className="flex w-full items-center gap-3 px-3 py-2 hover:bg-muted"
-                        onClick={() => onClose()}
+                        onClick={() => {
+                          setOpen(false);
+                          onClose?.();
+                        }}
                       >
                         {img ? (
                           <div className="relative h-10 w-10 shrink-0 overflow-hidden border border-muted bg-muted">
@@ -277,7 +377,6 @@ export function HeaderSearch({
             </div>
           </div>
         ) : null}
-      </div>
     </div>
   );
 }
