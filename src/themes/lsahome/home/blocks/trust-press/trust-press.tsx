@@ -1,8 +1,23 @@
 "use client";
 
 import { useState } from "react";
-import { Star, BadgeCheck } from "lucide-react";
+import { Star } from "lucide-react";
 import type { TrustPressSectionV1 } from "@/config/types/pages/Home/home-sections.types";
+
+function StarRating({ rating }: { rating: number }) {
+  return (
+    <div className="flex gap-0.5">
+      {[1, 2, 3, 4, 5].map((star) => (
+        <Star
+          key={star}
+          className={`h-3.5 w-3.5 ${
+            star <= rating ? "fill-primary text-primary" : "text-muted-foreground/30"
+          }`}
+        />
+      ))}
+    </div>
+  );
+}
 
 export function TrustPressSection({
   config,
@@ -14,133 +29,147 @@ export function TrustPressSection({
   if (config.enabled === false) return null;
 
   const columns = config.layout?.columns ?? 3;
-  const gridColsClass =
-    columns === 2 ? "grid-cols-1 md:grid-cols-2" : "grid-cols-1 md:grid-cols-3";
+  const gridColsClass = columns === 2 ? "md:grid-cols-2" : "md:grid-cols-3";
 
   return (
-    <section className="w-full bg-background py-14 md:py-20">
-      <div className="mx-auto w-[95%] max-w-7xl">
-        <div className="mb-8 mx-auto max-w-2xl text-center">
+    <section
+      className="w-full py-14 md:py-20"
+      style={{ backgroundColor: "oklch(0.966 0.004 56.4)" }}
+    >
+      <div className="mx-auto w-[95%] max-w-[88rem]">
+        <div className="mx-auto mb-10 max-w-xl text-center md:mb-14">
           {config.eyebrow ? (
-            <p className="text-xs font-semibold tracking-widest text-primary uppercase mb-2">
+            <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-primary">
               {config.eyebrow}
             </p>
           ) : null}
           {config.title ? (
-            <h2 className="font-heading text-2xl md:text-3xl font-semibold text-foreground">
+            <h2 className="font-heading text-4xl font-semibold text-foreground md:text-5xl">
               {config.title}
             </h2>
           ) : null}
           {config.subtitle ? (
-            <p className="mt-3 text-sm md:text-base text-muted-foreground">
+            <p className="mt-4 text-sm leading-relaxed text-muted-foreground md:text-base">
               {config.subtitle}
             </p>
           ) : null}
         </div>
 
         {config.press ? (
-          <div className="mb-8 flex justify-center gap-2">
-            {(["reviews", "press"] as const).map((t) => (
+          <div className="mb-10 flex items-center justify-center md:mb-12">
+            <div className="inline-flex rounded-full bg-muted/70 p-1">
               <button
-                key={t}
                 type="button"
-                onClick={() => setTab(t)}
-                className={`rounded-full px-5 py-2 text-sm font-semibold capitalize transition-colors ${
-                  tab === t
-                    ? "bg-primary text-primary-foreground"
-                    : "bg-muted text-muted-foreground hover:bg-muted/70"
+                onClick={() => setTab("reviews")}
+                className={`whitespace-nowrap rounded-full px-5 py-2 text-xs font-medium transition-all duration-300 md:text-sm ${
+                  tab === "reviews"
+                    ? "bg-background text-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
                 }`}
               >
-                {t}
+                Customer Reviews
               </button>
-            ))}
+              <button
+                type="button"
+                onClick={() => setTab("press")}
+                className={`whitespace-nowrap rounded-full px-5 py-2 text-xs font-medium transition-all duration-300 md:text-sm ${
+                  tab === "press"
+                    ? "bg-background text-foreground shadow-sm"
+                    : "text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                Press &amp; Media
+              </button>
+            </div>
           </div>
         ) : null}
 
         {tab === "reviews" || !config.press ? (
-          <div className={`grid gap-6 ${gridColsClass}`}>
+          <div className={`grid grid-cols-1 gap-4 md:gap-6 ${gridColsClass}`}>
             {config.reviews.map((review) => (
-              <figure
+              <div
                 key={review.id}
-                className="rounded-2xl border bg-muted p-6 flex flex-col justify-between"
+                className="rounded-lg bg-background p-5 transition-all duration-300 hover:shadow-md md:p-6"
               >
-                <div className="mb-4 flex gap-1">
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <Star
-                      key={i}
-                      className={`h-4 w-4 ${
-                        i < review.rating
-                          ? "fill-primary text-primary"
-                          : "text-muted-foreground"
-                      }`}
-                    />
-                  ))}
-                </div>
-
-                <blockquote className="text-sm leading-relaxed text-foreground">
-                  “{review.quote}”
-                </blockquote>
-
-                <figcaption className="mt-6 flex items-center gap-2">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">
-                    {review.name[0]}
-                  </span>
-                  <span className="text-sm">
-                    <span className="font-semibold text-foreground">
-                      {review.name}
+                <StarRating rating={review.rating} />
+                <p className="mb-5 mt-4 text-sm leading-relaxed text-foreground md:text-base">
+                  &ldquo;{review.quote}&rdquo;
+                </p>
+                <div className="flex items-center gap-2">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-muted">
+                    <span className="text-xs font-semibold text-foreground">
+                      {review.name.charAt(0)}
                     </span>
-                    {review.date ? (
-                      <span className="text-muted-foreground">
-                        {" "}
-                        · {review.date}
-                      </span>
-                    ) : null}
-                    {review.verified ? (
-                      <BadgeCheck className="ml-1 inline h-3.5 w-3.5 text-primary" />
-                    ) : null}
-                  </span>
-                </figcaption>
-              </figure>
+                  </div>
+                  <div>
+                    <p className="text-xs font-medium text-foreground">
+                      {review.name}
+                    </p>
+                    <p className="text-[10px] text-muted-foreground">
+                      {review.date}
+                      {review.verified ? " · Verified Purchase" : ""}
+                    </p>
+                  </div>
+                </div>
+              </div>
             ))}
           </div>
         ) : (
-          <div className="text-center">
-            <div className="flex flex-wrap items-center justify-center gap-x-10 gap-y-4">
-              {config.press?.logos.map((logo) => (
-                <span
-                  key={logo.id}
-                  className="font-heading text-lg font-semibold uppercase tracking-widest text-muted-foreground"
-                >
-                  {logo.label}
-                </span>
+          <div className="rounded-lg bg-background p-8 md:p-12">
+            <div className="grid grid-cols-2 items-center justify-items-center gap-8 md:grid-cols-4 md:gap-12">
+              {config.press.logos.map((logo) => (
+                <div key={logo.id} className="text-center">
+                  <p className="font-heading text-xl font-medium tracking-wide text-muted-foreground md:text-2xl">
+                    {logo.label}
+                  </p>
+                  {logo.caption ? (
+                    <p className="mt-1 text-[10px] uppercase tracking-wider text-muted-foreground">
+                      {logo.caption}
+                    </p>
+                  ) : null}
+                </div>
               ))}
             </div>
 
-            {config.press?.pullQuote ? (
-              <blockquote className="mx-auto mt-8 max-w-2xl text-lg italic text-foreground">
-                “{config.press.pullQuote}”
+            {config.press.pullQuote ? (
+              <div className="mt-8 border-t border-muted pt-6 text-center md:mt-10 md:pt-8">
+                <p className="mx-auto max-w-2xl text-sm italic text-muted-foreground md:text-base">
+                  &ldquo;{config.press.pullQuote}&rdquo;
+                </p>
                 {config.press.pullQuoteAttribution ? (
-                  <footer className="mt-3 text-sm not-italic text-muted-foreground">
+                  <p className="mt-3 text-xs uppercase tracking-wider text-muted-foreground">
                     — {config.press.pullQuoteAttribution}
-                  </footer>
+                  </p>
                 ) : null}
-              </blockquote>
+              </div>
             ) : null}
           </div>
         )}
 
         {config.stat ? (
-          <div className="mt-12 flex flex-col items-center gap-1 text-center">
-            <p className="font-heading text-3xl font-semibold text-foreground">
-              {config.stat.ratingValue}
-            </p>
-            <p className="text-sm text-muted-foreground">
-              {config.stat.reviewCountLabel}
-            </p>
+          <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-8 md:mt-14">
+            <div className="flex items-center gap-3">
+              <span className="font-heading text-5xl font-medium text-foreground md:text-6xl">
+                {config.stat.ratingValue}
+              </span>
+              <div>
+                <div className="flex gap-0.5">
+                  {[1, 2, 3, 4, 5].map((s) => (
+                    <Star key={s} className="h-3.5 w-3.5 fill-primary text-primary" />
+                  ))}
+                </div>
+                <p className="mt-0.5 text-xs text-muted-foreground">
+                  {config.stat.reviewCountLabel}
+                </p>
+              </div>
+            </div>
             {config.stat.caption ? (
-              <p className="text-xs text-muted-foreground">
-                {config.stat.caption}
-              </p>
+              <>
+                <div className="hidden h-10 w-px bg-muted sm:block" />
+                <p className="text-sm text-muted-foreground">
+                  {config.stat.caption}
+                </p>
+              </>
             ) : null}
           </div>
         ) : null}

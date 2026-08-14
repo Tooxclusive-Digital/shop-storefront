@@ -17,7 +17,7 @@ export function CollectionPageSkeleton({
         className="border-b"
         style={{ backgroundColor: "oklch(0.966 0.004 56.4)" }}
       >
-        <header className="mx-auto w-[95%] max-w-7xl flex flex-col gap-3 pt-8 pb-10 md:pt-10 md:pb-12">
+        <header className="mx-auto w-[95%] max-w-[88rem] flex flex-col gap-3 pt-8 pb-10 md:pt-10 md:pb-12">
           <div className="flex items-center gap-1.5">
             <Skeleton className="h-4 w-10" />
             <Skeleton className="h-3.5 w-3.5" />
@@ -31,7 +31,7 @@ export function CollectionPageSkeleton({
         </header>
       </div>
 
-      <section className="mx-auto w-[95%] max-w-7xl pt-10 pb-2">
+      <section className="mx-auto w-[95%] max-w-[88rem] pt-10 pb-2">
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:gap-6">
           {Array.from({ length: productCount }).map((_, i) => (
             <ProductCardSkeleton key={i} />

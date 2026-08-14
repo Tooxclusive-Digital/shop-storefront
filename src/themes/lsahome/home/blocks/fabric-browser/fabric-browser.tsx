@@ -19,7 +19,7 @@ export function FabricBrowserSection({
 
   return (
     <section className="w-full bg-background py-14 md:py-20">
-      <div className="mx-auto w-[95%] max-w-7xl">
+      <div className="mx-auto w-[95%] max-w-[88rem]">
         <div className="mb-10">
           {config.eyebrow ? (
             <p className="text-xs font-semibold tracking-widest text-primary uppercase mb-2">

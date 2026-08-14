@@ -12,7 +12,7 @@ export function RoomCuratedSection({
       title={section.title}
       subtitle={section.subtitle}
       products={section.products}
-      sectionClassName="w-[95%] mx-auto max-w-7xl py-8"
+      sectionClassName="w-[95%] mx-auto max-w-[88rem] py-8"
     />
   );
 }
