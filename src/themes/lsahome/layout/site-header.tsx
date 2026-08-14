@@ -12,7 +12,7 @@ import { HeaderSearch } from "./header-search";
 import { AccountDropdown } from "./account-dropdown";
 import { DesktopNav } from "./desktop-nav";
 
-type Props = { config: StorefrontConfigV1 };
+type Props = { config: StorefrontConfigV1; showTopBar?: boolean };
 
 /**
  * lsahome's own header — a two-tier nav (top promo strip is rendered by
@@ -21,7 +21,7 @@ type Props = { config: StorefrontConfigV1 };
  * modave imports — only the shared cart feature (CartDrawer), which every
  * theme uses as-is since it carries real checkout logic, not UI.
  */
-export function SiteHeader({ config }: Props) {
+export function SiteHeader({ config, showTopBar = false }: Props) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const wishlistCount = useAppSelector(selectWishlistCount);
@@ -59,7 +59,7 @@ export function SiteHeader({ config }: Props) {
           )}
         </Link>
 
-        <DesktopNav items={items} />
+        <DesktopNav items={items} showTopBar={showTopBar} />
 
         <div className="flex items-center gap-3 md:gap-5">
           {showSearch ? (
