@@ -10,7 +10,7 @@ import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { addRecentlyViewed } from "@/store/recentlyViewedSlice";
 import { usePriceDisplay } from "@/shared/hooks/use-price-display";
 import { useCanSeePrice } from "@/shared/hooks/use-can-see-price";
-import { colorSwatchMap } from "@/shared/constants/product-colors";
+import { resolveColorSwatch } from "@/shared/constants/product-colors";
 import { QuickViewDialog } from "../ProductQuickView/quick-view-modal";
 
 const WishlistButton = dynamic(
@@ -299,8 +299,7 @@ export function ProductCard({
             <div className="mt-1 flex items-center gap-2">
               {colorOptions.map((c) => {
                 const isSelected = selectedColor === c.name;
-                const swatch =
-                  colorSwatchMap[c.name] ?? colorSwatchMap.Default;
+                const swatch = resolveColorSwatch(c.name);
                 return (
                   <button
                     key={c.name}

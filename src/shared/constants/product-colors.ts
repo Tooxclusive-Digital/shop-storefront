@@ -38,10 +38,34 @@ const baseColorSwatchMap: Record<string, string> = {
   Grey: "#9CA3AF",
   Cream: "#FFF1D6",
 
+  // Names seen in real product/theme data that the exact-match map
+  // was previously missing entirely — silently rendered as flat grey.
+  Beige: "#D8C9AE",
+  Blue: "#6E8CA0",
+  Blush: "#E3C4C0",
+  Charcoal: "#4A4A48",
+  "Charcoal Grey": "#4A4A48",
+  Ivory: "#FFFFF0",
+  Olive: "#708238",
+  Burgundy: "#800020",
+  Terracotta: "#C46B4A",
+  Mustard: "#D9A441",
+  Lavender: "#C7B8E8",
+  Teal: "#2F7A7A",
+  Coral: "#E8836B",
+  Gold: "#C9A85C",
+  Silver: "#C0C0C0",
+  Denim: "#4A6D8C",
+  Khaki: "#C3B091",
+  Rust: "#B7410E",
+  Plum: "#5B3256",
+  Slate: "#5F6B75",
+
   Default: "#E5E7EB",
 };
 
-// 🔥 Automatically add lowercase versions
+// Automatically add lowercase versions so callers can look up either
+// casing without normalizing first.
 export const colorSwatchMap: Record<string, string> = Object.entries(
   baseColorSwatchMap,
 ).reduce(
@@ -52,3 +76,86 @@ export const colorSwatchMap: Record<string, string> = Object.entries(
   },
   {} as Record<string, string>,
 );
+
+function normalize(name: string): string {
+  return name.trim().toLowerCase();
+}
+
+/** Strip qualifier words that don't change the swatch color (e.g. "Dark
+ * Navy Blue" -> "navy blue"), so multi-word names still hit a match even
+ * when they carry a modifier our map wasn't written with. */
+const QUALIFIER_WORDS = new Set([
+  "dark",
+  "light",
+  "deep",
+  "pale",
+  "soft",
+  "muted",
+  "bright",
+  "dusty",
+  "vintage",
+  "classic",
+]);
+
+function stripQualifiers(name: string): string {
+  const words = name.split(/\s+/).filter((w) => !QUALIFIER_WORDS.has(w));
+  return words.length ? words.join(" ") : name;
+}
+
+/** True only in a browser context where the CSS engine can tell us
+ * whether a string is a real CSS color keyword (covers the full
+ * CSS Color Module named-colors list — "tomato", "goldenrod",
+ * "cornflowerblue", etc. — for free, no hand-maintained list needed). */
+function cssRecognizesColor(name: string): boolean {
+  if (typeof window === "undefined" || typeof CSS === "undefined") {
+    return false;
+  }
+  try {
+    return CSS.supports("color", name);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Resolve a product/variant color name (e.g. "Blood Orange", "Charcoal
+ * Grey", "Tomato") to a real swatch color, instead of the old
+ * exact-match-or-grey lookup that silently fell back to flat grey for
+ * anything not hand-added to colorSwatchMap.
+ *
+ * Resolution order:
+ *  1. Exact match (any casing) against the curated map — these are the
+ *     colors we know the store actually sells and want pixel-perfect.
+ *  2. Qualifier-stripped match ("Dark Navy Blue" -> "Navy Blue").
+ *  3. Real CSS color keyword (client-side only) — covers hundreds of
+ *     standard names ("Tomato", "SeaGreen", "Goldenrod"...) with zero
+ *     maintenance.
+ *  4. Last-word match — for compound names like "Storm Grey" or
+ *     "Midnight Blue" where the final word is the actual base hue and
+ *     the map (or CSS) recognizes it even though the full phrase doesn't.
+ *  5. Grey fallback (colorSwatchMap.Default) — same as before, only
+ *     reached when nothing above resolves.
+ */
+export function resolveColorSwatch(name: string | null | undefined): string {
+  if (!name) return colorSwatchMap.Default;
+
+  const key = normalize(name);
+  if (colorSwatchMap[key]) return colorSwatchMap[key];
+
+  const stripped = normalize(stripQualifiers(key));
+  if (stripped !== key && colorSwatchMap[stripped]) {
+    return colorSwatchMap[stripped];
+  }
+
+  if (cssRecognizesColor(name)) return name;
+  if (cssRecognizesColor(stripped)) return stripped;
+
+  const words = stripped.split(/\s+/);
+  const lastWord = words[words.length - 1];
+  if (lastWord && lastWord !== stripped) {
+    if (colorSwatchMap[lastWord]) return colorSwatchMap[lastWord];
+    if (cssRecognizesColor(lastWord)) return lastWord;
+  }
+
+  return colorSwatchMap.Default;
+}

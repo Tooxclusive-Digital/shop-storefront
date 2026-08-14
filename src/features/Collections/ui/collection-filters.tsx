@@ -14,7 +14,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/shared/ui/accordion";
-import { colorSwatchMap } from "@/shared/constants/product-colors";
+import { resolveColorSwatch } from "@/shared/constants/product-colors";
 import { IoFilterSharp, IoClose } from "react-icons/io5";
 import {
   CollectionFilterMeta,
@@ -33,7 +33,7 @@ export function CollectionFiltersSidebar({
   onChange,
 }: CollectionFiltersProps) {
   const { allColors, allSizes, allTags } = meta;
-  const { colors, sizes, tags } = filters;
+  const { colors, sizes, tags, availability, minPrice, maxPrice } = filters;
 
   const update = (patch: Partial<CollectionFiltersState>) => {
     onChange({ ...filters, ...patch });
@@ -47,33 +47,68 @@ export function CollectionFiltersSidebar({
       colors: [],
       sizes: [],
       tags: [],
+      availability: [],
+      minPrice: "",
+      maxPrice: "",
     });
   };
 
-  const activeCount = colors.length + sizes.length + tags.length;
+  const toggleAvailability = (
+    value: "in_stock" | "out_of_stock"
+  ): ("in_stock" | "out_of_stock")[] =>
+    availability.includes(value)
+      ? availability.filter((v) => v !== value)
+      : [...availability, value];
 
-  const activeChips: { type: "Color" | "Size" | "Style"; value: string }[] = [
+  const activeCount =
+    colors.length +
+    sizes.length +
+    tags.length +
+    availability.length +
+    (minPrice || maxPrice ? 1 : 0);
+
+  const activeChips: {
+    type: "Color" | "Size" | "Style" | "Availability" | "Price";
+    value: string;
+  }[] = [
     ...colors.map((c) => ({ type: "Color" as const, value: c })),
     ...sizes.map((s) => ({ type: "Size" as const, value: s })),
     ...tags.map((t) => ({ type: "Style" as const, value: t })),
+    ...availability.map((a) => ({
+      type: "Availability" as const,
+      value: a === "in_stock" ? "In stock" : "Out of stock",
+    })),
+    ...(minPrice || maxPrice
+      ? [
+          {
+            type: "Price" as const,
+            value: `₦${minPrice || "0"} – ₦${maxPrice || "Max"}`,
+          },
+        ]
+      : []),
   ];
 
   const removeChip = (chip: {
-    type: "Color" | "Size" | "Style";
+    type: "Color" | "Size" | "Style" | "Availability" | "Price";
     value: string;
   }) => {
     if (chip.type === "Color") {
       update({ colors: colors.filter((c) => c !== chip.value) });
     } else if (chip.type === "Size") {
       update({ sizes: sizes.filter((s) => s !== chip.value) });
-    } else {
+    } else if (chip.type === "Style") {
       update({ tags: tags.filter((t) => t !== chip.value) });
+    } else if (chip.type === "Availability") {
+      const value = chip.value === "In stock" ? "in_stock" : "out_of_stock";
+      update({ availability: availability.filter((a) => a !== value) });
+    } else {
+      update({ minPrice: "", maxPrice: "" });
     }
   };
 
   // Reuse the same content for mobile Sheet & desktop sidebar
   const renderFiltersContent = () => (
-    <div className="space-y-3 bg-white p-4 h-full">
+    <div className="space-y-3 bg-white p-4">
       {/* Header + count */}
       <div className="flex items-center gap-2">
         <h2 className="text-xl font-semibold">
@@ -123,12 +158,83 @@ export function CollectionFiltersSidebar({
       <Accordion
         type="multiple"
         defaultValue={[
+          "availability",
+          "price",
           allColors.length > 0 ? "colors" : "",
           allSizes.length > 0 ? "sizes" : "",
           allTags.length > 0 ? "style" : "",
         ].filter(Boolean)}
         className="w-full"
       >
+        {/* Availability */}
+        <AccordionItem value="availability">
+          <AccordionTrigger className="text-lg font-semibold">
+            Availability
+          </AccordionTrigger>
+          <AccordionContent>
+            <div className="flex flex-col gap-2 pt-2">
+              <label className="flex items-center gap-3 text-base text-gray-800">
+                <Checkbox
+                  checked={availability.includes("in_stock")}
+                  onCheckedChange={() =>
+                    update({ availability: toggleAvailability("in_stock") })
+                  }
+                  className="h-5 w-5"
+                />
+                <span>In stock</span>
+              </label>
+              <label className="flex items-center gap-3 text-base text-gray-800">
+                <Checkbox
+                  checked={availability.includes("out_of_stock")}
+                  onCheckedChange={() =>
+                    update({
+                      availability: toggleAvailability("out_of_stock"),
+                    })
+                  }
+                  className="h-5 w-5"
+                />
+                <span>Out of stock</span>
+              </label>
+            </div>
+          </AccordionContent>
+        </AccordionItem>
+
+        {/* Price */}
+        <AccordionItem value="price">
+          <AccordionTrigger className="text-lg font-semibold">
+            Price
+          </AccordionTrigger>
+          <AccordionContent>
+            <div className="flex items-center gap-2 pt-2">
+              <div className="flex flex-1 items-center gap-1 border border-gray-300 px-2 py-1.5">
+                <span className="text-sm text-gray-500">₦</span>
+                <input
+                  type="number"
+                  min={0}
+                  inputMode="numeric"
+                  placeholder="0"
+                  value={minPrice}
+                  onChange={(e) => update({ minPrice: e.target.value })}
+                  className="w-full text-sm text-gray-800 outline-none"
+                />
+              </div>
+              <span className="text-gray-400">–</span>
+              <div className="flex flex-1 items-center gap-1 border border-gray-300 px-2 py-1.5">
+                <span className="text-sm text-gray-500">₦</span>
+                <input
+                  type="number"
+                  min={0}
+                  inputMode="numeric"
+                  placeholder="Max"
+                  value={maxPrice}
+                  onChange={(e) => update({ maxPrice: e.target.value })}
+                  className="w-full text-sm text-gray-800 outline-none"
+                />
+              </div>
+            </div>
+          </AccordionContent>
+        </AccordionItem>
+
         {/* Colour */}
         {allColors.length > 0 && (
           <AccordionItem value="colors">
@@ -139,8 +245,7 @@ export function CollectionFiltersSidebar({
               <div className="flex flex-col gap-2 pt-2">
                 {allColors.map((color) => {
                   const selected = colors.includes(color);
-                  const swatchColor =
-                    colorSwatchMap[color] ?? colorSwatchMap.Default;
+                  const swatchColor = resolveColorSwatch(color);
 
                   return (
                     <button
@@ -293,7 +398,7 @@ export function CollectionFiltersSidebar({
       </div>
 
       {/* Desktop: static sidebar */}
-      <aside className="hidden md:block md:w-64 lg:w-72 h-screen overflow-y-auto">
+      <aside className="hidden md:block md:w-64 lg:w-72">
         {renderFiltersContent()}
       </aside>
     </>
