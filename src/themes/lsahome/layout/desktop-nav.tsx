@@ -6,6 +6,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { ChevronDown } from "lucide-react";
 import type { NavItem } from "@/config/types/header-types";
+import { LSAHOME_SHOP_BY_ROOM } from "@/themes/lsahome/data/shop-by-room";
 
 type MegaNavItem = Extract<NavItem, { type: "mega" }>;
 
@@ -191,7 +192,7 @@ function MegaPanel({
                     onClick={onNavigate}
                     className="group relative block"
                   >
-                    <div className="relative h-64 w-full overflow-hidden md:h-72">
+                    <div className="relative h-79 w-full overflow-hidden md:h-84.5">
                       <Image
                         src={feature.image.src}
                         alt={feature.image.alt}
@@ -208,6 +209,35 @@ function MegaPanel({
                 ))}
               </div>
             ) : null}
+          </div>
+
+          <div className="mt-8 border-t border-border pt-6">
+            <p className="mb-3 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+              {LSAHOME_SHOP_BY_ROOM.title}
+            </p>
+            <div className="grid grid-cols-4 gap-4">
+              {LSAHOME_SHOP_BY_ROOM.items.map((room) => (
+                <Link
+                  key={room.id}
+                  href={room.href}
+                  onClick={onNavigate}
+                  className="group block"
+                >
+                  <div className="relative h-24 w-full overflow-hidden">
+                    <Image
+                      src={room.image.src}
+                      alt={room.image.alt ?? room.name}
+                      fill
+                      sizes="(min-width: 1024px) 15vw, 45vw"
+                      className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                    />
+                  </div>
+                  <p className="mt-1.5 text-sm font-medium text-foreground group-hover:text-primary">
+                    {room.name}
+                  </p>
+                </Link>
+              ))}
+            </div>
           </div>
         </div>
       </div>
