@@ -132,6 +132,17 @@ export function ProductCard({
   const saleFormatted = formatPrice(salePrice);
   const pricePrefix = priceRange ? "From " : "";
 
+  console.log("[ProductCard] price display for:", name, {
+    priceHtml,
+    priceHtmlFormatted,
+    regularPrice,
+    regularFormatted,
+    salePrice,
+    saleFormatted,
+    canSee,
+    colorOptionsCount: colorOptions.length,
+  });
+
   const handleMarkRecentlyViewed = useCallback(() => {
     dispatch(
       addRecentlyViewed({
