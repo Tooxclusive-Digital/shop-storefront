@@ -22,7 +22,13 @@ function isSamePath(pathname: string, href: string) {
  * clicking again, clicking a link, clicking outside, or pressing Escape
  * all close it.
  */
-export function DesktopNav({ items }: { items: NavItem[] }) {
+export function DesktopNav({
+  items,
+  showTopBar = false,
+}: {
+  items: NavItem[];
+  showTopBar?: boolean;
+}) {
   const pathname = usePathname();
   const [openLabel, setOpenLabel] = React.useState<string | null>(null);
   const containerRef = React.useRef<HTMLElement | null>(null);
@@ -100,7 +106,12 @@ export function DesktopNav({ items }: { items: NavItem[] }) {
             </button>
 
             {isOpen ? (
-              <MegaPanel id={`lsa-mega-${mega.label}`} item={mega} onNavigate={close} />
+              <MegaPanel
+                id={`lsa-mega-${mega.label}`}
+                item={mega}
+                onNavigate={close}
+                showTopBar={showTopBar}
+              />
             ) : null}
           </div>
         );
@@ -113,71 +124,92 @@ function MegaPanel({
   id,
   item,
   onNavigate,
+  showTopBar = false,
 }: {
   id: string;
   item: MegaNavItem;
   onNavigate: () => void;
+  showTopBar?: boolean;
 }) {
   const sections = item.sections ?? [];
+  const features = item.features ?? (item.feature ? [item.feature] : []);
+
+  // Matches header-composition.tsx's own spacer heights exactly — the
+  // panel sits flush under the fixed header (topBar + nav row when
+  // shown, just the nav row otherwise).
+  const topClassName = showTopBar
+    ? "top-[100px] md:top-[116px]"
+    : "top-16 md:top-20";
 
   return (
-    <div
-      id={id}
-      className="absolute left-1/2 top-full z-50 mt-4 w-[min(90vw,720px)] -translate-x-1/2 border border-border bg-background shadow-xl"
-    >
-      <div className="grid grid-cols-[1.4fr_1fr]">
-        <div className="space-y-5 p-6">
-          {sections.map((section) => (
-            <div key={section.title}>
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                {section.title}
-              </p>
-              <ul className="grid grid-cols-2 gap-x-4 gap-y-1.5">
-                {section.items.map((link) => (
-                  <li key={link.href}>
-                    <Link
-                      href={link.href}
-                      onClick={onNavigate}
-                      className="block py-0.5 text-sm text-foreground hover:text-primary"
-                    >
-                      {link.label}
-                    </Link>
-                  </li>
+    <div className={`fixed inset-x-0 z-50 ${topClassName}`}>
+      <div
+        id={id}
+        className="border-t border-b border-border bg-background shadow-xl"
+      >
+        <div className="mx-auto w-[95%] max-w-[88rem] py-6">
+          <div className="grid gap-10 lg:grid-cols-[1.1fr_1.4fr]">
+            <div className="space-y-5 self-center">
+              {sections.map((section) => (
+                <div key={section.title}>
+                  <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    {section.title}
+                  </p>
+                  <ul className="grid grid-cols-2 gap-x-6 gap-y-2">
+                    {section.items.map((link) => (
+                      <li key={link.href}>
+                        <Link
+                          href={link.href}
+                          onClick={onNavigate}
+                          className="block py-0.5 text-sm text-foreground hover:text-primary"
+                        >
+                          {link.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+
+              <Link
+                href={item.href}
+                onClick={onNavigate}
+                className="inline-block pt-1 text-sm font-semibold text-primary hover:underline"
+              >
+                Shop all {item.label} →
+              </Link>
+            </div>
+
+            {features.length ? (
+              <div
+                className={`grid gap-4 ${features.length > 1 ? "grid-cols-2" : "grid-cols-1"}`}
+              >
+                {features.map((feature) => (
+                  <Link
+                    key={feature.href + feature.label}
+                    href={feature.href}
+                    onClick={onNavigate}
+                    className="group relative block"
+                  >
+                    <div className="relative h-40 w-full overflow-hidden md:h-48">
+                      <Image
+                        src={feature.image.src}
+                        alt={feature.image.alt}
+                        fill
+                        sizes="(min-width: 1024px) 30vw, 90vw"
+                        className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                      />
+                      <div className="absolute inset-0 bg-black/10 transition-colors group-hover:bg-black/20" />
+                      <span className="absolute bottom-3 left-3 bg-background px-2.5 py-1 text-xs font-semibold text-foreground">
+                        {feature.label}
+                      </span>
+                    </div>
+                  </Link>
                 ))}
-              </ul>
-            </div>
-          ))}
-
-          <Link
-            href={item.href}
-            onClick={onNavigate}
-            className="inline-block pt-1 text-sm font-semibold text-primary hover:underline"
-          >
-            Shop all {item.label} →
-          </Link>
+              </div>
+            ) : null}
+          </div>
         </div>
-
-        {item.feature ? (
-          <Link
-            href={item.feature.href}
-            onClick={onNavigate}
-            className="group relative block border-l border-border"
-          >
-            <div className="relative h-full min-h-[220px] w-full overflow-hidden">
-              <Image
-                src={item.feature.image.src}
-                alt={item.feature.image.alt}
-                fill
-                sizes="280px"
-                className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-              />
-              <div className="absolute inset-0 bg-black/10 transition-colors group-hover:bg-black/20" />
-              <span className="absolute bottom-3 left-3 bg-background px-2.5 py-1 text-xs font-semibold text-foreground">
-                {item.feature.label}
-              </span>
-            </div>
-          </Link>
-        ) : null}
       </div>
     </div>
   );

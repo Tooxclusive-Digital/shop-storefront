@@ -62,6 +62,10 @@ export type NavItem =
       type: "mega";
       sections: NavSection[];
       feature?: NavFeature;
+      /** Optional second (or more) feature tile — lsahome's full-width
+       * mega panel shows up to two side by side; feature is used alone
+       * when features is omitted. */
+      features?: NavFeature[];
     }
   | {
       label: string;
