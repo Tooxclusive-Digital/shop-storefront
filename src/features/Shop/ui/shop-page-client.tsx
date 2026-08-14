@@ -280,8 +280,11 @@ export function ShopPageClient({
               </Label>
             </div>
 
-            {/* middle */}
-            <div className="flex items-center justify-center md:flex-1">
+            {/* middle — grid-density toggle doesn't do anything useful on
+                mobile (the grid is already fixed at 2 columns there), so
+                skip rendering it below md instead of showing a broken
+                control. */}
+            <div className="hidden items-center justify-center md:flex md:flex-1">
               <div className="flex items-center gap-3 px-3 py-2">
                 {/* 2 columns */}
                 <button
