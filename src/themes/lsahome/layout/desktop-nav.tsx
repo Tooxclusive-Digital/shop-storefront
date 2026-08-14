@@ -149,8 +149,8 @@ function MegaPanel({
         className="border-t border-b border-border bg-background shadow-xl"
       >
         <div className="mx-auto w-[95%] max-w-[88rem] py-6">
-          <div className="grid gap-10 lg:grid-cols-[2fr_1fr]">
-            <div className="space-y-5 self-start">
+          <div className="grid gap-10 lg:grid-cols-[2fr_1fr] items-stretch">
+            <div className="space-y-5">
               {sections.map((section) => (
                 <div key={section.title}>
                   <p className="mb-2 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
@@ -212,16 +212,16 @@ function MegaPanel({
 
             {features.length ? (
               <div
-                className={`grid gap-4 ${features.length > 1 ? "grid-cols-2" : "grid-cols-1"}`}
+                className={`grid h-full gap-4 ${features.length > 1 ? "grid-cols-2" : "grid-cols-1"}`}
               >
                 {features.map((feature) => (
                   <Link
                     key={feature.href + feature.label}
                     href={feature.href}
                     onClick={onNavigate}
-                    className="group relative block"
+                    className="group relative block h-full"
                   >
-                    <div className="relative h-79 w-full overflow-hidden md:h-84.5">
+                    <div className="relative h-full w-full overflow-hidden">
                       <Image
                         src={feature.image.src}
                         alt={feature.image.alt}
