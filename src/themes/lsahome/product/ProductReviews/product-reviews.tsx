@@ -54,7 +54,7 @@ export function ProductReviews({
             <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-primary">
               Customer Reviews
             </p>
-            <h2 className="font-heading text-4xl font-semibold text-foreground md:text-5xl">
+            <h2 className="font-heading text-2xl font-semibold text-foreground md:text-5xl">
               What People Say
             </h2>
             {count > 0 ? (
