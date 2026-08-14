@@ -55,7 +55,7 @@ export function SearchPageClient() {
 
   if (!q) {
     return (
-      <section className="mx-auto w-[95%] py-10">
+      <section className="mx-auto w-[95%] max-w-[88rem] py-10">
         <h1 className="text-2xl font-semibold">Search</h1>
         <p className="mt-2 text-muted-foreground">
           Type something to search for products.
@@ -65,7 +65,7 @@ export function SearchPageClient() {
   }
 
   return (
-    <section className="mx-auto w-[95%] py-10 space-y-6">
+    <section className="mx-auto w-[95%] max-w-[88rem] py-10 space-y-6">
       <header className="space-y-2">
         <h1 className="text-2xl font-semibold">
           Search Results for <span>“{q}”</span>
@@ -88,7 +88,7 @@ export function SearchPageClient() {
           </Link>
         </div>
       ) : (
-        <ProductRail products={items} layout="wrap" />
+        <ProductRail products={items} layout="wrap" sectionClassName="" />
       )}
 
       {/* Pagination */}

@@ -66,6 +66,7 @@ export default function AboutHeroSection({
   const bgClass = config.background?.className ?? "bg-background";
   const bgImage = config.background?.image;
   const overlayClass = bgImage?.overlayClassName ?? "bg-black/40";
+  const textColorClass = config.layout?.textColorClassName ?? "text-secondary";
 
   const { block, flex } = getAlign(align);
 
@@ -104,7 +105,9 @@ export default function AboutHeroSection({
             >
               {config.content.eyebrow ? (
                 <StaggerItem>
-                  <p className="text-xs md:text-xl font-medium tracking-wide text-secondary">
+                  <p
+                    className={`text-xs md:text-xl font-medium tracking-wide ${textColorClass}`}
+                  >
                     {config.content.eyebrow}
                   </p>
                 </StaggerItem>
@@ -112,7 +115,7 @@ export default function AboutHeroSection({
 
               <StaggerItem y={14}>
                 <h1
-                  className={`mt-3 ${titleClass} font-bold text-secondary ${
+                  className={`mt-3 ${titleClass} font-bold ${textColorClass} ${
                     align === "center" ? "" : "max-w-xl"
                   }`}
                 >
@@ -123,7 +126,7 @@ export default function AboutHeroSection({
               {config.content.description ? (
                 <StaggerItem y={12}>
                   <p
-                    className={`mt-5 ${descClass} font-semibold text-secondary`}
+                    className={`mt-5 ${descClass} font-semibold ${textColorClass}`}
                   >
                     {config.content.description}
                   </p>
