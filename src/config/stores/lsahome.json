@@ -43,7 +43,7 @@
       "enabled": true,
       "slides": [
         {
-          "text": "Free shipping on orders over ₦50,000"
+          "text": "Delivery services available"
         }
       ]
     },
@@ -74,7 +74,7 @@
             "label": "Shop Mattress",
             "href": "/collections/hubs/mattress",
             "image": {
-              "src": "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=800&h=1000&fit=crop&auto=format",
+              "src": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/stores/019efeca-7959-715e-9402-a26caf90cde0/media/files/tmp/01a0028b-a6b4-7d57-a2a7-12433e97c897-mattress.webp",
               "alt": "Mattress"
             }
           }
@@ -103,7 +103,7 @@
             "label": "Shop Bedding",
             "href": "/collections/hubs/bedding",
             "image": {
-              "src": "https://images.unsplash.com/photo-1616627561950-9f746e330187?w=800&h=1000&fit=crop&auto=format",
+              "src": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/stores/019efeca-7959-715e-9402-a26caf90cde0/media/files/tmp/01a0028b-d96d-76a6-8c20-92d6e0f96488-pill.jpg",
               "alt": "Bedding"
             }
           }
@@ -129,7 +129,7 @@
             "label": "Shop Bath",
             "href": "/collections/hubs/bath",
             "image": {
-              "src": "https://images.unsplash.com/photo-1620626011761-996317b8d101?w=800&h=1000&fit=crop&auto=format",
+              "src": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/stores/019efeca-7959-715e-9402-a26caf90cde0/media/files/tmp/01a0028b-bbfb-743c-ae69-45c3f2d9bb15-towel.webp",
               "alt": "Bath linens"
             }
           }
@@ -153,7 +153,7 @@
             "label": "Shop Fragrances",
             "href": "/collections/hubs/fragrances",
             "image": {
-              "src": "https://images.unsplash.com/photo-1587017539504-67cfbddac569?w=800&h=1000&fit=crop&auto=format",
+              "src": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/stores/019efeca-7959-715e-9402-a26caf90cde0/media/categories/tmp/019ffb54-6812-7e82-8c3f-0c7b0ed8aed3-archipelago-lanai-jar-candle-253214.webp",
               "alt": "Home fragrances"
             }
           }
@@ -177,7 +177,7 @@
             "label": "Shop Decor",
             "href": "/collections/hubs/decor",
             "image": {
-              "src": "https://images.unsplash.com/photo-1615529182904-14819c35db37?w=800&h=1000&fit=crop&auto=format",
+              "src": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/stores/019efeca-7959-715e-9402-a26caf90cde0/media/files/tmp/01a0028b-8e82-7ff2-b8a3-a40fac5e3f5e-decor.webp",
               "alt": "Home decor"
             }
           }
@@ -192,6 +192,12 @@
         "account": true,
         "wishlist": true,
         "cart": true
+      },
+      "mobile": {
+        "extraLinks": [
+          { "label": "My Account", "href": "/account", "icon": "account" },
+          { "label": "Wishlist", "href": "/wishlist", "icon": "wishlist" }
+        ]
       }
     }
   },
@@ -258,6 +264,10 @@
       {
         "title": "Company",
         "links": [
+          {
+            "label": "Our Stores",
+            "href": "/pages/our-stores"
+          },
           {
             "label": "About Us",
             "href": "/about-us"
@@ -354,31 +364,49 @@
         "images": [
           {
             "src": "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=1600&h=900&fit=crop&auto=format",
-            "alt": "Premium bedroom styled with linen bedding"
+            "alt": "Premium bedroom styled with linen bedding",
+            "content": {
+              "eyebrow": "Comfort, curated for every room.",
+              "heading": "Everyday Luxury for Your Home",
+              "description": "From plush bedding to soft towels and calming fragrances, find the pieces that turn a house into a home.",
+              "cta": { "label": "Shop Now", "href": "/shop" }
+            }
           },
           {
             "src": "https://images.unsplash.com/photo-1618220179428-22790b461013?w=1600&h=900&fit=crop&auto=format",
-            "alt": "Cozy living space styled with home essentials"
+            "alt": "Cozy living space styled with home essentials",
+            "content": {
+              "eyebrow": "Textures you'll want to touch.",
+              "heading": "Design Your Cozy Corner",
+              "description": "Soft throws, warm lighting, and finishing touches that make any space feel lived-in and loved.",
+              "cta": { "label": "Explore Collections", "href": "/collections" }
+            }
           },
           {
             "src": "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=1600&h=900&fit=crop&auto=format",
-            "alt": "Bedroom with premium mattress and bedding"
+            "alt": "Bedroom with premium mattress and bedding",
+            "content": {
+              "eyebrow": "Rest, redefined.",
+              "heading": "Sleep Better, Live Better",
+              "description": "Premium mattresses and bedding engineered for the kind of rest that changes how your whole day feels.",
+              "cta": { "label": "Shop Mattresses", "href": "/collections/mattress" }
+            }
           }
         ],
         "overlay": {
           "className": "bg-gradient-to-b from-black/30 via-black/15 to-black/40"
         },
         "content": {
-          "eyebrow": "Made for comfort. Made for you.",
-          "heading": "Premium Home Essentials",
-          "description": "Discover bed and bath furnishings, mattresses, pillows, and home fragrances crafted with care.",
+          "eyebrow": "Comfort, curated for every room.",
+          "heading": "Everyday Luxury for Your Home",
+          "description": "From plush bedding to soft towels and calming fragrances, find the pieces that turn a house into a home.",
           "cta": {
             "label": "Shop Now",
             "href": "/shop"
           }
         },
         "layout": {
-          "heightClass": "h-[600px] md:h-[850px]",
+          "heightClass": "h-[500px] md:h-[600px]",
           "align": "left"
         }
       },
@@ -392,7 +420,8 @@
           "ctaHref": "/shop",
           "useLiveCategories": true,
           "layout": {
-            "maxWidthClassName": "max-w-[88rem]"
+            "maxWidthClassName": "max-w-[88rem]",
+            "paddingClassName": "pt-6 pb-14 md:pt-8 md:pb-20"
           },
           "items": [
             {
@@ -750,6 +779,163 @@
           ]
         }
       ]
+    },
+    "stores": {
+      "seo": {
+        "title": "Our Stores",
+        "description": "Visit LSA Home in Lekki, Lagos or Wuse 2, Abuja to see and feel our bedding, bath, and home essentials in person."
+      },
+      "header": {
+        "eyebrow": "Visit Us",
+        "heading": "Our Stores",
+        "description": "Come see and feel the quality for yourself. Touch our sheets, test our mattresses, and get styling advice from a team that genuinely loves this stuff.",
+        "cta": "We can't wait to welcome you in."
+      },
+      "locations": [
+        {
+          "id": "lekki",
+          "name": "Lekki, Lagos",
+          "address": "Plot 8A, Omoine Johnson Street, Lekki Phase 1, Lagos",
+          "phone": "+234 904 552 2367",
+          "hours": "Mon - Sat: 9am - 6pm",
+          "mapsHref": "https://maps.app.goo.gl/x78CwWhaHe9x1mZL6",
+          "image": {
+            "src": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/stores/019efeca-7959-715e-9402-a26caf90cde0/media/files/tmp/01a0025f-80e7-7766-af1d-59658a944c0e-LsaHome-Lekki.webp",
+            "alt": "LSA Home storefront in Lekki, Lagos"
+          }
+        },
+        {
+          "id": "wuse2",
+          "name": "Wuse 2, Abuja",
+          "address": "Suite F001, Trend Plaza, Adebunmi Adesola Crescent, Wuse 2, Abuja",
+          "phone": "+234 817 667 7720",
+          "hours": "Mon - Sat: 9am - 6pm",
+          "mapsHref": "https://maps.app.goo.gl/2WtpuzfmYjT87QuV9",
+          "image": {
+            "src": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/stores/019efeca-7959-715e-9402-a26caf90cde0/media/files/tmp/01a0025f-97dd-7fc1-8695-c139c2aa0e37-lsahome-abuja.webp",
+            "alt": "LSA Home storefront in Wuse 2, Abuja"
+          }
+        }
+      ],
+      "whyShopInStore": {
+        "eyebrow": "Why Visit",
+        "heading": "Why Shop in Store?",
+        "items": [
+          {
+            "title": "Feel the Fabric",
+            "description": "Run your hands over our sheets, towels, and throws before you buy — texture matters, and photos can only tell you so much."
+          },
+          {
+            "title": "Test a Mattress",
+            "description": "Lie down, take your time, and find the firmness that actually suits how you sleep — no guessing from a spec sheet."
+          },
+          {
+            "title": "Scent Sampling",
+            "description": "Try our home fragrances in person and find the one that fits your space, before committing to a full size."
+          },
+          {
+            "title": "Personal Styling Advice",
+            "description": "Our in-store team can help you put a room together — from color pairing to layering textures the right way."
+          },
+          {
+            "title": "Same-Day Pickup",
+            "description": "Buy in-store and take it home the same day — no waiting on delivery for the pieces you want right away."
+          },
+          {
+            "title": "See the Full Range",
+            "description": "Browse pieces and finishes that don't always come across online, all in one place."
+          }
+        ]
+      }
+    },
+    "contact": {
+      "version": 1,
+      "seo": {
+        "title": "Contact Us",
+        "description": "Get in touch with LSA Home — questions about an order, a product, or anything else, we're here to help."
+      },
+      "sections": [
+        {
+          "type": "Hero",
+          "enabled": true,
+          "background": {
+            "image": {
+              "src": "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=1600&h=900&fit=crop&auto=format",
+              "alt": "LSA Home styled bedroom",
+              "overlayClassName": "bg-black/45"
+            }
+          },
+          "content": {
+            "eyebrow": "Get In Touch",
+            "title": "Contact Us",
+            "description": "Questions about an order, a product, or just want some styling advice? We'd love to hear from you."
+          },
+          "layout": {
+            "align": "center",
+            "textAlign": "center",
+            "heightClass": "min-h-[45svh]",
+            "maxWidthClassName": "max-w-3xl",
+            "textColorClassName": "text-white"
+          }
+        },
+        {
+          "type": "contact",
+          "title": "Contact Details",
+          "info": {
+            "email": ["hello@lsahome.co"],
+            "phone": ["+234 904 552 2367"],
+            "locations": [
+              {
+                "label": "LEKKI, LAGOS",
+                "address": "Plot 8A, Omoine Johnson Street, Lekki Phase 1, Lagos"
+              },
+              {
+                "label": "WUSE 2, ABUJA",
+                "address": "Suite F001, Trend Plaza, Adebunmi Adesola Crescent, Wuse 2, Abuja"
+              }
+            ],
+            "hours": "Mon - Sat: 9am - 6pm",
+            "social": [
+              {
+                "platform": "instagram",
+                "handle": "@lsahome",
+                "href": "https://instagram.com/lsahome"
+              },
+              {
+                "platform": "facebook",
+                "handle": "LSA Home",
+                "href": "https://facebook.com/lsahome"
+              }
+            ]
+          },
+          "form": {
+            "enabled": true,
+            "fields": ["name", "email", "phone", "message"],
+            "submitLabel": "Send Message",
+            "successMessage": "Thanks for reaching out! We'll get back to you within 1-2 business days."
+          },
+          "layout": {
+            "variant": "full",
+            "top": { "columns": 2, "order": ["details", "form"] }
+          }
+        }
+      ]
+    },
+    "blog": {
+      "version": 1,
+      "listVariant": "V1",
+      "post": {
+        "version": 1,
+        "variant": "V1",
+        "ui": {
+          "showShare": true,
+          "showCoverImage": true
+        }
+      },
+      "seo": {
+        "title": "Blog | LSA Home",
+        "description": "Sleep tips, styling guides, and stories from LSA Home — for a more comfortable home."
+      }
     },
     "account": {
       "version": 1,

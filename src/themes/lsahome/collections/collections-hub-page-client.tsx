@@ -64,21 +64,23 @@ export function CollectionsHubPageClient({
   groups,
   exploreMore,
   storeName,
-  config,
 }: {
   slug: string;
   parent: HubParent;
   groups: HubGroup[];
   exploreMore: ExploreMoreItem[];
   storeName: string;
-  config: any;
+  // Kept in the prop shape for parity with modave's version (shared via
+  // the theme-dispatch facade's ComponentProps type) — lsahome's pill row
+  // no longer needs it now that the promo strip isn't part of the sticky
+  // header, but the facade still passes it.
+  config?: unknown;
 }) {
   const title = parent?.name ?? slug;
-  const topBar = config?.header?.topBar;
-  const showTopBar = !!(topBar?.enabled && topBar?.slides?.[0]);
-  const pillRowTopClassName = showTopBar
-    ? "top-[100px] md:top-[116px]"
-    : "top-16 md:top-20";
+  // The promo strip above the header scrolls away independently now (only
+  // the nav row is sticky), so this pill row always sits flush under just
+  // the nav row's own height, regardless of whether the strip is shown.
+  const pillRowTopClassName = "top-16 md:top-20";
   const nonEmptyGroups = useMemo(
     () => groups.filter((g) => g.products?.length),
     [groups],

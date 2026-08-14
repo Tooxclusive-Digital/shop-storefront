@@ -66,6 +66,14 @@ export type NavItem =
        * mega panel shows up to two side by side; feature is used alone
        * when features is omitted. */
       features?: NavFeature[];
+      /** Mobile drill-down only — a distinct, badge-styled "[Department]
+       * Sale" row. Omit until a real sale collection exists; nothing
+       * renders without both fields set. */
+      sale?: {
+        label: string;
+        href: string;
+        image: ImageInline;
+      };
     }
   | {
       label: string;
@@ -78,6 +86,9 @@ export type NavSectionItem = {
   href: string;
   badge?: string;
   description?: string;
+  /** Mobile drill-down row thumbnail — falls back to the parent
+   * department's feature image when omitted. */
+  image?: ImageInline;
 };
 
 export type NavSection = {

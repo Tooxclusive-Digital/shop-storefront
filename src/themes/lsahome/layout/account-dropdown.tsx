@@ -96,7 +96,7 @@ export function AccountDropdown() {
 
         {navRules.showOurStoresIcon && (
           <DropdownMenuItem asChild>
-            <Link href="/stores" className="flex items-center gap-2">
+            <Link href="/pages/our-stores" className="flex items-center gap-2">
               <Store className="h-4 w-4" />
               Our stores
             </Link>

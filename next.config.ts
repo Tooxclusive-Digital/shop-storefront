@@ -10,6 +10,7 @@ const nextConfig: NextConfig = {
       "www.brooklinen.com",
       "lsahome.instawp.site",
       "d12c1lxe8klbdd.cloudfront.net",
+      "centa-hr.s3.eu-west-3.amazonaws.com",
     ],
   },
 };

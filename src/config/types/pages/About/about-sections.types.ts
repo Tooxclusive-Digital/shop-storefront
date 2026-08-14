@@ -33,6 +33,8 @@ export type AboutHeroSectionV1 = {
     maxWidthClassName?: string; // e.g. "max-w-3xl"
     size?: "sm" | "md" | "lg";
     textAlign?: TextAlign;
+    /** eyebrow/title/description color — default "text-secondary" */
+    textColorClassName?: string;
   };
 };
 
