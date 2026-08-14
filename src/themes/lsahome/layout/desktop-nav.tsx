@@ -148,20 +148,20 @@ function MegaPanel({
         className="border-t border-b border-border bg-background shadow-xl"
       >
         <div className="mx-auto w-[95%] max-w-[88rem] py-6">
-          <div className="grid gap-10 lg:grid-cols-[1.1fr_1.4fr]">
+          <div className="grid gap-10 lg:grid-cols-[2fr_1fr]">
             <div className="space-y-5 self-start">
               {sections.map((section) => (
                 <div key={section.title}>
-                  <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  <p className="mb-2 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
                     {section.title}
                   </p>
-                  <ul className="grid grid-cols-2 gap-x-6 gap-y-2">
+                  <ul className="grid grid-cols-2 gap-x-6 gap-y-2.5">
                     {section.items.map((link) => (
                       <li key={link.href}>
                         <Link
                           href={link.href}
                           onClick={onNavigate}
-                          className="block py-0.5 text-sm text-foreground hover:text-primary"
+                          className="block py-0.5 text-base text-foreground hover:text-primary"
                         >
                           {link.label}
                         </Link>
@@ -174,7 +174,7 @@ function MegaPanel({
               <Link
                 href={item.href}
                 onClick={onNavigate}
-                className="inline-block pt-1 text-sm font-semibold text-primary hover:underline"
+                className="inline-block pt-1 text-base font-semibold text-primary hover:underline"
               >
                 Shop all {item.label} →
               </Link>
