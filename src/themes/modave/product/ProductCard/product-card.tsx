@@ -29,6 +29,10 @@ export interface ProductCardProps {
   slug?: string;
   permalink?: string;
   imageSrc?: string | null;
+  /** Second gallery image — accepted for prop-shape parity with
+   * lsahome's card (shared callers like ShopPageClient pass it
+   * unconditionally); modave doesn't yet crossfade to it on hover. */
+  hoverImageSrc?: string | null;
   priceHtml?: string | null; // 👈 bring this back
   averageRating?: number;
   ratingCount?: number;

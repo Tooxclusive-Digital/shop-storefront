@@ -241,10 +241,10 @@ export function ShopPageClient({
   // Tailwind needs static class names => map
   const gridClass =
     gridCols === 2
-      ? "grid grid-cols-2 gap-4 md:grid-cols-2"
+      ? "grid grid-cols-2 gap-4 md:gap-8 md:grid-cols-2"
       : gridCols === 3
-      ? "grid grid-cols-2 gap-4 md:grid-cols-3"
-      : "grid grid-cols-2 gap-4 md:grid-cols-4";
+      ? "grid grid-cols-2 gap-4 md:gap-6 md:grid-cols-3"
+      : "grid grid-cols-2 gap-4 md:gap-6 md:grid-cols-4";
 
   const cardSize: ProductCardSize =
     gridCols === 4 ? "compact" : gridCols === 2 ? "large" : "default";
@@ -380,6 +380,7 @@ export function ShopPageClient({
                     name={p.name}
                     slug={p.slug}
                     imageSrc={p.images?.[0]?.src ?? null}
+                    hoverImageSrc={p.images?.[1]?.src ?? null}
                     priceHtml={(p as any)?.price_html ?? null}
                     averageRating={Number((p as any)?.average_rating ?? 0)}
                     ratingCount={Number((p as any)?.rating_count ?? 0)}
@@ -392,8 +393,8 @@ export function ShopPageClient({
                 ))}
               </div>
 
-              <div className="flex justify-center pt-4">
-                {hasNextPage ? (
+              {hasNextPage ? (
+                <div className="flex justify-center pt-4">
                   <Button
                     type="button"
                     onClick={() => fetchNextPage()}
@@ -402,12 +403,8 @@ export function ShopPageClient({
                   >
                     {isFetchingNextPage ? "Loading…" : "Load more"}
                   </Button>
-                ) : (
-                  <p className="text-xs text-muted-foreground">
-                    You’ve reached the end.
-                  </p>
-                )}
-              </div>
+                </div>
+              ) : null}
             </>
           )}
         </div>
