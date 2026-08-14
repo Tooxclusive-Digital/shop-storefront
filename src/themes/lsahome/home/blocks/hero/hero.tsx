@@ -79,11 +79,11 @@ export function Hero({ hero }: { hero?: HeroConfigV1 }) {
           />
         )}
 
-        <div className={`absolute inset-0 ${overlayClass}`} />
+        <div className={`pointer-events-none absolute inset-0 ${overlayClass}`} />
         {/* Extra scrim on the text side — keeps white content legible
             independent of how bright the underlying photo is there. */}
         <div
-          className={`absolute inset-0 bg-linear-to-r ${
+          className={`pointer-events-none absolute inset-0 bg-linear-to-r ${
             align === "center"
               ? "from-black/30 via-black/10 to-black/30"
               : "from-black/45 via-black/10 to-transparent"
@@ -91,7 +91,7 @@ export function Hero({ hero }: { hero?: HeroConfigV1 }) {
         />
 
         {slides && showDots ? (
-          <div className="absolute bottom-6 left-1/2 z-10 flex -translate-x-1/2 gap-2">
+          <div className="absolute bottom-6 left-1/2 z-20 flex -translate-x-1/2 gap-2">
             {slides.map((slide, idx) => (
               <button
                 key={slide.src}

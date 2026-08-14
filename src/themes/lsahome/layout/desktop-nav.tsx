@@ -22,13 +22,7 @@ function isSamePath(pathname: string, href: string) {
  * clicking again, clicking a link, clicking outside, or pressing Escape
  * all close it.
  */
-export function DesktopNav({
-  items,
-  showTopBar = false,
-}: {
-  items: NavItem[];
-  showTopBar?: boolean;
-}) {
+export function DesktopNav({ items }: { items: NavItem[] }) {
   const pathname = usePathname();
   const [openLabel, setOpenLabel] = React.useState<string | null>(null);
   const containerRef = React.useRef<HTMLElement | null>(null);
@@ -76,7 +70,7 @@ export function DesktopNav({
               key={item.label}
               href={item.href}
               onClick={close}
-              className={`text-base font-medium transition-colors ${
+              className={`text-sm font-medium transition-colors ${
                 active ? "text-primary" : "text-foreground hover:text-primary"
               }`}
               aria-current={active ? "page" : undefined}
@@ -90,13 +84,13 @@ export function DesktopNav({
         const isOpen = openLabel === mega.label;
 
         return (
-          <div key={mega.label} className="relative">
+          <div key={mega.label}>
             <button
               type="button"
               onClick={() => toggle(mega.label)}
               aria-expanded={isOpen}
               aria-controls={`lsa-mega-${mega.label}`}
-              className={`text-base transition-colors ${
+              className={`text-sm transition-colors ${
                 isOpen
                   ? "font-semibold text-primary"
                   : "font-medium text-foreground hover:text-primary"
@@ -110,7 +104,6 @@ export function DesktopNav({
                 id={`lsa-mega-${mega.label}`}
                 item={mega}
                 onNavigate={close}
-                showTopBar={showTopBar}
               />
             ) : null}
           </div>
@@ -124,25 +117,22 @@ function MegaPanel({
   id,
   item,
   onNavigate,
-  showTopBar = false,
 }: {
   id: string;
   item: MegaNavItem;
   onNavigate: () => void;
-  showTopBar?: boolean;
 }) {
   const sections = item.sections ?? [];
   const features = item.features ?? (item.feature ? [item.feature] : []);
 
-  // Matches header-composition.tsx's own spacer heights exactly — the
-  // panel sits flush under the fixed header (topBar + nav row when
-  // shown, just the nav row otherwise).
-  const topClassName = showTopBar
-    ? "top-[100px] md:top-[116px]"
-    : "top-16 md:top-20";
-
+  // Anchored to the sticky <header> (its nearest positioned ancestor) via
+  // top-full, not fixed to the viewport — a fixed top offset broke once
+  // the promo strip above the header started scrolling away on its own,
+  // since the header's on-screen position no longer matched a constant
+  // pixel value. top-full always sits flush under the header regardless
+  // of scroll position or whether the strip is currently visible.
   return (
-    <div className={`fixed inset-x-0 z-50 ${topClassName}`}>
+    <div className="absolute inset-x-0 top-full z-50">
       <div
         id={id}
         className="border-t border-b border-border bg-background shadow-xl"

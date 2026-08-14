@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Menu, X, Search, Heart } from "lucide-react";
+import { Menu, X, Heart } from "lucide-react";
 import type { StorefrontConfigV1 } from "@/config/types/types";
 import { CartDrawer } from "@/features/cart/ui/cart-drawer";
 import { useAppSelector } from "@/store/hooks";
@@ -11,19 +11,20 @@ import { selectWishlistCount } from "@/store/wishlistSlice";
 import { HeaderSearch } from "./header-search";
 import { AccountDropdown } from "./account-dropdown";
 import { DesktopNav } from "./desktop-nav";
+import { MobileNavDrawer } from "./mobile-nav-drawer";
 
-type Props = { config: StorefrontConfigV1; showTopBar?: boolean };
+type Props = { config: StorefrontConfigV1 };
 
 /**
- * lsahome's own header — a two-tier nav (top promo strip is rendered by
- * TopBar in header-composition.tsx, this is the main row) with a centered
- * logo-left, flat-link-row layout and a self-contained mobile menu. No
- * modave imports — only the shared cart feature (CartDrawer), which every
- * theme uses as-is since it carries real checkout logic, not UI.
+ * lsahome's own header — the sticky nav row (the promo strip above it is
+ * rendered separately by HeaderComposition, in normal document flow, so
+ * it scrolls away rather than staying pinned) with a centered logo-left,
+ * flat-link-row layout and a self-contained mobile menu. No modave
+ * imports — only the shared cart feature (CartDrawer), which every theme
+ * uses as-is since it carries real checkout logic, not UI.
  */
-export function SiteHeader({ config, showTopBar = false }: Props) {
+export function SiteHeader({ config }: Props) {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
   const wishlistCount = useAppSelector(selectWishlistCount);
 
   const nav = config?.header?.nav;
@@ -40,8 +41,8 @@ export function SiteHeader({ config, showTopBar = false }: Props) {
 
   return (
     <div className="mx-auto w-[95%] max-w-[88rem]">
-      <div className="flex h-16 md:h-20 items-center justify-between gap-4">
-        <Link href="/" className="flex items-center gap-2">
+      <div className="flex h-16 md:h-20 items-center gap-4">
+        <Link href="/" className="flex shrink-0 items-center gap-2">
           {logoUrl ? (
             <div className="relative h-9 w-32">
               <Image
@@ -59,20 +60,15 @@ export function SiteHeader({ config, showTopBar = false }: Props) {
           )}
         </Link>
 
-        <DesktopNav items={items} showTopBar={showTopBar} />
+        <DesktopNav items={items} />
 
-        <div className="flex items-center gap-3 md:gap-5">
-          {showSearch ? (
-            <button
-              type="button"
-              aria-label="Search"
-              className="inline-flex text-foreground hover:text-primary"
-              onClick={() => setSearchOpen((open) => !open)}
-            >
-              <Search className="h-5 w-5" />
-            </button>
-          ) : null}
+        {showSearch ? (
+          <div className="ml-auto hidden lg:block lg:w-76 xl:w-84">
+            <HeaderSearch />
+          </div>
+        ) : null}
 
+        <div className="ml-auto flex items-center gap-3 md:gap-5 lg:ml-0">
           {showAccount ? <AccountDropdown /> : null}
 
           {showWishlist ? (
@@ -107,28 +103,22 @@ export function SiteHeader({ config, showTopBar = false }: Props) {
         </div>
       </div>
 
-      {searchOpen ? (
-        <div className="border-t border-border py-4">
-          <HeaderSearch onClose={() => setSearchOpen(false)} />
+      {showSearch ? (
+        <div className="-mx-2 border-t border-border px-2 py-4 lg:hidden">
+          <HeaderSearch />
         </div>
       ) : null}
 
-      {mobileOpen ? (
-        <div className="border-t border-border py-6 lg:hidden">
-          <nav className="flex flex-col gap-4">
-            {items.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="border-b border-border py-2 text-sm font-medium tracking-wide text-foreground"
-                onClick={() => setMobileOpen(false)}
-              >
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-        </div>
-      ) : null}
+      <MobileNavDrawer
+        open={mobileOpen}
+        onClose={() => setMobileOpen(false)}
+        config={{
+          items,
+          extraLinks: nav.mobile?.extraLinks,
+          logoUrl,
+          storeName,
+        }}
+      />
     </div>
   );
 }

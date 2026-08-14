@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { Truck, MapPin } from "lucide-react";
 import type { StorefrontConfigV1 } from "@/config/types/types";
 import { SiteHeader } from "./site-header";
 
@@ -7,8 +9,9 @@ type Props = { config: StorefrontConfigV1 };
 
 /**
  * lsahome's header: an optional top promo strip (first slide only — no
- * carousel this pass) above the main nav row. Both rows fixed to the top,
- * matching the reference's stacked-bar layout.
+ * carousel this pass) above the main nav row. The strip renders in normal
+ * document flow and scrolls away with the page; only the nav row below it
+ * is sticky.
  */
 export function HeaderComposition({ config }: Props) {
   const topBar = config?.header?.topBar;
@@ -17,29 +20,28 @@ export function HeaderComposition({ config }: Props) {
 
   return (
     <>
-      <header className="fixed top-0 left-0 right-0 z-40 bg-background border-b">
-        {showTopBar ? (
-          <div className="bg-primary text-primary-foreground text-center text-xs md:text-sm py-2">
-            {firstSlide.text}
+      {showTopBar ? (
+        <div className="bg-primary text-primary-foreground text-xs md:text-sm py-3">
+          <div className="mx-auto flex w-[95%] max-w-[88rem] items-center justify-between lg:grid lg:grid-cols-[1fr_auto_1fr]">
+            <div className="flex items-center gap-2 lg:col-start-2 lg:justify-self-center">
+              <Truck className="h-4 w-4 shrink-0" aria-hidden />
+              {firstSlide.text}
+            </div>
+
+            <Link
+              href="/pages/our-stores"
+              className="flex items-center gap-1.5 font-medium hover:underline lg:col-start-3 lg:justify-self-end"
+            >
+              <MapPin className="h-4 w-4" />
+              Our Stores
+            </Link>
           </div>
-        ) : null}
+        </div>
+      ) : null}
 
-        <SiteHeader config={config} showTopBar={showTopBar} />
+      <header className="sticky top-0 z-40 bg-background border-b">
+        <SiteHeader config={config} />
       </header>
-
-      {/* Header is fixed (out of document flow) — this spacer reserves
-          the same height in normal flow so page content isn't hidden
-          underneath it. Height must track the header's actual rendered
-          height: topBar row (~36px, only when shown) + main nav row
-          (h-16/64px mobile, h-20/80px md+). */}
-      <div
-        aria-hidden
-        className={
-          showTopBar
-            ? "h-[100px] md:h-[116px]"
-            : "h-16 md:h-20"
-        }
-      />
     </>
   );
 }
