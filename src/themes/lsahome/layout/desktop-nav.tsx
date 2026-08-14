@@ -4,149 +4,105 @@ import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
+import { ChevronDown } from "lucide-react";
 import type { NavItem } from "@/config/types/header-types";
-
-function normalizePath(p: string) {
-  if (!p) return "/";
-  const clean = p.split("?")[0].split("#")[0];
-  return clean !== "/" ? clean.replace(/\/+$/, "") : "/";
-}
-
-function isActivePath(pathname: string, href: string, exact?: boolean) {
-  const current = normalizePath(pathname);
-  const target = normalizePath(href);
-  if (exact) return current === target;
-  if (target === "/") return current === "/";
-  return current === target || current.startsWith(target + "/");
-}
 
 type MegaNavItem = Extract<NavItem, { type: "mega" }>;
 
+function isSamePath(pathname: string, href: string) {
+  const strip = (p: string) => p.replace(/\/+$/, "") || "/";
+  const current = strip(pathname.split(/[?#]/)[0]);
+  const target = strip(href.split(/[?#]/)[0]);
+  return target === "/" ? current === "/" : current === target || current.startsWith(target + "/");
+}
+
 /**
- * lsahome's own desktop nav — flat links plus hover mega-menus (sections
- * of sub-category links + a featured image tile), matching the same
- * NavItem["mega"] shape modave's DesktopOne uses, styled to lsahome's
- * sharp-border, minimal visual language instead of modave's rounded
- * cards.
+ * lsahome's own desktop nav. Category items with a "mega" config open a
+ * click-to-toggle panel (not hover) — clicking the label opens it,
+ * clicking again, clicking a link, clicking outside, or pressing Escape
+ * all close it.
  */
 export function DesktopNav({ items }: { items: NavItem[] }) {
   const pathname = usePathname();
   const [openLabel, setOpenLabel] = React.useState<string | null>(null);
+  const containerRef = React.useRef<HTMLElement | null>(null);
 
-  const closeTimerRef = React.useRef<ReturnType<typeof setTimeout> | null>(
-    null,
-  );
+  const toggle = (label: string) => {
+    setOpenLabel((current) => (current === label ? null : label));
+  };
 
-  const clearCloseTimer = React.useCallback(() => {
-    if (closeTimerRef.current) {
-      clearTimeout(closeTimerRef.current);
-      closeTimerRef.current = null;
-    }
-  }, []);
-
-  const openMenu = React.useCallback(
-    (label: string) => {
-      clearCloseTimer();
-      setOpenLabel(label);
-    },
-    [clearCloseTimer],
-  );
-
-  const scheduleClose = React.useCallback(() => {
-    clearCloseTimer();
-    closeTimerRef.current = setTimeout(() => {
-      setOpenLabel(null);
-      closeTimerRef.current = null;
-    }, 200);
-  }, [clearCloseTimer]);
-
-  const closeAll = React.useCallback(() => {
-    clearCloseTimer();
-    setOpenLabel(null);
-  }, [clearCloseTimer]);
+  const close = React.useCallback(() => setOpenLabel(null), []);
 
   React.useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") closeAll();
+    if (!openLabel) return;
+
+    const onPointerDown = (e: PointerEvent) => {
+      if (!containerRef.current) return;
+      if (!containerRef.current.contains(e.target as Node)) close();
     };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") close();
+    };
+
+    document.addEventListener("pointerdown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [closeAll]);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [openLabel, close]);
 
   React.useEffect(() => {
-    closeAll();
+    close();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
 
-  React.useEffect(() => {
-    return () => {
-      if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
-    };
-  }, []);
-
-  function isMegaActive(item: MegaNavItem) {
-    const hrefs: string[] = [
-      ...(item.sections?.flatMap((s) => s.items.map((x) => x.href)) ?? []),
-      ...(item.feature?.href ? [item.feature.href] : []),
-    ];
-    return hrefs.some((href) => isActivePath(pathname, href));
-  }
-
   return (
-    <nav className="hidden lg:flex items-center gap-7">
+    <nav
+      ref={containerRef as React.RefObject<HTMLElement>}
+      className="hidden lg:flex items-center gap-7"
+    >
       {items.map((item) => {
-        if (item.type === "mega") {
-          const mega = item as MegaNavItem;
-          const isOpen = openLabel === mega.label;
-          const active = isMegaActive(mega);
-
+        if (item.type !== "mega") {
+          const active = isSamePath(pathname, item.href);
           return (
-            <div
-              key={mega.label}
-              className="relative flex items-center"
-              onMouseEnter={() => openMenu(mega.label)}
-              onMouseLeave={scheduleClose}
+            <Link
+              key={item.label}
+              href={item.href}
+              className={`text-base font-medium transition-colors ${
+                active ? "text-primary" : "text-foreground hover:text-primary"
+              }`}
+              aria-current={active ? "page" : undefined}
             >
-              <button
-                type="button"
-                aria-expanded={isOpen}
-                aria-controls={`mega-${mega.label}`}
-                className={`text-base font-medium transition-colors ${
-                  active || isOpen
-                    ? "text-primary"
-                    : "text-foreground hover:text-primary"
-                }`}
-              >
-                {mega.label}
-              </button>
-
-              {isOpen ? (
-                <MegaPanel
-                  id={`mega-${mega.label}`}
-                  item={mega}
-                  pathname={pathname}
-                  onClose={closeAll}
-                  onMouseEnter={() => openMenu(mega.label)}
-                  onMouseLeave={scheduleClose}
-                />
-              ) : null}
-            </div>
+              {item.label}
+            </Link>
           );
         }
 
-        const active = isActivePath(pathname, item.href);
+        const mega = item as MegaNavItem;
+        const isOpen = openLabel === mega.label;
 
         return (
-          <Link
-            key={item.label}
-            href={item.href}
-            className={`text-base font-medium transition-colors ${
-              active ? "text-primary" : "text-foreground hover:text-primary"
-            }`}
-            aria-current={active ? "page" : undefined}
-          >
-            {item.label}
-          </Link>
+          <div key={mega.label} className="relative">
+            <button
+              type="button"
+              onClick={() => toggle(mega.label)}
+              aria-expanded={isOpen}
+              aria-controls={`lsa-mega-${mega.label}`}
+              className={`flex items-center gap-1 text-base font-medium transition-colors ${
+                isOpen ? "text-primary" : "text-foreground hover:text-primary"
+              }`}
+            >
+              {mega.label}
+              <ChevronDown
+                className={`h-3.5 w-3.5 transition-transform ${isOpen ? "rotate-180" : ""}`}
+              />
+            </button>
+
+            {isOpen ? (
+              <MegaPanel id={`lsa-mega-${mega.label}`} item={mega} onNavigate={close} />
+            ) : null}
+          </div>
         );
       })}
     </nav>
@@ -156,118 +112,72 @@ export function DesktopNav({ items }: { items: NavItem[] }) {
 function MegaPanel({
   id,
   item,
-  pathname,
-  onClose,
-  onMouseEnter,
-  onMouseLeave,
+  onNavigate,
 }: {
   id: string;
   item: MegaNavItem;
-  pathname: string;
-  onClose: () => void;
-  onMouseEnter: () => void;
-  onMouseLeave: () => void;
+  onNavigate: () => void;
 }) {
+  const sections = item.sections ?? [];
+
   return (
-    <div className="fixed inset-0 z-50 pointer-events-none">
-      <button
-        type="button"
-        aria-label="Close menu"
-        className="absolute inset-0 cursor-default pointer-events-auto"
-        onClick={onClose}
-      />
-
-      <div
-        className="absolute left-0 right-0 top-20 pointer-events-auto"
-        onMouseEnter={onMouseEnter}
-        onMouseLeave={onMouseLeave}
-      >
-        <div
-          id={id}
-          className="border-t border-b border-border bg-background shadow-sm"
-        >
-          <div className="mx-auto w-[95%] max-w-[88rem] py-10">
-            <div className="grid gap-10 lg:grid-cols-[2fr_1px_1fr] items-stretch">
-              <div className="space-y-6">
-                {item.href ? (
-                  <Link
-                    href={item.href}
-                    onClick={onClose}
-                    className="inline-block text-sm font-semibold uppercase tracking-wide text-foreground hover:text-primary"
-                  >
-                    Shop all {item.label} →
-                  </Link>
-                ) : null}
-
-                <div className="grid gap-8 md:grid-cols-3">
-                  {(item.sections ?? []).map((sec) => (
-                    <div key={sec.title} className="space-y-3">
-                      {sec.href ? (
-                        <Link
-                          href={sec.href}
-                          onClick={onClose}
-                          className="font-heading text-lg font-semibold text-foreground hover:text-primary"
-                        >
-                          {sec.title}
-                        </Link>
-                      ) : (
-                        <div className="font-heading text-lg font-semibold text-foreground">
-                          {sec.title}
-                        </div>
-                      )}
-
-                      <ul className="space-y-2">
-                        {sec.items.map((link) => {
-                          const active = isActivePath(
-                            pathname,
-                            link.href,
-                            true,
-                          );
-                          return (
-                            <li key={link.label}>
-                              <Link
-                                href={link.href}
-                                onClick={onClose}
-                                aria-current={active ? "page" : undefined}
-                                className={`text-sm text-foreground hover:text-primary ${
-                                  active ? "font-semibold" : ""
-                                }`}
-                              >
-                                {link.label}
-                              </Link>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="hidden lg:block bg-border" />
-
-              {item.feature ? (
-                <Link
-                  href={item.feature.href}
-                  onClick={onClose}
-                  className="group block"
-                >
-                  <div className="relative aspect-[4/5] w-full overflow-hidden">
-                    <Image
-                      src={item.feature.image.src}
-                      alt={item.feature.image.alt}
-                      fill
-                      className="object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
-                  </div>
-                  <div className="pt-4 text-base font-semibold text-foreground group-hover:text-primary">
-                    {item.feature.label}
-                  </div>
-                </Link>
-              ) : null}
+    <div
+      id={id}
+      className="absolute left-1/2 top-full z-50 mt-4 w-[min(90vw,720px)] -translate-x-1/2 border border-border bg-background shadow-xl"
+    >
+      <div className="grid grid-cols-[1.4fr_1fr]">
+        <div className="space-y-5 p-6">
+          {sections.map((section) => (
+            <div key={section.title}>
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                {section.title}
+              </p>
+              <ul className="grid grid-cols-2 gap-x-4 gap-y-1.5">
+                {section.items.map((link) => (
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      onClick={onNavigate}
+                      className="block py-0.5 text-sm text-foreground hover:text-primary"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </div>
-          </div>
+          ))}
+
+          <Link
+            href={item.href}
+            onClick={onNavigate}
+            className="inline-block pt-1 text-sm font-semibold text-primary hover:underline"
+          >
+            Shop all {item.label} →
+          </Link>
         </div>
+
+        {item.feature ? (
+          <Link
+            href={item.feature.href}
+            onClick={onNavigate}
+            className="group relative block border-l border-border"
+          >
+            <div className="relative h-full min-h-[220px] w-full overflow-hidden">
+              <Image
+                src={item.feature.image.src}
+                alt={item.feature.image.alt}
+                fill
+                sizes="280px"
+                className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+              />
+              <div className="absolute inset-0 bg-black/10 transition-colors group-hover:bg-black/20" />
+              <span className="absolute bottom-3 left-3 bg-background px-2.5 py-1 text-xs font-semibold text-foreground">
+                {item.feature.label}
+              </span>
+            </div>
+          </Link>
+        ) : null}
       </div>
     </div>
   );
