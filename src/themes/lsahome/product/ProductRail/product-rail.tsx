@@ -106,7 +106,7 @@ export function ProductRail({
           ) : null}
           {title ? (
             <div className="flex items-baseline gap-3">
-              <h2 className="font-heading text-4xl md:text-5xl font-semibold text-foreground">
+              <h2 className="font-heading text-2xl md:text-5xl font-semibold text-foreground">
                 {title}
               </h2>
               {showItemCount ? (
