@@ -149,7 +149,7 @@ function MegaPanel({
       >
         <div className="mx-auto w-[95%] max-w-[88rem] py-6">
           <div className="grid gap-10 lg:grid-cols-[1.1fr_1.4fr]">
-            <div className="space-y-5 self-center">
+            <div className="space-y-5 self-start">
               {sections.map((section) => (
                 <div key={section.title}>
                   <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -191,7 +191,7 @@ function MegaPanel({
                     onClick={onNavigate}
                     className="group relative block"
                   >
-                    <div className="relative h-40 w-full overflow-hidden md:h-48">
+                    <div className="relative h-64 w-full overflow-hidden md:h-72">
                       <Image
                         src={feature.image.src}
                         alt={feature.image.alt}
