@@ -75,6 +75,7 @@ export function DesktopNav({
             <Link
               key={item.label}
               href={item.href}
+              onClick={close}
               className={`text-base font-medium transition-colors ${
                 active ? "text-primary" : "text-foreground hover:text-primary"
               }`}
