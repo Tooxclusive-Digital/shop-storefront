@@ -28,7 +28,7 @@ export function BlogTeaserSection({
               </p>
             ) : null}
             {config.title ? (
-              <h2 className="font-heading text-4xl md:text-5xl font-semibold text-foreground">
+              <h2 className="font-heading text-2xl md:text-5xl font-semibold text-foreground">
                 {config.title}
               </h2>
             ) : null}

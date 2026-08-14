@@ -44,7 +44,7 @@ export function TrustPressSection({
             </p>
           ) : null}
           {config.title ? (
-            <h2 className="font-heading text-4xl font-semibold text-foreground md:text-5xl">
+            <h2 className="font-heading text-2xl font-semibold text-foreground md:text-5xl">
               {config.title}
             </h2>
           ) : null}
