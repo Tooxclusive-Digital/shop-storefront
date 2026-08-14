@@ -10,6 +10,7 @@ import { useAppSelector } from "@/store/hooks";
 import { selectWishlistCount } from "@/store/wishlistSlice";
 import { HeaderSearch } from "./header-search";
 import { AccountDropdown } from "./account-dropdown";
+import { DesktopNav } from "./desktop-nav";
 
 type Props = { config: StorefrontConfigV1 };
 
@@ -58,17 +59,7 @@ export function SiteHeader({ config }: Props) {
           )}
         </Link>
 
-        <nav className="hidden lg:flex items-center gap-7">
-          {items.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="text-base font-medium text-foreground hover:text-primary"
-            >
-              {item.label}
-            </Link>
-          ))}
-        </nav>
+        <DesktopNav items={items} />
 
         <div className="flex items-center gap-3 md:gap-5">
           {showSearch ? (
