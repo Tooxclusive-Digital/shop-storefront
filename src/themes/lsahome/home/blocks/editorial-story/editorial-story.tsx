@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import type { EditorialStorySectionV1 } from "@/config/types/pages/Home/home-sections.types";
 import { Button } from "@/shared/ui/button";
 
@@ -55,7 +56,13 @@ export function EditorialStorySection({
             {config.content.cta ? (
               <div className="mt-8">
                 <Link href={config.content.cta.href}>
-                  <Button variant="lsahome">{config.content.cta.label}</Button>
+                  <Button
+                    variant="lsahomeInverted"
+                    className="group/cta gap-2 !px-8 uppercase tracking-wide"
+                  >
+                    {config.content.cta.label}
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover/cta:translate-x-1" />
+                  </Button>
                 </Link>
               </div>
             ) : null}

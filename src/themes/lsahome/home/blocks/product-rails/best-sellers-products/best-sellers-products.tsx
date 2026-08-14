@@ -43,7 +43,7 @@ export default async function BestSellersProductsSection({
       products={products as Product[]}
       filters={filters}
       sectionClassName={
-        config.layout?.sectionClassName ?? "w-[95%] mx-auto max-w-7xl py-14 md:py-20"
+        config.layout?.sectionClassName ?? "w-[95%] mx-auto max-w-[88rem] py-14 md:py-20"
       }
     />
   );

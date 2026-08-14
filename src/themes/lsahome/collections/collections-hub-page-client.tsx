@@ -1,17 +1,23 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Suspense } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { ProductRailSkeleton } from "@/features/Products/ui/ProductRail/product-rail-skeleton";
 import { ProductRail } from "@/themes/lsahome/product/ProductRail/product-rail";
 import { Breadcrumb } from "@/themes/lsahome/collections/breadcrumb";
 import { CategoryAfterContent } from "@/features/Collections/ui/category-after-content";
 import { CategoryBrowserSection } from "@/themes/lsahome/home/blocks/category-browser/category-browser";
 import { LSAHOME_SHOP_BY_ROOM_COMPACT } from "@/themes/lsahome/data/shop-by-room";
+import { CollectionFiltersSidebar } from "@/features/Collections/ui/collection-filters";
+import {
+  applyCollectionFilters,
+  CollectionFiltersState,
+  CollectionSortOption,
+  getCollectionFilterMeta,
+  sortCollectionProducts,
+} from "@/features/Collections/actions/filters";
 
 type HubParent = {
   id: string;
@@ -47,8 +53,10 @@ type ExploreMoreItem = {
 /**
  * lsahome's own collections hub — a parent category (e.g. "Bath") with a
  * pill row for its OWN children (e.g. Towels/Bath Mats/Robes — not
- * sibling top-level categories) that filters which product rail is shown,
- * plus an "Explore More" room-style grid at the bottom.
+ * sibling top-level categories) that filters a single flat product grid,
+ * plus the same results-count/sort toolbar and filters sidebar as the
+ * single-collection page, and an "Explore More" room-style grid at the
+ * bottom.
  */
 export function CollectionsHubPageClient({
   slug,
@@ -56,6 +64,7 @@ export function CollectionsHubPageClient({
   groups,
   exploreMore,
   storeName,
+  config,
 }: {
   slug: string;
   parent: HubParent;
@@ -65,19 +74,96 @@ export function CollectionsHubPageClient({
   config: any;
 }) {
   const title = parent?.name ?? slug;
+  const topBar = config?.header?.topBar;
+  const showTopBar = !!(topBar?.enabled && topBar?.slides?.[0]);
+  const pillRowTopClassName = showTopBar
+    ? "top-[100px] md:top-[116px]"
+    : "top-16 md:top-20";
   const nonEmptyGroups = useMemo(
     () => groups.filter((g) => g.products?.length),
     [groups],
   );
 
   const sectionRefs = useRef<Record<string, HTMLDivElement | null>>({});
-
-  const scrollToSection = (categorySlug: string) => {
-    sectionRefs.current[categorySlug]?.scrollIntoView({
-      behavior: "smooth",
-      block: "start",
-    });
+  const resultsTopRef = useRef<HTMLDivElement | null>(null);
+  const [activeCategorySlug, setActiveCategorySlug] = useState<string | null>(
+    null,
+  );
+  const scrollToSection = (categorySlug: string | null) => {
+    setActiveCategorySlug(categorySlug);
+    const target = categorySlug
+      ? sectionRefs.current[categorySlug]
+      : resultsTopRef.current;
+    target?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
+
+  useEffect(() => {
+    const els = Object.entries(sectionRefs.current).filter(([, el]) => el);
+    if (els.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+        if (visible) {
+          const slug = els.find(([, el]) => el === visible.target)?.[0];
+          if (slug) setActiveCategorySlug(slug);
+        }
+      },
+      { rootMargin: "-160px 0px -60% 0px", threshold: 0 },
+    );
+
+    els.forEach(([, el]) => el && observer.observe(el));
+    return () => observer.disconnect();
+  }, [nonEmptyGroups]);
+  const [sortBy, setSortBy] = useState<CollectionSortOption>("featured");
+  const [filters, setFilters] = useState<CollectionFiltersState>({
+    colors: [],
+    sizes: [],
+    tags: [],
+    availability: [],
+    minPrice: "",
+    maxPrice: "",
+  });
+
+  const allProducts = useMemo(
+    () => nonEmptyGroups.flatMap((g) => g.products),
+    [nonEmptyGroups],
+  );
+
+  const meta = useMemo(
+    () => getCollectionFilterMeta(allProducts),
+    [allProducts],
+  );
+
+  const filteredProducts = useMemo(
+    () =>
+      sortCollectionProducts(
+        applyCollectionFilters(allProducts, filters),
+        sortBy,
+      ),
+    [allProducts, filters, sortBy],
+  );
+
+  // Re-group the filtered/sorted results back under their category
+  // headings — filters/sort apply within each group, and every group
+  // stays visible (pills are scroll-to-section anchors, not filters).
+  const filteredGroups = useMemo(() => {
+    return nonEmptyGroups
+      .map((g) => ({
+        category: g.category,
+        products: filteredProducts.filter((p) =>
+          g.products.some((gp: any) => gp.id === p.id),
+        ),
+      }))
+      .filter((g) => g.products.length > 0);
+  }, [nonEmptyGroups, filteredProducts]);
+
+  const hasFilters =
+    (meta.allColors?.length ?? 0) > 0 ||
+    (meta.allSizes?.length ?? 0) > 0 ||
+    (meta.allTags?.length ?? 0) > 0;
 
   const exploreMoreRef = useRef<HTMLDivElement>(null);
   const scrollExploreMore = (direction: "left" | "right") => {
@@ -91,6 +177,29 @@ export function CollectionsHubPageClient({
       behavior: "smooth",
     });
   };
+
+  const groupedGrid = (
+    <div className="space-y-12">
+      {filteredGroups.map((g) => (
+        <div
+          key={g.category.id}
+          ref={(el) => {
+            sectionRefs.current[g.category.slug] = el;
+          }}
+          className="scroll-mt-40"
+        >
+          <ProductRail
+            title={g.category.name}
+            products={g.products}
+            layout="rail"
+            sectionClassName=""
+            showItemCount
+            cardsPerRow={3}
+          />
+        </div>
+      ))}
+    </div>
+  );
 
   const description =
     parent?.metaDescription ??
@@ -113,7 +222,7 @@ export function CollectionsHubPageClient({
         className="border-b"
         style={{ backgroundColor: "oklch(0.966 0.004 56.4)" }}
       >
-        <header className="mx-auto w-[95%] max-w-7xl flex flex-col gap-3 pt-8 pb-10 md:pt-10 md:pb-12">
+        <header className="mx-auto w-[95%] max-w-[88rem] flex flex-col gap-3 pt-8 pb-10 md:pt-10 md:pb-12">
           <Breadcrumb items={breadcrumbItems} />
 
           <div className="flex flex-col gap-2">
@@ -130,70 +239,111 @@ export function CollectionsHubPageClient({
         </header>
       </div>
 
-      {/* Pill row — this hub's OWN children, with counts */}
+      {/* Pill row — this hub's OWN children, with counts. Selecting a pill
+          scrolls down to that child category's section below. */}
       {groups.length > 0 ? (
         <div
           style={{ scrollbarWidth: "none" }}
-          className="mx-auto w-[95%] max-w-7xl overflow-x-auto pt-4 pb-4 mb-2 [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+          className={`sticky ${pillRowTopClassName} z-30 bg-background border-b mx-auto w-full overflow-x-auto py-3 [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden`}
         >
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={() => scrollToSection(nonEmptyGroups[0]?.category.slug)}
-              className="shrink-0 px-4 py-2 text-base font-medium text-foreground transition-colors hover:bg-muted"
-              style={{ backgroundColor: "oklch(0.966 0.004 56.4)" }}
-            >
-              All Products <span className="ml-1 opacity-60">{totalCount}</span>
-            </button>
-            {groups.map((g) => (
+          <div className="mx-auto w-[95%] max-w-[88rem]">
+            <div className="flex gap-2">
               <button
-                key={g.category.id}
                 type="button"
-                onClick={() => scrollToSection(g.category.slug)}
-                className="shrink-0 px-4 py-2 text-base font-medium text-foreground transition-colors hover:bg-muted"
-                style={{ backgroundColor: "oklch(0.966 0.004 56.4)" }}
+                onClick={() => scrollToSection(null)}
+                className={`shrink-0 rounded-full px-4 py-2 text-base font-medium transition-colors ${
+                  activeCategorySlug === null
+                    ? "bg-primary text-primary-foreground"
+                    : "text-foreground hover:bg-muted"
+                }`}
+                style={
+                  activeCategorySlug === null
+                    ? undefined
+                    : { backgroundColor: "oklch(0.966 0.004 56.4)" }
+                }
               >
-                {g.category.name}
-                <span className="ml-1 opacity-60">
-                  {g.products?.length ?? 0}
-                </span>
+                All Products{" "}
+                <span className="ml-2 text-xs opacity-60">{totalCount}</span>
               </button>
-            ))}
+              {groups.map((g) => {
+                const active = activeCategorySlug === g.category.slug;
+                return (
+                  <button
+                    key={g.category.id}
+                    type="button"
+                    onClick={() => scrollToSection(g.category.slug)}
+                    className={`shrink-0 rounded-full px-4 py-2 text-base font-medium transition-colors ${
+                      active
+                        ? "bg-primary text-primary-foreground"
+                        : "text-foreground hover:bg-muted"
+                    }`}
+                    style={
+                      active
+                        ? undefined
+                        : { backgroundColor: "oklch(0.966 0.004 56.4)" }
+                    }
+                  >
+                    {g.category.name}
+                    <span className="ml-2 text-xs opacity-60">
+                      {g.products?.length ?? 0}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
       ) : null}
 
       <CategoryBrowserSection config={LSAHOME_SHOP_BY_ROOM_COMPACT} />
 
-      <div className="space-y-4 py-4">
-        {nonEmptyGroups.map(({ category, products }) => (
-          <div
-            key={category.id}
-            ref={(el) => {
-              sectionRefs.current[category.slug] = el;
-            }}
-            className="scroll-mt-20 md:scroll-mt-24"
-          >
-            <Suspense
-              fallback={
-                <ProductRailSkeleton sectionClassName="w-[95%] mx-auto max-w-7xl py-8" />
+      <section
+        ref={resultsTopRef}
+        className="mx-auto w-[95%] max-w-[88rem] pt-6 pb-2 scroll-mt-40"
+      >
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+          <span className="text-sm text-muted-foreground">
+            {filteredProducts.length}{" "}
+            {filteredProducts.length === 1 ? "Result" : "Results"}
+          </span>
+          <div className="flex items-center gap-2">
+            <label className="hidden sm:inline text-xs font-medium text-muted-foreground">
+              Sort By:
+            </label>
+            <select
+              value={sortBy}
+              onChange={(e) =>
+                setSortBy(e.target.value as CollectionSortOption)
               }
+              className="border border-muted bg-background px-3 py-2 text-xs text-foreground outline-none focus:border-foreground/30"
             >
-              <ProductRail
-                title={category.name}
-                products={products}
-                sectionClassName="w-[95%] mx-auto max-w-7xl py-8"
-                showItemCount
-              />
-            </Suspense>
+              <option value="featured">Featured</option>
+              <option value="alpha-asc">Alphabetically, A-Z</option>
+              <option value="alpha-desc">Alphabetically, Z-A</option>
+              <option value="price-asc">Price, Low to High</option>
+              <option value="price-desc">Price, High to Low</option>
+            </select>
           </div>
-        ))}
-      </div>
+        </div>
+
+        {hasFilters ? (
+          <div className="grid grid-cols-1 gap-10 md:grid-cols-[260px_minmax(0,1fr)]">
+            <CollectionFiltersSidebar
+              meta={meta}
+              filters={filters}
+              onChange={setFilters}
+            />
+            {groupedGrid}
+          </div>
+        ) : (
+          groupedGrid
+        )}
+      </section>
 
       {/* Explore More — room-style tile grid, matches lsahome's
           category-browser visual treatment */}
       {exploreMore?.length ? (
-        <section className="w-[95%] mx-auto max-w-7xl py-14">
+        <section className="w-[95%] mx-auto max-w-[88rem] py-14 mt-20">
           <div className="mb-8 flex items-center justify-between">
             <h2 className="font-heading text-2xl md:text-3xl font-semibold text-foreground">
               Explore More
@@ -248,7 +398,7 @@ export function CollectionsHubPageClient({
       ) : null}
 
       {parent?.afterContentHtml ? (
-        <div className="mx-auto w-[95%] max-w-7xl border-t pt-6 pb-14">
+        <div className="mx-auto w-[95%] max-w-[88rem] border-t pt-6 pb-14">
           <CategoryAfterContent
             html={parent.afterContentHtml}
             ui={{}}

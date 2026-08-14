@@ -25,14 +25,14 @@ export function RoomPageClient({
 }) {
   return (
     <div className="w-full">
-      <div className="mx-auto w-[95%] max-w-7xl pt-6">
+      <div className="mx-auto w-[95%] max-w-[88rem] pt-6">
         <Breadcrumb items={[{ label: "Home", href: "/" }, { label: room.name }]} />
       </div>
 
       <RoomHeroHotspot hero={room.hero} hotspots={hotspots} />
 
       {room.stylingTip ? (
-        <div className="mx-auto w-[95%] max-w-7xl pt-8">
+        <div className="mx-auto w-[95%] max-w-[88rem] pt-8">
           <CategoryAfterContent
             html={room.stylingTip.html}
             ui={room.stylingTip.ui}

@@ -35,10 +35,10 @@ export function Footer({ config, footer }: Props) {
   };
 
   return (
-    <footer className="w-full bg-foreground text-background">
-      <div className="mx-auto w-[95%] max-w-7xl py-14 md:py-20">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-10">
-          <div>
+    <footer className="w-full bg-background">
+      <div className="mx-auto w-[95%] max-w-[88rem] py-12 md:py-20">
+        <div className="grid grid-cols-2 gap-8 md:grid-cols-6 md:gap-6">
+          <div className="col-span-2 md:col-span-2">
             {footer.brand?.logoUrl ? (
               <div className="relative h-9 w-32">
                 <Image
@@ -49,13 +49,13 @@ export function Footer({ config, footer }: Props) {
                 />
               </div>
             ) : (
-              <span className="font-heading text-lg font-semibold">
+              <span className="font-heading text-lg font-semibold text-primary">
                 {storeName}
               </span>
             )}
 
             {footer.brand?.blurb ? (
-              <p className="mt-4 text-sm text-background/70">
+              <p className="mt-4 max-w-sm text-sm leading-relaxed text-primary">
                 {footer.brand.blurb}
               </p>
             ) : null}
@@ -71,7 +71,7 @@ export function Footer({ config, footer }: Props) {
                       target="_blank"
                       rel="noreferrer"
                       aria-label={s.platform}
-                      className="flex h-9 w-9 items-center justify-center rounded-full border border-background/30 text-background/80 hover:border-background hover:text-background"
+                      className="flex h-9 w-9 items-center justify-center rounded-full bg-muted text-primary/80 transition-colors hover:bg-muted/70 hover:text-primary"
                     >
                       <Icon className="h-4 w-4" />
                     </a>
@@ -83,15 +83,15 @@ export function Footer({ config, footer }: Props) {
 
           {footer.columns?.map((col) => (
             <div key={col.title}>
-              <h3 className="font-heading text-sm font-semibold uppercase tracking-wide">
+              <h3 className="font-heading text-xs font-semibold uppercase tracking-wide text-primary">
                 {col.title}
               </h3>
-              <ul className="mt-4 space-y-3">
-                {col.links.map((link) => (
-                  <li key={link.href}>
+              <ul className="mt-4 space-y-2.5">
+                {col.links.map((link, linkIdx) => (
+                  <li key={`${link.href}-${linkIdx}`}>
                     <Link
                       href={link.href}
-                      className="text-sm text-background/70 hover:text-background"
+                      className="text-sm text-primary transition-colors hover:text-primary"
                     >
                       {link.label}
                     </Link>
@@ -103,60 +103,93 @@ export function Footer({ config, footer }: Props) {
         </div>
 
         {footer.newsletter?.enabled ? (
-          <div className="mt-14 border-t border-background/20 pt-10">
-            <h3 className="font-heading text-lg font-semibold">
-              {footer.newsletter.title ?? "Stay in touch"}
-            </h3>
-            {footer.newsletter.description ? (
-              <p className="mt-2 text-sm text-background/70">
-                {footer.newsletter.description}
-              </p>
-            ) : null}
+          <div className="mt-10 border-t border-muted pt-8 md:mt-14 md:pt-10">
+            <div className="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
+              <div className="max-w-md">
+                <h3 className="font-heading text-lg font-medium text-primary md:text-xl">
+                  {footer.newsletter.title ?? "Stay in touch"}
+                </h3>
+                {footer.newsletter.description ? (
+                  <p className="mt-1.5 text-sm text-primary">
+                    {footer.newsletter.description}
+                  </p>
+                ) : null}
+              </div>
 
-            {submitted ? (
-              <p className="mt-4 text-sm text-background/90">
-                Thanks for signing up!
-              </p>
-            ) : (
-              <form
-                onSubmit={handleNewsletterSubmit}
-                className="mt-4 flex max-w-md gap-2"
-              >
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder={footer.newsletter.placeholder ?? "Email address"}
-                  className="w-full rounded-md border border-background/30 bg-transparent px-4 py-2 text-sm text-background placeholder:text-background/50 focus:outline-none"
-                />
-                <Button type="submit" variant="lsahomeInverted" className="shrink-0">
-                  {footer.newsletter.ctaLabel ?? "Subscribe"}
-                </Button>
-              </form>
-            )}
-          </div>
-        ) : null}
-
-        {footer.contacts?.lines?.length ? (
-          <div className="mt-14 border-t border-background/20 pt-10">
-            {footer.contacts.title ? (
-              <h3 className="font-heading text-sm font-semibold uppercase tracking-wide">
-                {footer.contacts.title}
-              </h3>
-            ) : null}
-            <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
-              {footer.contacts.lines.map((line, idx) => (
-                <p key={idx} className="text-sm text-background/70">
-                  {line}
-                </p>
-              ))}
+              {submitted ? (
+                <p className="text-sm text-primary">Thanks for signing up!</p>
+              ) : (
+                <form
+                  onSubmit={handleNewsletterSubmit}
+                  className="flex w-full max-w-md gap-2"
+                >
+                  <input
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder={footer.newsletter.placeholder ?? "Email address"}
+                    className="w-full rounded-md border border-muted bg-muted/30 px-4 py-2.5 text-sm text-primary placeholder:text-primary/60 focus:border-primary/30 focus:outline-none"
+                  />
+                  <Button type="submit" variant="lsahome" className="shrink-0">
+                    {footer.newsletter.ctaLabel ?? "Subscribe"}
+                  </Button>
+                </form>
+              )}
             </div>
           </div>
         ) : null}
 
-        <div className="mt-14 flex flex-col md:flex-row items-center justify-between gap-4 border-t border-background/20 pt-8 text-xs text-background/60">
+        {footer.contacts?.lines?.length ? (
+          <div className="mt-10 border-t border-muted pt-8 md:mt-14 md:pt-10">
+            {footer.contacts.title ? (
+              <h3 className="mb-5 font-heading text-xs font-semibold uppercase tracking-wide text-primary">
+                {footer.contacts.title}
+              </h3>
+            ) : null}
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {Array.from(
+                { length: Math.ceil(footer.contacts.lines.length / 3) },
+                (_, i) => footer.contacts!.lines.slice(i * 3, i * 3 + 3),
+              ).map(([city, address, phone], idx) => (
+                <div key={idx} className="flex flex-col gap-1">
+                  {city ? (
+                    <p className="text-sm font-medium text-primary">{city}</p>
+                  ) : null}
+                  {address ? (
+                    <p className="text-sm text-primary">{address}</p>
+                  ) : null}
+                  {phone ? (
+                    <a
+                      href={`tel:${phone.replace(/\s/g, "")}`}
+                      className="text-sm text-primary transition-colors hover:text-primary"
+                    >
+                      {phone}
+                    </a>
+                  ) : null}
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : null}
+      </div>
+
+      <div className="border-t border-muted">
+        <div className="mx-auto flex w-[95%] max-w-[88rem] flex-col items-center justify-between gap-3 py-5 text-xs text-primary sm:flex-row">
           <p>{footer.bottomBar?.leftText ?? `© ${storeName}`}</p>
+          {footer.bottomBar?.links?.length ? (
+            <div className="flex items-center gap-4">
+              {footer.bottomBar.links.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  className="transition-colors hover:text-primary"
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </div>
+          ) : null}
         </div>
       </div>
     </footer>
