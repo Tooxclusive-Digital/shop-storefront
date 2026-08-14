@@ -16,7 +16,7 @@ import {
   AccordionTrigger,
 } from "@/shared/ui/accordion";
 import { IoFilterSharp, IoClose } from "react-icons/io5";
-import { colorSwatchMap } from "@/shared/constants/product-colors";
+import { resolveColorSwatch } from "@/shared/constants/product-colors";
 
 export type ShopFiltersState = {
   colors: string[];
@@ -211,8 +211,7 @@ export function ShopFiltersSidebar({
               <div className="flex flex-col gap-2 pt-2">
                 {allColors.map((color) => {
                   const selected = colors.includes(color);
-                  const swatchColor =
-                    colorSwatchMap[color] ?? colorSwatchMap.Default;
+                  const swatchColor = resolveColorSwatch(color);
 
                   return (
                     <button
