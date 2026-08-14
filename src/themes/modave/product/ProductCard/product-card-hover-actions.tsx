@@ -31,6 +31,9 @@ export interface ProductCardProps {
   slug?: string;
   permalink?: string;
   imageSrc?: string | null;
+  /** Second gallery image — accepted for prop-shape parity with
+   * lsahome's card; this variant doesn't yet crossfade to it on hover. */
+  hoverImageSrc?: string | null;
   priceHtml?: string | null;
   averageRating?: number;
   ratingCount?: number;
