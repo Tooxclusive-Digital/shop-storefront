@@ -22,7 +22,7 @@ const baseColorSwatchMap: Record<string, string> = {
   Mint: "#B6E5C6",
   Emerald: "#009B77",
 
-  Stone: "#C2BEB6",
+  Stone: "#A69C8C",
   Copper: "#B87333",
   "Hunter Green": "#355E3B",
   "Blood Orange": "#CB3A1D",
