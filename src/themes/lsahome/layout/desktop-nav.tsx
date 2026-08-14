@@ -4,7 +4,6 @@ import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { ChevronDown } from "lucide-react";
 import type { NavItem } from "@/config/types/header-types";
 import { LSAHOME_SHOP_BY_ROOM } from "@/themes/lsahome/data/shop-by-room";
 
@@ -96,14 +95,13 @@ export function DesktopNav({
               onClick={() => toggle(mega.label)}
               aria-expanded={isOpen}
               aria-controls={`lsa-mega-${mega.label}`}
-              className={`flex items-center gap-1 text-base font-medium transition-colors ${
-                isOpen ? "text-primary" : "text-foreground hover:text-primary"
+              className={`text-base transition-colors ${
+                isOpen
+                  ? "font-semibold text-primary"
+                  : "font-medium text-foreground hover:text-primary"
               }`}
             >
               {mega.label}
-              <ChevronDown
-                className={`h-3.5 w-3.5 transition-transform ${isOpen ? "rotate-180" : ""}`}
-              />
             </button>
 
             {isOpen ? (
