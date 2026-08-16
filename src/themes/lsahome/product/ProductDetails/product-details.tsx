@@ -67,7 +67,8 @@ export function ProductDetails({
   const rating = Number(product.average_rating ?? 0);
   const reviewCount = product.rating_count ?? 0;
 
-  const regularPrice = resolved?.regularPrice ?? product.regular_price ?? product.price;
+  const regularPrice =
+    resolved?.regularPrice ?? product.regular_price ?? product.price;
   const salePrice = resolved?.salePrice ?? product.sale_price;
   const onSale = resolved?.onSale ?? product.on_sale ?? false;
   const isInStock = resolved?.isInStock ?? true;
@@ -165,9 +166,7 @@ export function ProductDetails({
               </span>
               <button
                 type="button"
-                onClick={() =>
-                  setQuantity((q) => Math.min(qtyCap, q + 1))
-                }
+                onClick={() => setQuantity((q) => Math.min(qtyCap, q + 1))}
                 className="flex h-10 w-10 items-center justify-center border border-border text-foreground transition-colors hover:bg-muted"
                 aria-label="Increase quantity"
               >
@@ -188,7 +187,7 @@ export function ProductDetails({
               description={product.short_description}
               disabled={quantity > qtyCap}
               size="lg"
-              className="!h-11 w-full max-w-xs !rounded-xs bg-primary text-primary-foreground hover:bg-primary/90"
+              className="h-11! w-full max-w-xs rounded-xs! bg-primary text-primary-foreground hover:bg-primary/90"
               attributes={{
                 ...(resolved?.effectiveColor
                   ? { Color: resolved.effectiveColor }
@@ -197,12 +196,13 @@ export function ProductDetails({
             />
             <WishlistButton
               size="size-11"
-              className="border border-border !rounded-xs bg-background"
+              className="border border-border rounded-xs! bg-background"
               item={{
                 id: product.id,
                 slug: product.slug,
                 name: product.name,
-                regularPrice: regularPrice != null ? String(regularPrice) : null,
+                regularPrice:
+                  regularPrice != null ? String(regularPrice) : null,
                 salePrice: salePrice != null ? String(salePrice) : null,
                 onSale,
                 image: variantImage,
@@ -225,7 +225,7 @@ export function ProductDetails({
       ) : (
         <Button
           disabled
-          className="mt-6 w-full !rounded-xs bg-muted text-muted-foreground"
+          className="mt-6 w-full rounded-xs! bg-muted text-muted-foreground"
         >
           Sold Out
         </Button>

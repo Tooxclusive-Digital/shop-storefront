@@ -16,7 +16,9 @@ interface ProductAccordionProps {
  * elsewhere in the app. */
 export function ProductAccordion({ product }: ProductAccordionProps) {
   const sections = buildProductSections(product);
-  const [openKey, setOpenKey] = useState<string | null>(sections[0]?.key ?? null);
+  const [openKey, setOpenKey] = useState<string | null>(
+    sections[0]?.key ?? null,
+  );
 
   if (sections.length === 0) return null;
 
@@ -45,7 +47,7 @@ export function ProductAccordion({ product }: ProductAccordionProps) {
 
             <div
               className={`overflow-hidden transition-all duration-300 ${
-                isOpen ? "max-h-[800px] pb-6" : "max-h-0"
+                isOpen ? "max-h-200 pb-6" : "max-h-0"
               }`}
             >
               {section.kind === "html" ? (
