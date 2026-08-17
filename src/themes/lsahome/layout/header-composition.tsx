@@ -21,16 +21,16 @@ export function HeaderComposition({ config }: Props) {
   return (
     <>
       {showTopBar ? (
-        <div className="bg-primary text-primary-foreground text-xs md:text-sm py-3">
-          <div className="mx-auto flex w-[95%] max-w-[88rem] items-center justify-between lg:grid lg:grid-cols-[1fr_auto_1fr]">
+        <div className="bg-primary text-primary-foreground text-xs md:text-sm py-3.5">
+          <div className="mx-auto flex w-[95%] max-w-352 items-center justify-between lg:grid lg:grid-cols-[1fr_auto_1fr]">
             <div className="flex items-center gap-2 lg:col-start-2 lg:justify-self-center">
-              <Truck className="h-4 w-4 shrink-0" aria-hidden />
+              <Truck className="h-4 w-4 shrink-0 " aria-hidden />
               {firstSlide.text}
             </div>
 
             <Link
               href="/pages/our-stores"
-              className="flex items-center gap-1.5 font-medium hover:underline lg:col-start-3 lg:justify-self-end"
+              className="flex items-center gap-1.5 font-medium hover:underline lg:col-start-3 lg:justify-self-end text-base"
             >
               <MapPin className="h-4 w-4" />
               Our Stores
