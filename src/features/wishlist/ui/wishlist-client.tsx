@@ -19,32 +19,26 @@ export function WishlistClient() {
         ]}
       />
 
-      <div className="flex items-center justify-between mb-8 md:mb-12">
-        <h1 className="text-2xl md:text-4xl font-semibold mb-6">Wishlist</h1>
+      <div className="flex flex-col gap-3 mb-8 md:flex-row md:items-center md:justify-between md:gap-6 md:mb-12">
+        <h1 className="text-2xl md:text-4xl font-semibold">Wishlist</h1>
 
         {!isAuthed ? (
-          <div className="flex text-sm md:text-base">
-            <div className="flex flex-wrap">
-              <Link href="/login" className="cursor-pointer underline">
-                Sign in
-              </Link>
-              <p className="ml-1">
-                to view your wishlist across all your devices or
-              </p>
-            </div>
-            <Link href="/register" className="ml-2 cursor-pointer underline">
+          <p className="text-sm md:text-base md:text-right">
+            <Link href="/login" className="cursor-pointer underline">
+              Sign in
+            </Link>{" "}
+            to view your wishlist across all your devices or{" "}
+            <Link href="/register" className="cursor-pointer underline">
               Create an account.
             </Link>
-          </div>
+          </p>
         ) : (
-          <div>
-            <Link
-              href="/account"
-              className="text-sm md:text-base underline cursor-pointer"
-            >
-              View Account
-            </Link>
-          </div>
+          <Link
+            href="/account"
+            className="text-sm md:text-base underline cursor-pointer"
+          >
+            View Account
+          </Link>
         )}
       </div>
 
