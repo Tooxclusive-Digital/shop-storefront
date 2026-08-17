@@ -1,23 +1,26 @@
 "use client";
 
-import { useState } from "react";
 import { Button } from "@/shared/ui/button";
 import type {
   StorefrontService,
   StorefrontServiceAddon,
 } from "@/features/Services/types/services";
 import { ServiceFeaturesList } from "@/features/Services/ui/service-features-list";
-import { BookingModal } from "@/features/Services/ui/booking-modal";
+import { BookingFlow } from "@/features/Services/ui/booking-flow";
+import type { BookingTermsConfig } from "@/features/Services/config/booking-terms";
 import { formatServicePrice } from "@/features/Services/ui/service-card";
 
 export function ServiceBookingClient({
   service,
   addons = [],
+  storeName,
+  terms,
 }: {
   service: StorefrontService;
   addons?: StorefrontServiceAddon[];
+  storeName: string;
+  terms?: BookingTermsConfig;
 }) {
-  const [modalOpen, setModalOpen] = useState(false);
   const hasDeposit = !!service.depositPercent;
 
   return (
@@ -40,13 +43,13 @@ export function ServiceBookingClient({
             )}
           </div>
 
-          <p className="mt-2 text-sm text-muted-foreground">
+          <p className="mt-2 text-base text-muted-foreground">
             {service.durationMinutes} min
             {hasDeposit ? ` · ${service.depositPercent}% deposit` : ""}
           </p>
 
           {service.description && (
-            <p className="mt-4 text-base text-foreground">
+            <p className="mt-5 max-w-prose text-lg leading-relaxed text-foreground md:text-xl">
               {service.description}
             </p>
           )}
@@ -54,7 +57,7 @@ export function ServiceBookingClient({
           {service.featuresHtml && (
             <ServiceFeaturesList
               featuresHtml={service.featuresHtml}
-              className="mt-6 space-y-2 text-base text-foreground"
+              className="mt-6 space-y-2 text-lg text-foreground"
             />
           )}
         </div>
@@ -71,29 +74,15 @@ export function ServiceBookingClient({
               </Button>
             </div>
           ) : (
-            <div className="rounded-lg border p-6 text-center">
-              <p className="text-base text-foreground">
-                Choose a time that works for you and we&apos;ll hold your
-                slot.
-              </p>
-              <Button
-                variant="pill"
-                className="mt-4 w-full"
-                onClick={() => setModalOpen(true)}
-              >
-                Book now
-              </Button>
-            </div>
+            <BookingFlow
+              service={service}
+              addons={addons}
+              storeName={storeName}
+              terms={terms}
+            />
           )}
         </div>
       </div>
-
-      <BookingModal
-        open={modalOpen}
-        onClose={() => setModalOpen(false)}
-        service={service}
-        addons={addons}
-      />
     </div>
   );
 }

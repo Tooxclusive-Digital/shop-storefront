@@ -18,7 +18,9 @@
       "enabled": true,
       "detailsVariant": "V2"
     },
-    "pricing": { "showPriceInDetails": "always" },
+    "pricing": {
+      "showPriceInDetails": "always"
+    },
     "product": {
       "galleryVariant": "V2",
       "showWishlistButton": true,
@@ -45,7 +47,11 @@
     "assets": {
       "logoUrl": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019b40f4-a8f1-7b26-84d0-45069767fa8c/stores/019b40f5-7fce-7d21-b580-8724aa347d2b/media/files/tmp/019dfd79-d05d-76d2-aaa1-c0acf8035324-logo.png"
     },
-    "mode": { "default": "light", "strategy": "class", "darkClass": "dark" },
+    "mode": {
+      "default": "light",
+      "strategy": "class",
+      "darkClass": "dark"
+    },
     "fonts": {
       "sans": "Cormorant Garamond, Georgia, ui-serif, serif",
       "heading": "Cormorant Garamond, Georgia, ui-serif, serif",
@@ -67,10 +73,16 @@
         "primaryForeground": "oklch(0.12 0 0)"
       }
     },
-    "radius": { "base": "0.25rem" },
+    "radius": {
+      "base": "0.25rem"
+    },
     "components": {
-      "button": { "radius": "none" },
-      "card": { "radius": "none" }
+      "button": {
+        "radius": "none"
+      },
+      "card": {
+        "radius": "none"
+      }
     }
   },
   "seo": {
@@ -96,19 +108,44 @@
         "enabled": true,
         "intervalMs": 10000
       },
-      "slides": [{ "text": "NOW BOOKING 2026 & 2027 BRIDES" }]
+      "slides": [
+        {
+          "text": "NOW BOOKING 2026 & 2027 BRIDES"
+        }
+      ]
     },
     "nav": {
       "enabled": true,
       "variant": "V3",
       "items": [
-        { "label": "Home", "href": "/" },
-        { "label": "Shop", "href": "/shop" },
-        { "label": "About", "href": "/about-us" },
-        { "label": "Gallery", "href": "/gallery" },
-        { "label": "Testimonials", "href": "/testimonials" },
-        { "label": "Services", "href": "/services" },
-        { "label": "Contact", "href": "/contact" }
+        {
+          "label": "Home",
+          "href": "/"
+        },
+        {
+          "label": "Shop",
+          "href": "/shop"
+        },
+        {
+          "label": "About",
+          "href": "/about-us"
+        },
+        {
+          "label": "Gallery",
+          "href": "/gallery"
+        },
+        {
+          "label": "Testimonials",
+          "href": "/testimonials"
+        },
+        {
+          "label": "Services",
+          "href": "/services"
+        },
+        {
+          "label": "Contact",
+          "href": "/contact"
+        }
       ],
       "icons": {
         "search": false,
@@ -129,21 +166,51 @@
       {
         "title": "Services",
         "links": [
-          { "label": "Bridal Packages", "href": "/services" },
-          { "label": "Bridal Trials", "href": "/services" },
-          { "label": "Bridal Party", "href": "/services" },
-          { "label": "Editorial", "href": "/services" },
-          { "label": "Events & Occasions", "href": "/services" }
+          {
+            "label": "Bridal Packages",
+            "href": "/services"
+          },
+          {
+            "label": "Bridal Trials",
+            "href": "/services"
+          },
+          {
+            "label": "Bridal Party",
+            "href": "/services"
+          },
+          {
+            "label": "Editorial",
+            "href": "/services"
+          },
+          {
+            "label": "Events & Occasions",
+            "href": "/services"
+          }
         ]
       },
       {
         "title": "Information",
         "links": [
-          { "label": "About Emilia", "href": "/about" },
-          { "label": "Gallery", "href": "/gallery" },
-          { "label": "Testimonials", "href": "/testimonials" },
-          { "label": "Bridal FAQ", "href": "/bridal/faq" },
-          { "label": "Contact", "href": "/contact" }
+          {
+            "label": "About Emilia",
+            "href": "/about"
+          },
+          {
+            "label": "Gallery",
+            "href": "/gallery"
+          },
+          {
+            "label": "Testimonials",
+            "href": "/testimonials"
+          },
+          {
+            "label": "Bridal FAQ",
+            "href": "/bridal/faq"
+          },
+          {
+            "label": "Contact",
+            "href": "/contact"
+          }
         ]
       }
     ],
@@ -205,18 +272,36 @@
         "/wishlist*",
         "/cart*"
       ],
-      "excludeRoutes": ["/checkout*"],
+      "excludeRoutes": [
+        "/checkout*"
+      ],
       "items": [
-        { "type": "shop", "href": "/collections", "onActive": "openFilter" },
-        { "type": "category", "href": "/collections" },
-        { "type": "wishlist", "href": "/wishlist" },
-        { "type": "cart", "href": "/cart", "openDrawer": true },
+        {
+          "type": "shop",
+          "href": "/collections",
+          "onActive": "openFilter"
+        },
+        {
+          "type": "category",
+          "href": "/collections"
+        },
+        {
+          "type": "wishlist",
+          "href": "/wishlist"
+        },
+        {
+          "type": "cart",
+          "href": "/cart",
+          "openDrawer": true
+        },
         {
           "type": "custom",
           "label": "Checkout",
           "action": "checkout",
           "href": "/checkout",
-          "showOnRoutes": ["/cart*"]
+          "showOnRoutes": [
+            "/cart*"
+          ]
         }
       ]
     }
@@ -285,7 +370,6 @@
               "type": "image",
               "caption": "Timeless elegance 💄"
             },
-
             {
               "id": "seed-3",
               "url": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019b40f4-a8f1-7b26-84d0-45069767fa8c/stores/019b40f5-7fce-7d21-b580-8724aa347d2b/media/files/tmp/019dfd54-5d8d-7991-9f1c-8270428ad93b-SnapInsta.to_651901757_17918642733122620_3393662507200547370_n.jpg",
@@ -373,7 +457,9 @@
         "title": "Get In Touch",
         "subtitle": "With Us",
         "info": {
-          "email": ["hello@emiliaduncan.co.uk"],
+          "email": [
+            "hello@emiliaduncan.co.uk"
+          ],
           "whatsapp": "447700000000",
           "locations": [
             {
@@ -514,7 +600,9 @@
           "type": "contact",
           "title": "Contact Details",
           "info": {
-            "email": ["hello@emiliaduncan.co.uk"],
+            "email": [
+              "hello@emiliaduncan.co.uk"
+            ],
             "locations": [
               {
                 "label": "BASED IN",
@@ -531,13 +619,24 @@
           },
           "form": {
             "enabled": true,
-            "fields": ["name", "email", "phone", "message"],
+            "fields": [
+              "name",
+              "email",
+              "phone",
+              "message"
+            ],
             "submitLabel": "Send Enquiry",
             "successMessage": "Thank you for getting in touch! Emilia will respond within 48 hours."
           },
           "layout": {
             "variant": "full",
-            "top": { "columns": 2, "order": ["details", "form"] }
+            "top": {
+              "columns": 2,
+              "order": [
+                "details",
+                "form"
+              ]
+            }
           }
         }
       ]
@@ -729,7 +828,10 @@
             "maxWidthClassName": "max-w-3xl"
           }
         }
-      ]
+      ],
+      "bookingTerms": {
+        "html": "<h2>1. About these terms</h2>\n<p>These terms apply when you book an appointment with {{storeName}}. By confirming a booking you agree to the points set out below. Please read them before your appointment.</p>\n<p><mark>Placeholder terms — to be reviewed and replaced with the merchant's actual booking policy.</mark></p>\n\n<h2>2. Making a booking</h2>\n<p>When you select an available time and submit your details, your appointment is confirmed for that slot and the time is reserved for you. You will receive a confirmation email containing your appointment details.</p>\n<p>Availability shown online reflects genuinely open times. If a slot is no longer available, you will be asked to choose another.</p>\n\n<h2>3. Payment and deposits</h2>\n<p>Payment is arranged <strong>directly with {{storeName}}</strong> — no payment is taken online at the time of booking.</p>\n<p>Where a service requires a deposit, the amount is shown in your confirmation email. The remaining balance is settled on the day of your appointment unless agreed otherwise.</p>\n<p><mark>Confirm accepted payment methods, when the deposit is due, and whether it is refundable.</mark></p>\n\n<h2>4. Changes and cancellations</h2>\n<p>If you need to change or cancel your appointment, please let us know as far in advance as possible so the time can be offered to someone else.</p>\n<p>We ask for at least <mark>[X] hours'</mark> notice to change or cancel a booking.</p>\n<p><mark>Confirm the notice period and whether a late cancellation affects the deposit.</mark></p>\n\n<h2>5. Late arrival</h2>\n<p>Appointments run to a schedule. If you arrive late, we will do our best to accommodate you, but the appointment may need to be shortened or rescheduled so that later bookings are not affected.</p>\n<p>Arriving more than <mark>[X] minutes</mark> late may be treated as a missed appointment.</p>\n\n<h2>6. Missed appointments</h2>\n<p>If you do not attend your appointment and have not told us in advance, it is treated as a missed appointment.</p>\n<p><mark>Confirm the consequence of a no-show — e.g. deposit retained, or a fee before rebooking.</mark></p>\n\n<h2>7. Changes by us</h2>\n<p>Occasionally we may need to change or cancel an appointment — for example because of illness or circumstances outside our control. If that happens we will contact you as soon as possible to rearrange at a time that suits you.</p>\n\n<h2>8. Your details</h2>\n<p>We collect your name, email address and (optionally) phone number in order to manage your booking and contact you about it. We do not use these details for marketing unless you have separately agreed to it.</p>\n\n<h2>9. Contact</h2>\n<p>If you have any questions about your booking or these terms, please get in touch with {{storeName}} using the contact details on our website.</p>"
+      }
     }
   }
 }
