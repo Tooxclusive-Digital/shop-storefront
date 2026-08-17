@@ -1,0 +1,534 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { Calendar as CalendarIcon, Check, ChevronDown } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/shared/ui/button";
+import { Input } from "@/shared/ui/input";
+import { Label } from "@/shared/ui/label";
+import { Calendar } from "@/shared/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
+import { formatMoneyFromMinor } from "@/shared/utils/format-money";
+import { BookingTermsModal } from "@/features/Services/ui/booking-terms-modal";
+import type { BookingTermsConfig } from "@/features/Services/config/booking-terms";
+import type {
+  StorefrontService,
+  StorefrontServiceAddon,
+} from "@/features/Services/types/services";
+import type { AvailableSlot } from "@/features/Services/actions/services";
+
+type Step = "datetime" | "details" | "confirm" | "done";
+
+// "done" is a terminal state, not part of the numbered sequence — the
+// guest never navigates back to it, so it doesn't get a step number.
+const STEPS: Step[] = ["datetime", "details", "confirm"];
+
+const STEP_TITLES: Record<Step, string> = {
+  datetime: "Choose a date & time",
+  details: "Your details",
+  confirm: "Add-ons & confirm",
+  done: "Booking confirmed",
+};
+
+/**
+ * Local calendar date as YYYY-MM-DD. Deliberately not
+ * toISOString().slice(0,10) — that converts to UTC first, so anyone west of
+ * UTC in the evening gets tomorrow's date as "today".
+ */
+function toDateKey(d: Date) {
+  const m = `${d.getMonth() + 1}`.padStart(2, "0");
+  const day = `${d.getDate()}`.padStart(2, "0");
+  return `${d.getFullYear()}-${m}-${day}`;
+}
+
+function todayISO() {
+  return toDateKey(new Date());
+}
+
+/** Parses YYYY-MM-DD as a LOCAL date (new Date(str) would treat it as UTC). */
+function fromDateKey(key: string): Date {
+  const [y, m, d] = key.split("-").map(Number);
+  return new Date(y, (m ?? 1) - 1, d ?? 1);
+}
+
+function startOfToday(): Date {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  return d;
+}
+
+/**
+ * Booking flow, rendered inline on the service page (was BookingModal).
+ *
+ * Booking is the primary task on this route, not an interruption, so it
+ * lives in the page's booking column rather than a dialog. The old modal
+ * reset all state on dismiss, so a stray click outside silently destroyed
+ * an in-progress booking — inline, there's nothing to dismiss.
+ *
+ * The terms are the thing that opens in a modal now: reference content the
+ * guest reads and closes without losing their place in the form.
+ */
+export function BookingFlow({
+  service,
+  addons,
+  storeName,
+  terms,
+}: {
+  service: StorefrontService;
+  addons: StorefrontServiceAddon[];
+  storeName: string;
+  terms?: BookingTermsConfig;
+}) {
+  const [activeStep, setActiveStep] = useState<Step>("datetime");
+
+  // Step 1: date & time
+  const [date, setDate] = useState(todayISO());
+  const [dateOpen, setDateOpen] = useState(false);
+  const [slots, setSlots] = useState<AvailableSlot[]>([]);
+  const [slotsLoading, setSlotsLoading] = useState(false);
+  const [selectedSlot, setSelectedSlot] = useState<AvailableSlot | null>(null);
+
+  // Step 2: your info
+  const [guestName, setGuestName] = useState("");
+  const [guestEmail, setGuestEmail] = useState("");
+  const [guestPhone, setGuestPhone] = useState("");
+
+  // Step 3: add-ons + confirm
+  const [selectedAddonIds, setSelectedAddonIds] = useState<string[]>([]);
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [termsOpen, setTermsOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [whatsappUrl, setWhatsappUrl] = useState<string | null>(null);
+
+  const goToStep = (next: Step) => setActiveStep(next);
+
+  useEffect(() => {
+    let cancelled = false;
+    setSelectedSlot(null);
+    setSlotsLoading(true);
+
+    fetch(`/api/storefront-services/${service.slug}/availability?date=${date}`)
+      .then((r) => (r.ok ? r.json() : { data: [] }))
+      .then((json) => {
+        if (cancelled) return;
+        setSlots((json?.data ?? json) as AvailableSlot[]);
+      })
+      .catch(() => {
+        if (!cancelled) setSlots([]);
+      })
+      .finally(() => {
+        if (!cancelled) setSlotsLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [service.slug, date]);
+
+  const toggleAddon = (addonId: string) => {
+    setSelectedAddonIds((prev) =>
+      prev.includes(addonId)
+        ? prev.filter((id) => id !== addonId)
+        : [...prev, addonId],
+    );
+  };
+
+  /**
+   * Advance from details to confirm. Email verification used to sit between
+   * the two, but it was the only step that forced the guest away to fetch a
+   * code. Reachability is proven by the confirmation email instead.
+   */
+  const goToConfirm = () => {
+    if (!guestName.trim() || !guestEmail.trim()) {
+      toast.error("Name and email are required.");
+      return;
+    }
+    goToStep("confirm");
+  };
+
+  const submitBooking = async () => {
+    if (!selectedSlot) return;
+    if (!termsAccepted) {
+      toast.error("Please accept the booking terms to continue.");
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const res = await fetch("/api/storefront-appointments/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          serviceId: service.id,
+          startAt: selectedSlot.startAt,
+          resourceId: selectedSlot.resourceId,
+          guestName,
+          guestEmail,
+          guestPhone: guestPhone || undefined,
+          addonIds: selectedAddonIds.length ? selectedAddonIds : undefined,
+        }),
+      });
+
+      const json = await res.json().catch(() => null);
+
+      if (!res.ok) {
+        toast.error(json?.message ?? "Unable to complete booking.");
+        return;
+      }
+
+      // Submitting books the appointment outright — the backend auto-confirms
+      // (payment/deposit are settled offline) and emails the guest. WhatsApp
+      // is an optional follow-up channel, not the confirmation mechanism.
+      const result = json?.data ?? json;
+      setWhatsappUrl(result?.whatsappUrl ?? null);
+      setActiveStep("done");
+    } catch {
+      toast.error("Unable to complete booking.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const currentStepIndex = STEPS.indexOf(activeStep); // -1 for "done"
+
+  return (
+    <div className="rounded-lg border p-6">
+      <header className="mb-6">
+        {currentStepIndex !== -1 && (
+          <p className="text-sm font-medium text-muted-foreground">
+            Step {currentStepIndex + 1} of {STEPS.length}
+          </p>
+        )}
+        <h2 className="mt-1 font-heading text-2xl font-normal text-foreground">
+          {STEP_TITLES[activeStep]}
+        </h2>
+
+        {currentStepIndex !== -1 && (
+          <div className="mt-4 flex gap-1.5">
+            {STEPS.map((s, i) => (
+              <span
+                key={s}
+                className={`h-1.5 flex-1 rounded-full transition-colors ${
+                  i <= currentStepIndex ? "bg-primary" : "bg-muted"
+                }`}
+              />
+            ))}
+          </div>
+        )}
+      </header>
+
+      {activeStep === "datetime" && (
+        <div className="space-y-4">
+          <div>
+            <Label className="text-base">Date</Label>
+            <Popover open={dateOpen} onOpenChange={setDateOpen}>
+              <PopoverTrigger asChild>
+                <button
+                  type="button"
+                  className="mt-2 flex h-12 w-full items-center justify-between rounded-md border border-input bg-muted px-3 text-left text-base text-foreground transition-colors hover:bg-muted/70"
+                >
+                  <span className="flex items-center gap-2">
+                    <CalendarIcon className="h-4 w-4 text-muted-foreground" />
+                    {new Intl.DateTimeFormat(undefined, {
+                      weekday: "long",
+                      day: "numeric",
+                      month: "long",
+                      year: "numeric",
+                    }).format(fromDateKey(date))}
+                  </span>
+                  <ChevronDown className="h-4 w-4 text-muted-foreground" />
+                </button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto">
+                <Calendar
+                  mode="single"
+                  required
+                  selected={fromDateKey(date)}
+                  defaultMonth={fromDateKey(date)}
+                  onSelect={(next) => {
+                    if (!next) return;
+                    setDate(toDateKey(next));
+                    setDateOpen(false);
+                  }}
+                  // Past dates can't be booked; the API would return no
+                  // slots for them anyway.
+                  disabled={{ before: startOfToday() }}
+                  autoFocus
+                />
+              </PopoverContent>
+            </Popover>
+          </div>
+
+          <div>
+            <Label className="text-base">Time</Label>
+            {slotsLoading ? (
+              <p className="mt-2 text-base text-muted-foreground">
+                Loading available times…
+              </p>
+            ) : slots.length === 0 ? (
+              <p className="mt-2 text-base text-muted-foreground">
+                No open times on this date — try another day.
+              </p>
+            ) : (
+              <div className="mt-2 flex flex-wrap gap-2">
+                {slots.map((slot) => {
+                  const time = new Intl.DateTimeFormat(undefined, {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  }).format(new Date(slot.startAt));
+                  const selected = selectedSlot?.startAt === slot.startAt;
+
+                  return (
+                    <button
+                      key={`${slot.startAt}-${slot.resourceId}`}
+                      type="button"
+                      onClick={() => setSelectedSlot(slot)}
+                      className={`rounded-md border px-4 py-2.5 text-base transition-colors ${
+                        selected
+                          ? "border-primary bg-primary text-primary-foreground"
+                          : "hover:border-primary/50"
+                      }`}
+                    >
+                      {time}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          <Button
+            variant="pill"
+            className="w-full"
+            disabled={!selectedSlot}
+            onClick={() => goToStep("details")}
+          >
+            Next
+          </Button>
+        </div>
+      )}
+
+      {activeStep === "details" && (
+        <div className="space-y-4">
+          <div>
+            <Label className="text-base" htmlFor="guest-name">
+              Your name
+            </Label>
+            <Input
+              id="guest-name"
+              value={guestName}
+              onChange={(e) => setGuestName(e.target.value)}
+              className="mt-2 h-12"
+              required
+            />
+          </div>
+          <div>
+            <Label className="text-base" htmlFor="guest-email">
+              Email
+            </Label>
+            <Input
+              id="guest-email"
+              type="email"
+              value={guestEmail}
+              onChange={(e) => setGuestEmail(e.target.value)}
+              className="mt-2 h-12"
+              required
+            />
+          </div>
+          <div>
+            <Label className="text-base" htmlFor="guest-phone">
+              Phone (optional)
+            </Label>
+            <Input
+              id="guest-phone"
+              value={guestPhone}
+              onChange={(e) => setGuestPhone(e.target.value)}
+              className="mt-2 h-12"
+            />
+          </div>
+
+          <div className="flex gap-2">
+            <Button
+              variant="pillClean"
+              className="flex-1"
+              onClick={() => goToStep("datetime")}
+            >
+              Back
+            </Button>
+            <Button variant="pill" className="flex-1" onClick={goToConfirm}>
+              Next
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {activeStep === "confirm" && (
+        <div className="space-y-4">
+          {addons.length > 0 && (
+            <div>
+              <Label className="text-base">Add-ons (optional)</Label>
+              <div className="mt-2 space-y-2">
+                {addons.map((addon) => {
+                  const checked = selectedAddonIds.includes(addon.id);
+                  const price = formatMoneyFromMinor(
+                    addon.priceMinor,
+                    addon.currency,
+                  );
+
+                  return (
+                    <label
+                      key={addon.id}
+                      className="flex items-start gap-3 rounded-md border px-3.5 py-3 text-base cursor-pointer hover:border-primary/50"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() => toggleAddon(addon.id)}
+                        className="mt-1 h-4 w-4"
+                      />
+                      <span className="flex-1">
+                        <span className="flex items-baseline justify-between gap-2">
+                          <span>{addon.name}</span>
+                          <span className="text-muted-foreground">{price}</span>
+                        </span>
+                        {addon.description && (
+                          <span className="mt-1 block text-sm text-muted-foreground">
+                            {addon.description}
+                          </span>
+                        )}
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          <div className="rounded-md border p-3.5 text-base font-medium text-foreground">
+            {selectedSlot &&
+              `${new Intl.DateTimeFormat(undefined, {
+                weekday: "short",
+                month: "short",
+                day: "numeric",
+              }).format(
+                new Date(selectedSlot.startAt),
+              )} at ${new Intl.DateTimeFormat(undefined, {
+                hour: "2-digit",
+                minute: "2-digit",
+              }).format(new Date(selectedSlot.startAt))}`}
+          </div>
+
+          <p className="text-base text-muted-foreground">
+            Your appointment is confirmed as soon as you book — we&apos;ll email
+            you the details. Payment and any deposit are arranged directly with
+            us.
+          </p>
+
+          {/* Terms consent — gates submit, so the guest has to actively
+              accept rather than just be shown a link. Opens a modal so they
+              never leave the flow. */}
+          <label className="flex cursor-pointer items-start gap-2.5 text-base text-muted-foreground">
+            <input
+              type="checkbox"
+              checked={termsAccepted}
+              onChange={(e) => setTermsAccepted(e.target.checked)}
+              className="mt-1 h-4 w-4 shrink-0 accent-primary"
+            />
+            <span>
+              I agree to the{" "}
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.preventDefault();
+                  setTermsOpen(true);
+                }}
+                className="text-primary underline underline-offset-2"
+              >
+                Booking Terms &amp; Conditions
+              </button>
+              , including the cancellation policy.
+            </span>
+          </label>
+
+          <div className="flex gap-2">
+            <Button
+              variant="pillClean"
+              className="flex-1"
+              disabled={isSubmitting}
+              onClick={() => goToStep("details")}
+            >
+              Back
+            </Button>
+            <Button
+              variant="pill"
+              className="flex-1"
+              disabled={isSubmitting || !termsAccepted}
+              onClick={submitBooking}
+            >
+              {isSubmitting ? "Confirming…" : "Confirm booking"}
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {activeStep === "done" && (
+        <div className="space-y-4 text-center">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
+            <Check className="h-6 w-6 text-primary" aria-hidden />
+          </div>
+
+          <p className="text-lg font-medium text-foreground">
+            You&apos;re booked
+          </p>
+
+          {selectedSlot && (
+            <p className="text-base font-medium text-foreground">
+              {new Intl.DateTimeFormat(undefined, {
+                weekday: "long",
+                month: "long",
+                day: "numeric",
+              }).format(new Date(selectedSlot.startAt))}
+              {" at "}
+              {new Intl.DateTimeFormat(undefined, {
+                hour: "2-digit",
+                minute: "2-digit",
+              }).format(new Date(selectedSlot.startAt))}
+            </p>
+          )}
+
+          <p className="text-base text-muted-foreground">
+            We&apos;ve sent a confirmation to{" "}
+            <strong className="text-foreground">{guestEmail}</strong> with your
+            appointment details, the booking terms and any deposit information.
+          </p>
+
+          <div className="space-y-2 pt-2">
+            {whatsappUrl && (
+              <Button
+                asChild
+                variant="pill"
+                className="w-full bg-[#25D366]! hover:bg-[#1DA851]!"
+              >
+                <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
+                  Questions? Message us on WhatsApp
+                </a>
+              </Button>
+            )}
+            <Button asChild variant="pillClean" className="w-full">
+              <Link href="/services">Back to services</Link>
+            </Button>
+          </div>
+        </div>
+      )}
+
+      <BookingTermsModal
+        open={termsOpen}
+        onClose={() => setTermsOpen(false)}
+        storeName={storeName}
+        terms={terms}
+        onAccept={() => setTermsAccepted(true)}
+      />
+    </div>
+  );
+}

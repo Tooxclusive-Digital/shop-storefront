@@ -41,12 +41,20 @@ export default async function ServiceDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const [service, addons] = await Promise.all([
+  const [service, addons, config] = await Promise.all([
     getServiceBySlug(slug),
     listServiceAddons(),
+    getStorefrontConfig(),
   ]);
 
   if (!service || !service.isActive) return notFound();
 
-  return <ServiceBookingClient service={service} addons={addons} />;
+  return (
+    <ServiceBookingClient
+      service={service}
+      addons={addons}
+      storeName={config.store.name}
+      terms={config.pages?.services?.bookingTerms}
+    />
+  );
 }
