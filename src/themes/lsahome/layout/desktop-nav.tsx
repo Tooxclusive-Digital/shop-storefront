@@ -66,17 +66,27 @@ export function DesktopNav({ items }: { items: NavItem[] }) {
         if (item.type !== "mega") {
           const active = isSamePath(pathname, item.href);
           return (
-            <Link
-              key={item.label}
-              href={item.href}
-              onClick={close}
-              className={`text-sm font-medium transition-colors ${
-                active ? "text-primary" : "text-foreground hover:text-primary"
-              }`}
-              aria-current={active ? "page" : undefined}
-            >
-              {item.label}
-            </Link>
+            <React.Fragment key={item.label}>
+              {/* Marks an item that isn't a product department, so it
+                  doesn't read as another category. Decorative only —
+                  hidden from assistive tech. */}
+              {item.dividerBefore ? (
+                <span
+                  aria-hidden
+                  className="h-4 w-px shrink-0 bg-border"
+                />
+              ) : null}
+              <Link
+                href={item.href}
+                onClick={close}
+                className={`text-sm font-medium transition-colors ${
+                  active ? "text-primary" : "text-foreground hover:text-primary"
+                }`}
+                aria-current={active ? "page" : undefined}
+              >
+                {item.label}
+              </Link>
+            </React.Fragment>
           );
         }
 

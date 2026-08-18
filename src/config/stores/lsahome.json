@@ -63,10 +63,22 @@
             {
               "title": "Shop by category",
               "items": [
-                { "label": "Mattress Toppers", "href": "/collections/mattress-topper" },
-                { "label": "Mattress Protectors", "href": "/collections/mattress-protector" },
-                { "label": "Mattress Accessories", "href": "/collections/mattress-accessories" },
-                { "label": "Protectors", "href": "/collections/protectors" }
+                {
+                  "label": "Mattress Toppers",
+                  "href": "/collections/mattress-topper"
+                },
+                {
+                  "label": "Mattress Protectors",
+                  "href": "/collections/mattress-protector"
+                },
+                {
+                  "label": "Mattress Accessories",
+                  "href": "/collections/mattress-accessories"
+                },
+                {
+                  "label": "Protectors",
+                  "href": "/collections/protectors"
+                }
               ]
             }
           ],
@@ -87,15 +99,42 @@
             {
               "title": "Shop by category",
               "items": [
-                { "label": "Sheet Sets + Duvet Covers", "href": "/collections/sheet-sets-duvet-covers" },
-                { "label": "Sheet Sets", "href": "/collections/sheet-sets" },
-                { "label": "Duvet Cover Sets", "href": "/collections/duvet-cover-sets" },
-                { "label": "6pc Bedding Sets", "href": "/collections/6pc-bedding-sets" },
-                { "label": "Duvets + Quilts", "href": "/collections/duvets-quilts" },
-                { "label": "Bed Essentials", "href": "/collections/bed-essentials" },
-                { "label": "Pillows", "href": "/collections/pillows" },
-                { "label": "Kids Bedding", "href": "/collections/kids-bedding" },
-                { "label": "Bedframes", "href": "/collections/bedframes" }
+                {
+                  "label": "Sheet Sets + Duvet Covers",
+                  "href": "/collections/sheet-sets-duvet-covers"
+                },
+                {
+                  "label": "Sheet Sets",
+                  "href": "/collections/sheet-sets"
+                },
+                {
+                  "label": "Duvet Cover Sets",
+                  "href": "/collections/duvet-cover-sets"
+                },
+                {
+                  "label": "6pc Bedding Sets",
+                  "href": "/collections/6pc-bedding-sets"
+                },
+                {
+                  "label": "Duvets + Quilts",
+                  "href": "/collections/duvets-quilts"
+                },
+                {
+                  "label": "Bed Essentials",
+                  "href": "/collections/bed-essentials"
+                },
+                {
+                  "label": "Pillows",
+                  "href": "/collections/pillows"
+                },
+                {
+                  "label": "Kids Bedding",
+                  "href": "/collections/kids-bedding"
+                },
+                {
+                  "label": "Bedframes",
+                  "href": "/collections/bedframes"
+                }
               ]
             }
           ],
@@ -116,12 +155,30 @@
             {
               "title": "Shop by category",
               "items": [
-                { "label": "Towels", "href": "/collections/towels" },
-                { "label": "Bathrobes", "href": "/collections/bathrobes" },
-                { "label": "Bath Mats + Bath Rugs", "href": "/collections/bath-mats-bath-rugs" },
-                { "label": "Bathroom Accessories", "href": "/collections/bathroom-accessories" },
-                { "label": "Deluxe Collection", "href": "/collections/deluxe-collection" },
-                { "label": "Luxe Collection", "href": "/collections/luxe-collection" }
+                {
+                  "label": "Towels",
+                  "href": "/collections/towels"
+                },
+                {
+                  "label": "Bathrobes",
+                  "href": "/collections/bathrobes"
+                },
+                {
+                  "label": "Bath Mats + Bath Rugs",
+                  "href": "/collections/bath-mats-bath-rugs"
+                },
+                {
+                  "label": "Bathroom Accessories",
+                  "href": "/collections/bathroom-accessories"
+                },
+                {
+                  "label": "Deluxe Collection",
+                  "href": "/collections/deluxe-collection"
+                },
+                {
+                  "label": "Luxe Collection",
+                  "href": "/collections/luxe-collection"
+                }
               ]
             }
           ],
@@ -142,10 +199,22 @@
             {
               "title": "Shop by category",
               "items": [
-                { "label": "Scented Candles", "href": "/collections/scented-candles" },
-                { "label": "Reed Diffusers", "href": "/collections/reed-diffusers" },
-                { "label": "Linen Spray", "href": "/collections/linen-spray" },
-                { "label": "Body Products and Brushes", "href": "/collections/body-products-and-brushes" }
+                {
+                  "label": "Scented Candles",
+                  "href": "/collections/scented-candles"
+                },
+                {
+                  "label": "Reed Diffusers",
+                  "href": "/collections/reed-diffusers"
+                },
+                {
+                  "label": "Linen Spray",
+                  "href": "/collections/linen-spray"
+                },
+                {
+                  "label": "Body Products and Brushes",
+                  "href": "/collections/body-products-and-brushes"
+                }
               ]
             }
           ],
@@ -166,10 +235,22 @@
             {
               "title": "Shop by category",
               "items": [
-                { "label": "Throw Blankets", "href": "/collections/throw-blankets" },
-                { "label": "Decorative Pillows", "href": "/collections/decorative-pillows" },
-                { "label": "Baskets + Bins + Boxes", "href": "/collections/baskets-bins-boxes" },
-                { "label": "Table Cover + Table Mats", "href": "/collections/table-cover-table-mats" }
+                {
+                  "label": "Throw Blankets",
+                  "href": "/collections/throw-blankets"
+                },
+                {
+                  "label": "Decorative Pillows",
+                  "href": "/collections/decorative-pillows"
+                },
+                {
+                  "label": "Baskets + Bins + Boxes",
+                  "href": "/collections/baskets-bins-boxes"
+                },
+                {
+                  "label": "Table Cover + Table Mats",
+                  "href": "/collections/table-cover-table-mats"
+                }
               ]
             }
           ],
@@ -183,8 +264,9 @@
           }
         },
         {
-          "label": "Bed Frames",
-          "href": "/collections/hubs/bed-frames"
+          "label": "Concierge Service",
+          "href": "/pages/concierge-service",
+          "dividerBefore": true
         }
       ],
       "icons": {
@@ -195,8 +277,16 @@
       },
       "mobile": {
         "extraLinks": [
-          { "label": "My Account", "href": "/account", "icon": "account" },
-          { "label": "Wishlist", "href": "/wishlist", "icon": "wishlist" }
+          {
+            "label": "My Account",
+            "href": "/account",
+            "icon": "account"
+          },
+          {
+            "label": "Wishlist",
+            "href": "/wishlist",
+            "icon": "wishlist"
+          }
         ]
       }
     }
@@ -267,6 +357,14 @@
           {
             "label": "Our Stores",
             "href": "/pages/our-stores"
+          },
+          {
+            "label": "Monogram",
+            "href": "/pages/monogram"
+          },
+          {
+            "label": "Concierge Service",
+            "href": "/pages/concierge-service"
           },
           {
             "label": "About Us",
@@ -347,8 +445,14 @@
     "bottomBar": {
       "leftText": "© {year} LSA HOME. All rights reserved.",
       "links": [
-        { "label": "Privacy Policy", "href": "/policies/privacy-policy" },
-        { "label": "Terms of Service", "href": "/policies/terms-of-service" }
+        {
+          "label": "Privacy Policy",
+          "href": "/policies/privacy-policy"
+        },
+        {
+          "label": "Terms of Service",
+          "href": "/policies/terms-of-service"
+        }
       ]
     }
   },
@@ -369,7 +473,10 @@
               "eyebrow": "Comfort, curated for every room.",
               "heading": "Everyday Luxury for Your Home",
               "description": "From plush bedding to soft towels and calming fragrances, find the pieces that turn a house into a home.",
-              "cta": { "label": "Shop Now", "href": "/shop" }
+              "cta": {
+                "label": "Shop Now",
+                "href": "/shop"
+              }
             }
           },
           {
@@ -379,7 +486,10 @@
               "eyebrow": "Textures you'll want to touch.",
               "heading": "Design Your Cozy Corner",
               "description": "Soft throws, warm lighting, and finishing touches that make any space feel lived-in and loved.",
-              "cta": { "label": "Explore Collections", "href": "/collections" }
+              "cta": {
+                "label": "Explore Collections",
+                "href": "/collections"
+              }
             }
           },
           {
@@ -389,7 +499,10 @@
               "eyebrow": "Rest, redefined.",
               "heading": "Sleep Better, Live Better",
               "description": "Premium mattresses and bedding engineered for the kind of rest that changes how your whole day feels.",
-              "cta": { "label": "Shop Mattresses", "href": "/collections/mattress" }
+              "cta": {
+                "label": "Shop Mattresses",
+                "href": "/collections/mattress"
+              }
             }
           }
         ],
@@ -882,8 +995,12 @@
           "type": "contact",
           "title": "Contact Details",
           "info": {
-            "email": ["hello@lsahome.co"],
-            "phone": ["+234 904 552 2367"],
+            "email": [
+              "hello@lsahome.co"
+            ],
+            "phone": [
+              "+234 904 552 2367"
+            ],
             "locations": [
               {
                 "label": "LEKKI, LAGOS",
@@ -910,13 +1027,24 @@
           },
           "form": {
             "enabled": true,
-            "fields": ["name", "email", "phone", "message"],
+            "fields": [
+              "name",
+              "email",
+              "phone",
+              "message"
+            ],
             "submitLabel": "Send Message",
             "successMessage": "Thanks for reaching out! We'll get back to you within 1-2 business days."
           },
           "layout": {
             "variant": "full",
-            "top": { "columns": 2, "order": ["details", "form"] }
+            "top": {
+              "columns": 2,
+              "order": [
+                "details",
+                "form"
+              ]
+            }
           }
         }
       ]
@@ -1033,19 +1161,827 @@
           },
           "ui": {
             "variant": "V1",
-            "greetingLines": ["Hello, welcome", "back home."],
+            "greetingLines": [
+              "Hello, welcome",
+              "back home."
+            ],
             "userLabel": "My space",
             "nav": [
-              { "label": "Dashboard", "href": "/account" },
-              { "label": "My orders", "href": "/account/orders" },
-              { "label": "My products", "href": "/account/products" },
-              { "label": "My credits", "href": "/account/credits" },
-              { "label": "My information", "href": "/account/information" },
-              { "label": "Address Book", "href": "/account/addresses" },
-              { "label": "Log Out", "action": "logout" }
+              {
+                "label": "Dashboard",
+                "href": "/account"
+              },
+              {
+                "label": "My orders",
+                "href": "/account/orders"
+              },
+              {
+                "label": "My products",
+                "href": "/account/products"
+              },
+              {
+                "label": "My credits",
+                "href": "/account/credits"
+              },
+              {
+                "label": "My information",
+                "href": "/account/information"
+              },
+              {
+                "label": "Address Book",
+                "href": "/account/addresses"
+              },
+              {
+                "label": "Log Out",
+                "action": "logout"
+              }
             ]
           }
         }
+      }
+    },
+    "concierge": {
+      "version": 1,
+      "seo": {
+        "title": "Concierge Service",
+        "description": "A white-glove styling service from LSA Home — curated bedding and bath packages for hotels, short-lets, new homes and styled events. Trade pricing on bulk orders."
+      },
+      "hero": {
+        "eyebrow": "White-Glove Service",
+        "heading": "Concierge Service",
+        "description": "A personalised service for anyone who wants a beautifully coordinated space without the legwork. From a single room to an entire property, we handle every detail.",
+        "image": {
+          "src": "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=1600&h=900&fit=crop&auto=format",
+          "alt": "Fabric swatches and linen samples laid out for a styling consultation"
+        },
+        "overlayClassName": "bg-gradient-to-b from-black/45 via-black/25 to-black/55"
+      },
+      "process": {
+        "eyebrow": "How It Works",
+        "heading": "Consult. Curate. Deliver.",
+        "subtitle": "Three steps from your first enquiry to a fully styled space.",
+        "ctaLabel": "Start Your Consultation",
+        "ctaHref": "#concierge-enquiry",
+        "steps": [
+          {
+            "step": "01",
+            "title": "Consult",
+            "description": "Tell us about your space, your preferences and what you need — a single room, a full home, or a commercial property. We listen, take notes, and start curating."
+          },
+          {
+            "step": "02",
+            "title": "Curate",
+            "description": "We handpick pieces from our collection and put together a personalised proposal with fabric swatches, colour palettes and a detailed quote. You review and refine at every stage."
+          },
+          {
+            "step": "03",
+            "title": "Deliver",
+            "description": "Everything arrives together, beautifully packaged and ready to use. We handle the logistics — quality checking every piece and coordinating delivery at a time that works for you."
+          }
+        ]
+      },
+      "audience": {
+        "backgroundColor": "oklch(0.966 0.004 56.4)",
+        "eyebrow": "Who It Is For",
+        "heading": "Built for those who value time and taste",
+        "subtitle": "For people and businesses who want exceptional quality without coordinating it themselves.",
+        "items": [
+          {
+            "title": "Hospitality & Hotels",
+            "description": "Fully coordinated bedding and bath packages for boutique hotels, short-lets and serviced apartments. Bulk pricing, consistent quality, and reliable restocking."
+          },
+          {
+            "title": "Busy Professionals",
+            "description": "You want a beautifully put-together home but not the hours of sourcing. We handle the whole process, so you come home to a space that feels finished."
+          },
+          {
+            "title": "New Homeowners",
+            "description": "Moving in is exciting and overwhelming in equal measure. We take the bedding and bath essentials off your plate with a package tailored to your rooms, palette and budget."
+          },
+          {
+            "title": "Event Planners & Stylists",
+            "description": "Large orders for weddings, photoshoots and brand activations. We work to tight timelines and can accommodate colour matching and custom requests."
+          }
+        ]
+      },
+      "included": {
+        "eyebrow": "What Is Included",
+        "heading": "Everything taken care of",
+        "items": [
+          "A dedicated stylist who learns your space and preferences",
+          "Curated fabric swatches and colour palette recommendations",
+          "A detailed proposal with product selections and transparent pricing",
+          "Beautifully packaged delivery with setup guidance",
+          "Ongoing support by WhatsApp or phone throughout",
+          "Trade pricing on bulk orders",
+          "Easy reordering for hospitality clients — same quality, same pricing"
+        ],
+        "image": {
+          "src": "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=1200&h=900&fit=crop&auto=format",
+          "alt": "Bedroom styled with coordinated LSA Home bedding and folded towels"
+        }
+      },
+      "enquiry": {
+        "backgroundColor": "oklch(0.966 0.004 56.4)",
+        "eyebrow": "Get In Touch",
+        "heading": "Start a conversation",
+        "subtitle": "Tell us about your project and we'll come back to you within one business day.",
+        "submitLabel": "Send Enquiry",
+        "successTitle": "Thank you for reaching out",
+        "successMessage": "We've received your enquiry. A member of our team will be in touch within one business day to begin your consultation.",
+        "footnote": "We'll never share your details. Response within one business day.",
+        "clientTypes": [
+          {
+            "value": "individual",
+            "label": "Individual / Homeowner"
+          },
+          {
+            "value": "hospitality",
+            "label": "Hotel / Short-Let Operator"
+          },
+          {
+            "value": "event",
+            "label": "Event Planner / Stylist"
+          },
+          {
+            "value": "other",
+            "label": "Other"
+          }
+        ]
+      }
+    },
+    "monogram": {
+      "version": 1,
+      "seo": {
+        "title": "Monogram",
+        "description": "Add embroidered initials to LSA Home towels, robes and pillowcases — a small mark that turns everyday linen into something that belongs to you."
+      },
+      "hero": {
+        "eyebrow": "Personalised Embroidery",
+        "heading": "Make it yours",
+        "description": "A monogram is a small thing that changes how a room feels — your own initials on the towel you reach for every morning, or on a set given to someone starting a home of their own.",
+        "primaryCtaLabel": "See it on the linen",
+        "primaryCtaHref": "#monogram-showcase",
+        "secondaryCtaLabel": "Shop towels",
+        "secondaryCtaHref": "/collections/towels",
+        "image": {
+          "src": "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=1600&h=900&fit=crop&auto=format",
+          "alt": "Bedroom styled with layered linen"
+        },
+        "overlayClassName": "bg-gradient-to-b from-black/45 via-black/25 to-black/55"
+      },
+      "showcase": {
+        "eyebrow": "See It First",
+        "heading": "See it on the linen",
+        "subtitle": "Try your initials before you order — so the first time you see your monogram isn't the day it arrives.",
+        "styles": [
+          {
+            "id": "classic",
+            "name": "Classic",
+            "description": "High-contrast engraved serif — the traditional linen monogram.",
+            "maxCharacters": 3,
+            "internalRef": "LSA-C1",
+            "previewFontFamily": "\"Cormorant Garamond\", Georgia, serif",
+            "previewLetterSpacing": "0.08em",
+            "maxNameCharacters": 20
+          },
+          {
+            "id": "script",
+            "name": "Script",
+            "description": "Formal English roundhand, as used on invitations and heirloom linen.",
+            "maxCharacters": 3,
+            "internalRef": "LSA-S1",
+            "previewFontFamily": "\"Pinyon Script\", \"Snell Roundhand\", cursive",
+            "previewLetterSpacing": "0.01em",
+            "maxNameCharacters": 24
+          },
+          {
+            "id": "modern",
+            "name": "Block",
+            "description": "Carved Roman capitals, spaced wide. The quietest option.",
+            "maxCharacters": 3,
+            "internalRef": "LSA-M1",
+            "previewFontFamily": "\"Cinzel\", Georgia, serif",
+            "previewLetterSpacing": "0.2em",
+            "maxNameCharacters": 18
+          },
+          {
+            "id": "interlocking",
+            "name": "Interlocking",
+            "description": "Very high contrast, set tight so two initials read as one mark.",
+            "maxCharacters": 2,
+            "internalRef": "LSA-I1",
+            "previewFontFamily": "\"Italiana\", \"Didot\", Georgia, serif",
+            "previewLetterSpacing": "-0.04em"
+          }
+        ],
+        "threads": [
+          {
+            "id": "white",
+            "name": "White",
+            "hex": "#FFFFFF",
+            "needsBorder": true
+          },
+          {
+            "id": "ivory",
+            "name": "Ivory",
+            "hex": "#F2E8D5",
+            "needsBorder": true
+          },
+          {
+            "id": "sand",
+            "name": "Sand",
+            "hex": "#C2A98B"
+          },
+          {
+            "id": "sage",
+            "name": "Sage",
+            "hex": "#8A9A7B"
+          },
+          {
+            "id": "gold",
+            "name": "Gold",
+            "hex": "#B8944F"
+          },
+          {
+            "id": "navy",
+            "name": "Navy",
+            "hex": "#2A3A56"
+          },
+          {
+            "id": "charcoal",
+            "name": "Charcoal",
+            "hex": "#3A3A3A"
+          }
+        ],
+        "sizes": [
+          {
+            "id": "small",
+            "name": "Small",
+            "detail": "6 cm"
+          },
+          {
+            "id": "medium",
+            "name": "Medium",
+            "detail": "9 cm"
+          },
+          {
+            "id": "large",
+            "name": "Large",
+            "detail": "14 cm"
+          }
+        ],
+        "pendingNote": "Demo preview — style names, thread colours and sizes shown here are placeholders for this demo and not yet LSA's confirmed range.",
+        "product": {
+          "name": "Deluxe Bathrobe",
+          "href": "/products/deluxe-bathrobe",
+          "image": {
+            "src": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/products/019ffc03-1bb5-77db-ae3f-5fea2d3920ec/deluxe-bathrobe-533209.webp",
+            "alt": "LSA Home Deluxe Bathrobe"
+          }
+        },
+        "spots": [
+          {
+            "id": "left-chest",
+            "name": "Left chest",
+            "x": 18.6,
+            "y": 40,
+            "rotate": -12,
+            "scale": 0.72,
+            "hint": "On the panel beside the collar — where it sits when worn."
+          },
+          {
+            "id": "belt-band",
+            "name": "Belt band",
+            "x": 52,
+            "y": 78.8,
+            "rotate": -14,
+            "scale": 0.6,
+            "hint": "Centred on the woven band across the front."
+          },
+          {
+            "id": "cuff",
+            "name": "Cuff",
+            "x": 17,
+            "y": 30,
+            "rotate": -28,
+            "scale": 0.42,
+            "hint": "On the folded sleeve cuff, top left."
+          }
+        ]
+      },
+      "craft": {
+        "eyebrow": "How It Is Made",
+        "heading": "Stitched, not printed",
+        "body": "Your initials are embroidered directly into the fabric with dense satin stitching, so the mark is part of the cloth rather than sitting on top of it. It softens with the piece through every wash and will not crack, peel or fade the way a print does.",
+        "facts": [
+          {
+            "label": "Technique",
+            "value": "Machine satin-stitch embroidery"
+          },
+          {
+            "label": "Thread",
+            "value": "Colourfast polyester — holds its colour through repeated hot washes"
+          },
+          {
+            "label": "Where",
+            "value": "Finished in-house before dispatch"
+          },
+          {
+            "label": "Care",
+            "value": "Wash as you would the unmonogrammed piece — no special handling"
+          }
+        ],
+        "image": {
+          "src": "https://images.unsplash.com/photo-1600369672770-985fd30004eb?w=1200&h=900&fit=crop&auto=format",
+          "alt": "Close detail of thread on woven cotton"
+        }
+      },
+      "arrangement": {
+        "eyebrow": "Getting It Right",
+        "heading": "Which initial goes where",
+        "subtitle": "A three-letter monogram isn't simply your initials in order — the surname traditionally sits in the centre, slightly larger. Because a monogrammed piece can't be returned, here's exactly how each arrangement works before you commit.",
+        "groups": [
+          {
+            "id": "individual",
+            "name": "One person",
+            "description": "The most common case. With three initials the surname sits in the centre and is usually stitched slightly larger — so the order is not simply the order you say your name.",
+            "cases": [
+              {
+                "id": "ind-1",
+                "title": "Single initial",
+                "positions": [
+                  {
+                    "position": "Centre",
+                    "meaning": "Last-name initial"
+                  }
+                ],
+                "note": "A single initial is almost always the surname, not the first name.",
+                "sample": "B"
+              },
+              {
+                "id": "ind-2",
+                "title": "Two initials",
+                "positions": [
+                  {
+                    "position": "Left",
+                    "meaning": "First-name initial"
+                  },
+                  {
+                    "position": "Right",
+                    "meaning": "Last-name initial"
+                  }
+                ],
+                "sample": "AB"
+              },
+              {
+                "id": "ind-3",
+                "title": "Three initials",
+                "positions": [
+                  {
+                    "position": "Left",
+                    "meaning": "First-name initial"
+                  },
+                  {
+                    "position": "Centre",
+                    "meaning": "Last-name initial"
+                  },
+                  {
+                    "position": "Right",
+                    "meaning": "Middle-name initial"
+                  }
+                ],
+                "note": "Note the centre position — the surname, not the middle name. This is the arrangement people most often get wrong.",
+                "sample": "ABK"
+              }
+            ]
+          },
+          {
+            "id": "hyphenated",
+            "name": "Hyphenated surname",
+            "description": "Where a surname carries two parts, both are represented and the first name is dropped or moved out.",
+            "cases": [
+              {
+                "id": "hyp-2",
+                "title": "Two initials",
+                "positions": [
+                  {
+                    "position": "Left",
+                    "meaning": "First part of the surname"
+                  },
+                  {
+                    "position": "Right",
+                    "meaning": "Second part of the surname"
+                  }
+                ],
+                "sample": "BO"
+              },
+              {
+                "id": "hyp-3",
+                "title": "Three initials",
+                "positions": [
+                  {
+                    "position": "Left",
+                    "meaning": "First-name initial"
+                  },
+                  {
+                    "position": "Centre",
+                    "meaning": "First part of the surname"
+                  },
+                  {
+                    "position": "Right",
+                    "meaning": "Second part of the surname"
+                  }
+                ],
+                "sample": "ABO"
+              }
+            ]
+          },
+          {
+            "id": "article",
+            "name": "Surname with an article",
+            "description": "For surnames beginning with a separate word such as Van, Von, De or Du.",
+            "cases": [
+              {
+                "id": "art-1",
+                "title": "Single initial",
+                "positions": [
+                  {
+                    "position": "Centre",
+                    "meaning": "Initial of the article"
+                  }
+                ],
+                "sample": "V"
+              },
+              {
+                "id": "art-2",
+                "title": "Two initials",
+                "positions": [
+                  {
+                    "position": "Left",
+                    "meaning": "Initial of the article"
+                  },
+                  {
+                    "position": "Right",
+                    "meaning": "Main part of the surname"
+                  }
+                ],
+                "sample": "VD"
+              },
+              {
+                "id": "art-3",
+                "title": "Three initials",
+                "positions": [
+                  {
+                    "position": "Left",
+                    "meaning": "First-name initial"
+                  },
+                  {
+                    "position": "Centre",
+                    "meaning": "Initial of the article"
+                  },
+                  {
+                    "position": "Right",
+                    "meaning": "Main part of the surname"
+                  }
+                ],
+                "sample": "AVD"
+              }
+            ]
+          },
+          {
+            "id": "preposition",
+            "name": "Surname with a prefix",
+            "description": "For one-word surnames beginning O', Mc or Mac, the prefix letter carries the surname position.",
+            "cases": [
+              {
+                "id": "pre-1",
+                "title": "Single initial",
+                "positions": [
+                  {
+                    "position": "Centre",
+                    "meaning": "Prefix letter of the surname"
+                  }
+                ],
+                "sample": "O"
+              },
+              {
+                "id": "pre-2",
+                "title": "Two initials",
+                "positions": [
+                  {
+                    "position": "Left",
+                    "meaning": "First-name initial"
+                  },
+                  {
+                    "position": "Right",
+                    "meaning": "Prefix letter of the surname"
+                  }
+                ],
+                "sample": "AO"
+              },
+              {
+                "id": "pre-3",
+                "title": "Three initials",
+                "positions": [
+                  {
+                    "position": "Left",
+                    "meaning": "First-name initial"
+                  },
+                  {
+                    "position": "Centre",
+                    "meaning": "Prefix letter of the surname"
+                  },
+                  {
+                    "position": "Right",
+                    "meaning": "Middle-name initial"
+                  }
+                ],
+                "sample": "AOK"
+              }
+            ]
+          },
+          {
+            "id": "couple-same",
+            "name": "A couple sharing a surname",
+            "description": "A popular choice for wedding and housewarming gifts.",
+            "cases": [
+              {
+                "id": "cs-1",
+                "title": "Single initial",
+                "positions": [
+                  {
+                    "position": "Centre",
+                    "meaning": "Shared surname initial"
+                  }
+                ],
+                "sample": "B"
+              },
+              {
+                "id": "cs-3",
+                "title": "Three initials",
+                "positions": [
+                  {
+                    "position": "Left",
+                    "meaning": "One partner's first initial"
+                  },
+                  {
+                    "position": "Centre",
+                    "meaning": "Shared surname initial"
+                  },
+                  {
+                    "position": "Right",
+                    "meaning": "The other partner's first initial"
+                  }
+                ],
+                "note": "There is no fixed rule about which partner goes left — tell us your preference when you order.",
+                "sample": "ABT"
+              }
+            ]
+          },
+          {
+            "id": "couple-diff",
+            "name": "A couple with different surnames",
+            "description": "Both names are represented equally rather than one taking the centre.",
+            "cases": [
+              {
+                "id": "cd-2a",
+                "title": "Two initials — surnames",
+                "positions": [
+                  {
+                    "position": "Left",
+                    "meaning": "One partner's surname initial"
+                  },
+                  {
+                    "position": "Right",
+                    "meaning": "The other partner's surname initial"
+                  }
+                ],
+                "sample": "BO"
+              },
+              {
+                "id": "cd-2b",
+                "title": "Two initials — first names",
+                "positions": [
+                  {
+                    "position": "Left",
+                    "meaning": "One partner's first initial"
+                  },
+                  {
+                    "position": "Right",
+                    "meaning": "The other partner's first initial"
+                  }
+                ],
+                "sample": "AT"
+              }
+            ]
+          }
+        ]
+      },
+      "placementGuide": {
+        "eyebrow": "Size & Position",
+        "heading": "How big, and where",
+        "subtitle": "Monogram size is matched to the piece, so a hand towel and a bathrobe don't carry the same mark. Find your item below for its exact size and position.",
+        "note": "Sizes are indicative and are being finalised against our stitch samples — your exact monogram size is confirmed before your order goes to the workshop. Measurements are taken from the finished edge of the piece.",
+        "products": [
+          {
+            "id": "bath-towel",
+            "product": "Bath towel",
+            "options": [
+              {
+                "size": "14 cm",
+                "position": "10 cm up from the hem, centred"
+              }
+            ]
+          },
+          {
+            "id": "bath-sheet",
+            "product": "Bath sheet",
+            "options": [
+              {
+                "size": "16 cm",
+                "position": "12 cm up from the hem, centred"
+              }
+            ]
+          },
+          {
+            "id": "hand-towel",
+            "product": "Hand towel",
+            "options": [
+              {
+                "size": "9 cm",
+                "position": "7 cm up from the hem, centred"
+              }
+            ]
+          },
+          {
+            "id": "face-towel",
+            "product": "Face towel",
+            "options": [
+              {
+                "size": "6 cm",
+                "position": "5 cm up from the hem, centred"
+              }
+            ]
+          },
+          {
+            "id": "guest-towel",
+            "product": "Guest towel",
+            "options": [
+              {
+                "size": "6 cm",
+                "position": "5 cm up from the hem, centred"
+              }
+            ]
+          },
+          {
+            "id": "bath-mat",
+            "product": "Bath mat",
+            "options": [
+              {
+                "size": "14 cm",
+                "position": "Centred"
+              }
+            ]
+          },
+          {
+            "id": "robe-chest",
+            "product": "Robe",
+            "variant": "Chest",
+            "options": [
+              {
+                "size": "9 cm",
+                "position": "Left chest"
+              }
+            ]
+          },
+          {
+            "id": "robe-back",
+            "product": "Robe",
+            "variant": "Back",
+            "options": [
+              {
+                "size": "15 cm",
+                "position": "10 cm below the back collar seam, centred"
+              }
+            ]
+          },
+          {
+            "id": "robe-cuff",
+            "product": "Robe",
+            "variant": "Cuff",
+            "options": [
+              {
+                "size": "3 cm",
+                "position": "Centred on the left cuff"
+              }
+            ]
+          },
+          {
+            "id": "pillowcase",
+            "product": "Pillowcase",
+            "options": [
+              {
+                "size": "10 cm",
+                "position": "14 cm in from the open edge, centred"
+              }
+            ]
+          },
+          {
+            "id": "sham-std",
+            "product": "Pillow sham",
+            "variant": "Standard",
+            "options": [
+              {
+                "size": "20 cm",
+                "position": "Centred"
+              },
+              {
+                "size": "8 cm",
+                "position": "Centred near the top edge"
+              }
+            ]
+          },
+          {
+            "id": "sham-king",
+            "product": "Pillow sham",
+            "variant": "King",
+            "options": [
+              {
+                "size": "25 cm",
+                "position": "Centred"
+              },
+              {
+                "size": "8 cm",
+                "position": "Centred near the top edge"
+              }
+            ]
+          }
+        ]
+      },
+      "eligibility": {
+        "eyebrow": "What It Goes On",
+        "heading": "Chosen for the pieces you handle every day",
+        "subtitle": "We monogram the linens you hold — towels, robes and pillowcases. Placement differs by piece, so each one has its own options.",
+        "categories": [
+          {
+            "name": "Towels",
+            "href": "/collections/towels",
+            "image": {
+              "src": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/products/019ffbf5-fac4-7de1-8fb5-e5f52f941b8e/deluxe-face-towel-472989.webp",
+              "alt": "LSA Home Deluxe Face Towel"
+            },
+            "placements": [
+              "Centred above the hem",
+              "Sizes scaled to the towel, from face to bath sheet"
+            ]
+          },
+          {
+            "name": "Bathrobes",
+            "href": "/collections/bathrobes",
+            "image": {
+              "src": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/products/019ffc03-1bb5-77db-ae3f-5fea2d3920ec/deluxe-bathrobe-533209.webp",
+              "alt": "LSA Home Deluxe Bathrobe"
+            },
+            "placements": [
+              "Left chest",
+              "Below the back collar",
+              "On the cuff"
+            ]
+          },
+          {
+            "name": "Pillowcases",
+            "href": "/collections/pillows",
+            "image": {
+              "src": "https://images.unsplash.com/photo-1616627561950-9f746e330187?w=800&h=600&fit=crop&auto=format",
+              "alt": "Linen pillowcases on a made bed"
+            },
+            "placements": [
+              "Centred on the cuff",
+              "Larger centred mark on shams"
+            ]
+          }
+        ]
+      },
+      "closing": {
+        "heading": "Add a monogram to your order",
+        "description": "Choose any towel, robe or pillowcase and select Add a Monogram on the product page — you'll pick your style, thread and placement there.",
+        "ctaLabel": "Shop monogrammable pieces",
+        "ctaHref": "/collections/towels"
+      },
+      "practicalities": {
+        "eyebrow": "Before You Order",
+        "heading": "Two things worth knowing",
+        "items": [
+          {
+            "title": "It adds time to your order",
+            "description": "Monogrammed pieces are embroidered to order, so they ship later than an unpersonalised item. We confirm the timing with you before your order goes to the workshop — and if you're ordering for a specific date, tell us and we'll tell you honestly whether it's achievable."
+          },
+          {
+            "title": "It can't be returned",
+            "description": "Once your initials are stitched, the piece is yours alone and can't be resold, so personalised orders sit outside our standard returns. That's exactly why we'd rather you saw the styles, sizes and placement here first — and if you're unsure about anything, ask us before you order rather than after."
+          }
+        ]
       }
     }
   }

@@ -8,7 +8,11 @@ export type BlogPageConfigV1 = {
   listVariant: "V1" | "V2";
   post?: BlogPostPageConfigV1;
   seo?: PageSeoConfigV1;
-  sections: BlogSectionV1[];
+  /**
+   * Optional: a store can rely on listVariant alone for a default blog
+   * listing (lsahome does) rather than composing explicit sections.
+   */
+  sections?: BlogSectionV1[];
 };
 
 /**
