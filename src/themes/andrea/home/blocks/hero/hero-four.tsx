@@ -124,11 +124,17 @@ export function HeroFour({ config }: { config: HeroFourConfigV1 }) {
           <RotatingBadge text={config.badge.text} subtext={config.badge.subtext} />
         )}
 
-        {/* Content — overlaid directly on the photo */}
+        {/* Content — overlaid directly on the photo. absolute inset-0
+            rather than h-full: the section only sets min-height (no
+            height), so a percentage height on this child resolves
+            against nothing and collapses to its content size — which
+            left justify-end/justify-start with no extra room to push
+            against, silently no-opping the alignment on every
+            breakpoint. */}
         <div
           className={`
-            relative z-10 flex flex-col ${contentAlign} ${CONTENT_POSITION_MAP[contentPosition]}
-            h-full w-full px-8 md:px-12 lg:px-16 py-16
+            absolute inset-0 z-10 flex flex-col ${contentAlign} ${CONTENT_POSITION_MAP[contentPosition]}
+            px-8 md:px-12 lg:px-16 py-16
           `}
         >
           <div className="max-w-lg">
