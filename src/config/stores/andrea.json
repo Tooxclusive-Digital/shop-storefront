@@ -312,7 +312,9 @@
         "variant": "V4",
         "image": {
           "src": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019fde26-8dfc-7ce7-af4c-d5adf426c0d2/stores/019fde27-3bb7-72da-97f8-fbbd0cf47118/media/files/tmp/019fde4e-a6a3-7551-9d4b-7754f3d3a89e-Bridal_hero.webp",
-          "alt": "Emilia Duncan bridal makeup"
+          "alt": "Emilia Duncan bridal makeup",
+          "mobileSrc": "",
+          "mobileAlt": ""
         },
         "content": {
           "eyebrow": "Luxury Bridal Makeup Artist",
