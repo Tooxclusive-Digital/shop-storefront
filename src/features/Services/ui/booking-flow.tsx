@@ -183,6 +183,11 @@ export function BookingFlow({
       const result = json?.data ?? json;
       setWhatsappUrl(result?.whatsappUrl ?? null);
       setActiveStep("done");
+      // This is a same-route step transition, not a navigation, so the
+      // app-wide ScrollToTop (route-change only) never fires here — the
+      // guest is often scrolled deep into the form by this point and
+      // would otherwise land on "done" without seeing the confirmation.
+      window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
     } catch {
       toast.error("Unable to complete booking.");
     } finally {
