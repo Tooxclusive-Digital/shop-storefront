@@ -7,9 +7,14 @@ import { Button } from "@/shared/ui/button";
 
 // ─── Content alignment map ────────────────────────────────────────────────────
 
+// Mobile always sinks content toward the bottom regardless of the
+// configured alignment — a portrait mobile crop puts the subject's face
+// near the top, so centered/top-aligned text sits directly over it on a
+// tall, narrow viewport. Desktop (md+) keeps the configured alignment,
+// since a wide landscape crop doesn't have the same problem.
 const CONTENT_ALIGN_MAP = {
-  top: "justify-start pt-16",
-  center: "justify-center",
+  top: "justify-end pb-16 md:justify-start md:pt-16 md:pb-0",
+  center: "justify-end pb-16 md:justify-center md:pb-0",
   bottom: "justify-end pb-16",
 };
 
