@@ -75,13 +75,26 @@ export function HeroFour({ config }: { config: HeroFourConfigV1 }) {
       <section
         className={`relative w-full overflow-hidden ${heightClass}`}
       >
-        {/* Background photo — full bleed */}
+        {/* Background photo — full bleed. Separate desktop/mobile crops:
+            a wide editorial shot often loses its subject when squeezed
+            into a phone's tall aspect ratio, so mobileSrc (when set)
+            swaps in a crop made for that shape instead of just scaling
+            the same image down. Falls back to the same desktop photo
+            until the merchant uploads one specifically for mobile. */}
         <Image
           src={config.image.src}
           alt={config.image.alt ?? "Hero image"}
           fill
           priority
-          className="object-cover object-center"
+          className="hidden object-cover object-center md:block"
+          sizes="100vw"
+        />
+        <Image
+          src={config.image.mobileSrc || config.image.src}
+          alt={config.image.mobileAlt ?? config.image.alt ?? "Hero image"}
+          fill
+          priority
+          className="block object-cover object-center md:hidden"
           sizes="100vw"
         />
 
