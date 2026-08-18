@@ -39,6 +39,9 @@ export type HeroTwoConfigV1 = {
   image: {
     src: string;
     alt?: string;
+    /** Optional — shown instead of src on small screens. */
+    mobileSrc?: string;
+    mobileAlt?: string;
   };
   overlay?: {
     className?: string; // e.g. "bg-black/30"
@@ -123,6 +126,9 @@ export type HeroFourConfigV1 = {
   image: {
     src: string;
     alt?: string;
+    /** Optional — shown instead of src on small screens. */
+    mobileSrc?: string;
+    mobileAlt?: string;
     /**
      * Optional secondary accent image — small overlapping portrait,
      * e.g. a close-up detail shot layered over the main image.

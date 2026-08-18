@@ -30,7 +30,15 @@ export function HeroTwo({ config }: { config: HeroTwoConfigV1 }) {
           fill
           priority
           sizes="100vw"
-          className="object-cover object-center"
+          className="hidden object-cover object-center md:block"
+        />
+        <Image
+          src={config.image.mobileSrc || config.image.src}
+          alt={config.image.mobileAlt ?? config.image.alt ?? "Hero background"}
+          fill
+          priority
+          sizes="100vw"
+          className="block object-cover object-center md:hidden"
         />
 
         <div className={`absolute inset-0 ${overlayClass}`} />
