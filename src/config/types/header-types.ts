@@ -79,6 +79,12 @@ export type NavItem =
       label: string;
       href: string;
       type?: undefined;
+      /**
+       * Renders a vertical rule immediately before this item, separating it
+       * from the department links. For a nav entry that isn't a product
+       * category (e.g. a service) so it doesn't read as another department.
+       */
+      dividerBefore?: boolean;
     };
 
 export type NavSectionItem = {

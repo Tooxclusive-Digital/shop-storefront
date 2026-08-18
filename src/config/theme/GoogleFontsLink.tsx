@@ -52,12 +52,25 @@ function extractGoogleFontFamily(stack?: string): string | null {
  * hardcoded at build time), so this loads it via a standard Google Fonts
  * CDN <link> instead, built server-side so it's present on first paint.
  */
-export function GoogleFontsLink({ theme }: { theme?: ThemeConfigV1 }) {
+export function GoogleFontsLink({
+  theme,
+  extraFamilies,
+}: {
+  theme?: ThemeConfigV1;
+  /**
+   * Additional Google families a specific page needs beyond the store's
+   * sans/heading — e.g. the monogram guide's display letterforms, which are
+   * page content rather than site chrome. Passed as raw family names
+   * ("Cormorant Garamond"), not CSS stacks.
+   */
+  extraFamilies?: string[];
+}) {
   const families = Array.from(
     new Set(
       [
         extractGoogleFontFamily(theme?.fonts?.sans),
         extractGoogleFontFamily(theme?.fonts?.heading),
+        ...(extraFamilies ?? []).map((f) => extractGoogleFontFamily(f)),
       ].filter((f): f is string => !!f),
     ),
   );

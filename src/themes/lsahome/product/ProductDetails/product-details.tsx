@@ -9,6 +9,8 @@ import { Button } from "@/shared/ui/button";
 import { AddToCartButton } from "@/features/cart/add-to-cart-button";
 import { useMoney } from "@/shared/hooks/use-money";
 import { VariantSelector, type ResolvedVariant } from "./variant-selector";
+import { MonogramPdpPrompt } from "../../monogram/monogram-pdp-prompt";
+import { resolveMonogramKind } from "../../monogram/monogram-eligibility";
 
 const WishlistButton = dynamic(
   () =>
@@ -82,6 +84,10 @@ export function ProductDetails({
   const isLowStock = maxQty > 0 && maxQty <= 10;
   const isVeryLowStock = maxQty > 0 && maxQty <= 3;
 
+  // Only towels, robes and pillowcases can be monogrammed; null hides the
+  // prompt entirely rather than linking from a product that can't take one.
+  const monogramKind = useMemo(() => resolveMonogramKind(product), [product]);
+
   const variantImage = useMemo(
     () => resolved?.variantOwnImage ?? product.images?.[0]?.src ?? null,
     [resolved, product.images],
@@ -145,6 +151,12 @@ export function ProductDetails({
       <div className="mt-5">
         <VariantSelector product={product} onChange={handleVariantChange} />
       </div>
+
+      {monogramKind ? (
+        <div className="mt-5">
+          <MonogramPdpPrompt kind={monogramKind} />
+        </div>
+      ) : null}
 
       {isInStock ? (
         <div className="mt-6 flex flex-col gap-4">
