@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { Check } from "lucide-react";
 import {
   MONOGRAM_KIND_LABEL,
   type MonogramProductKind,
@@ -10,39 +10,39 @@ import {
  *
  * Interim by design: the real feature is an "Add a Monogram" option inline
  * with the colour and size selectors, but that needs LSA's confirmed styles,
- * threads, sizes and returns policy. Until then this links to the guide rather
- * than opening a configurator we can't yet populate — so the copy invites
- * reading, not choosing, and promises nothing about turnaround or price.
+ * threads, sizes and returns policy. Until then, ticking the box navigates
+ * to the guide rather than opening a configurator we can't yet populate.
  *
- * Sits directly under the variant selector, where the eventual toggle will go.
+ * Presented as a checkbox because that is the shape the finished feature
+ * will take — but it is deliberately a link, not an <input>: nothing is
+ * persisted, and a real checkbox that silently forgets its state (or
+ * navigates away on click) is worse than a control that never claimed to
+ * hold state at all. The box is decorative; the whole row is the link.
  */
 export function MonogramPdpPrompt({ kind }: { kind: MonogramProductKind }) {
   const noun = MONOGRAM_KIND_LABEL[kind];
 
   return (
     <Link
-      href="/pages/monogram"
-      className="group flex items-center justify-between gap-4 border border-border p-4 transition-colors hover:border-foreground/40 hover:bg-muted/50"
+      href="/guides/monogram"
+      className="group flex items-start gap-3 border border-border p-4 transition-colors hover:border-foreground/40 hover:bg-muted/50"
     >
-      <span className="flex items-start gap-3">
-        <Sparkles
-          className="mt-0.5 h-4 w-4 shrink-0 text-primary"
-          aria-hidden
-        />
-        <span className="flex flex-col">
-          <span className="text-sm font-semibold text-foreground">
-            Add a monogram
-          </span>
-          <span className="mt-0.5 text-sm text-muted-foreground">
-            This {noun} can be embroidered with your initials. See the styles
-            and placement options.
-          </span>
+      <span
+        aria-hidden
+        className="mt-0.5 flex size-4.5 shrink-0 items-center justify-center rounded-xs border border-border bg-background text-transparent transition-colors group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground"
+      >
+        <Check className="size-3" />
+      </span>
+
+      <span className="flex flex-col">
+        <span className="text-sm font-semibold text-foreground">
+          Add a monogram
+        </span>
+        <span className="mt-0.5 text-sm text-muted-foreground">
+          This {noun} can be embroidered with your initials. See the styles
+          and placement options.
         </span>
       </span>
-      <ArrowRight
-        className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
-        aria-hidden
-      />
     </Link>
   );
 }
