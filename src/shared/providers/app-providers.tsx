@@ -19,6 +19,10 @@ import {
   hydrateRecentlyViewed,
   RecentlyViewedStateFromStorage,
 } from "@/store/recentlyViewedSlice";
+import {
+  hydrateCompare,
+  CompareStateFromStorage,
+} from "@/store/compareSlice";
 import { hydrateCart, CartStateFromStorage } from "@/store/cartSlice";
 
 import { hydrateQuote, QuoteStateFromStorage } from "@/store/quoteSlice";
@@ -27,6 +31,7 @@ import { useCartEventRefresh } from "../hooks/use-cart-event-refresh";
 
 const WISHLIST_KEY = "wishlist:v1";
 const RECENTLY_VIEWED_KEY = "recentlyViewed:v1";
+const COMPARE_KEY = "compare:v1";
 const CART_KEY = "cart:v1";
 const QUOTE_KEY = "quote:v1";
 
@@ -35,6 +40,7 @@ function ReduxPersistence({ children }: { children: ReactNode }) {
 
   const wishlist = useAppSelector((state) => state.wishlist.items);
   const recentlyViewed = useAppSelector((state) => state.recentlyViewed.items);
+  const compare = useAppSelector((state) => state.compare.items);
   const cartItems = useAppSelector((state) => state.cart.items);
   const quoteItems = useAppSelector((state) => state.quote.items);
 
@@ -58,6 +64,14 @@ function ReduxPersistence({ children }: { children: ReactNode }) {
         const parsed = JSON.parse(rvRaw) as RecentlyViewedStateFromStorage;
         if (Array.isArray(parsed.items)) {
           dispatch(hydrateRecentlyViewed(parsed));
+        }
+      }
+
+      const compareRaw = window.localStorage.getItem(COMPARE_KEY);
+      if (compareRaw) {
+        const parsed = JSON.parse(compareRaw) as CompareStateFromStorage;
+        if (Array.isArray(parsed.items)) {
+          dispatch(hydrateCompare(parsed));
         }
       }
 
@@ -98,6 +112,15 @@ function ReduxPersistence({ children }: { children: ReactNode }) {
       window.localStorage.setItem(RECENTLY_VIEWED_KEY, JSON.stringify(payload));
     } catch {}
   }, [recentlyViewed]);
+
+  // persist compare
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      const payload: CompareStateFromStorage = { items: compare };
+      window.localStorage.setItem(COMPARE_KEY, JSON.stringify(payload));
+    } catch {}
+  }, [compare]);
 
   // persist cart items (not isOpen)
   useEffect(() => {
