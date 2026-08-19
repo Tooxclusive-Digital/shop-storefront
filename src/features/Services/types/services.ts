@@ -48,4 +48,5 @@ export type StorefrontServiceAddon = {
   isActive: boolean;
   requiresText: boolean;
   textLabel: string | null;
+  requiresAddonId: string | null;
 };
