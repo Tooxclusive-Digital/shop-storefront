@@ -5,6 +5,8 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { ZoomIn, ChevronLeft, ChevronRight } from "lucide-react";
 import type { ProductGalleryProps } from "@/features/Products/types/products";
+import { motion } from "framer-motion";
+import { EASE } from "@/shared/animations/motion-tokens";
 import { ImageLightbox } from "./image-lightbox";
 
 interface LsaHomeGalleryProps extends ProductGalleryProps {
@@ -98,14 +100,26 @@ export function ProductGallery({ product, activeVariantImage }: LsaHomeGalleryPr
           className="group relative order-1 aspect-[4/5] max-h-[700px] flex-1 cursor-zoom-in overflow-hidden bg-muted lg:order-2"
           onClick={() => setLightboxOpen(true)}
         >
-          <Image
-            src={galleryImages[safeIndex]}
-            alt={product.name}
-            fill
-            className="object-cover"
-            sizes="(min-width: 1024px) 55vw, 100vw"
-            priority
-          />
+          {/* key on the src so switching thumbnails crossfades rather
+              than hard-cutting; the scale settles at the same time so the
+              new shot arrives with a little depth. group-hover zoom
+              signals the click-to-zoom affordance. */}
+          <motion.div
+            key={galleryImages[safeIndex]}
+            className="absolute inset-0"
+            initial={{ opacity: 0, scale: 1.04 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.55, ease: EASE.out }}
+          >
+            <Image
+              src={galleryImages[safeIndex]}
+              alt={product.name}
+              fill
+              className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
+              sizes="(min-width: 1024px) 55vw, 100vw"
+              priority
+            />
+          </motion.div>
 
           {galleryImages.length > 1 ? (
             <div className="absolute bottom-4 right-4 flex items-center gap-1.5 rounded-full border border-border bg-background/90 px-3 py-1.5 backdrop-blur-sm">

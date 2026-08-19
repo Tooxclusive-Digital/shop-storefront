@@ -1,24 +1,33 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import { useMemo, useState } from "react";
-import dynamic from "next/dynamic";
-import { Minus, Plus, Star, Truck, RotateCcw, ShieldCheck } from "lucide-react";
+import { useCallback, useMemo, useState } from "react";
+import { Minus, Plus, Star } from "lucide-react";
 import type { Product } from "@/features/Products/types/products";
+import type { GuideEntryV1 } from "@/config/types/pages/Guides/guides.types";
 import { Button } from "@/shared/ui/button";
+import { Share } from "@/shared/ui/share";
+import { TextReveal } from "@/shared/animations/text-reveal";
+import { RevealGroup, RevealItem } from "@/shared/animations/scroll-reveal";
 import { AddToCartButton } from "@/features/cart/add-to-cart-button";
 import { useMoney } from "@/shared/hooks/use-money";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import {
+  toggleCompare,
+  selectCompareItems,
+  MAX_COMPARE_ITEMS,
+} from "@/store/compareSlice";
+import { useHydrated } from "@/shared/hooks/use-hydrated";
+import { isProductInStock } from "@/shared/utils/product-stock";
 import { VariantSelector, type ResolvedVariant } from "./variant-selector";
+import { SizeGuideModal } from "../../guides/size-guide-modal";
+import {
+  WishlistAction,
+  CompareAction,
+  SizeGuideAction,
+} from "./pdp-action-buttons";
 import { MonogramPdpPrompt } from "../../monogram/monogram-pdp-prompt";
 import { resolveMonogramKind } from "../../monogram/monogram-eligibility";
-
-const WishlistButton = dynamic(
-  () =>
-    import("@/features/Products/ui/ProductInfo/wishlist-button").then(
-      (m) => m.WishlistButton,
-    ),
-  { ssr: false },
-);
 
 function StarRating({ rating }: { rating: number }) {
   return (
@@ -40,6 +49,9 @@ function StarRating({ rating }: { rating: number }) {
 interface ProductDetailsProps {
   product: Product;
   categoryLabel?: string;
+  /** Resolved server-side from the guides config; omitted when no guide
+   *  targets this product's category. */
+  productGuide?: GuideEntryV1 | null;
   onActiveVariantImageChange?: (src: string | null) => void;
 }
 
@@ -50,6 +62,7 @@ interface ProductDetailsProps {
 export function ProductDetails({
   product,
   categoryLabel,
+  productGuide,
   onActiveVariantImageChange,
 }: ProductDetailsProps) {
   const formatMoney = useMoney();
@@ -73,7 +86,11 @@ export function ProductDetails({
     resolved?.regularPrice ?? product.regular_price ?? product.price;
   const salePrice = resolved?.salePrice ?? product.sale_price;
   const onSale = resolved?.onSale ?? product.on_sale ?? false;
-  const isInStock = resolved?.isInStock ?? true;
+  // `resolved` is null until VariantSelector reports back on the client,
+  // so defaulting to `true` made every product render as in stock during
+  // SSR — a sold-out item served the full buy box until hydration. Fall
+  // back to the product's own stock fields instead.
+  const isInStock = resolved?.isInStock ?? isProductInStock(product);
   const maxQty = resolved?.maxQty ?? 10;
 
   const formattedRegular =
@@ -88,71 +105,145 @@ export function ProductDetails({
   // prompt entirely rather than linking from a product that can't take one.
   const monogramKind = useMemo(() => resolveMonogramKind(product), [product]);
 
+
+
   const variantImage = useMemo(
     () => resolved?.variantOwnImage ?? product.images?.[0]?.src ?? null,
     [resolved, product.images],
   );
 
+  const dispatch = useAppDispatch();
+  const compareItems = useAppSelector(selectCompareItems);
+  // Same hydration gate as ProductCard: compare state comes from
+  // localStorage, which the server cannot see.
+  const storeReady = useHydrated();
+  const compared =
+    storeReady &&
+    compareItems.some((i) =>
+      product.slug && i.slug ? i.slug === product.slug : i.id === product.id,
+    );
+  const compareFull =
+    storeReady && compareItems.length >= MAX_COMPARE_ITEMS && !compared;
+
+  const handleToggleCompare = useCallback(() => {
+    dispatch(
+      toggleCompare({
+        id: product.id,
+        slug: product.slug,
+        name: product.name,
+        image: variantImage ?? product.images?.[0]?.src ?? null,
+        regularPrice: regularPrice != null ? String(regularPrice) : null,
+        salePrice: salePrice != null ? String(salePrice) : null,
+        onSale,
+        priceHtml: product.price_html,
+        inStock: isProductInStock(product),
+        category: product.categories?.[0]?.name ?? categoryLabel ?? null,
+        // Derived here rather than passed in: the compare table's Color
+        // row must be populated the same way whether a product was added
+        // from a card or from this page.
+        colors: Array.from(
+          new Set(
+            (product.variations ?? [])
+              .map(
+                (v) =>
+                  v.attributes?.find((a) =>
+                    a.name?.toLowerCase?.().includes("color"),
+                  )?.option,
+              )
+              .filter((c): c is string => !!c),
+          ),
+        ),
+        productType: product.type ?? null,
+        product,
+      }),
+    );
+  }, [
+    dispatch,
+    product,
+    variantImage,
+    regularPrice,
+    salePrice,
+    onSale,
+    categoryLabel,
+  ]);
+
   return (
-    <div className="flex flex-col">
+    // trigger="mount": the buy column is above the fold, so a scroll
+    // trigger would already be satisfied before the page is even visible.
+    // Only the top of the column is staggered — the variant selector and
+    // add-to-cart below stay static, since animating controls the shopper
+    // may already be reaching for makes them feel unresponsive.
+    <RevealGroup className="flex flex-col" trigger="mount" stagger={0.07}>
       {categoryLabel ? (
-        <span className="mb-2 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-          {categoryLabel}
-        </span>
+        <RevealItem>
+          <span className="mb-2 block text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+            {categoryLabel}
+          </span>
+        </RevealItem>
       ) : null}
 
-      <h1 className="font-heading text-2xl font-semibold leading-tight text-foreground md:text-3xl lg:text-4xl">
+      <TextReveal
+        as="h1"
+        trigger="mount"
+        stagger={0.04}
+        className="font-heading text-2xl font-semibold leading-tight text-foreground md:text-3xl lg:text-4xl"
+      >
         {product.name}
-      </h1>
+      </TextReveal>
 
       {product.short_description || product.description ? (
-        <div
-          className="prose prose-sm mt-3 max-w-none text-sm leading-relaxed text-muted-foreground md:text-base"
-          dangerouslySetInnerHTML={{
-            __html: product.short_description || product.description,
-          }}
-        />
+        <RevealItem>
+          <div
+            className="prose prose-sm mt-3 max-w-none text-sm leading-relaxed text-muted-foreground md:text-base"
+            dangerouslySetInnerHTML={{
+              __html: product.short_description || product.description,
+            }}
+          />
+        </RevealItem>
       ) : null}
 
       {rating > 0 && reviewCount > 0 ? (
-        <div className="mt-3 flex items-center gap-2">
+        <RevealItem className="mt-3 flex items-center gap-2">
           <StarRating rating={rating} />
           <span className="text-sm text-foreground">{rating.toFixed(1)}</span>
           <span className="text-sm text-muted-foreground">
             ({reviewCount} reviews)
           </span>
-        </div>
+        </RevealItem>
       ) : null}
 
-      <div className="mt-4 flex items-center gap-3">
-        {onSale && formattedSale && formattedRegular ? (
-          <>
+      <RevealItem className="mt-4 flex items-center gap-3">
+          {onSale && formattedSale && formattedRegular ? (
+            <>
+              <span className="text-xl font-semibold text-foreground md:text-2xl">
+                {formattedSale}
+              </span>
+              <span className="text-base text-muted-foreground line-through">
+                {formattedRegular}
+              </span>
+              <span className="rounded-full bg-destructive/10 px-2.5 py-1 text-xs font-semibold text-destructive">
+                On Sale
+              </span>
+            </>
+          ) : formattedRegular ? (
             <span className="text-xl font-semibold text-foreground md:text-2xl">
-              {formattedSale}
-            </span>
-            <span className="text-base text-muted-foreground line-through">
               {formattedRegular}
             </span>
-            <span className="rounded-full bg-destructive/10 px-2.5 py-1 text-xs font-semibold text-destructive">
-              On Sale
+          ) : (
+            <span className="text-xl font-semibold text-foreground md:text-2xl">
+              Price unavailable
             </span>
-          </>
-        ) : formattedRegular ? (
-          <span className="text-xl font-semibold text-foreground md:text-2xl">
-            {formattedRegular}
-          </span>
-        ) : (
-          <span className="text-xl font-semibold text-foreground md:text-2xl">
-            Price unavailable
-          </span>
-        )}
-      </div>
+          )}
+      </RevealItem>
 
       <div className="mt-5">
         <VariantSelector product={product} onChange={handleVariantChange} />
       </div>
 
-      {monogramKind ? (
+      {/* Gated on stock as well as eligibility: a monogram is an add-on
+          to a purchase, so offering to personalise something that cannot
+          be bought right now sends the shopper down a dead end. */}
+      {monogramKind && isInStock ? (
         <div className="mt-5">
           <MonogramPdpPrompt kind={monogramKind} />
         </div>
@@ -160,34 +251,33 @@ export function ProductDetails({
 
       {isInStock ? (
         <div className="mt-6 flex flex-col gap-4">
-          <div>
-            <span className="mb-2 block text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Quantity
-            </span>
-            <div className="flex items-center">
+          {/* Stepper and cart button share one row. The "Quantity" label
+              is dropped — the −/+ controls around a number are already
+              unambiguous, and the aria-labels carry the meaning for
+              screen readers. h-11 on both keeps them the same height. */}
+          <div className="flex items-stretch gap-3">
+            <div className="flex shrink-0 items-center">
               <button
                 type="button"
                 onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                className="flex h-10 w-10 items-center justify-center border border-border text-foreground transition-colors hover:bg-muted"
+                className="flex h-11 w-10 cursor-pointer items-center justify-center border border-border text-foreground transition-colors hover:bg-muted"
                 aria-label="Decrease quantity"
               >
                 <Minus className="h-4 w-4" />
               </button>
-              <span className="flex h-10 w-12 items-center justify-center border-y border-border bg-background text-sm font-medium text-foreground">
+              <span className="flex h-11 w-12 items-center justify-center border-y border-border bg-background text-sm font-medium text-foreground">
                 {quantity}
               </span>
               <button
                 type="button"
                 onClick={() => setQuantity((q) => Math.min(qtyCap, q + 1))}
-                className="flex h-10 w-10 items-center justify-center border border-border text-foreground transition-colors hover:bg-muted"
+                className="flex h-11 w-10 cursor-pointer items-center justify-center border border-border text-foreground transition-colors hover:bg-muted"
                 aria-label="Increase quantity"
               >
                 <Plus className="h-4 w-4" />
               </button>
             </div>
-          </div>
 
-          <div className="flex items-center gap-2">
             <AddToCartButton
               slug={product.slug}
               quantity={quantity}
@@ -206,9 +296,13 @@ export function ProductDetails({
                   : {}),
               }}
             />
-            <WishlistButton
-              size="size-11"
-              className="border border-border rounded-xs! bg-background"
+          </div>
+
+          {/* Secondary actions on their own row beneath the cart CTA.
+              Each control wraps its icon and label together so the whole
+              pill is clickable, not just the circle. */}
+          <div className="mt-1 flex flex-wrap items-center gap-4">
+            <WishlistAction
               item={{
                 id: product.id,
                 slug: product.slug,
@@ -222,6 +316,21 @@ export function ProductDetails({
                 reviews: reviewCount,
               }}
             />
+
+            <CompareAction
+              compared={compared}
+              disabled={compareFull}
+              onToggle={handleToggleCompare}
+            />
+
+            {/* Opens in a modal so the shopper keeps their place. The
+                guide's own page stays crawlable for the search traffic
+                it carries, and the modal links out to it. */}
+            {productGuide ? (
+              <SizeGuideModal entry={productGuide}>
+                <SizeGuideAction />
+              </SizeGuideModal>
+            ) : null}
           </div>
 
           {isVeryLowStock ? (
@@ -243,32 +352,14 @@ export function ProductDetails({
         </Button>
       )}
 
-      <div className="mt-8 grid grid-cols-3 gap-4 border-t border-border pt-6">
-        <div className="flex items-center gap-2">
-          <Truck className="h-5 w-5 shrink-0 text-muted-foreground" />
-          <span className="text-[10px] leading-tight text-muted-foreground">
-            Free Delivery
-            <br />
-            Lagos &amp; Abuja
-          </span>
-        </div>
-        <div className="flex items-center gap-2">
-          <RotateCcw className="h-5 w-5 shrink-0 text-muted-foreground" />
-          <span className="text-[10px] leading-tight text-muted-foreground">
-            14-Day
-            <br />
-            Easy Returns
-          </span>
-        </div>
-        <div className="flex items-center gap-2">
-          <ShieldCheck className="h-5 w-5 shrink-0 text-muted-foreground" />
-          <span className="text-[10px] leading-tight text-muted-foreground">
-            1-Year
-            <br />
-            Warranty
-          </span>
-        </div>
+      <div className="mt-8 border-t border-border pt-6">
+        <Share
+          title={product.name}
+          text={`Take a look at the ${product.name} from LSA Home.`}
+          image={variantImage ?? product.images?.[0]?.src ?? null}
+        />
       </div>
-    </div>
+
+    </RevealGroup>
   );
 }

@@ -5,6 +5,10 @@ import Image from "next/image";
 import Link from "next/link";
 import type { HeroConfigV1 } from "@/config/types/pages/Hero/hero.types";
 import { Stagger, StaggerItem } from "@/shared/animations/stagger";
+import { KenBurns } from "@/shared/animations/parallax-image";
+import { TextReveal } from "@/shared/animations/text-reveal";
+import { Magnetic } from "@/shared/animations/magnetic";
+import { SlideProgress, SlideRingButton } from "@/shared/animations/slide-progress";
 import { Button } from "@/shared/ui/button";
 
 /**
@@ -16,17 +20,23 @@ export function Hero({ hero }: { hero?: HeroConfigV1 }) {
   const isV5 = !!hero && hero.enabled !== false && hero.variant === "V5";
   const slides = isV5 && hero.images?.length ? hero.images : undefined;
   const [activeSlide, setActiveSlide] = useState(0);
+  // Held only by the explicit pause control — hovering the hero does not
+  // stop the slideshow, so the progress dot keeps travelling under the
+  // cursor rather than freezing when a pointer happens to cross it.
+  const [isPaused, setIsPaused] = useState(false);
 
   const autoplayEnabled = (isV5 && hero.autoplay?.enabled) ?? true;
   const intervalMs = (isV5 && hero.autoplay?.intervalMs) || 6000;
 
   useEffect(() => {
-    if (!slides || slides.length < 2 || !autoplayEnabled) return;
+    if (!slides || slides.length < 2 || !autoplayEnabled || isPaused) return;
     const timer = setInterval(() => {
       setActiveSlide((i) => (i + 1) % slides.length);
     }, intervalMs);
     return () => clearInterval(timer);
-  }, [slides, autoplayEnabled, intervalMs]);
+    // activeSlide restarts the interval on manual selection, so a click
+    // gives the new slide a full dwell rather than the stub of the old one.
+  }, [slides, autoplayEnabled, intervalMs, isPaused, activeSlide]);
 
   if (!isV5) return null;
 
@@ -58,14 +68,25 @@ export function Hero({ hero }: { hero?: HeroConfigV1 }) {
                 idx === activeSlide ? "opacity-100" : "opacity-0"
               }`}
             >
-              <Image
-                src={slide.src}
-                alt={slide.alt ?? "Hero background"}
-                fill
-                priority={idx === 0}
-                sizes="100vw"
-                className="object-cover object-center"
-              />
+              {/* Slow push on the visible slide only. Duration runs past
+                  the autoplay interval so the zoom never visibly lands —
+                  it is still moving when the crossfade takes over. */}
+              <KenBurns
+                className="h-full w-full"
+                trigger="mount"
+                active={idx === activeSlide}
+                to={1.1}
+                duration={intervalMs / 1000 + 3}
+              >
+                <Image
+                  src={slide.src}
+                  alt={slide.alt ?? "Hero background"}
+                  fill
+                  priority={idx === 0}
+                  sizes="100vw"
+                  className="object-cover object-center"
+                />
+              </KenBurns>
             </div>
           ))
         ) : (
@@ -91,23 +112,40 @@ export function Hero({ hero }: { hero?: HeroConfigV1 }) {
         />
 
         {slides && showDots ? (
-          <div className="absolute bottom-6 left-1/2 z-20 flex -translate-x-1/2 gap-2">
-            {slides.map((slide, idx) => (
-              <button
-                key={slide.src}
-                type="button"
-                aria-label={`Go to slide ${idx + 1}`}
-                onClick={() => setActiveSlide(idx)}
-                className={`h-2 rounded-full transition-all ${
-                  idx === activeSlide ? "w-6 bg-white" : "w-2 bg-white/50"
-                }`}
+          <div className="absolute inset-x-0 bottom-0 z-20 px-6 pb-8 md:px-10 md:pb-10">
+            <div className="mx-auto w-full max-w-352">
+              {/* Sits above the rail, right-aligned — not inline with the
+                  segments, so it never competes with them for width. */}
+              <div className="mb-4 flex justify-end">
+                <SlideRingButton
+                  activeIndex={activeSlide}
+                  intervalMs={autoplayEnabled ? intervalMs : undefined}
+                  isPlaying={autoplayEnabled && !isPaused}
+                  onClick={() => setIsPaused((prev) => !prev)}
+                />
+              </div>
+
+              <SlideProgress
+                items={slides.map((slide, idx) => ({
+                  label:
+                    slide.label ??
+                    slide.content?.heading ??
+                    hero.content?.heading ??
+                    `Slide ${idx + 1}`,
+                }))}
+                activeIndex={activeSlide}
+                onSelect={setActiveSlide}
+                intervalMs={autoplayEnabled ? intervalMs : undefined}
+                isPlaying={autoplayEnabled && !isPaused}
               />
-            ))}
+            </div>
           </div>
         ) : null}
 
         <div
-          className={`relative z-10 h-full px-6 md:px-10 flex ${containerAlignClass}`}
+          // Bottom padding clears the progress indicator so a long
+          // heading can't run underneath it.
+          className={`relative z-10 h-full px-6 pb-28 md:px-10 md:pb-32 flex ${containerAlignClass}`}
         >
           <Stagger
             key={activeSlide}
@@ -124,9 +162,17 @@ export function Hero({ hero }: { hero?: HeroConfigV1 }) {
             ) : null}
 
             <StaggerItem y={14}>
-              <h1 className="font-heading text-4xl md:text-6xl font-semibold text-white">
+              {/* trigger="mount": the hero is already in view, so an
+                  in-view trigger would fire once and never again on the
+                  per-slide content swap. The Stagger key remounts this. */}
+              <TextReveal
+                as="h1"
+                trigger="mount"
+                className="font-heading text-4xl md:text-6xl font-semibold text-white"
+                stagger={0.05}
+              >
                 {activeContent.heading}
-              </h1>
+              </TextReveal>
             </StaggerItem>
 
             {activeContent.description ? (
@@ -140,9 +186,11 @@ export function Hero({ hero }: { hero?: HeroConfigV1 }) {
             {activeContent.cta ? (
               <StaggerItem y={10}>
                 <div className="mt-8">
-                  <Link href={activeContent.cta.href}>
-                    <Button>{activeContent.cta.label}</Button>
-                  </Link>
+                  <Magnetic className="inline-block" strength={0.3} radius={70}>
+                    <Link href={activeContent.cta.href}>
+                      <Button>{activeContent.cta.label}</Button>
+                    </Link>
+                  </Magnetic>
                 </div>
               </StaggerItem>
             ) : null}

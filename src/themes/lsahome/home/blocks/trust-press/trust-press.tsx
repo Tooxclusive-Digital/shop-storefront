@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { Star } from "lucide-react";
+import { RevealGroup, RevealItem } from "@/shared/animations/scroll-reveal";
+import { TextReveal } from "@/shared/animations/text-reveal";
 import type { TrustPressSectionV1 } from "@/config/types/pages/Home/home-sections.types";
 
 function StarRating({ rating }: { rating: number }) {
@@ -44,9 +46,12 @@ export function TrustPressSection({
             </p>
           ) : null}
           {config.title ? (
-            <h2 className="font-heading text-2xl font-semibold text-foreground md:text-5xl">
+            <TextReveal
+              as="h2"
+              className="font-heading text-2xl font-semibold text-foreground md:text-5xl"
+            >
               {config.title}
-            </h2>
+            </TextReveal>
           ) : null}
           {config.subtitle ? (
             <p className="mt-4 text-sm leading-relaxed text-muted-foreground md:text-base">
@@ -85,9 +90,12 @@ export function TrustPressSection({
         ) : null}
 
         {tab === "reviews" || !config.press ? (
-          <div className={`grid grid-cols-1 gap-4 md:gap-6 ${gridColsClass}`}>
+          <RevealGroup
+            className={`grid grid-cols-1 gap-4 md:gap-6 ${gridColsClass}`}
+            stagger={0.1}
+          >
             {config.reviews.map((review) => (
-              <div
+              <RevealItem
                 key={review.id}
                 className="rounded-lg bg-background p-5 transition-all duration-300 hover:shadow-md md:p-6"
               >
@@ -111,9 +119,9 @@ export function TrustPressSection({
                     </p>
                   </div>
                 </div>
-              </div>
+              </RevealItem>
             ))}
-          </div>
+          </RevealGroup>
         ) : (
           <div className="rounded-lg bg-background p-8 md:p-12">
             <div className="grid grid-cols-2 items-center justify-items-center gap-8 md:grid-cols-4 md:gap-12">

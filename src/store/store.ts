@@ -1,6 +1,7 @@
 import { combineReducers, configureStore } from "@reduxjs/toolkit";
 import wishlistReducer from "./wishlistSlice";
 import recentlyViewedReducer from "./recentlyViewedSlice";
+import compareReducer from "./compareSlice";
 import cartReducer from "./cartSlice";
 import quoteReducer from "./quoteSlice";
 import runtimeConfigReducer from "./runtimeConfigSlice";
@@ -8,6 +9,7 @@ import runtimeConfigReducer from "./runtimeConfigSlice";
 const rootReducer = combineReducers({
   wishlist: wishlistReducer,
   recentlyViewed: recentlyViewedReducer,
+  compare: compareReducer,
   cart: cartReducer,
   quote: quoteReducer,
   runtimeConfig: runtimeConfigReducer,

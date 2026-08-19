@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import type { StorefrontConfigV1 } from "@/config/types/types";
 import { HeaderComposition } from "./header-composition";
 import { Footer } from "./footer";
+import { CompareTray } from "../product/ProductCompare/compare-tray";
 import { CheckoutHeader } from "@/features/checkout/ui/checkout-header";
 import { CheckoutFooter } from "@/features/checkout/ui/checkout-footer";
 
@@ -28,9 +29,15 @@ export function SiteHeaderSwitch({ config }: { config: StorefrontConfigV1 }) {
 
 export function SiteFooterSwitch({ config }: { config: StorefrontConfigV1 }) {
   const pathname = usePathname();
-  return isCheckoutPath(pathname) ? (
-    <CheckoutFooter config={config} />
-  ) : (
-    <Footer config={config} footer={config.footer} />
+  if (isCheckoutPath(pathname)) return <CheckoutFooter config={config} />;
+
+  return (
+    <>
+      <Footer config={config} footer={config.footer} />
+      {/* Rendered alongside the footer so one mount serves every page.
+          Suppressed on /compare, where the table already shows the same
+          products and the tray would just cover it. */}
+      {pathname !== "/compare" ? <CompareTray /> : null}
+    </>
   );
 }

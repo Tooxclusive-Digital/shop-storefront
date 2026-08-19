@@ -20,8 +20,15 @@ const buttonVariants = cva(
         ghost:
           "hover:bg-primary hover:text-accent-foreground dark:hover:bg-accent/50",
         link: "text-primary underline-offset-4 hover:underline",
+        // text-foreground, not text-secondary-foreground: on themes whose
+        // secondary swatch is dark (lsahome's dark green), the paired
+        // foreground token is white — which rendered white text on this
+        // variant's white background, making the label invisible.
+        // `foreground` is the only token that is dark on every theme
+        // (15-20:1 against white); `primary` is not — andrea's is a light
+        // pink that only reaches ~2.9:1 here.
         clean:
-          "bg-white text-secondary-foreground border border-primary/20 hover:bg-primary hover:text-primary-foreground focus-visible:ring-2 focus-visible:ring-primary/40 transition-colors",
+          "bg-white text-foreground border border-primary/20 hover:bg-primary hover:text-primary-foreground focus-visible:ring-2 focus-visible:ring-primary/40 transition-colors",
         // Top-left and bottom-right rounded, top-right and bottom-left
         // sharp — the andrea hero CTA shape. On hover the diagonal flips:
         // top-right/bottom-left become rounded, top-left/bottom-right go

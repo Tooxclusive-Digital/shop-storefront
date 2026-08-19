@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { HomeSectionV1 } from "@/config/types/pages/Home/home-sections.types";
-import { RevealFromSide } from "@/shared/animations/reveal-from-side";
+import { ScrollReveal } from "@/shared/animations/scroll-reveal";
 import { CategoryBrowserSection } from "./category-browser/category-browser";
 import { CategoryBrowserSectionLive } from "./category-browser/category-browser-live";
 import { FabricBrowserSection } from "./fabric-browser/fabric-browser";
@@ -19,8 +19,10 @@ import { ProductRailSkeleton } from "@/features/skeletons";
  * delegated, since this theme deliberately shares no rendering code with
  * modave or any other theme.
  *
- * Every section slides up + fades in on scroll via the shared
- * RevealFromSide wrapper.
+ * Section reveals are deliberately not uniform. Full-bleed editorial
+ * blocks animate themselves internally (parallax + masked headline), so
+ * wrapping them in an outer translate would fight that and cause a
+ * double-move; they get a plain fade instead. Everything else rises.
  */
 export function HomeSections({ sections }: { sections?: HomeSectionV1[] }) {
   if (!sections?.length) return null;
@@ -66,8 +68,22 @@ export function HomeSections({ sections }: { sections?: HomeSectionV1[] }) {
 
         if (!content) return null;
 
+        // Sections owning their own internal motion must not also be
+        // translated by the wrapper — the parallax reads as broken when
+        // its container is moving too.
+        const selfAnimating =
+          section.type === "editorialStorySection" ||
+          section.type === "fabricGuideTeaserSection";
+
         return (
-          <RevealFromSide key={key}>{content}</RevealFromSide>
+          <ScrollReveal
+            key={key}
+            direction={selfAnimating ? "none" : "up"}
+            distance={selfAnimating ? 0 : 28}
+            duration={selfAnimating ? 0.8 : 0.7}
+          >
+            {content}
+          </ScrollReveal>
         );
       })}
     </div>
