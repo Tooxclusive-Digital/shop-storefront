@@ -220,6 +220,10 @@ export type HeroFiveConfigV1 = {
   images?: {
     src: string;
     alt?: string;
+    /** Short name for this slide, shown under its segment in the
+     * progress indicator (e.g. "Bedding"). Keep it to a word or two —
+     * segments are narrow. Falls back to the slide's heading. */
+    label?: string;
     /** Overrides top-level `content` for this slide only; unset fields
      * fall back to the top-level `content`. */
     content?: Partial<HeroFiveContentV1>;

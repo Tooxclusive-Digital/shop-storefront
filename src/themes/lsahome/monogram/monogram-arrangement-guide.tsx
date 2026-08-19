@@ -1,6 +1,6 @@
 import Image from "next/image";
 import type { MonogramPageConfigV1 } from "@/config/types/pages/Monogram/monogram-page.types";
-import { SectionReveal } from "@/shared/animations/section-reveal";
+import { ScrollReveal } from "@/shared/animations/scroll-reveal";
 
 type Arrangement = NonNullable<MonogramPageConfigV1["arrangement"]>;
 
@@ -27,7 +27,7 @@ export function MonogramArrangementGuide({
   return (
     <div className="mt-10 space-y-12 md:mt-14 md:space-y-16">
       {groups.map((group, gi) => (
-        <SectionReveal key={group.id} delay={Math.min(gi * 0.05, 0.2)}>
+        <ScrollReveal key={group.id} delay={Math.min(gi * 0.05, 0.2)}>
           <div className="border-t border-border pt-6">
             <h3 className="font-heading text-xl font-semibold text-foreground md:text-2xl">
               {group.name}
@@ -112,7 +112,7 @@ export function MonogramArrangementGuide({
               ))}
             </div>
           </div>
-        </SectionReveal>
+        </ScrollReveal>
       ))}
     </div>
   );

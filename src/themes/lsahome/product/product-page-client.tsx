@@ -1,10 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import type { Product, ProductReview } from "@/features/Products/types/products";
 import type { StorefrontConfigV1 } from "@/config/types/types";
+import { resolveProductGuide } from "@/shared/utils/resolve-guide";
 import { getCategoryHref } from "@/shared/utils/getCategoryHref";
 import { Breadcrumb } from "@/themes/lsahome/collections/breadcrumb";
+import { ScrollReveal } from "@/shared/animations/scroll-reveal";
 import { ProductGallery } from "./ProductGallery/product-gallery";
 import { ProductDetails } from "./ProductDetails/product-details";
 import { ProductAccordion } from "./ProductDetails/product-accordion";
@@ -35,12 +37,20 @@ export function ProductPageClient({
   relatedProducts,
   user,
   reviews,
+  config,
 }: ProductPageClientProps) {
   const [activeVariantImage, setActiveVariantImage] = useState<string | null>(
     null,
   );
 
   const primaryCategory = product.categories?.[0];
+
+  // Which size guide (if any) this product offers in a modal — matched
+  // on category, so a mattress PDP gets the mattress chart.
+  const productGuide = useMemo(
+    () => resolveProductGuide(product, config?.pages?.guides?.entries),
+    [product, config],
+  );
   const rating = Number(product.average_rating ?? 0);
   const reviewCount = product.rating_count ?? 0;
 
@@ -64,7 +74,7 @@ export function ProductPageClient({
         />
       </div>
 
-      <section className="w-full py-6 md:py-10">
+      <section className="w-full pb-6 pt-1 md:pb-10 md:pt-2">
         <div className="mx-auto w-[95%] max-w-[88rem]">
           <div className="flex flex-col gap-10 lg:flex-row lg:gap-14">
             <div className="w-full lg:w-[55%]">
@@ -78,6 +88,7 @@ export function ProductPageClient({
               <ProductDetails
                 product={product}
                 categoryLabel={primaryCategory?.name}
+                productGuide={productGuide}
                 onActiveVariantImageChange={setActiveVariantImage}
               />
             </div>
@@ -85,12 +96,20 @@ export function ProductPageClient({
         </div>
       </section>
 
-      <section className="w-full py-10 md:py-14" style={{ backgroundColor: "oklch(0.966 0.004 56.4)" }}>
-        <ProductAccordion product={product} />
-      </section>
+      {/* Everything below the buy box reveals on scroll. The gallery and
+          details above are deliberately excluded — they are above the
+          fold and animate on mount instead. */}
+      <ScrollReveal>
+        <section className="w-full py-10 md:py-14" style={{ backgroundColor: "oklch(0.966 0.004 56.4)" }}>
+          <ProductAccordion product={product} />
+        </section>
+      </ScrollReveal>
 
-      <CompleteTheLook productId={product.id} />
+      <ScrollReveal>
+        <CompleteTheLook productId={product.id} />
+      </ScrollReveal>
 
+      <ScrollReveal>
       <ProductReviews
         productId={product.id}
         slug={product.slug}
@@ -99,10 +118,15 @@ export function ProductPageClient({
         count={reviewCount}
         user={user}
       />
+      </ScrollReveal>
 
-      <RecommendedRail currentSlug={product.slug} relatedProducts={relatedProducts} />
+      <ScrollReveal>
+        <RecommendedRail currentSlug={product.slug} relatedProducts={relatedProducts} />
+      </ScrollReveal>
 
-      <RecentlyViewedRail currentSlug={product.slug} />
+      <ScrollReveal>
+        <RecentlyViewedRail currentSlug={product.slug} />
+      </ScrollReveal>
     </div>
   );
 }
