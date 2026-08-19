@@ -3,8 +3,9 @@ import Link from "next/link";
 import { Check, Clock, PenLine } from "lucide-react";
 import type { MonogramPageConfigV1 } from "@/config/types/pages/Monogram/monogram-page.types";
 import { Button } from "@/shared/ui/button";
-import { SectionReveal } from "@/shared/animations/section-reveal";
-import { Stagger, StaggerItem } from "@/shared/animations/stagger";
+import { ScrollReveal, RevealGroup, RevealItem } from "@/shared/animations/scroll-reveal";
+import { TextReveal } from "@/shared/animations/text-reveal";
+import { ParallaxImage } from "@/shared/animations/parallax-image";
 import { MonogramFonts } from "./monogram-fonts";
 import { MonogramShowcase } from "./monogram-showcase";
 import { MonogramArrangementGuide } from "./monogram-arrangement-guide";
@@ -72,14 +73,16 @@ export function MonogramPageClient({
         <section className="relative w-full overflow-hidden bg-muted">
           {hero.image ? (
             <>
-              <Image
-                src={hero.image.src}
-                alt={hero.image.alt ?? hero.heading}
-                fill
-                priority
-                sizes="100vw"
-                className="object-cover object-center"
-              />
+              <ParallaxImage className="absolute inset-0" strength={10}>
+                <Image
+                  src={hero.image.src}
+                  alt={hero.image.alt ?? hero.heading}
+                  fill
+                  priority
+                  sizes="100vw"
+                  className="object-cover object-center"
+                />
+              </ParallaxImage>
               <div
                 className={`absolute inset-0 ${
                   hero.overlayClassName ??
@@ -90,7 +93,7 @@ export function MonogramPageClient({
           ) : null}
 
           <div className="relative mx-auto flex min-h-[400px] w-[95%] max-w-[88rem] items-center py-16 md:min-h-[560px] md:py-24">
-            <SectionReveal className="max-w-2xl">
+            <RevealGroup className="max-w-2xl" trigger="mount" stagger={0.09}>
               {hero.eyebrow ? (
                 <p
                   className={`mb-3 text-xs font-semibold uppercase tracking-widest ${
@@ -100,13 +103,20 @@ export function MonogramPageClient({
                   {hero.eyebrow}
                 </p>
               ) : null}
-              <h1
+              <TextReveal
+
+                as="h1"
+
+                trigger="mount"
+
                 className={`font-heading text-3xl font-semibold md:text-5xl lg:text-6xl ${
                   hero.image ? "text-white" : "text-foreground"
                 }`}
+
               >
                 {hero.heading}
-              </h1>
+
+              </TextReveal>
               {hero.description ? (
                 <p
                   className={`mt-4 max-w-xl text-base leading-relaxed md:text-lg ${
@@ -147,7 +157,7 @@ export function MonogramPageClient({
                   ) : null}
                 </div>
               ) : null}
-            </SectionReveal>
+            </RevealGroup>
           </div>
         </section>
       ) : null}
@@ -181,23 +191,30 @@ export function MonogramPageClient({
         className="w-full scroll-mt-24 bg-background py-14 md:py-20"
       >
         <div className="mx-auto w-[95%] max-w-[88rem]">
-          <SectionReveal className="max-w-xl">
+          <ScrollReveal className="max-w-xl">
             {showcase?.eyebrow ? (
               <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-primary">
                 {showcase.eyebrow}
               </p>
             ) : null}
-            <h2 className="font-heading text-2xl font-semibold text-foreground md:text-4xl">
+            <TextReveal
+
+              as="h2"
+
+              className="font-heading text-2xl font-semibold text-foreground md:text-4xl"
+
+            >
               {showcase?.heading ?? "See it on the linen"}
-            </h2>
+
+            </TextReveal>
             {showcase?.subtitle ? (
               <p className="mt-3 text-base leading-relaxed text-muted-foreground">
                 {showcase.subtitle}
               </p>
             ) : null}
-          </SectionReveal>
+          </ScrollReveal>
 
-          <SectionReveal delay={0.08} className="mt-10 md:mt-14">
+          <ScrollReveal delay={0.08} className="mt-10 md:mt-14">
             {showcaseReady ? (
               <MonogramShowcase showcase={showcase} />
             ) : (
@@ -220,7 +237,7 @@ export function MonogramPageClient({
                 </Button>
               </div>
             )}
-          </SectionReveal>
+          </ScrollReveal>
         </div>
       </section>
 
@@ -232,15 +249,22 @@ export function MonogramPageClient({
         >
           <div className="mx-auto w-[95%] max-w-[88rem]">
             <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
-              <SectionReveal>
+              <ScrollReveal>
                 {craft.eyebrow ? (
                   <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-primary">
                     {craft.eyebrow}
                   </p>
                 ) : null}
-                <h2 className="font-heading text-2xl font-semibold text-foreground md:text-4xl">
+                <TextReveal
+
+                  as="h2"
+
+                  className="font-heading text-2xl font-semibold text-foreground md:text-4xl"
+
+                >
                   {craft.heading ?? "How your monogram is made"}
-                </h2>
+
+                </TextReveal>
                 {craft.body ? (
                   <p className="mt-4 text-base leading-relaxed text-muted-foreground">
                     {craft.body}
@@ -262,10 +286,10 @@ export function MonogramPageClient({
                     ))}
                   </dl>
                 ) : null}
-              </SectionReveal>
+              </ScrollReveal>
 
               {craft.image ? (
-                <SectionReveal delay={0.1} className="relative">
+                <ScrollReveal delay={0.1} className="relative">
                   <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl">
                     <Image
                       src={craft.image.src}
@@ -275,7 +299,7 @@ export function MonogramPageClient({
                       className="object-cover"
                     />
                   </div>
-                </SectionReveal>
+                </ScrollReveal>
               ) : null}
             </div>
           </div>
@@ -289,21 +313,28 @@ export function MonogramPageClient({
           className="w-full scroll-mt-16 bg-background py-14 md:py-20"
         >
           <div className="mx-auto w-[95%] max-w-[88rem]">
-            <SectionReveal className="max-w-2xl">
+            <ScrollReveal className="max-w-2xl">
               {arrangement.eyebrow ? (
                 <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-primary">
                   {arrangement.eyebrow}
                 </p>
               ) : null}
-              <h2 className="font-heading text-2xl font-semibold text-foreground md:text-4xl">
+              <TextReveal
+
+                as="h2"
+
+                className="font-heading text-2xl font-semibold text-foreground md:text-4xl"
+
+              >
                 {arrangement.heading ?? "Which initial goes where"}
-              </h2>
+
+              </TextReveal>
               {arrangement.subtitle ? (
                 <p className="mt-3 text-base leading-relaxed text-muted-foreground">
                   {arrangement.subtitle}
                 </p>
               ) : null}
-            </SectionReveal>
+            </ScrollReveal>
 
             <MonogramArrangementGuide arrangement={arrangement} />
           </div>
@@ -317,21 +348,28 @@ export function MonogramPageClient({
           className="w-full scroll-mt-16 bg-muted py-14 md:py-20"
         >
           <div className="mx-auto w-[95%] max-w-[88rem]">
-            <SectionReveal className="max-w-2xl">
+            <ScrollReveal className="max-w-2xl">
               {placementGuide.eyebrow ? (
                 <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-primary">
                   {placementGuide.eyebrow}
                 </p>
               ) : null}
-              <h2 className="font-heading text-2xl font-semibold text-foreground md:text-4xl">
+              <TextReveal
+
+                as="h2"
+
+                className="font-heading text-2xl font-semibold text-foreground md:text-4xl"
+
+              >
                 {placementGuide.heading ?? "Size and placement"}
-              </h2>
+
+              </TextReveal>
               {placementGuide.subtitle ? (
                 <p className="mt-3 text-base leading-relaxed text-muted-foreground">
                   {placementGuide.subtitle}
                 </p>
               ) : null}
-            </SectionReveal>
+            </ScrollReveal>
 
             <MonogramPlacementGuide placementGuide={placementGuide} />
           </div>
@@ -345,25 +383,32 @@ export function MonogramPageClient({
           className="w-full scroll-mt-16 bg-background py-14 md:py-20"
         >
           <div className="mx-auto w-[95%] max-w-[88rem]">
-            <SectionReveal className="max-w-xl">
+            <ScrollReveal className="max-w-xl">
               {eligibility.eyebrow ? (
                 <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-primary">
                   {eligibility.eyebrow}
                 </p>
               ) : null}
-              <h2 className="font-heading text-2xl font-semibold text-foreground md:text-4xl">
+              <TextReveal
+
+                as="h2"
+
+                className="font-heading text-2xl font-semibold text-foreground md:text-4xl"
+
+              >
                 {eligibility.heading ?? "What can be monogrammed"}
-              </h2>
+
+              </TextReveal>
               {eligibility.subtitle ? (
                 <p className="mt-3 text-base leading-relaxed text-muted-foreground">
                   {eligibility.subtitle}
                 </p>
               ) : null}
-            </SectionReveal>
+            </ScrollReveal>
 
-            <Stagger className="mt-10 grid gap-6 md:mt-14 md:grid-cols-3">
+            <RevealGroup className="mt-10 grid gap-6 md:mt-14 md:grid-cols-3">
               {eligibility.categories.map((cat) => (
-                <StaggerItem key={cat.name}>
+                <RevealItem key={cat.name}>
                   <div className="overflow-hidden rounded-xl bg-muted">
                     {cat.image ? (
                       <div className="relative aspect-[4/3] w-full overflow-hidden">
@@ -404,9 +449,9 @@ export function MonogramPageClient({
                       ) : null}
                     </div>
                   </div>
-                </StaggerItem>
+                </RevealItem>
               ))}
-            </Stagger>
+            </RevealGroup>
           </div>
         </section>
       ) : null}
@@ -418,20 +463,27 @@ export function MonogramPageClient({
           className="w-full scroll-mt-16 bg-muted py-14 md:py-20"
         >
           <div className="mx-auto w-[95%] max-w-[88rem]">
-            <SectionReveal className="max-w-xl">
+            <ScrollReveal className="max-w-xl">
               {practicalities.eyebrow ? (
                 <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-primary">
                   {practicalities.eyebrow}
                 </p>
               ) : null}
-              <h2 className="font-heading text-2xl font-semibold text-foreground md:text-4xl">
-                {practicalities.heading ?? "Before you order"}
-              </h2>
-            </SectionReveal>
+              <TextReveal
 
-            <Stagger className="mt-10 grid gap-6 md:mt-14 md:grid-cols-2">
+                as="h2"
+
+                className="font-heading text-2xl font-semibold text-foreground md:text-4xl"
+
+              >
+                {practicalities.heading ?? "Before you order"}
+
+              </TextReveal>
+            </ScrollReveal>
+
+            <RevealGroup className="mt-10 grid gap-6 md:mt-14 md:grid-cols-2">
               {practicalities.items.map((item) => (
-                <StaggerItem
+                <RevealItem
                   key={item.title}
                   className="flex gap-4 rounded-xl bg-background p-6"
                 >
@@ -446,9 +498,9 @@ export function MonogramPageClient({
                       {item.description}
                     </p>
                   </div>
-                </StaggerItem>
+                </RevealItem>
               ))}
-            </Stagger>
+            </RevealGroup>
           </div>
         </section>
       ) : null}
@@ -457,10 +509,17 @@ export function MonogramPageClient({
       {closing ? (
         <section className="w-full bg-background py-14 md:py-20">
           <div className="mx-auto w-[95%] max-w-2xl text-center">
-            <SectionReveal>
-              <h2 className="font-heading text-2xl font-semibold text-foreground md:text-4xl">
+            <ScrollReveal>
+              <TextReveal
+
+                as="h2"
+
+                className="font-heading text-2xl font-semibold text-foreground md:text-4xl"
+
+              >
                 {closing.heading ?? "Ready to add a monogram?"}
-              </h2>
+
+              </TextReveal>
               {closing.description ? (
                 <p className="mx-auto mt-3 max-w-md text-base leading-relaxed text-muted-foreground">
                   {closing.description}
@@ -480,7 +539,7 @@ export function MonogramPageClient({
                   </Link>
                 </Button>
               ) : null}
-            </SectionReveal>
+            </ScrollReveal>
           </div>
         </section>
       ) : null}

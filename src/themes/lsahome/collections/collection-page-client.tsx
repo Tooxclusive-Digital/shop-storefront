@@ -14,6 +14,8 @@ import {
 import { CategoryAfterContent } from "@/features/Collections/ui/category-after-content";
 import { CollectionsPageConfigV1 } from "@/config/types/pages/Collections/collections-page.types";
 import { Breadcrumb } from "@/themes/lsahome/collections/breadcrumb";
+import { TextReveal } from "@/shared/animations/text-reveal";
+import { RevealGroup, RevealItem } from "@/shared/animations/scroll-reveal";
 import { CategoryBrowserSection } from "@/themes/lsahome/home/blocks/category-browser/category-browser";
 import { LSAHOME_SHOP_BY_ROOM_COMPACT } from "@/themes/lsahome/data/shop-by-room";
 
@@ -88,17 +90,26 @@ export function CollectionPageClient({
         <header className="mx-auto w-[95%] max-w-[88rem] flex flex-col gap-3 pt-8 pb-10 md:pt-10 md:pb-12">
           <Breadcrumb items={breadcrumbItems} />
 
-          <div className="flex flex-col gap-2">
-            <h1 className="font-heading text-3xl md:text-4xl font-semibold text-foreground">
-              {category?.name}
-            </h1>
+          <RevealGroup className="flex flex-col gap-2" stagger={0.08} trigger="mount">
+            {/* trigger="mount": the header is above the fold, so an
+                in-view trigger would have already fired before the user
+                can see it settle. */}
+            <TextReveal
+              as="h1"
+              trigger="mount"
+              className="font-heading text-3xl md:text-4xl font-semibold text-foreground"
+            >
+              {category?.name ?? ""}
+            </TextReveal>
 
             {description ? (
-              <p className="max-w-2xl text-base md:text-lg text-muted-foreground">
-                {description}
-              </p>
+              <RevealItem>
+                <p className="max-w-2xl text-base md:text-lg text-muted-foreground">
+                  {description}
+                </p>
+              </RevealItem>
             ) : null}
-          </div>
+          </RevealGroup>
         </header>
       </div>
 

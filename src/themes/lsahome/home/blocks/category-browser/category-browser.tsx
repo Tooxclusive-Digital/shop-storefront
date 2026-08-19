@@ -5,6 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { CategoryBrowserSectionV1 } from "@/config/types/pages/Home/home-sections.types";
+import { RevealGroup, RevealItem } from "@/shared/animations/scroll-reveal";
+import { TextReveal } from "@/shared/animations/text-reveal";
 
 export function CategoryBrowserSection({
   config,
@@ -138,9 +140,12 @@ export function CategoryBrowserSection({
               </p>
             ) : null}
             {config.title ? (
-              <h2 className="font-heading text-2xl font-medium text-foreground md:text-5xl">
+              <TextReveal
+                as="h2"
+                className="font-heading text-2xl font-medium text-foreground md:text-5xl"
+              >
                 {config.title}
-              </h2>
+              </TextReveal>
             ) : null}
             {config.subtitle ? (
               <p className="mt-4 text-sm leading-relaxed text-muted-foreground md:text-base">
@@ -157,9 +162,12 @@ export function CategoryBrowserSection({
                 </p>
               ) : null}
               {config.title ? (
-                <h2 className="font-heading text-2xl md:text-5xl font-semibold text-foreground">
+                <TextReveal
+                  as="h2"
+                  className="font-heading text-2xl md:text-5xl font-semibold text-foreground"
+                >
                   {config.title}
-                </h2>
+                </TextReveal>
               ) : null}
             </div>
 
@@ -229,9 +237,14 @@ export function CategoryBrowserSection({
             )}
           </div>
         ) : (
-          <div className={`grid gap-4 md:gap-6 ${gridColsClass}`}>
-            {config.items.map((item) => renderTile(item, ""))}
-          </div>
+          <RevealGroup
+            className={`grid gap-4 md:gap-6 ${gridColsClass}`}
+            stagger={0.06}
+          >
+            {config.items.map((item) => (
+              <RevealItem key={item.id}>{renderTile(item, "")}</RevealItem>
+            ))}
+          </RevealGroup>
         )}
       </div>
     </section>
