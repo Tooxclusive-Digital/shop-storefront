@@ -53,9 +53,9 @@
       "darkClass": "dark"
     },
     "fonts": {
-      "sans": "Cormorant Garamond, Georgia, ui-serif, serif",
+      "sans": "Plus Jakarta Sans, ui-sans-serif, system-ui, sans-serif",
       "heading": "Cormorant Garamond, Georgia, ui-serif, serif",
-      "mono": "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
+      "mono": "Plus Jakarta Sans, ui-sans-serif, system-ui, sans-serif"
     },
     "colors": {
       "light": {
