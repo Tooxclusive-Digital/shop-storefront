@@ -1,3 +1,4 @@
+import type { GuidesPageConfigV1 } from "./pages/Guides/guides.types";
 import { FooterConfigV1 } from "./footer.types";
 import { HeaderConfigV1 } from "./header-types";
 import { AboutPageConfigV1 } from "./pages/About/about-page.types";
@@ -107,6 +108,7 @@ export type StorefrontConfigV1 = {
     stores?: StoresPageConfigV1;
     concierge?: ConciergePageConfigV1;
     monogram?: MonogramPageConfigV1;
+    guides?: GuidesPageConfigV1;
   };
 
   /* ---------------------------------- */
