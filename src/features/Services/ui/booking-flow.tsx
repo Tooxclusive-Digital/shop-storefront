@@ -23,16 +23,20 @@ import type {
 } from "@/features/Services/types/services";
 import type { AvailableSlot } from "@/features/Services/actions/services";
 
-type Step = "datetime" | "details" | "confirm" | "done";
+type Step = "datetime" | "details" | "addons" | "confirm" | "done";
 
 // "done" is a terminal state, not part of the numbered sequence — the
 // guest never navigates back to it, so it doesn't get a step number.
-const STEPS: Step[] = ["datetime", "details", "confirm"];
+// "addons" is inserted into the sequence at render time only when the
+// service actually has add-ons to offer (see `steps` below) — a service
+// with none skips straight from "details" to "confirm".
+const ALL_STEPS: Step[] = ["datetime", "details", "addons", "confirm"];
 
 const STEP_TITLES: Record<Step, string> = {
   datetime: "Choose a date & time",
   details: "Your details",
-  confirm: "Add-ons & confirm",
+  addons: "Add-ons",
+  confirm: "Confirm booking",
   done: "Booking confirmed",
 };
 
@@ -101,12 +105,15 @@ export function BookingFlow({
 
   // Step 3: add-ons + confirm
   const [selectedAddonIds, setSelectedAddonIds] = useState<string[]>([]);
+  const [addonResponses, setAddonResponses] = useState<Record<string, string>>({});
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [termsOpen, setTermsOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [whatsappUrl, setWhatsappUrl] = useState<string | null>(null);
 
   const goToStep = (next: Step) => setActiveStep(next);
+
+  const steps = addons.length > 0 ? ALL_STEPS : ALL_STEPS.filter((s) => s !== "addons");
 
   const hasDeposit = !!service.depositPercent;
   const depositAmountLabel =
@@ -149,13 +156,30 @@ export function BookingFlow({
   };
 
   /**
-   * Advance from details to confirm. Email verification used to sit between
-   * the two, but it was the only step that forced the guest away to fetch a
-   * code. Reachability is proven by the confirmation email instead.
+   * Advance from details to the next step (add-ons, or straight to confirm
+   * if this service has none). Email verification used to sit between details
+   * and confirm, but it was the only step that forced the guest away to fetch
+   * a code. Reachability is proven by the confirmation email instead.
    */
-  const goToConfirm = () => {
+  const goToNextAfterDetails = () => {
     if (!guestName.trim() || !guestEmail.trim() || !guestPhone.trim()) {
       toast.error("Name, email, and phone are required.");
+      return;
+    }
+    goToStep(addons.length > 0 ? "addons" : "confirm");
+  };
+
+  const goToConfirmFromAddons = () => {
+    const missingResponse = addons.find(
+      (a) =>
+        a.requiresText &&
+        selectedAddonIds.includes(a.id) &&
+        !addonResponses[a.id]?.trim(),
+    );
+    if (missingResponse) {
+      toast.error(
+        `Please answer "${missingResponse.textLabel ?? missingResponse.name}" for ${missingResponse.name}.`,
+      );
       return;
     }
     goToStep("confirm");
@@ -165,6 +189,19 @@ export function BookingFlow({
     if (!selectedSlot) return;
     if (!termsAccepted) {
       toast.error("Please accept the booking terms to continue.");
+      return;
+    }
+
+    const missingResponse = addons.find(
+      (a) =>
+        a.requiresText &&
+        selectedAddonIds.includes(a.id) &&
+        !addonResponses[a.id]?.trim(),
+    );
+    if (missingResponse) {
+      toast.error(
+        `Please answer "${missingResponse.textLabel ?? missingResponse.name}" for ${missingResponse.name}.`,
+      );
       return;
     }
 
@@ -181,6 +218,13 @@ export function BookingFlow({
           guestEmail,
           guestPhone: guestPhone || undefined,
           addonIds: selectedAddonIds.length ? selectedAddonIds : undefined,
+          addonResponses: selectedAddonIds.length
+            ? Object.fromEntries(
+                selectedAddonIds
+                  .filter((id) => addonResponses[id]?.trim())
+                  .map((id) => [id, addonResponses[id].trim()]),
+              )
+            : undefined,
         }),
       });
 
@@ -209,14 +253,14 @@ export function BookingFlow({
     }
   };
 
-  const currentStepIndex = STEPS.indexOf(activeStep); // -1 for "done"
+  const currentStepIndex = steps.indexOf(activeStep); // -1 for "done"
 
   return (
     <div className="rounded-lg border p-6">
       <header className="mb-6">
         {currentStepIndex !== -1 && (
           <p className="text-sm font-medium text-muted-foreground">
-            Step {currentStepIndex + 1} of {STEPS.length}
+            Step {currentStepIndex + 1} of {steps.length}
           </p>
         )}
         <h2 className="mt-1 font-heading text-2xl font-normal text-foreground">
@@ -225,7 +269,7 @@ export function BookingFlow({
 
         {currentStepIndex !== -1 && (
           <div className="mt-4 flex gap-1.5">
-            {STEPS.map((s, i) => (
+            {steps.map((s, i) => (
               <span
                 key={s}
                 className={`h-1.5 flex-1 rounded-full transition-colors ${
@@ -376,31 +420,31 @@ export function BookingFlow({
             >
               Back
             </Button>
-            <Button variant="pill" className="flex-1" onClick={goToConfirm}>
+            <Button variant="pill" className="flex-1" onClick={goToNextAfterDetails}>
               Next
             </Button>
           </div>
         </div>
       )}
 
-      {activeStep === "confirm" && (
+      {activeStep === "addons" && (
         <div className="space-y-4">
-          {addons.length > 0 && (
-            <div>
-              <Label className="text-base">Add-ons (optional)</Label>
-              <div className="mt-2 space-y-2">
-                {addons.map((addon) => {
-                  const checked = selectedAddonIds.includes(addon.id);
-                  const price = formatMoneyFromMinor(
-                    addon.priceMinor,
-                    addon.currency,
-                  );
+          <div>
+            <Label className="text-base">Add-ons (optional)</Label>
+            <div className="mt-2 space-y-2">
+              {addons.map((addon) => {
+                const checked = selectedAddonIds.includes(addon.id);
+                const price = formatMoneyFromMinor(
+                  addon.priceMinor,
+                  addon.currency,
+                );
 
-                  return (
-                    <label
-                      key={addon.id}
-                      className="flex items-start gap-3 rounded-md border px-3.5 py-3 text-base cursor-pointer hover:border-primary/50"
-                    >
+                return (
+                  <div
+                    key={addon.id}
+                    className="rounded-md border px-3.5 py-3 hover:border-primary/50"
+                  >
+                    <label className="flex items-start gap-3 text-base cursor-pointer">
                       <input
                         type="checkbox"
                         checked={checked}
@@ -419,12 +463,51 @@ export function BookingFlow({
                         )}
                       </span>
                     </label>
-                  );
-                })}
-              </div>
+                    {checked && addon.requiresText && (
+                      <div className="mt-2 pl-7">
+                        <Label className="text-sm" htmlFor={`addon-text-${addon.id}`}>
+                          {addon.textLabel ?? "Please provide more details"}
+                        </Label>
+                        <Input
+                          id={`addon-text-${addon.id}`}
+                          value={addonResponses[addon.id] ?? ""}
+                          onChange={(e) =>
+                            setAddonResponses((prev) => ({
+                              ...prev,
+                              [addon.id]: e.target.value,
+                            }))
+                          }
+                          className="mt-1.5 h-11"
+                        />
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
-          )}
+          </div>
 
+          <div className="flex gap-2">
+            <Button
+              variant="pillClean"
+              className="flex-1"
+              onClick={() => goToStep("details")}
+            >
+              Back
+            </Button>
+            <Button
+              variant="pill"
+              className="flex-1"
+              onClick={goToConfirmFromAddons}
+            >
+              Next
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {activeStep === "confirm" && (
+        <div className="space-y-4">
           <div className="rounded-md border p-3.5 text-base font-medium text-foreground">
             {selectedSlot &&
               `${new Intl.DateTimeFormat(undefined, {
@@ -495,7 +578,7 @@ export function BookingFlow({
               variant="pillClean"
               className="flex-1"
               disabled={isSubmitting}
-              onClick={() => goToStep("details")}
+              onClick={() => goToStep(addons.length > 0 ? "addons" : "details")}
             >
               Back
             </Button>
