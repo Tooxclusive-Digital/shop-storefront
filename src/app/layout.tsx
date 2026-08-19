@@ -14,6 +14,7 @@ import { ThemeProvider } from "@/config/theme/ThemeProvider";
 import { GoogleFontsLink } from "@/config/theme/GoogleFontsLink";
 import { getTheme } from "@/themes/registry";
 import { QuoteSheet } from "@/features/quote/ui/quote-sheet";
+import { ResumeBookingBanner } from "@/features/Services/ui/resume-booking-banner";
 import { Toaster } from "@/shared/ui/sonner";
 import { RuntimeConfigHydrator } from "@/config/runtime/RuntimeConfigHydrator";
 import { getStorefrontAnalyticsIntegrations } from "@/features/integrations/actions/get-analytics-integrations";
@@ -62,6 +63,7 @@ export default async function RootLayout({
               )}
 
               {!isSystemPage && <QuoteSheet />}
+              {!isSystemPage && <ResumeBookingBanner />}
               {!isSystemPage && <SiteHeaderSwitch config={config} />}
               <RuntimeConfigHydrator config={config} />
 
