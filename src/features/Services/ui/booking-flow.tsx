@@ -2,7 +2,12 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Calendar as CalendarIcon, Check, ChevronDown } from "lucide-react";
+import {
+  Calendar as CalendarIcon,
+  Check,
+  ChevronDown,
+  AlertTriangle,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
@@ -103,6 +108,15 @@ export function BookingFlow({
 
   const goToStep = (next: Step) => setActiveStep(next);
 
+  const hasDeposit = !!service.depositPercent;
+  const depositAmountLabel =
+    hasDeposit && service.priceMinor
+      ? formatMoneyFromMinor(
+          Math.round((service.priceMinor * (service.depositPercent as number)) / 100),
+          service.currency,
+        )
+      : null;
+
   useEffect(() => {
     let cancelled = false;
     setSelectedSlot(null);
@@ -140,8 +154,8 @@ export function BookingFlow({
    * code. Reachability is proven by the confirmation email instead.
    */
   const goToConfirm = () => {
-    if (!guestName.trim() || !guestEmail.trim()) {
-      toast.error("Name and email are required.");
+    if (!guestName.trim() || !guestEmail.trim() || !guestPhone.trim()) {
+      toast.error("Name, email, and phone are required.");
       return;
     }
     goToStep("confirm");
@@ -343,13 +357,14 @@ export function BookingFlow({
           </div>
           <div>
             <Label className="text-base" htmlFor="guest-phone">
-              Phone (optional)
+              Phone
             </Label>
             <Input
               id="guest-phone"
               value={guestPhone}
               onChange={(e) => setGuestPhone(e.target.value)}
               className="mt-2 h-12"
+              required
             />
           </div>
 
@@ -426,9 +441,28 @@ export function BookingFlow({
 
           <p className="text-base text-muted-foreground">
             Your appointment is confirmed as soon as you book — we&apos;ll email
-            you the details. Payment and any deposit are arranged directly with
-            us.
+            you the details.
           </p>
+
+          {hasDeposit ? (
+            <div className="flex items-start gap-2 rounded-lg border border-amber-300/50 bg-amber-50 px-3.5 py-3">
+              <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-amber-600" />
+              <p className="text-base text-amber-800">
+                <strong className="font-semibold">
+                  A deposit of{" "}
+                  {depositAmountLabel ?? `${service.depositPercent}%`} is
+                  required to secure this booking.
+                </strong>{" "}
+                We&apos;ll contact you directly to arrange payment — your
+                booking isn&apos;t guaranteed until the deposit is paid.
+              </p>
+            </div>
+          ) : (
+            <p className="text-base text-muted-foreground">
+              Payment is arranged directly with us — no deposit is required to
+              book.
+            </p>
+          )}
 
           {/* Terms consent — gates submit, so the guest has to actively
               accept rather than just be shown a link. Opens a modal so they
@@ -484,7 +518,7 @@ export function BookingFlow({
           </div>
 
           <p className="text-lg font-medium text-foreground">
-            You&apos;re booked
+            {hasDeposit ? "Your slot is reserved" : "You're booked"}
           </p>
 
           {selectedSlot && (
@@ -505,8 +539,22 @@ export function BookingFlow({
           <p className="text-base text-muted-foreground">
             We&apos;ve sent a confirmation to{" "}
             <strong className="text-foreground">{guestEmail}</strong> with your
-            appointment details, the booking terms and any deposit information.
+            appointment details and the booking terms.
           </p>
+
+          {hasDeposit && (
+            <div className="flex items-start gap-2 rounded-lg border border-amber-300/50 bg-amber-50 px-3.5 py-3 text-left">
+              <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-amber-600" />
+              <p className="text-base text-amber-800">
+                <strong className="font-semibold">
+                  A deposit of{" "}
+                  {depositAmountLabel ?? `${service.depositPercent}%`} is
+                  required to secure this booking.
+                </strong>{" "}
+                We&apos;ll be in touch to arrange payment.
+              </p>
+            </div>
+          )}
 
           <div className="space-y-2 pt-2">
             {whatsappUrl && (
