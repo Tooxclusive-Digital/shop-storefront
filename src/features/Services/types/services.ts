@@ -46,4 +46,6 @@ export type StorefrontServiceAddon = {
   currency: string;
   sortOrder: number;
   isActive: boolean;
+  requiresText: boolean;
+  textLabel: string | null;
 };
