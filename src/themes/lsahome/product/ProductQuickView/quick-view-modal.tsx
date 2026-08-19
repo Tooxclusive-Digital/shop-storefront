@@ -62,7 +62,18 @@ export function QuickViewDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="p-0 gap-0 w-[92%] h-[92%] max-w-5xl overflow-auto rounded-xs">
+      <DialogContent
+        // max-w-none on both breakpoints, matching modave: the shared
+        // DialogContent base sets sm:max-w-lg, and max-w-5xl was still
+        // capping this at 64rem — noticeably narrower than modave's
+        // dialog on any wide screen.
+        className="
+          p-0 gap-0
+          w-[90%] h-[95%] overflow-auto
+          max-w-none sm:max-w-none
+          rounded-xs
+        "
+      >
         <DialogTitle>
           <span className="sr-only">Quick view for {productToUse.name}</span>
         </DialogTitle>

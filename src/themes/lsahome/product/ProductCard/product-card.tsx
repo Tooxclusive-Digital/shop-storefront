@@ -5,12 +5,24 @@ import { useState, useCallback, useMemo } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import Image from "next/image";
-import { Eye } from "lucide-react";
+import { Eye, Scale } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { addRecentlyViewed } from "@/store/recentlyViewedSlice";
+import {
+  toggleCompare,
+  selectCompareItems,
+  MAX_COMPARE_ITEMS,
+} from "@/store/compareSlice";
 import { usePriceDisplay } from "@/shared/hooks/use-price-display";
 import { useCanSeePrice } from "@/shared/hooks/use-can-see-price";
 import { resolveColorSwatch } from "@/shared/constants/product-colors";
+import { isProductInStock } from "@/shared/utils/product-stock";
+import { useHydrated } from "@/shared/hooks/use-hydrated";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/shared/ui/tooltip";
 import { QuickViewDialog } from "../ProductQuickView/quick-view-modal";
 
 const WishlistButton = dynamic(
@@ -113,6 +125,22 @@ export function ProductCard({
   const formatPrice = usePriceDisplay();
   const { canSee, rule, isLoggedIn, priceRange } = useCanSeePrice();
   const hasQuickView = Boolean(quickViewProduct);
+  const compareItems = useAppSelector(selectCompareItems);
+  // Compare state is hydrated from localStorage, which the server cannot
+  // see: SSR always renders "not compared / not full", so reading the
+  // store directly on the first client render changes `aria-pressed` and
+  // `disabled` and trips a hydration mismatch. Hold the server's answer
+  // until after mount, then switch to the real state.
+  const storeReady = useHydrated();
+
+  const compared =
+    storeReady &&
+    compareItems.some((i) => (slug && i.slug ? i.slug === slug : i.id === id));
+  // A full tray can't take another product, but the ones already in it
+  // must stay clickable so they can be removed.
+  const compareFull =
+    storeReady && compareItems.length >= MAX_COMPARE_ITEMS && !compared;
+
   const showWishlistButton = useAppSelector(
     (s) => s.runtimeConfig.ui.product.showWishlistButton,
   );
@@ -166,6 +194,56 @@ export function ProductCard({
     ratingCount,
   ]);
 
+
+  const handleToggleCompare = useCallback(() => {
+    dispatch(
+      toggleCompare({
+        id,
+        slug,
+        name,
+        image: imageSrc ?? null,
+        regularPrice,
+        salePrice,
+        onSale,
+        priceHtml,
+        // Not the inStock prop: several grids never pass it, leaving it
+        // undefined, which the table then reads as "in stock". Derive it
+        // from the full product, exactly as the rails do.
+        inStock: quickViewProduct
+          ? isProductInStock(quickViewProduct)
+          : inStock,
+        // Names only — the table lists them as text, and storing the
+        // variant images too would bloat localStorage for no gain.
+        colors: colorOptions.map((c) => c.name),
+        // categoryLabel is only supplied by product-rail, so it is
+        // undefined on the shop/collection grids. quickViewProduct is
+        // the full product and always carries categories — prefer it,
+        // and keep the prop as a fallback for the PDP's related rail.
+        category:
+          quickViewProduct?.categories?.[0]?.name ?? categoryLabel ?? null,
+        averageRating,
+        ratingCount,
+        productType: quickViewProduct?.type ?? null,
+        product: quickViewProduct ?? null,
+      }),
+    );
+  }, [
+    dispatch,
+    id,
+    slug,
+    name,
+    imageSrc,
+    regularPrice,
+    salePrice,
+    onSale,
+    priceHtml,
+    inStock,
+    colorOptions,
+    categoryLabel,
+    averageRating,
+    ratingCount,
+    quickViewProduct,
+  ]);
   return (
     <>
       <article className="group flex flex-col w-full">
@@ -189,6 +267,18 @@ export function ProductCard({
             onClick={handleMarkRecentlyViewed}
             className="relative block h-full w-full"
           >
+            {/* The base image stays fully opaque and the hover image fades
+                in on top of it. Cross-fading both at once dips the tile to
+                ~50% opacity mid-transition, which reads as a flicker
+                rather than a change of shot.
+
+                Both images also scale slightly on hover, so the swap has
+                motion behind it instead of being a pure opacity change.
+
+                The fade uses a near-symmetric curve rather than the
+                decelerating one used elsewhere: an ease-out front-loads
+                the opacity change, so the swap looks finished in the
+                first third of its duration however long that is set. */}
             <Image
               src={
                 displayedImageSrc ??
@@ -196,29 +286,74 @@ export function ProductCard({
               }
               alt={name}
               fill
-              className={`object-cover transition-opacity duration-500 ${
-                hoverImageSrc && !activeColorImage ? "group-hover:opacity-0" : ""
-              }`}
+              className="object-cover transition-transform duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]"
             />
             {hoverImageSrc && !activeColorImage ? (
               <Image
                 src={hoverImageSrc}
-                alt={name}
+                alt=""
+                aria-hidden
                 fill
-                className="object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+                className="object-cover opacity-0 transition-[opacity,transform] duration-[900ms] ease-[cubic-bezier(0.45,0,0.55,1)] group-hover:scale-[1.06] group-hover:opacity-100"
               />
             ) : null}
           </Link>
 
+          {/* Compare — revealed with the rest of the card's controls on
+              hover. Tooltip carries the label so it stays a plain icon. */}
+          <div className="absolute right-3 top-3 z-10 opacity-0 transition-opacity duration-300 group-hover:opacity-100 focus-within:opacity-100">
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  onClick={handleToggleCompare}
+                  disabled={compareFull}
+                  aria-label="Compare"
+                  aria-pressed={compared}
+                  className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-full shadow transition-colors duration-300 disabled:cursor-not-allowed disabled:opacity-50 ${
+                    compared
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-background/90 text-foreground hover:bg-primary hover:text-primary-foreground"
+                  }`}
+                >
+                  <Scale className="h-4 w-4" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="left">
+                {compareFull
+                  ? `Compare list is full (${MAX_COMPARE_ITEMS})`
+                  : compared
+                    ? "Remove from compare"
+                    : "Compare"}
+              </TooltipContent>
+            </Tooltip>
+          </div>
+
+          {/* Quick view: appears with the card's hover state showing its
+              full label, then collapses to just the eye once the pointer
+              is on the button itself. */}
           {hasQuickView && (
-            <button
-              type="button"
-              onClick={() => setQuickViewOpen(true)}
-              className="pointer-events-auto absolute bottom-3 right-3 z-10 flex h-9 w-9 items-center justify-center bg-background/90 text-foreground opacity-0 shadow transition-opacity group-hover:opacity-100"
-              aria-label="Quick view"
-            >
-              <Eye className="h-4 w-4" />
-            </button>
+            <div className="absolute inset-x-0 bottom-3 z-10 flex justify-center opacity-0 transition-opacity duration-300 group-hover:opacity-100 focus-within:opacity-100">
+              <button
+                type="button"
+                onClick={() => setQuickViewOpen(true)}
+                aria-label="Quick view"
+                className="group/qv flex h-10 cursor-pointer items-center justify-center rounded-full bg-background/95 px-5 text-foreground shadow-md transition-[background-color,color,padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-primary hover:px-4 hover:text-primary-foreground"
+              >
+                {/* Label and icon share one grid cell and cross-fade, so
+                    the pill resizes around the wider of the two rather
+                    than jumping when the content swaps. */}
+                <span className="grid place-items-center">
+                  <span className="col-start-1 row-start-1 whitespace-nowrap text-sm font-medium transition-opacity duration-200 group-hover/qv:opacity-0">
+                    Quick view
+                  </span>
+                  <Eye
+                    className="col-start-1 row-start-1 h-4 w-4 opacity-0 transition-opacity duration-200 group-hover/qv:opacity-100"
+                    aria-hidden
+                  />
+                </span>
+              </button>
+            </div>
           )}
 
         </div>
