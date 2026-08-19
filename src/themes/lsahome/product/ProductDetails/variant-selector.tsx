@@ -158,10 +158,28 @@ export function VariantSelector({ product, onChange }: VariantSelectorProps) {
   const isInStock = useMemo(() => {
     const vAny = activeVariation as any | null;
     const pAny = product as any;
-    if (vAny?.manage_stock) return Number(vAny.stock_quantity ?? 0) > 0;
+
+    // A variation only overrides the product when it actually carries
+    // stock fields. Previously an `activeVariation` with none of them
+    // still short-circuited the product-level checks below, so a
+    // sold-out product rendered the full in-stock buy box.
+    const variationHasStockInfo =
+      vAny != null &&
+      (vAny.manage_stock != null ||
+        vAny.stock_status != null ||
+        typeof vAny.stock === "number");
+
+    if (variationHasStockInfo) {
+      if (vAny.manage_stock) return Number(vAny.stock_quantity ?? 0) > 0;
+      if (vAny.stock_status) return vAny.stock_status === "instock";
+      if (typeof vAny.stock === "number") return vAny.stock > 0;
+    }
+
     if (pAny?.manage_stock) return Number(pAny.stock_quantity ?? 0) > 0;
-    if (vAny?.stock_status) return vAny.stock_status === "instock";
     if (pAny?.stock_status) return pAny.stock_status === "instock";
+    // The collections `/grouped` endpoint returns a bare numeric `stock`
+    // rather than stock_status — same shape isProductInStock handles.
+    if (typeof pAny?.stock === "number") return pAny.stock > 0;
     return true;
   }, [activeVariation, product]);
 
