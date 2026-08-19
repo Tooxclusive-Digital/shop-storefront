@@ -7,6 +7,8 @@ import Image from "next/image";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { ProductRail } from "@/themes/lsahome/product/ProductRail/product-rail";
 import { Breadcrumb } from "@/themes/lsahome/collections/breadcrumb";
+import { TextReveal } from "@/shared/animations/text-reveal";
+import { RevealGroup, RevealItem, ScrollReveal } from "@/shared/animations/scroll-reveal";
 import { CategoryAfterContent } from "@/features/Collections/ui/category-after-content";
 import { CategoryBrowserSection } from "@/themes/lsahome/home/blocks/category-browser/category-browser";
 import { LSAHOME_SHOP_BY_ROOM_COMPACT } from "@/themes/lsahome/data/shop-by-room";
@@ -190,6 +192,7 @@ export function CollectionsHubPageClient({
           }}
           className="scroll-mt-40"
         >
+          <ScrollReveal distance={24} duration={0.65}>
           <ProductRail
             title={g.category.name}
             products={g.products}
@@ -198,6 +201,7 @@ export function CollectionsHubPageClient({
             showItemCount
             cardsPerRow={3}
           />
+          </ScrollReveal>
         </div>
       ))}
     </div>
@@ -227,17 +231,23 @@ export function CollectionsHubPageClient({
         <header className="mx-auto w-[95%] max-w-[88rem] flex flex-col gap-3 pt-8 pb-10 md:pt-10 md:pb-12">
           <Breadcrumb items={breadcrumbItems} />
 
-          <div className="flex flex-col gap-2">
-            <h1 className="font-heading text-3xl md:text-4xl font-semibold text-foreground">
+          <RevealGroup className="flex flex-col gap-2" stagger={0.08} trigger="mount">
+            <TextReveal
+              as="h1"
+              trigger="mount"
+              className="font-heading text-3xl md:text-4xl font-semibold text-foreground"
+            >
               {title}
-            </h1>
+            </TextReveal>
 
             {description ? (
-              <p className="max-w-2xl text-base md:text-lg text-muted-foreground">
-                {description}
-              </p>
+              <RevealItem>
+                <p className="max-w-2xl text-base md:text-lg text-muted-foreground">
+                  {description}
+                </p>
+              </RevealItem>
             ) : null}
-          </div>
+          </RevealGroup>
         </header>
       </div>
 

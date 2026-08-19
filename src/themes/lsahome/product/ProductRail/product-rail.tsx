@@ -5,6 +5,8 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { Product as WooProduct } from "@/features/Products/types/products";
 import { createStableKey } from "@/shared/utils/unique-key";
 import { isProductInStock } from "@/shared/utils/product-stock";
+import { ScrollReveal } from "@/shared/animations/scroll-reveal";
+import { TextReveal } from "@/shared/animations/text-reveal";
 import { ProductCardSwitch } from "../ProductCard/product-card-switch";
 
 export type ProductRailFilter = { label: string; slug: string };
@@ -106,9 +108,12 @@ export function ProductRail({
           ) : null}
           {title ? (
             <div className="flex items-baseline gap-3">
-              <h2 className="font-heading text-2xl md:text-5xl font-semibold text-foreground">
+              <TextReveal
+                as="h2"
+                className="font-heading text-2xl md:text-5xl font-semibold text-foreground"
+              >
                 {title}
-              </h2>
+              </TextReveal>
               {showItemCount ? (
                 <span className="text-sm text-muted-foreground">
                   {products.length} {products.length === 1 ? "item" : "items"}
@@ -191,8 +196,22 @@ export function ProductRail({
            listing pages alongside a filters sidebar. */
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:gap-6">
           {filteredProducts.map((product, index) => (
-            <ProductCardSwitch
+            <ScrollReveal
               key={createStableKey("product", product.id, "wrap", index)}
+              // Per-card rather than one RevealGroup: a collection grid can
+              // hold 30+ products, and a single orchestrator would reveal
+              // them all when the grid's top enters view — the bottom rows
+              // would animate off-screen and be static by the time you
+              // reached them. Each card waits for its own scroll position.
+              //
+              // The delay is keyed to the column so a row lights up left to
+              // right, and is capped by the modulo so a card in row 10
+              // never waits longer than one row's worth.
+              delay={(index % 3) * 0.07}
+              distance={18}
+              duration={0.55}
+            >
+            <ProductCardSwitch
               id={product.id}
               name={product.name}
               slug={product.slug}
@@ -211,6 +230,7 @@ export function ProductRail({
               inStock={isProductInStock(product)}
               imageAspectClassName={imageAspectClassName}
             />
+            </ScrollReveal>
           ))}
         </div>
       ) : (

@@ -21,5 +21,11 @@ export function isProductInStock(product: any): boolean {
   if (p?.manage_stock) return Number(p?.stock_quantity ?? 0) > 0;
   if (p?.stock_status) return p.stock_status === "instock";
 
+  // The collections `/grouped` endpoint (hub pages) returns a bare
+  // numeric `stock` instead of stock_status/stock_quantity. Without this
+  // branch those products fall through to the default below and every
+  // one of them renders as in stock, including sold-out items.
+  if (typeof p?.stock === "number") return p.stock > 0;
+
   return true;
 }

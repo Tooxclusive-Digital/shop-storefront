@@ -360,7 +360,7 @@
           },
           {
             "label": "Monogram",
-            "href": "/pages/monogram"
+            "href": "/guides/monogram"
           },
           {
             "label": "Concierge Service",
@@ -391,6 +391,10 @@
       {
         "title": "Resources",
         "links": [
+          {
+            "label": "Guides",
+            "href": "/guides"
+          },
           {
             "label": "Blog",
             "href": "/blog"
@@ -438,8 +442,8 @@
         "href": "https://facebook.com/lsahome"
       },
       {
-        "platform": "twitter",
-        "href": "https://twitter.com/lsahome"
+        "platform": "youtube",
+        "href": "https://youtube.com/@lsahome"
       }
     ],
     "bottomBar": {
@@ -469,6 +473,7 @@
           {
             "src": "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=1600&h=900&fit=crop&auto=format",
             "alt": "Premium bedroom styled with linen bedding",
+            "label": "Bedding",
             "content": {
               "eyebrow": "Comfort, curated for every room.",
               "heading": "Everyday Luxury for Your Home",
@@ -482,6 +487,7 @@
           {
             "src": "https://images.unsplash.com/photo-1618220179428-22790b461013?w=1600&h=900&fit=crop&auto=format",
             "alt": "Cozy living space styled with home essentials",
+            "label": "Living",
             "content": {
               "eyebrow": "Textures you'll want to touch.",
               "heading": "Design Your Cozy Corner",
@@ -495,6 +501,7 @@
           {
             "src": "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=1600&h=900&fit=crop&auto=format",
             "alt": "Bedroom with premium mattress and bedding",
+            "label": "Sleep",
             "content": {
               "eyebrow": "Rest, redefined.",
               "heading": "Sleep Better, Live Better",
@@ -1983,6 +1990,399 @@
           }
         ]
       }
+    },
+    "guides": {
+      "version": 1,
+      "seo": {
+        "title": "Guides",
+        "description": "Sizing, care and craft guides for LSA Home linens."
+      },
+      "hero": {
+        "eyebrow": "Guides",
+        "heading": "Everything worth knowing",
+        "description": "Sizing charts, care notes and the details behind how our linens are made."
+      },
+      "entries": [
+        {
+          "slug": "size-guide",
+          "title": "Size Guide",
+          "summary": "Mattress, pillow, duvet and sheet dimensions in one place.",
+          "category": "Sizing",
+          "seo": {
+            "title": "Size Guide — Mattresses, Pillows, Duvets and Sheets",
+            "description": "Every LSA Home size chart in one place: mattress, pillow, duvet cover, fitted sheet and flat sheet dimensions."
+          },
+          "sections": [
+            {
+              "id": "mattress",
+              "heading": "Mattresses, toppers and protectors",
+              "body": [
+                "Measurements are width × length. Toppers and protectors follow the same sizing, so a Queen protector fits a Queen mattress."
+              ],
+              "table": {
+                "headers": [
+                  "Size",
+                  "Dimensions (cm)",
+                  "Dimensions (ft)"
+                ],
+                "rows": [
+                  [
+                    "Twin",
+                    "91 × 190",
+                    "3 × 6"
+                  ],
+                  [
+                    "Twin XL",
+                    "107 × 190",
+                    "3.5 × 6"
+                  ],
+                  [
+                    "Full",
+                    "122 × 190",
+                    "4 × 6"
+                  ],
+                  [
+                    "Full XL",
+                    "137 × 190",
+                    "4.5 × 6"
+                  ],
+                  [
+                    "Queen",
+                    "152 × 190",
+                    "5 × 6"
+                  ],
+                  [
+                    "King",
+                    "183 × 190",
+                    "6 × 6.3"
+                  ],
+                  [
+                    "UK King",
+                    "180 × 200",
+                    "6 × 6.5"
+                  ],
+                  [
+                    "European King",
+                    "200 × 200",
+                    "6.5 × 6.5"
+                  ],
+                  [
+                    "US King",
+                    "193 × 203",
+                    "6.4 × 6.8"
+                  ],
+                  [
+                    "California King",
+                    "213 × 190",
+                    "7 × 6.3"
+                  ],
+                  [
+                    "Grand King",
+                    "213 × 213",
+                    "7 × 7"
+                  ]
+                ],
+                "footnote": "Measure your bed frame's internal dimensions before ordering — frame sizes vary between makers."
+              }
+            },
+            {
+              "id": "pillow",
+              "heading": "Pillows, protectors and pillowcases",
+              "body": [
+                "Protectors and pillowcases follow the same sizing, so a Standard case fits a Standard pillow."
+              ],
+              "table": {
+                "headers": [
+                  "Size",
+                  "Dimensions (cm)",
+                  "Dimensions (in)"
+                ],
+                "rows": [
+                  [
+                    "Standard",
+                    "51 × 71",
+                    "20 × 28"
+                  ],
+                  [
+                    "King",
+                    "51 × 91.5",
+                    "20 × 36"
+                  ],
+                  [
+                    "Euro",
+                    "66 × 66",
+                    "26 × 28"
+                  ]
+                ]
+              }
+            },
+            {
+              "id": "duvet-sheet",
+              "heading": "Duvets, duvet covers and sheets",
+              "body": [
+                "Fitted sheet measurements include mattress depth — the “+ 38” is the pocket depth, so a 152 × 190 + 38 sheet fits a Queen mattress up to 38 cm deep."
+              ],
+              "table": {
+                "headers": [
+                  "Size",
+                  "Duvet / duvet cover (cm)",
+                  "Fitted sheet (cm)",
+                  "Flat sheet (cm)"
+                ],
+                "rows": [
+                  [
+                    "Grand King",
+                    "290 × 236",
+                    "213 × 213 + 38",
+                    "355 × 294.6"
+                  ],
+                  [
+                    "Cal King",
+                    "–",
+                    "213 × 190 + 38",
+                    "279 × 264"
+                  ],
+                  [
+                    "King",
+                    "269 × 229",
+                    "193 × 203 + 38",
+                    "279 × 264"
+                  ],
+                  [
+                    "Queen",
+                    "223 × 229",
+                    "152 × 190 + 38",
+                    "234 × 264"
+                  ],
+                  [
+                    "Full",
+                    "–",
+                    "137 × 190 + 38",
+                    "203 × 244"
+                  ],
+                  [
+                    "Twin",
+                    "173 × 228",
+                    "91 × 190 + 38",
+                    "168 × 244"
+                  ]
+                ],
+                "footnote": "Sizes not listed under duvet / duvet cover are not stocked in that size."
+              }
+            }
+          ],
+          "isFallback": true
+        },
+        {
+          "slug": "mattress-size-guide",
+          "title": "Size Guide for Nigerian Mattresses, Mattress Toppers and Protectors",
+          "summary": "Mattress, topper and protector dimensions in centimetres and feet, covering every size sold in Nigeria.",
+          "category": "Sizing",
+          "legacyPaths": [
+            "/pages/size-guide-for-nigerian-mattresses-mattress-toppers-and-protectors"
+          ],
+          "seo": {
+            "title": "Size Guide for Nigerian Mattresses, Mattress Toppers and Protectors",
+            "description": "Full mattress size chart for Nigeria — Twin to Grand King, in centimetres and feet. Match your mattress, topper and protector."
+          },
+          "sections": [
+            {
+              "id": "mattress-sizes",
+              "heading": "Mattress sizes",
+              "body": [
+                "Measurements are width × length. Toppers and protectors follow the same sizing, so a Queen protector fits a Queen mattress."
+              ],
+              "table": {
+                "headers": [
+                  "Size",
+                  "Dimensions (cm)",
+                  "Dimensions (ft)"
+                ],
+                "rows": [
+                  [
+                    "Twin",
+                    "91 × 190",
+                    "3 × 6"
+                  ],
+                  [
+                    "Twin XL",
+                    "107 × 190",
+                    "3.5 × 6"
+                  ],
+                  [
+                    "Full",
+                    "122 × 190",
+                    "4 × 6"
+                  ],
+                  [
+                    "Full XL",
+                    "137 × 190",
+                    "4.5 × 6"
+                  ],
+                  [
+                    "Queen",
+                    "152 × 190",
+                    "5 × 6"
+                  ],
+                  [
+                    "King",
+                    "183 × 190",
+                    "6 × 6.3"
+                  ],
+                  [
+                    "UK King",
+                    "180 × 200",
+                    "6 × 6.5"
+                  ],
+                  [
+                    "European King",
+                    "200 × 200",
+                    "6.5 × 6.5"
+                  ],
+                  [
+                    "US King",
+                    "193 × 203",
+                    "6.4 × 6.8"
+                  ],
+                  [
+                    "California King",
+                    "213 × 190",
+                    "7 × 6.3"
+                  ],
+                  [
+                    "Grand King",
+                    "213 × 213",
+                    "7 × 7"
+                  ]
+                ],
+                "footnote": "Measure your bed frame's internal dimensions before ordering — frame sizes vary between makers."
+              }
+            }
+          ]
+        },
+        {
+          "slug": "pillow-size-guide",
+          "title": "Size Guide for Pillows, Pillow Protectors and Pillowcases",
+          "summary": "Pillow, protector and pillowcase dimensions in centimetres and inches.",
+          "category": "Sizing",
+          "legacyPaths": [
+            "/pages/size-guide-for-pillows-pillow-protectors-and-pillowcases"
+          ],
+          "seo": {
+            "title": "Size Guide for Pillows, Pillow Protectors and Pillowcases",
+            "description": "Pillow size chart — Standard, King and Euro dimensions in centimetres and inches, for pillows, protectors and pillowcases."
+          },
+          "sections": [
+            {
+              "id": "pillow-sizes",
+              "heading": "Pillow sizes",
+              "body": [
+                "Protectors and pillowcases follow the same sizing, so a Standard case fits a Standard pillow."
+              ],
+              "table": {
+                "headers": [
+                  "Size",
+                  "Dimensions (cm)",
+                  "Dimensions (in)"
+                ],
+                "rows": [
+                  [
+                    "Standard",
+                    "51 × 71",
+                    "20 × 28"
+                  ],
+                  [
+                    "King",
+                    "51 × 91.5",
+                    "20 × 36"
+                  ],
+                  [
+                    "Euro",
+                    "66 × 66",
+                    "26 × 28"
+                  ]
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "slug": "duvet-and-sheet-size-guide",
+          "title": "Size Guide for Duvets, Duvet Covers, Flat Sheet and Fitted Sheet",
+          "summary": "Duvet, duvet cover, fitted sheet and flat sheet dimensions from Twin to Grand King.",
+          "category": "Sizing",
+          "legacyPaths": [
+            "/pages/size-guide-for-duvets-duvet-covers-flat-sheet-and-fitted-sheet"
+          ],
+          "seo": {
+            "title": "Size Guide for Duvets, Duvet Covers, Flat Sheet and Fitted Sheet",
+            "description": "Duvet, duvet cover, fitted sheet and flat sheet size chart in centimetres — Twin, Queen, King, Cal King and Grand King."
+          },
+          "sections": [
+            {
+              "id": "duvet-and-sheet-sizes",
+              "heading": "Duvet, duvet cover and sheet sizes",
+              "body": [
+                "Fitted sheet measurements include mattress depth — the “+ 38” is the pocket depth, so a 152 × 190 + 38 sheet fits a Queen mattress up to 38 cm deep."
+              ],
+              "table": {
+                "headers": [
+                  "Size",
+                  "Duvet / duvet cover (cm)",
+                  "Fitted sheet (cm)",
+                  "Flat sheet (cm)"
+                ],
+                "rows": [
+                  [
+                    "Grand King",
+                    "290 × 236",
+                    "213 × 213 + 38",
+                    "355 × 294.6"
+                  ],
+                  [
+                    "Cal King",
+                    "–",
+                    "213 × 190 + 38",
+                    "279 × 264"
+                  ],
+                  [
+                    "King",
+                    "269 × 229",
+                    "193 × 203 + 38",
+                    "279 × 264"
+                  ],
+                  [
+                    "Queen",
+                    "223 × 229",
+                    "152 × 190 + 38",
+                    "234 × 264"
+                  ],
+                  [
+                    "Full",
+                    "–",
+                    "137 × 190 + 38",
+                    "203 × 244"
+                  ],
+                  [
+                    "Twin",
+                    "173 × 228",
+                    "91 × 190 + 38",
+                    "168 × 244"
+                  ]
+                ],
+                "footnote": "Sizes not listed under duvet / duvet cover are not stocked in that size."
+              }
+            }
+          ]
+        },
+        {
+          "slug": "monogram",
+          "title": "Monogram",
+          "summary": "Styles, placement and arrangement for hand-finished embroidery on your linens.",
+          "category": "Craft",
+          "href": "/guides/monogram"
+        }
+      ]
     }
   }
 }

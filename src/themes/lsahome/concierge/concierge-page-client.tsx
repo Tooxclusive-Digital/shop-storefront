@@ -2,8 +2,9 @@ import Image from "next/image";
 import { Check } from "lucide-react";
 import type { ConciergePageConfigV1 } from "@/config/types/pages/Concierge/concierge-page.types";
 import { Button } from "@/shared/ui/button";
-import { SectionReveal } from "@/shared/animations/section-reveal";
-import { Stagger, StaggerItem } from "@/shared/animations/stagger";
+import { ScrollReveal, RevealGroup, RevealItem } from "@/shared/animations/scroll-reveal";
+import { TextReveal } from "@/shared/animations/text-reveal";
+import { ParallaxImage } from "@/shared/animations/parallax-image";
 import { ConciergeEnquiryForm } from "./concierge-enquiry-form";
 
 /**
@@ -33,14 +34,16 @@ export function ConciergePageClient({
         <section className="relative w-full overflow-hidden bg-muted">
           {hero.image ? (
             <>
-              <Image
-                src={hero.image.src}
-                alt={hero.image.alt ?? hero.heading}
-                fill
-                priority
-                sizes="100vw"
-                className="object-cover object-center"
-              />
+              <ParallaxImage className="absolute inset-0" strength={10}>
+                <Image
+                  src={hero.image.src}
+                  alt={hero.image.alt ?? hero.heading}
+                  fill
+                  priority
+                  sizes="100vw"
+                  className="object-cover object-center"
+                />
+              </ParallaxImage>
               <div
                 className={`absolute inset-0 ${
                   hero.overlayClassName ??
@@ -51,33 +54,41 @@ export function ConciergePageClient({
           ) : null}
 
           <div className="relative mx-auto flex min-h-[380px] w-[95%] max-w-[88rem] items-center py-16 md:min-h-[500px] md:py-24">
-            <SectionReveal className="max-w-2xl">
+            {/* trigger="mount": the hero is above the fold, so a scroll
+                trigger fires before the reader can see it settle. */}
+            <RevealGroup className="max-w-2xl" trigger="mount" stagger={0.09}>
               {hero.eyebrow ? (
-                <p
-                  className={`mb-3 text-xs font-semibold uppercase tracking-widest ${
-                    hero.image ? "text-white/80" : "text-primary"
-                  }`}
-                >
-                  {hero.eyebrow}
-                </p>
+                <RevealItem>
+                  <p
+                    className={`mb-3 text-xs font-semibold uppercase tracking-widest ${
+                      hero.image ? "text-white/80" : "text-primary"
+                    }`}
+                  >
+                    {hero.eyebrow}
+                  </p>
+                </RevealItem>
               ) : null}
-              <h1
+              <TextReveal
+                as="h1"
+                trigger="mount"
                 className={`font-heading text-3xl font-semibold md:text-5xl lg:text-6xl ${
                   hero.image ? "text-white" : "text-foreground"
                 }`}
               >
                 {hero.heading}
-              </h1>
+              </TextReveal>
               {hero.description ? (
-                <p
-                  className={`mt-4 max-w-xl text-base leading-relaxed md:text-lg ${
-                    hero.image ? "text-white/85" : "text-muted-foreground"
-                  }`}
-                >
-                  {hero.description}
-                </p>
+                <RevealItem>
+                  <p
+                    className={`mt-4 max-w-xl text-base leading-relaxed md:text-lg ${
+                      hero.image ? "text-white/85" : "text-muted-foreground"
+                    }`}
+                  >
+                    {hero.description}
+                  </p>
+                </RevealItem>
               ) : null}
-            </SectionReveal>
+            </RevealGroup>
           </div>
         </section>
       ) : null}
@@ -86,21 +97,28 @@ export function ConciergePageClient({
       {process?.steps?.length ? (
         <section className="w-full bg-background py-14 md:py-20">
           <div className="mx-auto w-[95%] max-w-[88rem]">
-            <SectionReveal className="max-w-xl">
+            <ScrollReveal className="max-w-xl">
               {process.eyebrow ? (
                 <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-primary">
                   {process.eyebrow}
                 </p>
               ) : null}
-              <h2 className="font-heading text-2xl font-semibold text-foreground md:text-4xl">
+              <TextReveal
+
+                as="h2"
+
+                className="font-heading text-2xl font-semibold text-foreground md:text-4xl"
+
+              >
                 {process.heading ?? "Consult. Curate. Deliver."}
-              </h2>
+
+              </TextReveal>
               {process.subtitle ? (
                 <p className="mt-3 text-base leading-relaxed text-muted-foreground">
                   {process.subtitle}
                 </p>
               ) : null}
-            </SectionReveal>
+            </ScrollReveal>
 
             {/* Numbered because this genuinely is a sequence — the order
                 carries information the reader needs. Staggered so the steps
@@ -110,7 +128,7 @@ export function ConciergePageClient({
             <ol className="mt-10 grid gap-8 md:mt-14 md:grid-cols-3 md:gap-10">
               {process.steps.map((s, i) => (
                 <li key={s.step} className="border-t border-border pt-5">
-                  <SectionReveal delay={i * 0.08}>
+                  <ScrollReveal delay={i * 0.08}>
                     <span className="font-heading text-3xl font-normal text-primary">
                       {s.step}
                     </span>
@@ -120,19 +138,19 @@ export function ConciergePageClient({
                     <p className="mt-2 text-base leading-relaxed text-muted-foreground">
                       {s.description}
                     </p>
-                  </SectionReveal>
+                  </ScrollReveal>
                 </li>
               ))}
             </ol>
 
             {process.ctaLabel ? (
-              <SectionReveal className="mt-10 md:mt-12">
+              <ScrollReveal className="mt-10 md:mt-12">
                 <Button asChild variant="lsahome" size="lg" className="h-12!">
                   <a href={process.ctaHref ?? "#concierge-enquiry"}>
                     {process.ctaLabel}
                   </a>
                 </Button>
-              </SectionReveal>
+              </ScrollReveal>
             ) : null}
           </div>
         </section>
@@ -151,25 +169,32 @@ export function ConciergePageClient({
           }
         >
           <div className="mx-auto w-[95%] max-w-[88rem]">
-            <SectionReveal className="max-w-xl">
+            <ScrollReveal className="max-w-xl">
               {audience.eyebrow ? (
                 <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-primary">
                   {audience.eyebrow}
                 </p>
               ) : null}
-              <h2 className="font-heading text-2xl font-semibold text-foreground md:text-4xl">
+              <TextReveal
+
+                as="h2"
+
+                className="font-heading text-2xl font-semibold text-foreground md:text-4xl"
+
+              >
                 {audience.heading ?? "Who it's for"}
-              </h2>
+
+              </TextReveal>
               {audience.subtitle ? (
                 <p className="mt-3 text-base leading-relaxed text-muted-foreground">
                   {audience.subtitle}
                 </p>
               ) : null}
-            </SectionReveal>
+            </ScrollReveal>
 
-            <Stagger className="mt-10 grid gap-6 md:mt-14 md:grid-cols-2">
+            <RevealGroup className="mt-10 grid gap-6 md:mt-14 md:grid-cols-2">
               {audience.items.map((item) => (
-                <StaggerItem
+                <RevealItem
                   key={item.title}
                   className="rounded-xl bg-background p-6 md:p-7"
                 >
@@ -179,9 +204,9 @@ export function ConciergePageClient({
                   <p className="mt-2 text-base leading-relaxed text-muted-foreground">
                     {item.description}
                   </p>
-                </StaggerItem>
+                </RevealItem>
               ))}
-            </Stagger>
+            </RevealGroup>
           </div>
         </section>
       ) : null}
@@ -191,15 +216,22 @@ export function ConciergePageClient({
         <section className="w-full bg-background py-14 md:py-20">
           <div className="mx-auto w-[95%] max-w-[88rem]">
             <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
-              <SectionReveal>
+              <ScrollReveal>
                 {included.eyebrow ? (
                   <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-primary">
                     {included.eyebrow}
                   </p>
                 ) : null}
-                <h2 className="font-heading text-2xl font-semibold text-foreground md:text-4xl">
+                <TextReveal
+
+                  as="h2"
+
+                  className="font-heading text-2xl font-semibold text-foreground md:text-4xl"
+
+                >
                   {included.heading ?? "Everything taken care of"}
-                </h2>
+
+                </TextReveal>
 
                 <ul className="mt-8 space-y-4">
                   {included.items.map((text) => (
@@ -216,10 +248,10 @@ export function ConciergePageClient({
                     </li>
                   ))}
                 </ul>
-              </SectionReveal>
+              </ScrollReveal>
 
               {included.image ? (
-                <SectionReveal delay={0.1} className="relative">
+                <ScrollReveal delay={0.1} className="relative">
                   <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl">
                     <Image
                       src={included.image.src}
@@ -239,7 +271,7 @@ export function ConciergePageClient({
                       </p>
                     </div>
                   ) : null}
-                </SectionReveal>
+                </ScrollReveal>
               ) : null}
             </div>
           </div>
@@ -259,25 +291,32 @@ export function ConciergePageClient({
         }
       >
         <div className="mx-auto w-[95%] max-w-2xl">
-          <SectionReveal className="mb-8 text-center md:mb-10">
+          <ScrollReveal className="mb-8 text-center md:mb-10">
             {enquiry?.eyebrow ? (
               <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-primary">
                 {enquiry.eyebrow}
               </p>
             ) : null}
-            <h2 className="font-heading text-2xl font-semibold text-foreground md:text-4xl">
+            <TextReveal
+
+              as="h2"
+
+              className="font-heading text-2xl font-semibold text-foreground md:text-4xl"
+
+            >
               {enquiry?.heading ?? "Start a conversation"}
-            </h2>
+
+            </TextReveal>
             {enquiry?.subtitle ? (
               <p className="mx-auto mt-3 max-w-md text-base leading-relaxed text-muted-foreground">
                 {enquiry.subtitle}
               </p>
             ) : null}
-          </SectionReveal>
+          </ScrollReveal>
 
-          <SectionReveal delay={0.08}>
+          <ScrollReveal delay={0.08}>
             <ConciergeEnquiryForm config={enquiry} />
-          </SectionReveal>
+          </ScrollReveal>
         </div>
       </section>
     </div>

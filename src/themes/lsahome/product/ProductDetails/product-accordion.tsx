@@ -23,7 +23,10 @@ export function ProductAccordion({ product }: ProductAccordionProps) {
   if (sections.length === 0) return null;
 
   return (
-    <div className="mx-auto w-full max-w-3xl">
+    // w-[95%] matches the rest of the PDP's containers — max-w alone left
+    // the accordion flush against the viewport edge on narrow screens,
+    // since the section wrapping it has vertical padding only.
+    <div className="mx-auto w-[95%] max-w-3xl">
       {sections.map((section) => {
         const value = section.getValue(product) ?? "";
         const isOpen = openKey === section.key;
