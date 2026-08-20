@@ -1,26 +1,24 @@
-import { Metadata } from "next";
-import TermsOfServiceClient from "@/features/policies/ui/terms-of-service-client";
+import type { Metadata } from "next";
+import { getStorefrontConfig } from "@/config/runtime/get-storefront-config";
+import { resolvePolicyContent } from "@/features/policies/lib/resolve-policy-content";
+import { PolicyPage } from "@/features/policies/ui/policy-page-client";
 
-export const metadata: Metadata = {
-  title: "Terms of Service | LSA HOME",
-  description:
-    "Review LSA HOME’s Terms of Service to understand your rights, responsibilities, and the conditions for using our website and services.",
-  keywords: [
-    "LSA HOME terms",
-    "terms of service",
-    "LSA HOME policies",
-    "service agreement",
-    "legal terms",
-  ],
-  openGraph: {
-    title: "Terms of Service | LSA HOME",
+// Title and description come from the store's own config rather than a
+// hardcoded "| LSA HOME" — these routes are shared by every tenant.
+export async function generateMetadata(): Promise<Metadata> {
+  const config = await getStorefrontConfig();
+  const doc = resolvePolicyContent("terms", config);
+  const siteName = config.store?.name ?? "";
+
+  return {
+    title: siteName ? `${doc.title} | ${siteName}` : doc.title,
     description:
-      "Read the official Terms of Service outlining how you may use LSA HOME’s website and services.",
-    type: "article",
-    url: "https://lsahome.co/terms-of-service",
-  },
-};
+      doc.description ??
+      `${doc.title} for ${siteName || "our store"}.`,
+  };
+}
 
-export default function TermsOfServicePage() {
-  return <TermsOfServiceClient />;
+export default async function Page() {
+  const config = await getStorefrontConfig();
+  return <PolicyPage document={resolvePolicyContent("terms", config)} />;
 }
