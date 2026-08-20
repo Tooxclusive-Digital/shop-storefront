@@ -5,6 +5,7 @@ import type { StorefrontConfigV1 } from "@/config/types/types";
 import { HeaderComposition } from "./header-composition";
 import { Footer } from "./footer";
 import { CompareTray } from "../product/ProductCompare/compare-tray";
+import { NewsletterPopup } from "@/features/newsletter/ui/newsletter-popup";
 import { CheckoutHeader } from "@/features/checkout/ui/checkout-header";
 import { CheckoutFooter } from "@/features/checkout/ui/checkout-footer";
 
@@ -38,6 +39,16 @@ export function SiteFooterSwitch({ config }: { config: StorefrontConfigV1 }) {
           Suppressed on /compare, where the table already shows the same
           products and the tray would just cover it. */}
       {pathname !== "/compare" ? <CompareTray /> : null}
+
+      {/* Mounted with the footer so one instance serves every page. The
+          popup decides for itself whether to open — route suppression,
+          dismissal memory and the engagement trigger all live in
+          useNewsletterPopupTrigger. */}
+      <NewsletterPopup
+        config={config.pages?.newsletterPopup}
+        logoUrl={config.theme?.assets?.logoUrl}
+        storeName={config.store?.name ?? ""}
+      />
     </>
   );
 }
