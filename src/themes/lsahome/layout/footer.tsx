@@ -7,6 +7,7 @@ import { Instagram, Facebook, Twitter, Linkedin, Youtube } from "lucide-react";
 import type { StorefrontConfigV1 } from "@/config/types/types";
 import type { FooterConfigV1 } from "@/config/types/footer.types";
 import { Button } from "@/shared/ui/button";
+import { useSubscribe } from "@/features/newsletter/lib/use-subscribe";
 
 type Props = { config: StorefrontConfigV1; footer?: FooterConfigV1 };
 
@@ -22,16 +23,18 @@ export function Footer({ config, footer }: Props) {
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const storeName = config?.store?.name ?? "";
+  // Above the early return: hooks must run in the same order every render.
+  const { subscribe, status, message, honeypotRef } = useSubscribe("footer");
 
   if (!footer) return null;
 
-  const handleNewsletterSubmit = (e: React.FormEvent) => {
+  const handleNewsletterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Stubbed — no backend endpoint wired for this pass. Replace with a
-    // real subscribe mutation once one exists for the storefront.
-    console.info("[lsahome] newsletter signup stub", email);
-    setSubmitted(true);
-    setEmail("");
+    const ok = await subscribe(email);
+    if (ok) {
+      setSubmitted(true);
+      setEmail("");
+    }
   };
 
   return (
@@ -119,22 +122,50 @@ export function Footer({ config, footer }: Props) {
               {submitted ? (
                 <p className="text-sm text-primary">Thanks for signing up!</p>
               ) : (
-                <form
-                  onSubmit={handleNewsletterSubmit}
-                  className="flex w-full max-w-md gap-2"
-                >
-                  <input
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder={footer.newsletter.placeholder ?? "Email address"}
-                    className="w-full rounded-md border border-muted bg-muted/30 px-4 py-2.5 text-sm text-primary placeholder:text-primary/60 focus:border-primary/30 focus:outline-none"
-                  />
-                  <Button type="submit" variant="lsahome" className="shrink-0">
-                    {footer.newsletter.ctaLabel ?? "Subscribe"}
-                  </Button>
-                </form>
+                <div className="w-full max-w-md">
+                  <form
+                    onSubmit={handleNewsletterSubmit}
+                    className="flex w-full gap-2"
+                  >
+                    {/* Honeypot: hidden from people, filled by bots. */}
+                    <input
+                      ref={honeypotRef}
+                      type="text"
+                      name="website"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      aria-hidden
+                      className="hidden"
+                    />
+                    <input
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder={
+                        footer.newsletter.placeholder ?? "Email address"
+                      }
+                      className="w-full rounded-md border border-muted bg-muted/30 px-4 py-2.5 text-sm text-primary placeholder:text-primary/60 focus:border-primary/30 focus:outline-none"
+                    />
+                    <Button
+                      type="submit"
+                      variant="lsahome"
+                      disabled={status === "loading"}
+                      className="shrink-0"
+                    >
+                      {status === "loading"
+                        ? "Subscribing…"
+                        : (footer.newsletter.ctaLabel ?? "Subscribe")}
+                    </Button>
+                  </form>
+
+                  {/* The stub swallowed failures silently — a shopper saw
+                      "Thanks for signing up!" whether or not anything was
+                      recorded. Errors now surface. */}
+                  {status === "error" && message ? (
+                    <p className="mt-2 text-sm text-destructive">{message}</p>
+                  ) : null}
+                </div>
               )}
             </div>
           </div>

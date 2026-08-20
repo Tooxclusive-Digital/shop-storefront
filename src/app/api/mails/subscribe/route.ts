@@ -47,7 +47,16 @@ export async function POST(req: Request) {
   const userAgent = req.headers.get("user-agent") ?? undefined;
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const result = await storefrontFetchSafe<any>("/api/mail/public/subscribe", {
+  // The backend route is /api/mail/subscribe — the "public" segment this
+  // used to include does not exist, so this proxy 404'd on every call.
+  // See channels/storefront/mail/mail.controller.ts @Post('subscribe'),
+  // under main.ts's global "api" prefix.
+  //
+  // Nothing calls this route today: themes post to the backend directly
+  // via storefrontAxios (see features/newsletter/lib/use-subscribe.ts).
+  // Left working rather than deleted, since a server-side proxy is the
+  // right place to add rate limiting or a secret if that is ever needed.
+  const result = await storefrontFetchSafe<any>("/api/mail/subscribe", {
     method: "POST",
     body: {
       email: body.email,
