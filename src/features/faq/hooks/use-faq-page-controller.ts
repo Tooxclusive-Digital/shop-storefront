@@ -9,35 +9,33 @@ import {
   type Faq,
 } from "@/features/faq/lib/faq-grouping";
 
+/**
+ * One category at a time, shown in full.
+ *
+ * Replaces the previous two-column grid that truncated each category to
+ * four questions behind a "See more" toggle and linked every question out
+ * to its own page. Answers are short enough to read inline, so a detail
+ * route per question was a navigation cost with nothing behind it.
+ */
 export function useFaqPageController() {
-  const [expandedCategory, setExpandedCategory] = useState<string | null>(null);
-
   const grouped = useMemo(() => groupFaqsByCategory(faqs), []);
   const sortedCategories = useMemo(
     () => sortCategories(Object.keys(grouped)),
-    [grouped]
+    [grouped],
   );
 
-  const getItemsToShow = (
-    category: string
-  ): { showingAll: boolean; itemsToShow: Faq[] } => {
-    const questions = grouped[category] ?? [];
-    const showingAll = expandedCategory === category;
-    return {
-      showingAll,
-      itemsToShow: showingAll ? questions : questions.slice(0, 4),
-    };
-  };
+  // Defaults to the first category rather than null so the page never
+  // renders a bare row of tabs with nothing under it.
+  const [activeCategory, setActiveCategory] = useState<string | null>(null);
+  const active = activeCategory ?? sortedCategories[0] ?? null;
 
-  const toggleCategory = (category: string) => {
-    setExpandedCategory((prev) => (prev === category ? null : category));
-  };
+  const activeFaqs: Faq[] = active ? (grouped[active] ?? []) : [];
 
   return {
     grouped,
     sortedCategories,
-    expandedCategory,
-    toggleCategory,
-    getItemsToShow,
+    activeCategory: active,
+    setActiveCategory,
+    activeFaqs,
   };
 }
