@@ -10,6 +10,7 @@ import {
 } from "@/shared/ui/sheet";
 import { Button } from "@/shared/ui/button";
 import { BsCart3 } from "react-icons/bs";
+import { Minus, Plus, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -117,7 +118,7 @@ export function CartDrawer() {
       <SheetContent
         className="
           flex h-full max-h-screen flex-col w-full
-          sm:max-w-xl md:max-w-xl lg:max-w-xl
+          sm:max-w-lg md:max-w-lg lg:max-w-lg
           p-0
         "
       >
@@ -127,20 +128,40 @@ export function CartDrawer() {
 
         <div className="flex-1 overflow-y-auto px-6 pb-4 pt-4">
           {items.length === 0 ? (
-            <div className="flex flex-col items-center justify-center text-center text-sm text-muted-foreground mt-20">
-              <h3 className="text-3xl font-semibold">Your cart is empty.</h3>
-              <Link href="/" onClick={() => dispatch(closeCart())}>
-                <Button variant={"clean"} className="w-96 my-6">
-                  Go to Homepage
-                </Button>
-              </Link>
-              <Button variant={"clean"} className="w-96">
-                Shop Best Sellers
-              </Button>
+            <div className="mt-20 flex flex-col items-center justify-center text-center">
+              <span className="flex size-16 items-center justify-center rounded-full border border-border text-muted-foreground">
+                {/* Same icon as the cart trigger, so the empty state
+                    reads as the same object rather than a new one. */}
+                <BsCart3 className="size-7" aria-hidden />
+              </span>
+
+              <h3 className="mt-6 font-heading text-2xl font-semibold text-foreground">
+                Your cart is empty
+              </h3>
+              <p className="mt-2 max-w-xs text-sm text-muted-foreground">
+                Once you add something, it will show up here.
+              </p>
+
+              {/* w-full inside the sheet's padding rather than w-96: at
+                  384px those buttons were wider than the sheet itself. */}
+              <div className="mt-8 flex w-full flex-col gap-3">
+                <Link href="/shop" onClick={() => dispatch(closeCart())}>
+                  <Button className="w-full">Start shopping</Button>
+                </Link>
+                {/* Was a bare Button with no handler, so it did nothing. */}
+                <Link href="/" onClick={() => dispatch(closeCart())}>
+                  <Button
+                    variant="outline"
+                    className="w-full border-border bg-background text-foreground transition-colors duration-300 hover:border-primary hover:bg-primary hover:text-primary-foreground"
+                  >
+                    Go to homepage
+                  </Button>
+                </Link>
+              </div>
             </div>
           ) : (
             <>
-              <ul className="space-y-6">
+              <ul className="space-y-4">
                 {items.map((item: any) => {
                   const lineTotal =
                     Number(item.unitPrice ?? 0) * Number(item.quantity ?? 0);
@@ -154,10 +175,6 @@ export function CartDrawer() {
                   const isUnknownStock = rawMax == null;
                   const isOutOfStock = rawMax != null && rawMax <= 0;
 
-                  // only allow selecting up to min(rawMax, 10)
-                  const qtyOptions =
-                    rawMax != null ? Math.max(0, Math.min(10, rawMax)) : 0;
-
                   // clamp displayed qty when stock is known
                   const currentQty = Number(item.quantity ?? 1);
                   const safeQty =
@@ -165,13 +182,72 @@ export function CartDrawer() {
                       ? currentQty
                       : clamp(currentQty, 1, Math.max(1, rawMax));
 
+                  const commitQty = async (next: number) => {
+                    const picked = Math.min(
+                      rawMax ?? Infinity,
+                      Math.max(1, next),
+                    );
+                    if (picked === item.quantity) return;
+
+                    const action = await dispatch(
+                      setQtyAndSync({
+                        slug: item.slug,
+                        variantId: item.variantId ?? null,
+                        quantity: picked,
+                      }),
+                    );
+
+                    if (setQtyAndSync.rejected.match(action)) {
+                      const msg =
+                        (action.payload as any)?.message ??
+                        (action.error as any)?.message ??
+                        "Unable to update quantity";
+                      toast.error(msg);
+                      return;
+                    }
+
+                    await refreshCheckoutIfOnCheckout();
+                  };
+
+                  const removeItem = async () => {
+                    const action = await dispatch(
+                      removeItemAndSync({
+                        slug: item.slug,
+                        variantId: item.variantId ?? null,
+                      }),
+                    );
+
+                    if (removeItemAndSync.rejected.match(action)) {
+                      const msg =
+                        (action.payload as any)?.message ??
+                        (action.error as any)?.message ??
+                        "Unable to remove item";
+                      toast.error(msg);
+                      return;
+                    }
+
+                    await refreshCheckoutIfOnCheckout();
+                  };
+
                   return (
                     <li
                       key={`${item.slug}__${item.variantId ?? ""}`}
-                      className="space-y-2 border-b pb-6"
+                      className="border-b pb-4"
                     >
-                      <section className="flex gap-6">
-                        <div className="relative h-32 w-32 shrink-0 overflow-hidden bg-muted">
+                      {/* Remove sits with the product as an ✕ rather than
+                          a text link on its own row — it acts on this line
+                          item, so it belongs beside it. */}
+                      <section className="relative flex gap-4">
+                        <button
+                          type="button"
+                          onClick={removeItem}
+                          aria-label={`Remove ${item.name ?? item.slug}`}
+                          className="absolute right-0 top-0 flex size-6 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                        >
+                          <X className="size-3.5" />
+                        </button>
+
+                        <div className="relative h-24 w-24 shrink-0 overflow-hidden bg-muted">
                           <Link
                             href={`/products/${item.slug}`}
                             onClick={() => dispatch(closeCart())}
@@ -191,11 +267,15 @@ export function CartDrawer() {
                           </Link>
                         </div>
 
-                        <div className="flex flex-1 flex-col justify-between text-base">
+                        <div className="flex flex-1 flex-col justify-between text-sm">
                           <div>
+                            {/* pr-8 here rather than on the column: the
+                                qty row below must reach the same right
+                                edge as the X, and only the title needs to
+                                clear it. */}
                             <Link
                               href={`/products/${item.slug}`}
-                              className="font-medium hover:underline"
+                              className="block pr-8 font-medium hover:underline"
                               onClick={() => dispatch(closeCart())}
                             >
                               {item.name ?? item.slug}
@@ -249,56 +329,26 @@ export function CartDrawer() {
                                 </ul>
                               )}
 
-                            <div className="mt-2 text-base font-semibold">
+                            <div className="mt-2 text-sm font-semibold">
                               <span>{money(lineTotal)}</span>
                             </div>
 
                             {isOutOfStock ? (
-                              <p className="mt-2 text-xs text-destructive">
+                              <p className="mt-1 text-xs text-destructive">
                                 Out of stock
                               </p>
                             ) : !isUnknownStock && rawMax! <= 10 ? (
-                              <p className="mt-2 text-[11px] text-muted-foreground">
+                              <p className="mt-1 text-[11px] text-muted-foreground">
                                 Only {rawMax} left
                               </p>
                             ) : isUnknownStock ? (
-                              <p className="mt-2 text-[11px] text-muted-foreground">
+                              <p className="mt-1 text-[11px] text-muted-foreground">
                                 Stock unavailable for this item (refresh cart).
                               </p>
                             ) : null}
                           </div>
-                        </div>
-                      </section>
 
-                      <div className="flex items-center justify-between gap-2 text-xs">
-                        <Button
-                          type="button"
-                          variant="link"
-                          className="text-muted-foreground p-0"
-                          onClick={async () => {
-                            const action = await dispatch(
-                              removeItemAndSync({
-                                slug: item.slug,
-                                variantId: item.variantId ?? null,
-                              }),
-                            );
-
-                            if (removeItemAndSync.rejected.match(action)) {
-                              const msg =
-                                (action.payload as any)?.message ??
-                                (action.error as any)?.message ??
-                                "Unable to remove item";
-                              console.log("removeItemAndSync failed:", action);
-                              toast.error(msg);
-                              return;
-                            }
-
-                            await refreshCheckoutIfOnCheckout();
-                          }}
-                        >
-                          Remove
-                        </Button>
-
+                      <div className="mt-3 flex items-center justify-end gap-2 text-xs">
                         <div className="flex items-center gap-2">
                           <span className="text-xs text-muted-foreground">
                             Qty:
@@ -309,69 +359,61 @@ export function CartDrawer() {
                               {safeQty}
                             </div>
                           ) : (
-                            <input
-                              type="number"
-                              min={1}
-                              max={rawMax ?? undefined}
-                              defaultValue={safeQty}
-                              disabled={isOutOfStock}
-                              onBlur={async (e) => {
-                                const picked = Math.min(
-                                  rawMax ?? Infinity,
-                                  Math.max(1, Number(e.target.value) || 1),
-                                );
-
-                                if (picked === item.quantity) return;
-
-                                const action = await dispatch(
-                                  setQtyAndSync({
-                                    slug: item.slug,
-                                    variantId: item.variantId ?? null,
-                                    quantity: picked,
-                                  }),
-                                );
-
-                                if (setQtyAndSync.rejected.match(action)) {
-                                  const msg =
-                                    (action.payload as any)?.message ??
-                                    (action.error as any)?.message ??
-                                    "Unable to update quantity";
-                                  toast.error(msg);
-                                  // reset input to current qty on failure
-                                  e.target.value = String(item.quantity);
-                                  return;
+                            // Same -/+ stepper as the PDP, rather than a
+                            // number input committing on blur — which
+                            // meant a shopper could change the figure and
+                            // navigate away without it ever saving.
+                            <div className="flex items-center">
+                              <button
+                                type="button"
+                                disabled={isOutOfStock || safeQty <= 1}
+                                onClick={() => commitQty(safeQty - 1)}
+                                aria-label="Decrease quantity"
+                                className="flex h-8 w-8 cursor-pointer items-center justify-center border border-border text-foreground transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40"
+                              >
+                                <Minus className="h-3 w-3" />
+                              </button>
+                              <span className="flex h-8 w-10 items-center justify-center border-y border-border bg-background text-xs font-medium text-foreground">
+                                {safeQty}
+                              </span>
+                              <button
+                                type="button"
+                                disabled={
+                                  isOutOfStock ||
+                                  (rawMax != null && safeQty >= rawMax)
                                 }
-
-                                toast.success(
-                                  picked === 1
-                                    ? "Quantity updated"
-                                    : `Quantity updated to ${picked}`,
-                                );
-
-                                await refreshCheckoutIfOnCheckout();
-                              }}
-                              className="h-8 w-16 rounded-md border bg-background px-2 text-xs font-medium"
-                            />
+                                onClick={() => commitQty(safeQty + 1)}
+                                aria-label="Increase quantity"
+                                className="flex h-8 w-8 cursor-pointer items-center justify-center border border-border text-foreground transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40"
+                              >
+                                <Plus className="h-3 w-3" />
+                              </button>
+                            </div>
                           )}
                         </div>
                       </div>
+                        </div>
+                      </section>
+
                     </li>
                   );
                 })}
               </ul>
 
-              <div className="flex items-center justify-between text-sm mb-5 mt-10">
-                <span className="text-muted-foreground">Subtotal</span>
-                <span className="text-xl font-semibold">
-                  {money(subtotal)}
-                </span>
-              </div>
             </>
           )}
         </div>
 
         {items.length > 0 && (
-          <div className="border-t px-6 py-4 space-y-3">
+          <div className="space-y-3 border-t px-6 py-4">
+            {/* In the pinned footer, not the scrolling list: the subtotal
+                is what the shopper checks before committing, and it used
+                to scroll out of view with the items. */}
+            <div className="flex items-center justify-between text-xs">
+              <span className="text-muted-foreground">Subtotal</span>
+              <span className="text-base font-semibold">{money(subtotal)}</span>
+            </div>
+
             <Button className="w-full h-12" size="lg" asChild>
               <Link
                 href="/checkout"
