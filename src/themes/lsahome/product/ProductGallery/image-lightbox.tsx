@@ -11,6 +11,9 @@ interface ImageLightboxProps {
   onClose: () => void;
   onPrev: () => void;
   onNext: () => void;
+  /** Jump straight to an image — what the dots need, since prev/next
+   *  cannot express "go to the fourth one". */
+  onSelect?: (index: number) => void;
   productName: string;
 }
 
@@ -21,6 +24,7 @@ export function ImageLightbox({
   onClose,
   onPrev,
   onNext,
+  onSelect,
   productName,
 }: ImageLightboxProps) {
   useEffect(() => {
@@ -98,11 +102,23 @@ export function ImageLightbox({
 
         {images.length > 1 ? (
           <div className="mt-4 flex items-center gap-3">
+            {/* Real buttons, not spans: these looked interactive but did
+                nothing, so clicking a dot in the lightbox appeared broken
+                next to the working chevrons. */}
             {images.map((_, idx) => (
-              <span
+              <button
                 key={idx}
-                className={`h-2.5 rounded-full transition-all ${
-                  idx === currentIndex ? "w-6 bg-background" : "w-2.5 bg-background/40"
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSelect?.(idx);
+                }}
+                aria-label={`Go to image ${idx + 1}`}
+                aria-current={idx === currentIndex ? "true" : undefined}
+                className={`h-2.5 cursor-pointer rounded-full transition-all ${
+                  idx === currentIndex
+                    ? "w-6 bg-background"
+                    : "w-2.5 bg-background/40 hover:bg-background/70"
                 }`}
               />
             ))}

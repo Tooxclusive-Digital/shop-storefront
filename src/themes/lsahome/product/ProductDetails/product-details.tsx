@@ -6,6 +6,7 @@ import { Minus, Plus, Star } from "lucide-react";
 import type { Product } from "@/features/Products/types/products";
 import type { GuideEntryV1 } from "@/config/types/pages/Guides/guides.types";
 import { Button } from "@/shared/ui/button";
+import { RichText } from "@/shared/ui/rich-text";
 import { Share } from "@/shared/ui/share";
 import { TextReveal } from "@/shared/animations/text-reveal";
 import { RevealGroup, RevealItem } from "@/shared/animations/scroll-reveal";
@@ -193,11 +194,10 @@ export function ProductDetails({
 
       {product.short_description || product.description ? (
         <RevealItem>
-          <div
-            className="prose prose-sm mt-3 max-w-none text-sm leading-relaxed text-muted-foreground md:text-base"
-            dangerouslySetInnerHTML={{
-              __html: product.short_description || product.description,
-            }}
+          <RichText
+            html={product.short_description || product.description}
+            size="sm"
+            className="mt-3"
           />
         </RevealItem>
       ) : null}

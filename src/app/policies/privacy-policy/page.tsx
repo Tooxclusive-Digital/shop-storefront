@@ -1,26 +1,24 @@
-import { Metadata } from "next";
-import PrivacyPolicyClient from "@/features/policies/ui/privacy-policy-client";
+import type { Metadata } from "next";
+import { getStorefrontConfig } from "@/config/runtime/get-storefront-config";
+import { resolvePolicyContent } from "@/features/policies/lib/resolve-policy-content";
+import { PolicyPage } from "@/features/policies/ui/policy-page-client";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy | LSA HOME",
-  description:
-    "Read LSA HOME’s Privacy Policy to understand how we collect, use, store, and protect your personal information.",
-  keywords: [
-    "LSA HOME privacy policy",
-    "data protection",
-    "personal information",
-    "customer privacy",
-    "LSA policies",
-  ],
-  openGraph: {
-    title: "Privacy Policy | LSA HOME",
+// Title and description come from the store's own config rather than a
+// hardcoded "| LSA HOME" — these routes are shared by every tenant.
+export async function generateMetadata(): Promise<Metadata> {
+  const config = await getStorefrontConfig();
+  const doc = resolvePolicyContent("privacy", config);
+  const siteName = config.store?.name ?? "";
+
+  return {
+    title: siteName ? `${doc.title} | ${siteName}` : doc.title,
     description:
-      "Learn how LSA HOME collects, processes, and protects your personal data across all services and interactions.",
-    type: "article",
-    url: "https://lsahome.co/privacy-policy",
-  },
-};
+      doc.description ??
+      `${doc.title} for ${siteName || "our store"}.`,
+  };
+}
 
-export default function PrivacyPolicyPage() {
-  return <PrivacyPolicyClient />;
+export default async function Page() {
+  const config = await getStorefrontConfig();
+  return <PolicyPage document={resolvePolicyContent("privacy", config)} />;
 }

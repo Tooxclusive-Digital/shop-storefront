@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Plus, Minus } from "lucide-react";
+import { RichText } from "@/shared/ui/rich-text";
 import type { Product } from "@/features/Products/types/products";
 import { buildProductSections } from "@/features/Products/config/build-product-sections";
 
@@ -54,10 +55,7 @@ export function ProductAccordion({ product }: ProductAccordionProps) {
               }`}
             >
               {section.kind === "html" ? (
-                <div
-                  className="prose prose-sm max-w-none text-sm leading-relaxed text-muted-foreground md:text-base"
-                  dangerouslySetInnerHTML={{ __html: value }}
-                />
+                <RichText html={value} size="sm" />
               ) : (
                 <p className="whitespace-pre-line text-sm leading-relaxed text-muted-foreground md:text-base">
                   {value}

@@ -3,10 +3,15 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
-import { ZoomIn, ChevronLeft, ChevronRight } from "lucide-react";
+import { Maximize2, ChevronLeft, ChevronRight } from "lucide-react";
 import type { ProductGalleryProps } from "@/features/Products/types/products";
 import { motion } from "framer-motion";
 import { EASE } from "@/shared/animations/motion-tokens";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/shared/ui/tooltip";
 import { ImageLightbox } from "./image-lightbox";
 
 interface LsaHomeGalleryProps extends ProductGalleryProps {
@@ -121,14 +126,37 @@ export function ProductGallery({ product, activeVariantImage }: LsaHomeGalleryPr
             />
           </motion.div>
 
-          {galleryImages.length > 1 ? (
-            <div className="absolute bottom-4 right-4 flex items-center gap-1.5 rounded-full border border-border bg-background/90 px-3 py-1.5 backdrop-blur-sm">
-              <ZoomIn className="h-3.5 w-3.5 text-muted-foreground" />
-              <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-                Click to zoom
-              </span>
-            </div>
-          ) : null}
+          {/* Top-right expand affordance with a tooltip on hover. The
+              previous always-on "Click to zoom" pill sat over the image
+              permanently; an icon that explains itself only when hovered
+              keeps the photograph unobstructed.
+
+              Shown for any image, not just galleries with more than one —
+              a single image is just as zoomable, and hiding the cue there
+              made the behaviour look inconsistent. */}
+          {/* Uses the shared shadcn Tooltip, same as the product card's
+              compare and quick-view controls — one tooltip behaviour
+              across the theme rather than a hand-rolled variant here. */}
+          <div className="absolute right-4 top-4">
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    // The tile itself opens the lightbox too, so without
+                    // this the click fires both handlers.
+                    e.stopPropagation();
+                    setLightboxOpen(true);
+                  }}
+                  aria-label="Enlarge image"
+                  className="flex size-9 cursor-pointer items-center justify-center rounded-xs bg-foreground/85 text-background backdrop-blur-sm transition-colors duration-300 hover:bg-foreground"
+                >
+                  <Maximize2 className="size-4" aria-hidden />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="left">Click to enlarge</TooltipContent>
+            </Tooltip>
+          </div>
 
           {galleryImages.length > 1 ? (
             <>
@@ -167,6 +195,7 @@ export function ProductGallery({ product, activeVariantImage }: LsaHomeGalleryPr
         onClose={() => setLightboxOpen(false)}
         onPrev={goPrev}
         onNext={goNext}
+        onSelect={setActiveIndex}
         productName={product.name}
       />
     </>

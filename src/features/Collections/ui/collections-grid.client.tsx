@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { StorefrontCategory } from "@/features/Collections/actions/get-collections";
+import { useThemeContainer } from "@/themes/use-theme-container";
 
 const FALLBACK_IMAGE = "https://placehold.co/600x600?text=Category";
 
@@ -11,8 +12,9 @@ export default function CollectionsGridClient({
 }: {
   categories: StorefrontCategory[];
 }) {
+  const container = useThemeContainer();
   return (
-    <section className="mx-auto w-[95%] py-20">
+    <section className={`${container} py-20`}>
       <h1 className="mb-12 text-2xl md:text-3xl font-heading font-semibold">
         Collections
       </h1>

@@ -3,6 +3,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import type {
   Product,
   ProductCardSize,
@@ -12,6 +13,9 @@ import { storefrontAxios } from "@/shared/api/axios-storefront";
 import { Button } from "@/shared/ui/button";
 import { ProductCardSwitch } from "@/features/Products/ui/ProductCard/product-card-switch";
 import { isProductInStock } from "@/shared/utils/product-stock";
+import { GridDensityToggle } from "@/shared/ui/grid-density-toggle";
+import { useThemeContainer } from "@/themes/use-theme-container";
+import { SlidersHorizontal } from "lucide-react";
 import {
   ShopFiltersSidebar,
   ShopFiltersState,
@@ -32,12 +36,6 @@ import {
 // react-icons
 import { FaSortAmountDownAlt, FaSortAmountUpAlt, FaStar } from "react-icons/fa";
 import { HiOutlineTag } from "react-icons/hi";
-import {
-  BsFillGrid3X2GapFill,
-  BsFillGridFill,
-  BsGrid,
-  BsGrid3X2Gap,
-} from "react-icons/bs";
 import { getStoreHostHeader } from "@/shared/api/storefront-headers";
 
 function asNumberPrice(p: Product): number | null {
@@ -82,9 +80,49 @@ function buildMeta(products: Product[]): ShopFilterMeta {
     allColors: Array.from(colors).sort(),
     allSizes: Array.from(sizes).sort(),
     allTags: Array.from(tags).sort(),
+    counts: buildCounts(products),
     priceMin,
     priceMax: Math.max(priceMax, priceMin),
   };
+}
+
+/**
+ * How many products carry each facet value.
+ *
+ * Counted over the full product set rather than the currently filtered
+ * one, so a count never drops to zero the moment its own facet group is
+ * used — a shopper who ticks "Stone" should still see how many "Copper"
+ * items exist, not "(0)".
+ */
+function buildCounts(products: Product[]): ShopFilterMeta["counts"] {
+  const colors: Record<string, number> = {};
+  const sizes: Record<string, number> = {};
+  const tags: Record<string, number> = {};
+
+  for (const p of products) {
+    const attrs = (p as any)?.attributes ?? [];
+    // Sets first: an attribute can list the same option twice across
+    // variations, and a product should count once either way.
+    const pColors = new Set<string>();
+    const pSizes = new Set<string>();
+
+    for (const a of attrs) {
+      const name = String(a?.name ?? "").toLowerCase();
+      const options: string[] = (a?.options ?? []).map(String);
+      if (name.includes("color")) options.forEach((v) => pColors.add(v));
+      if (name.includes("size")) options.forEach((v) => pSizes.add(v));
+    }
+
+    pColors.forEach((c) => (colors[c] = (colors[c] ?? 0) + 1));
+    pSizes.forEach((s) => (sizes[s] = (sizes[s] ?? 0) + 1));
+
+    const pTags = ((p as any)?.tags ?? []) as Array<{ name?: string }>;
+    new Set(pTags.map((t) => t?.name).filter(Boolean) as string[]).forEach(
+      (t) => (tags[t] = (tags[t] ?? 0) + 1),
+    );
+  }
+
+  return { colors, sizes, tags };
 }
 
 function applyFilters(
@@ -192,18 +230,24 @@ export function ShopPageClient({
   initialProducts: Product[];
   pageSize?: number;
 }) {
-  const [filters, setFilters] = useState<ShopFiltersState>({
-    colors: [],
-    sizes: [],
-    tags: [],
+  // Seeded from the URL so links like /shop?color=Copper — used by the
+  // homepage's Shop by Color tiles — actually arrive filtered. Repeated
+  // params are supported (?color=Stone&color=Copper).
+  const searchParams = useSearchParams();
+  const [filters, setFilters] = useState<ShopFiltersState>(() => ({
+    colors: searchParams.getAll("color"),
+    sizes: searchParams.getAll("size"),
+    tags: searchParams.getAll("tag"),
     minPrice: null,
     maxPrice: null,
-  });
+  }));
 
   // NEW: sort, on-sale, grid
   const [sort, setSort] = useState<SortOption>("featured");
   const [showOnSaleOnly, setShowOnSaleOnly] = useState(false);
   const [gridCols, setGridCols] = useState<GridCols>(3);
+  const [filtersOpen, setFiltersOpen] = useState(true);
+  const container = useThemeContainer();
 
   const { data, isFetchingNextPage, fetchNextPage, hasNextPage, isLoading } =
     useInfiniteQuery({
@@ -239,37 +283,92 @@ export function ShopPageClient({
   );
 
   // Tailwind needs static class names => map
-  const gridClass =
-    gridCols === 2
+  // With the sidebar hidden there is room for one more column at each
+  // density, which is the point of collapsing it — otherwise the grid
+  // just gets more whitespace.
+  const gridClass = !filtersOpen
+    ? gridCols === 2
+      ? "grid grid-cols-2 gap-4 md:gap-8 md:grid-cols-3"
+      : gridCols === 3
+        ? "grid grid-cols-2 gap-4 md:gap-6 md:grid-cols-4"
+        : "grid grid-cols-2 gap-4 md:gap-6 md:grid-cols-5"
+    : gridCols === 2
       ? "grid grid-cols-2 gap-4 md:gap-8 md:grid-cols-2"
       : gridCols === 3
-      ? "grid grid-cols-2 gap-4 md:gap-6 md:grid-cols-3"
-      : "grid grid-cols-2 gap-4 md:gap-6 md:grid-cols-4";
+        ? "grid grid-cols-2 gap-4 md:gap-6 md:grid-cols-3"
+        : "grid grid-cols-2 gap-4 md:gap-6 md:grid-cols-4";
 
   const cardSize: ProductCardSize =
     gridCols === 4 ? "compact" : gridCols === 2 ? "large" : "default";
 
   return (
-    <section className="mx-auto w-[95%] space-y-6 py-8">
-      <header className="flex flex-col gap-2 px-5">
-        <h1 className="text-4xl font-semibold text-primary">Shop</h1>
-        <p className="text-muted-foreground">
+    // Width comes from the active theme rather than being hardcoded:
+    // shop renders inside every theme, and with no max-width at all it
+    // stretched edge to edge on lsahome while the rest of that theme
+    // stayed capped at 88rem.
+    <section className={`${container} space-y-6 py-12`}>
+      {/* No px-5: that pushed the heading 20px right of the nav's left
+          edge, so "Shop" did not line up with the logo above it. The
+          container already provides the page's horizontal inset. */}
+      <header className="mb-10 flex flex-col gap-3">
+        <h1 className="font-heading text-3xl font-semibold text-foreground md:text-4xl">
+          Shop
+        </h1>
+        <p className="text-base text-muted-foreground">
           Browse products and refine with filters.
         </p>
       </header>
 
-      <div className="grid grid-cols-1 gap-16 md:grid-cols-[260px_minmax(0,1fr)]">
-        <ShopFiltersSidebar
-          meta={meta}
-          filters={filters}
-          onChange={setFilters}
-        />
+      {/* Collapsible on desktop: the sidebar stays non-modal so results
+          update live as facets are ticked — filtering is iterative, and a
+          modal sheet makes you filter blind, close, evaluate, reopen. The
+          toggle is for shoppers who want the extra grid width.
+
+          Below md the sidebar renders its own sheet, so the toggle is
+          desktop-only and the grid column collapses to one. */}
+      <div
+        // The gap collapses with the column: a 0px column still left the
+        // 32-48px gutter behind it, so hiding the filters reclaimed less
+        // width than it should and the grid stayed visibly inset.
+        className={`grid grid-cols-1 transition-[grid-template-columns,gap] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          filtersOpen
+            ? "gap-8 lg:gap-12 md:grid-cols-[240px_minmax(0,1fr)] lg:grid-cols-[280px_minmax(0,1fr)]"
+            : "gap-0 md:grid-cols-[0px_minmax(0,1fr)] lg:grid-cols-[0px_minmax(0,1fr)]"
+        }`}
+      >
+        {/* overflow-hidden lets the column animate to zero width without
+            the sidebar's content spilling across the grid mid-transition. */}
+        <div
+          className={`min-w-0 overflow-hidden transition-opacity duration-300 ${
+            filtersOpen ? "opacity-100" : "md:pointer-events-none md:opacity-0"
+          }`}
+          // Hidden from assistive tech when collapsed, so a screen reader
+          // does not walk a sidebar the user has put away.
+          aria-hidden={!filtersOpen ? true : undefined}
+        >
+          <ShopFiltersSidebar
+            meta={meta}
+            filters={filters}
+            onChange={setFilters}
+          />
+        </div>
 
         <div className="space-y-6">
           {/* NEW: controls row (left checkbox, middle grid select, right sort select) */}
-          <div className="flex flex-col gap-3 px-1 md:flex-row md:items-center md:justify-between">
+          <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
             {/* left */}
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-4">
+              <button
+                type="button"
+                onClick={() => setFiltersOpen((prev) => !prev)}
+                aria-expanded={filtersOpen}
+                className="hidden cursor-pointer items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground md:flex"
+              >
+                <SlidersHorizontal className="size-4" aria-hidden />
+                {filtersOpen ? "Hide filters" : "Show filters"}
+              </button>
+
+              <div className="flex items-center gap-2">
               <Checkbox
                 id="saleOnly"
                 checked={showOnSaleOnly}
@@ -278,6 +377,7 @@ export function ShopPageClient({
               <Label htmlFor="saleOnly" className="text-sm">
                 Show only products on sale
               </Label>
+              </div>
             </div>
 
             {/* middle — grid-density toggle doesn't do anything useful on
@@ -285,55 +385,7 @@ export function ShopPageClient({
                 skip rendering it below md instead of showing a broken
                 control. */}
             <div className="hidden items-center justify-center md:flex md:flex-1">
-              <div className="flex items-center gap-3 px-3 py-2">
-                {/* 2 columns */}
-                <button
-                  type="button"
-                  aria-label="2 column grid"
-                  onClick={() => setGridCols(2)}
-                  className="transition hover:text-foreground h-10"
-                >
-                  {gridCols === 2 ? (
-                    <BsFillGridFill className="text-primary" />
-                  ) : (
-                    <BsGrid className="text-muted-foreground" />
-                  )}
-                </button>
-
-                {/* 3 columns */}
-                <button
-                  type="button"
-                  aria-label="3 column grid"
-                  onClick={() => setGridCols(3)}
-                  className="transition hover:text-foreground h-10"
-                >
-                  {gridCols === 3 ? (
-                    <BsFillGrid3X2GapFill className="text-primary text-3xl" />
-                  ) : (
-                    <BsGrid3X2Gap className="text-muted-foreground text-3xl" />
-                  )}
-                </button>
-
-                {/* 4 columns */}
-                <button
-                  type="button"
-                  aria-label="4 column grid"
-                  onClick={() => setGridCols(4)}
-                  className="transition hover:text-foreground h-10"
-                >
-                  {gridCols === 4 ? (
-                    <div className="flex">
-                      <BsFillGridFill className="text-lg text-primary" />
-                      <BsFillGridFill className="text-lg text-primary" />
-                    </div>
-                  ) : (
-                    <div className="flex">
-                      <BsGrid className="text-lg text-muted-foreground" />
-                      <BsGrid className="text-lg text-muted-foreground" />
-                    </div>
-                  )}
-                </button>
-              </div>
+              <GridDensityToggle value={gridCols} onChange={setGridCols} />
             </div>
 
             {/* right */}

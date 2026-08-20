@@ -498,8 +498,10 @@ export type FabricBrowserSectionV1 = {
 export type ColorSwatchItemV1 = {
   id: string;
   name: string;
-  hex: string; // e.g. "#8A9A7E" — drives the swatch overlay color
-  image: { src: string; alt?: string };
+  hex: string; // e.g. "#8A9A7E" — drives the swatch color
+  /** Optional. Without one the tile renders as the flat colour, which
+   *  reads truer than a stock photo that only approximates it. */
+  image?: { src: string; alt?: string };
   href: string;
 };
 

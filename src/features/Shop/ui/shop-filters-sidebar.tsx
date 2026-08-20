@@ -17,6 +17,7 @@ import {
 } from "@/shared/ui/accordion";
 import { IoFilterSharp, IoClose } from "react-icons/io5";
 import { resolveColorSwatch } from "@/shared/constants/product-colors";
+import { useMoney } from "@/shared/hooks/use-money";
 
 export type ShopFiltersState = {
   colors: string[];
@@ -30,6 +31,16 @@ export type ShopFilterMeta = {
   allColors: string[];
   allSizes: string[];
   allTags: string[];
+  /**
+   * How many products each option would match. Shown beside the label so
+   * a shopper can see a facet returns nothing before ticking it, rather
+   * than selecting it and landing on an empty grid.
+   */
+  counts?: {
+    colors: Record<string, number>;
+    sizes: Record<string, number>;
+    tags: Record<string, number>;
+  };
   priceMin: number;
   priceMax: number;
 };
@@ -45,8 +56,27 @@ export function ShopFiltersSidebar({
   filters,
   onChange,
 }: ShopFiltersSidebarProps) {
-  const { allColors, allSizes, allTags, priceMin, priceMax } = meta;
+  const { allColors, allSizes, allTags, counts, priceMin, priceMax } = meta;
+
+  /** Count for a facet option, or undefined when counts are unavailable. */
+  const countOf = (group: "colors" | "sizes" | "tags", key: string) =>
+    counts?.[group]?.[key];
   const { colors, sizes, tags, minPrice, maxPrice } = filters;
+
+  const formatMoney = useMoney();
+
+  // null means "not filtered", so the slider falls back to the catalogue
+  // bounds — that way the thumbs sit at the ends rather than at zero.
+  const effectiveMin = minPrice ?? priceMin;
+  const effectiveMax = maxPrice ?? priceMax;
+
+  /** Position along the track, guarding the zero-width case where every
+   *  product costs the same. */
+  const pctOf = (value: number) =>
+    priceMax > priceMin
+      ? ((value - priceMin) / (priceMax - priceMin)) * 100
+      : 0;
+
 
   const update = (patch: Partial<ShopFiltersState>) =>
     onChange({ ...filters, ...patch });
@@ -93,8 +123,14 @@ export function ShopFiltersSidebar({
     }
   };
 
-  const renderFiltersContent = () => (
-    <div className="space-y-3 bg-white p-4 h-full">
+  /**
+   * `padded` is for the mobile sheet, which needs its own inset because
+   * it sits flush against the viewport edge. On desktop the page
+   * container already provides the inset, and padding here pushed the
+   * "Filters" heading right of the nav's left edge.
+   */
+  const renderFiltersContent = ({ padded = true }: { padded?: boolean } = {}) => (
+    <div className={`space-y-3 bg-white h-full ${padded ? "p-4" : ""}`}>
       <div className="flex items-center gap-2">
         <h2 className="text-xl font-semibold">
           <IoFilterSharp className="mr-2 inline-block align-middle" />
@@ -155,47 +191,54 @@ export function ShopFiltersSidebar({
             Price
           </AccordionTrigger>
           <AccordionContent>
-            <div className="grid grid-cols-2 gap-3 pt-2">
-              <label className="flex flex-col gap-1">
-                <span className="text-sm text-muted-foreground">Min</span>
+            <div className="space-y-4 pt-2">
+              {/* Two overlaid range inputs rather than number boxes: the
+                  range is the useful information, and dragging is faster
+                  than typing two figures. The thumbs are clamped against
+                  each other so min can never pass max. */}
+              <div className="relative h-5">
+                <span
+                  aria-hidden
+                  className="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-muted"
+                />
+                <span
+                  aria-hidden
+                  className="absolute top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-primary"
+                  style={{
+                    left: `${pctOf(effectiveMin)}%`,
+                    right: `${100 - pctOf(effectiveMax)}%`,
+                  }}
+                />
+
                 <input
-                  type="number"
-                  inputMode="numeric"
+                  type="range"
+                  aria-label="Minimum price"
                   min={priceMin}
                   max={priceMax}
-                  value={minPrice ?? ""}
-                  onChange={(e) =>
-                    update({
-                      minPrice:
-                        e.target.value === "" ? null : Number(e.target.value),
-                    })
-                  }
-                  className="h-10 rounded-md border bg-background px-3 text-sm"
-                  placeholder={`${priceMin}`}
+                  value={effectiveMin}
+                  onChange={(e) => {
+                    const next = Math.min(Number(e.target.value), effectiveMax);
+                    update({ minPrice: next <= priceMin ? null : next });
+                  }}
+                  className="pointer-events-none absolute inset-0 h-5 w-full appearance-none bg-transparent [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-primary [&::-webkit-slider-thumb]:bg-background"
                 />
-              </label>
-
-              <label className="flex flex-col gap-1">
-                <span className="text-sm text-muted-foreground">Max</span>
                 <input
-                  type="number"
-                  inputMode="numeric"
+                  type="range"
+                  aria-label="Maximum price"
                   min={priceMin}
                   max={priceMax}
-                  value={maxPrice ?? ""}
-                  onChange={(e) =>
-                    update({
-                      maxPrice:
-                        e.target.value === "" ? null : Number(e.target.value),
-                    })
-                  }
-                  className="h-10 rounded-md border bg-background px-3 text-sm"
-                  placeholder={`${priceMax}`}
+                  value={effectiveMax}
+                  onChange={(e) => {
+                    const next = Math.max(Number(e.target.value), effectiveMin);
+                    update({ maxPrice: next >= priceMax ? null : next });
+                  }}
+                  className="pointer-events-none absolute inset-0 h-5 w-full appearance-none bg-transparent [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-primary [&::-webkit-slider-thumb]:bg-background"
                 />
-              </label>
+              </div>
 
-              <p className="col-span-2 text-xs text-muted-foreground">
-                Range: {priceMin} – {priceMax}
+              <p className="text-sm text-foreground">
+                <span className="text-muted-foreground">Price: </span>
+                {formatMoney(effectiveMin)} — {formatMoney(effectiveMax)}
               </p>
             </div>
           </AccordionContent>
@@ -235,6 +278,11 @@ export function ShopFiltersSidebar({
                       >
                         {color}
                       </span>
+                      {countOf("colors", color) !== undefined ? (
+                        <span className="text-sm text-muted-foreground">
+                          ({countOf("colors", color)})
+                        </span>
+                      ) : null}
                     </button>
                   );
                 })}
@@ -271,6 +319,11 @@ export function ShopFiltersSidebar({
                         className="h-5 w-5"
                       />
                       <span>{sizeValue}</span>
+                      {countOf("sizes", sizeValue) !== undefined ? (
+                        <span className="text-sm text-muted-foreground">
+                          ({countOf("sizes", sizeValue)})
+                        </span>
+                      ) : null}
                     </label>
                   );
                 })}
@@ -307,6 +360,11 @@ export function ShopFiltersSidebar({
                         className="h-5 w-5"
                       />
                       <span>{tagValue}</span>
+                      {countOf("tags", tagValue) !== undefined ? (
+                        <span className="text-sm text-muted-foreground">
+                          ({countOf("tags", tagValue)})
+                        </span>
+                      ) : null}
                     </label>
                   );
                 })}
@@ -358,9 +416,13 @@ export function ShopFiltersSidebar({
       </div>
 
       {/* Desktop */}
-      <aside className="hidden md:block md:w-64 lg:w-72">
+      {/* No fixed width: the page's grid column sizes this. Previously the
+          aside asked for w-64/w-72 (256/288px) inside a 260px column, so at
+          lg it was clipped and the content sat in less room than it looked
+          like it had. */}
+      <aside className="hidden md:block">
         <div className="sticky top-24 h-[calc(100vh-6rem)] overflow-y-auto no-scrollbar">
-          {renderFiltersContent()}
+          {renderFiltersContent({ padded: false })}
         </div>
       </aside>
     </>
