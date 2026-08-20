@@ -95,13 +95,19 @@ export function CheckoutClient({
               />
 
               <div className="flex flex-col gap-3 border-t pt-4">
+                {/* Kept unconditional: a consent line is a legal
+                    requirement at checkout, not decoration, so it must
+                    not disappear for a store that has not configured its
+                    policy pages. Those pages 404 for such a store, which
+                    is a content gap to close per store rather than a
+                    reason to drop the consent notice. */}
                 <p className="text-xs text-muted-foreground">
                   By continuing, you agree to our{" "}
-                  <Link href="/policies/terms" className="underline">
+                  <Link href="/policies/terms-of-service" className="underline">
                     Terms of Service
                   </Link>{" "}
                   and{" "}
-                  <Link href="/policies/privacy" className="underline">
+                  <Link href="/policies/privacy-policy" className="underline">
                     Privacy Policy
                   </Link>
                   .
