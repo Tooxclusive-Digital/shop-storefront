@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { listProducts } from "@/features/Products/actions/products";
 import { ShopPageClient } from "@/features/Shop/ui/shop-page-client";
@@ -29,5 +30,12 @@ export default async function ShopPage() {
   const limit = 24;
   const initialProducts = await listProducts({ limit, offset: 0 });
 
-  return <ShopPageClient initialProducts={initialProducts} pageSize={limit} />;
+  // ShopPageClient reads useSearchParams to seed its filters. Without a
+  // Suspense boundary that opts the whole route out of static rendering,
+  // discarding the server-fetched first page.
+  return (
+    <Suspense fallback={null}>
+      <ShopPageClient initialProducts={initialProducts} pageSize={limit} />
+    </Suspense>
+  );
 }
