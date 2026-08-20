@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { getStorefrontConfig } from "@/config/runtime/get-storefront-config";
-import { resolvePolicyContent } from "@/features/policies/lib/resolve-policy-content";
+import { notFound } from "next/navigation";
+import {
+  resolvePolicyContent,
+  hasPolicyContent,
+} from "@/features/policies/lib/resolve-policy-content";
 import { PolicyPage } from "@/features/policies/ui/policy-page-client";
 
 // Title and description come from the store's own config rather than a
@@ -20,5 +24,11 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function Page() {
   const config = await getStorefrontConfig();
+
+  // A store that has not configured its own legal copy gets a 404 rather
+  // than the shared default with another company's details, or with
+  // unresolved {{placeholders}}, printed on its legal page.
+  if (!hasPolicyContent("refund", config)) notFound();
+
   return <PolicyPage document={resolvePolicyContent("refund", config)} />;
 }
