@@ -10,6 +10,7 @@ import { SectionReveal } from "@/shared/animations/section-reveal";
 import { Stagger, StaggerItem } from "@/shared/animations/stagger";
 import { signOut } from "next-auth/react";
 import { Button } from "@/shared/ui/button";
+import { useThemeContainer } from "@/themes/use-theme-container";
 
 export type AccountNavItem = {
   label: string;
@@ -24,10 +25,11 @@ export function AccountClient({
   config?: AccountHomePageConfigV1;
   children: React.ReactNode;
 }) {
+  const container = useThemeContainer();
   const pathname = usePathname();
 
   return (
-    <div className="mx-auto w-[95%] py-6 ">
+    <div className={`${container} py-6`}>
       <div className="grid gap-10 md:grid-cols-[280px_1fr]">
         {/* LEFT */}
         <RevealFromSide direction="left">

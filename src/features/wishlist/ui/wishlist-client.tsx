@@ -6,12 +6,14 @@ import { Button } from "@/shared/ui/button";
 import { Breadcrumb } from "@/shared/seo/breadcrumb";
 import { ProductCard } from "@/features/Products/ui/ProductCard/product-card";
 import { useWishlistController } from "@/features/wishlist/hooks/use-wishlist-controller";
+import { useThemeContainer } from "@/themes/use-theme-container";
 
 export function WishlistClient() {
+  const container = useThemeContainer();
   const { items, isAuthed, isEmpty } = useWishlistController();
 
   return (
-    <section className="mx-auto w-[95%] py-8 md:py-12">
+    <section className={`${container} py-8 md:py-12`}>
       <Breadcrumb
         items={[
           { label: "Home", href: "/" },

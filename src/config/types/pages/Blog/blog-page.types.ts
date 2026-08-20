@@ -6,6 +6,13 @@ import { PageSeoConfigV1 } from "../../seo-page.types";
 export type BlogPageConfigV1 = {
   version: 1;
   listVariant: "V1" | "V2";
+
+  /** On-page <h1>. Separate from seo.title, which is written for search
+   *  results and carries the store name — rendering it as the heading
+   *  printed "Blog | LSA Home" above the fold. */
+  heading?: string;
+  /** Optional lede under the heading. */
+  subheading?: string;
   post?: BlogPostPageConfigV1;
   seo?: PageSeoConfigV1;
   /**
