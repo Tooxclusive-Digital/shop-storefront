@@ -45,18 +45,29 @@ export function ColorSwatchSection({
               href={item.href}
               className="group block text-center"
             >
-              <div className="relative aspect-square overflow-hidden rounded-xl">
-                <Image
-                  src={item.image.src}
-                  alt={item.image.alt ?? item.name}
-                  fill
-                  sizes="(min-width: 1024px) 16vw, (min-width: 768px) 33vw, 50vw"
-                  className="object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-                <span
-                  className="absolute bottom-3 right-3 h-6 w-6 rounded-full border-2 border-white shadow"
-                  style={{ backgroundColor: item.hex }}
-                />
+              {/* Without a photograph the tile is the colour itself —
+                  cleaner than pairing a real colour with a stock image
+                  that only approximates it. A subtle border keeps pale
+                  shades (White, Ecru) visible against the page. */}
+              <div
+                className="relative aspect-square overflow-hidden rounded-xl border border-border/60 transition-transform duration-500 group-hover:scale-[1.03]"
+                style={item.image ? undefined : { backgroundColor: item.hex }}
+              >
+                {item.image ? (
+                  <>
+                    <Image
+                      src={item.image.src}
+                      alt={item.image.alt ?? item.name}
+                      fill
+                      sizes="(min-width: 1024px) 16vw, (min-width: 768px) 33vw, 50vw"
+                      className="object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                    <span
+                      className="absolute bottom-3 right-3 h-6 w-6 rounded-full border-2 border-white shadow"
+                      style={{ backgroundColor: item.hex }}
+                    />
+                  </>
+                ) : null}
               </div>
               <p className="mt-3 text-sm font-medium text-foreground">
                 {item.name}
