@@ -327,27 +327,27 @@
         ]
       },
       {
-        "title": "Customer Service",
+        "title": "Customer Care",
         "links": [
           {
-            "label": "Contact Us",
-            "href": "/contact"
+            "label": "Refund Policy",
+            "href": "/policies/refund-policy"
           },
           {
-            "label": "Shipping & Delivery",
-            "href": "/shipping"
+            "label": "Account",
+            "href": "/account"
           },
           {
-            "label": "Returns & Exchanges",
-            "href": "/returns"
+            "label": "FAQs",
+            "href": "/pages/faqs"
           },
           {
-            "label": "Care Guide",
-            "href": "/fabric-guide"
+            "label": "Privacy Policy",
+            "href": "/policies/privacy-policy"
           },
           {
-            "label": "FAQ",
-            "href": "/faqs"
+            "label": "Terms of Use",
+            "href": "/policies/terms-of-service"
           }
         ]
       },
@@ -355,61 +355,37 @@
         "title": "Company",
         "links": [
           {
-            "label": "Our Stores",
-            "href": "/pages/our-stores"
-          },
-          {
-            "label": "Monogram",
-            "href": "/guides/monogram"
-          },
-          {
-            "label": "Concierge Service",
-            "href": "/pages/concierge-service"
-          },
-          {
-            "label": "About Us",
+            "label": "About",
             "href": "/about-us"
           },
           {
-            "label": "Our Story",
-            "href": "/about-us"
-          },
-          {
-            "label": "Hospitality",
-            "href": "/hospitality"
-          },
-          {
-            "label": "Careers",
-            "href": "/careers"
-          },
-          {
-            "label": "Press",
-            "href": "/press"
-          }
-        ]
-      },
-      {
-        "title": "Resources",
-        "links": [
-          {
-            "label": "Guides",
-            "href": "/guides"
+            "label": "Contact",
+            "href": "/contact"
           },
           {
             "label": "Blog",
             "href": "/blog"
           },
           {
-            "label": "Fabric Guide",
-            "href": "/fabric-guide"
+            "label": "Our Stores",
+            "href": "/pages/our-stores"
           },
           {
-            "label": "Sleep Tips",
-            "href": "/blog/sleep-tips"
+            "label": "Concierge Service",
+            "href": "/pages/concierge-service"
+          }
+        ]
+      },
+      {
+        "title": "Guides",
+        "links": [
+          {
+            "label": "Size Guides",
+            "href": "/guides"
           },
           {
-            "label": "Gift Cards",
-            "href": "/gift-cards"
+            "label": "Monogram",
+            "href": "/guides/monogram"
           }
         ]
       }
@@ -761,67 +737,67 @@
           "enabled": true,
           "eyebrow": "Curated Palettes",
           "title": "Shop by Color",
-          "subtitle": "Explore soft neutrals and rich tones to find the palette that suits your space.",
+          "subtitle": "From soft neutrals to deeper tones — find the palette that suits your space.",
           "items": [
             {
               "id": "white",
               "name": "White",
-              "hex": "#FAFAF7",
-              "href": "/shop/color/white",
+              "hex": "#FFFFFF",
               "image": {
-                "src": "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=500&h=500&fit=crop&auto=format",
-                "alt": "White bedding"
-              }
+                "src": "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=600&h=600&fit=crop&auto=format",
+                "alt": "White linens"
+              },
+              "href": "/shop?color=White"
             },
             {
-              "id": "beige",
-              "name": "Beige",
-              "hex": "#D8C9AE",
-              "href": "/shop/color/beige",
+              "id": "ecru",
+              "name": "Ecru",
+              "hex": "#F5E9D3",
               "image": {
-                "src": "https://images.unsplash.com/photo-1616594039964-ae9021a400a0?w=500&h=500&fit=crop&auto=format",
-                "alt": "Beige bedding"
-              }
+                "src": "https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?w=600&h=600&fit=crop&auto=format",
+                "alt": "Ecru linens"
+              },
+              "href": "/shop?color=Ecru"
             },
             {
-              "id": "blue",
-              "name": "Blue",
-              "hex": "#6E8CA0",
-              "href": "/shop/color/blue",
+              "id": "stone",
+              "name": "Stone",
+              "hex": "#A69C8C",
               "image": {
-                "src": "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=500&h=500&fit=crop&auto=format",
-                "alt": "Blue bedding"
-              }
+                "src": "https://images.unsplash.com/photo-1631049035182-249067d7618e?w=600&h=600&fit=crop&auto=format",
+                "alt": "Stone linens"
+              },
+              "href": "/shop?color=Stone"
             },
             {
               "id": "sage",
               "name": "Sage",
-              "hex": "#8A9A7E",
-              "href": "/shop/color/sage",
+              "hex": "#A5B39E",
               "image": {
-                "src": "https://images.unsplash.com/photo-1616486788371-62d930495c44?w=500&h=500&fit=crop&auto=format",
-                "alt": "Sage bedding"
-              }
+                "src": "https://images.unsplash.com/photo-1615529182904-14819c35db37?w=600&h=600&fit=crop&auto=format",
+                "alt": "Sage linens"
+              },
+              "href": "/shop?color=Sage"
             },
             {
-              "id": "charcoal-grey",
-              "name": "Charcoal Grey",
-              "hex": "#4A4A48",
-              "href": "/shop/color/charcoal-grey",
+              "id": "copper",
+              "name": "Copper",
+              "hex": "#B87333",
               "image": {
-                "src": "https://images.unsplash.com/photo-1600121848594-d8644e57abab?w=500&h=500&fit=crop&auto=format",
-                "alt": "Charcoal grey bedding"
-              }
+                "src": "https://images.unsplash.com/photo-1616627561839-074385245ff6?w=600&h=600&fit=crop&auto=format",
+                "alt": "Copper linens"
+              },
+              "href": "/shop?color=Copper"
             },
             {
-              "id": "blush",
-              "name": "Blush",
-              "hex": "#E3C4C0",
-              "href": "/shop/color/blush",
+              "id": "blood-orange",
+              "name": "Blood Orange",
+              "hex": "#CB3A1D",
               "image": {
-                "src": "https://images.unsplash.com/photo-1616627561950-9f746e330187?w=500&h=500&fit=crop&auto=format",
-                "alt": "Blush bedding"
-              }
+                "src": "https://images.unsplash.com/photo-1567016432779-094069958ea5?w=600&h=600&fit=crop&auto=format",
+                "alt": "Blood Orange linens"
+              },
+              "href": "/shop?color=Blood+Orange"
             }
           ]
         },
@@ -1059,6 +1035,8 @@
     "blog": {
       "version": 1,
       "listVariant": "V1",
+      "heading": "Journal",
+      "subheading": "Guides to choosing and caring for linens, and notes on making a house feel like yours.",
       "post": {
         "version": 1,
         "variant": "V1",
@@ -2383,6 +2361,25 @@
           "href": "/guides/monogram"
         }
       ]
+    },
+    "policies": {
+      "version": 1,
+      "tokens": {
+        "storeName": "LSA HOME",
+        "supportEmail": "info@lsahome.co",
+        "storeAddress": "Plot 8A, Omoine Johnson Street, Lekki Phase 1, Lagos"
+      }
+    },
+    "newsletterPopup": {
+      "enabled": true,
+      "eyebrow": "LSA Home",
+      "title": "Comfort, first",
+      "description": "New arrivals, care guides and private sales — a few notes a month, never more.",
+      "placeholder": "Email address",
+      "ctaLabel": "Subscribe",
+      "dismissLabel": "No thanks",
+      "footnote": "Unsubscribe any time.",
+      "scrollThreshold": 0.5
     }
   }
 }
