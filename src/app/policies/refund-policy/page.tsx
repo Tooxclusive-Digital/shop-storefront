@@ -1,26 +1,24 @@
-import { Metadata } from "next";
-import RefundPolicyClient from "@/features/policies/ui/refund-policy-client";
+import type { Metadata } from "next";
+import { getStorefrontConfig } from "@/config/runtime/get-storefront-config";
+import { resolvePolicyContent } from "@/features/policies/lib/resolve-policy-content";
+import { PolicyPage } from "@/features/policies/ui/policy-page-client";
 
-export const metadata: Metadata = {
-  title: "Refund Policy | LSA HOME",
-  description:
-    "Read LSA HOME’s refund and return policy to understand eligibility, procedures, and timelines for returns, exchanges, and refunds.",
-  keywords: [
-    "LSA HOME refund policy",
-    "returns",
-    "exchange policy",
-    "money back",
-    "order refund",
-  ],
-  openGraph: {
-    title: "Refund Policy | LSA HOME",
+// Title and description come from the store's own config rather than a
+// hardcoded "| LSA HOME" — these routes are shared by every tenant.
+export async function generateMetadata(): Promise<Metadata> {
+  const config = await getStorefrontConfig();
+  const doc = resolvePolicyContent("refund", config);
+  const siteName = config.store?.name ?? "";
+
+  return {
+    title: siteName ? `${doc.title} | ${siteName}` : doc.title,
     description:
-      "Learn about LSA HOME’s refund and return process, eligibility, and timelines.",
-    type: "article",
-    url: "https://lsahome.co/refund-policy",
-  },
-};
+      doc.description ??
+      `${doc.title} for ${siteName || "our store"}.`,
+  };
+}
 
-export default function RefundPolicyPage() {
-  return <RefundPolicyClient />;
+export default async function Page() {
+  const config = await getStorefrontConfig();
+  return <PolicyPage document={resolvePolicyContent("refund", config)} />;
 }

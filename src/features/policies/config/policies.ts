@@ -1,3 +1,11 @@
+// Default legal copy, used when a store's config carries no policies
+// block of its own.
+//
+// {{placeholders}} are filled at render time from the store's config —
+// see resolvePolicyContent. Do NOT hardcode a brand name, support email
+// or address here: these pages are shared by every tenant, so a literal
+// value shows another company's details on their legal pages.
+
 export const refundPolicyHtml = [
   `<h1>Refund Policy</h1>`,
 
@@ -5,11 +13,11 @@ export const refundPolicyHtml = [
 
   `<p>To be eligible for a return, your item must be in the same condition that you received it, unused, with tags, and in its original packaging. You’ll also need the receipt or proof of purchase.</p>`,
 
-  `<p>To start a return, you can contact us at <a href="mailto:info@lsahome.co">info@lsahome.co</a>. Please note that returns will need to be sent to the company address where the order was fulfilled from.</p>`,
+  `<p>To start a return, you can contact us at <a href="mailto:{{supportEmail}}">{{supportEmail}}</a>. Please note that returns will need to be sent to the company address where the order was fulfilled from.</p>`,
 
   `<p>If your return is accepted, we’ll send you a return shipping label, as well as instructions on how and where to send your package. Items sent back to us without first requesting a return will not be accepted.</p>`,
 
-  `<p>You can always contact us for any return questions at <a href="mailto:info@lsahome.co">info@lsahome.co</a>.</p>`,
+  `<p>You can always contact us for any return questions at <a href="mailto:{{supportEmail}}">{{supportEmail}}</a>.</p>`,
 
   `<h2>Damages and Issues</h2>
   <p>Please inspect your order upon receiving it and contact us immediately if the item is defective, damaged, or if you receive the wrong item, so that we can evaluate the issue and make it right.</p>`,
@@ -23,14 +31,14 @@ export const refundPolicyHtml = [
 
   `<h2>Refunds</h2>
   <p>We will notify you once we’ve received and inspected your return, and let you know if the refund was approved or not. If approved, you’ll be automatically refunded on your original payment method within <strong>30 business days</strong>. Please remember it can take some time for your bank or credit card company to process and post the refund too.</p>
-  <p>If more than <strong>45 business days</strong> have passed since we’ve approved your return, please contact us at <a href="mailto:info@lsahome.co">info@lsahome.co</a>.</p>`,
+  <p>If more than <strong>45 business days</strong> have passed since we’ve approved your return, please contact us at <a href="mailto:{{supportEmail}}">{{supportEmail}}</a>.</p>`,
 ];
 
 export const termsOfServiceHtml = [
   `<h1>Terms of Service</h1>`,
 
   `<h2>Overview</h2>
-  <p>This website is operated by LSA HOME. Throughout the site, the terms “we”, “us” and “our” refer to LSA HOME. LSA HOME offers this website, including all information, tools and Services available from this site to you, the user, conditioned upon your acceptance of all terms, conditions, policies and notices stated here.</p>
+  <p>This website is operated by {{storeName}}. Throughout the site, the terms “we”, “us” and “our” refer to {{storeName}}. {{storeName}} offers this website, including all information, tools and Services available from this site to you, the user, conditioned upon your acceptance of all terms, conditions, policies and notices stated here.</p>
   <p>By visiting our site and/ or purchasing something from us, you engage in our “Service” and agree to be bound by the following terms and conditions (“Terms of Service”, “Terms”), including those additional terms and conditions and policies referenced herein and/or available by hyperlink. These Terms of Service apply to all users of the site, including without limitation users who are browsers, vendors, customers, merchants, and/ or contributors of content.</p>
   <p>Please read these Terms of Service carefully before accessing or using our website. By accessing or using any part of the site, you agree to be bound by these Terms of Service. If you do not agree to all the terms and conditions of this agreement, then you may not access the website or use any Services. If these Terms of Service are considered an offer, acceptance is expressly limited to these Terms of Service.</p>
   <p>Any new features or tools which are added to the current store shall also be subject to the Terms of Service. You can review the most current version of the Terms of Service at any time on this page. We reserve the right to update, change or replace any part of these Terms of Service by posting updates and/or changes to our website. It is your responsibility to check this page periodically for changes. Your continued use of or access to the website following the posting of any changes constitutes acceptance of those changes.</p>
@@ -99,12 +107,12 @@ export const termsOfServiceHtml = [
   <p>We do not warrant that the results that may be obtained from the use of the Service will be accurate or reliable.</p>
   <p>You agree that from time to time we may remove the Service for indefinite periods of time or cancel the Service at any time, without notice to you.</p>
   <p>You expressly agree that your use of, or inability to use, the Service is at your sole risk. The Service and all products and Services delivered to you through the Service are (except as expressly stated by us) provided 'as is' and 'as available' for your use, without any representation, warranties or conditions of any kind, either express or implied, including all implied warranties or conditions of merchantability, merchantable quality, fitness for a particular purpose, durability, title, and non-infringement.</p>
-  <p>In no case shall LSA HOME, our directors, officers, employees, affiliates, agents, contractors, interns, suppliers, Service providers or licensors be liable for any injury, loss, claim, or any direct, indirect, incidental, punitive, special, or consequential damages of any kind, including, without limitation lost profits, lost revenue, lost savings, loss of data, replacement costs, or any similar damages, whether based in contract, tort (including negligence), strict liability or otherwise, arising from your use of any of the Service or any products procured using the Service, or for any other claim related in any way to your use of the Service or any product, including, but not limited to, any errors or omissions in any content, or any loss or damage of any kind incurred as a result of the use of the Service or any content (or product) posted, transmitted, or otherwise made available via the Service, even if advised of their possibility. Because some states or jurisdictions do not allow the exclusion or the limitation of liability for consequential or incidental damages, in such states or jurisdictions, our liability shall be limited to the maximum extent permitted by law.</p>`,
+  <p>In no case shall {{storeName}}, our directors, officers, employees, affiliates, agents, contractors, interns, suppliers, Service providers or licensors be liable for any injury, loss, claim, or any direct, indirect, incidental, punitive, special, or consequential damages of any kind, including, without limitation lost profits, lost revenue, lost savings, loss of data, replacement costs, or any similar damages, whether based in contract, tort (including negligence), strict liability or otherwise, arising from your use of any of the Service or any products procured using the Service, or for any other claim related in any way to your use of the Service or any product, including, but not limited to, any errors or omissions in any content, or any loss or damage of any kind incurred as a result of the use of the Service or any content (or product) posted, transmitted, or otherwise made available via the Service, even if advised of their possibility. Because some states or jurisdictions do not allow the exclusion or the limitation of liability for consequential or incidental damages, in such states or jurisdictions, our liability shall be limited to the maximum extent permitted by law.</p>`,
 ];
 
 export const termsOfServiceSections14to20 = [
   `<h2>Section 14 - Indemnification</h2>
-  <p>You agree to indemnify, defend and hold harmless LSA HOME and our parent, subsidiaries, affiliates, partners, officers, directors, agents, contractors, licensors, Service providers, subcontractors, suppliers, interns and employees, harmless from any claim or demand, including reasonable attorneys’ fees, made by any third-party due to or arising out of your breach of these Terms of Service or the documents they incorporate by reference, or your violation of any law or the rights of a third-party.</p>`,
+  <p>You agree to indemnify, defend and hold harmless {{storeName}} and our parent, subsidiaries, affiliates, partners, officers, directors, agents, contractors, licensors, Service providers, subcontractors, suppliers, interns and employees, harmless from any claim or demand, including reasonable attorneys’ fees, made by any third-party due to or arising out of your breach of these Terms of Service or the documents they incorporate by reference, or your violation of any law or the rights of a third-party.</p>`,
 
   `<h2>Section 15 - Severability</h2>
   <p>In the event that any provision of these Terms of Service is determined to be unlawful, void or unenforceable, such provision shall nonetheless be enforceable to the fullest extent permitted by applicable law, and the unenforceable portion shall be deemed to be severed from these Terms of Service, such determination shall not affect the validity and enforceability of any other remaining provisions.</p>`,
@@ -127,25 +135,25 @@ export const termsOfServiceSections14to20 = [
   <p>We reserve the right, at our sole discretion, to update, change or replace any part of these Terms of Service by posting updates and changes to our website. It is your responsibility to check our website periodically for changes. Your continued use of or access to our website or the Service following the posting of any changes to these Terms of Service constitutes acceptance of those changes.</p>`,
 
   `<h2>Section 20 - Contact Information</h2>
-  <p>Questions about the Terms of Service should be sent to us at <a href="mailto:info@lsahome.co">info@lsahome.co</a>.</p>
+  <p>Questions about the Terms of Service should be sent to us at <a href="mailto:{{supportEmail}}">{{supportEmail}}</a>.</p>
   <p><strong>Our contact information is posted below:</strong><br>
-  LSA HOME<br>
-  <a href="mailto:info@lsahome.co">info@lsahome.co</a><br><br>
-  Plot 8 Omorinre Johnson Street, Lekki Phase 1, Lagos, Nigeria<br><br>
+  {{storeName}}<br>
+  <a href="mailto:{{supportEmail}}">{{supportEmail}}</a><br><br>
+  Plot 8 Omorinre Johnson Street, {{storeAddress}}, Lagos, Nigeria<br><br>
   +2348097148669
   </p>`,
 ];
 
 export const privacyPolicyHtml = [
-  `<h1>LSA HOME Privacy Policy</h1>
+  `<h1>{{storeName}} Privacy Policy</h1>
   <p><strong>Last Updated: September 16, 2024</strong></p>
-  <p>LSA HOME values our customers and respects your privacy. This Privacy Policy (“Policy”) describes the Personal Information we collect about you, why we collect it, how we use and protect it, when we share it with third parties, and how third parties may use that information. It also explains the choices you can make about how we collect and use your information.</p>
-  <p>By providing your Personal Information to LSA HOME while using our website (“Site”), you consent to the practices described in this Policy.</p>
+  <p>{{storeName}} values our customers and respects your privacy. This Privacy Policy (“Policy”) describes the Personal Information we collect about you, why we collect it, how we use and protect it, when we share it with third parties, and how third parties may use that information. It also explains the choices you can make about how we collect and use your information.</p>
+  <p>By providing your Personal Information to {{storeName}} while using our website (“Site”), you consent to the practices described in this Policy.</p>
   <p>If our information practices change, we will post an updated version of this Policy on our Site. You can tell if the Policy has changed by checking the “Last Updated” date above. You may exercise your choices about how we collect and use your information consistent with this Policy at any time.</p>`,
 
   `<h2>A Note About Children</h2>
-  <p>We do not intentionally collect Personal Information from visitors under the age of 16. If a child under 16 submits Personal Information to LSA HOME and we learn that the Personal Information is the information of a child under 16, we will attempt to delete the information as soon as possible.</p>
-  <p>If you believe that we might have any Personal Information from a child under 16, please contact us by phone at <a href="tel:+2348097148669">+2348097148669</a> or by email at <a href="mailto:info@lsahome.co">info@lsahome.co</a> with the subject line “Privacy”.</p>`,
+  <p>We do not intentionally collect Personal Information from visitors under the age of 16. If a child under 16 submits Personal Information to {{storeName}} and we learn that the Personal Information is the information of a child under 16, we will attempt to delete the information as soon as possible.</p>
+  <p>If you believe that we might have any Personal Information from a child under 16, please contact us by phone at <a href="tel:+2348097148669">+2348097148669</a> or by email at <a href="mailto:{{supportEmail}}">{{supportEmail}}</a> with the subject line “Privacy”.</p>`,
 
   `<h2>Personal Information We Collect</h2>
   <p>The Personal Information that we collect depends on your interactions with us and the Site, the choices you make, and the products and features you use.</p>
@@ -210,13 +218,13 @@ export const privacyPolicyHtml = [
     <li><strong>Advertising &amp; Analytics Partners:</strong> Third-party companies (such as advertising networks and social media platforms) that use cookies and similar technologies to collect information about your interactions with our Site and our ads, so that we can measure performance and deliver more relevant advertising.</li>
     <li><strong>Fraud Prevention &amp; Security:</strong> Third parties that help us detect and prevent fraudulent transactions and maintain the security of our Site and systems.</li>
     <li><strong>Business Transfers:</strong> In connection with, or during negotiations of, any merger, sale of company assets, financing, or acquisition of all or a portion of our business, customer information may be transferred as a business asset.</li>
-    <li><strong>Legal Obligations:</strong> When required by law or to respond to legal processes, government requests, or to protect the rights, property, or safety of LSA HOME, our customers, or others.</li>
+    <li><strong>Legal Obligations:</strong> When required by law or to respond to legal processes, government requests, or to protect the rights, property, or safety of {{storeName}}, our customers, or others.</li>
   </ul>
   <p>We may also share aggregated or de-identified information that does not reasonably identify you directly, for purposes such as analytics, research, and improving our services.</p>`,
 
   `<h2>Text Marketing</h2>
   <p>With your consent (opt-in), we may send you text messages about our store, new products, offers, and other updates, including order and delivery notifications. Message frequency will vary.</p>
-  <p>You can opt out of receiving marketing text messages from us at any time by replying with “STOP” or “UNSUBSCRIBE” to any message you receive. You may also contact us at <a href="mailto:info@lsahome.co">info@lsahome.co</a> to stop future text messages.</p>
+  <p>You can opt out of receiving marketing text messages from us at any time by replying with “STOP” or “UNSUBSCRIBE” to any message you receive. You may also contact us at <a href="mailto:{{supportEmail}}">{{supportEmail}}</a> to stop future text messages.</p>
   <p>We will only use the information you provide when opting in to manage and deliver text messages. We may share such information with platform providers, phone companies, and other vendors that assist us in the delivery of text messages, but we do not sell your text messaging opt-in data.</p>`,
 
   `<h2>Behavioral Advertising</h2>
@@ -229,7 +237,7 @@ export const privacyPolicyHtml = [
   <p>When you provide us with Personal Information to complete a transaction, verify your payment method, place an order, arrange for a delivery, or return a purchase, we imply that you consent to our collecting it and using it for that specific purpose only.</p>
   <p>If we ask for your Personal Information for a secondary purpose, such as marketing, we will either ask you directly for your explicit consent, or provide you with an opportunity to say no.</p>
   <h3>How Do I Withdraw My Consent?</h3>
-  <p>You may withdraw your consent for us to contact you and for the continued collection, use, or disclosure of your Personal Information at any time by contacting us at <a href="mailto:info@lsahome.co">info@lsahome.co</a>. You can also unsubscribe from marketing emails by clicking on the unsubscribe link in those emails, or stop receiving text messages by replying “STOP” or “UNSUBSCRIBE”.</p>`,
+  <p>You may withdraw your consent for us to contact you and for the continued collection, use, or disclosure of your Personal Information at any time by contacting us at <a href="mailto:{{supportEmail}}">{{supportEmail}}</a>. You can also unsubscribe from marketing emails by clicking on the unsubscribe link in those emails, or stop receiving text messages by replying “STOP” or “UNSUBSCRIBE”.</p>`,
 
   `<h2>How We Keep Your Information</h2>
   <p>We will retain your Personal Information only for as long as necessary to fulfill the purposes described in this Policy, unless a longer retention period is required or permitted by law (for example, for tax, accounting, or legal reporting requirements).</p>
@@ -244,10 +252,10 @@ export const privacyPolicyHtml = [
 
   `<h2>Data Retention</h2>
   <p>When you place an order through the Site, we may maintain your Order Information for our records unless and until you ask us to delete this information, subject to any legal requirements to retain such data.</p>
-  <p>If you would like to request deletion of your information or have questions about our data retention practices, please contact us at <a href="mailto:info@lsahome.co">info@lsahome.co</a>.</p>`,
+  <p>If you would like to request deletion of your information or have questions about our data retention practices, please contact us at <a href="mailto:{{supportEmail}}">{{supportEmail}}</a>.</p>`,
 
   `<h2>Accessibility</h2>
-  <p>We are committed to making our Site and this Privacy Policy accessible to all customers. If you require this Policy in an alternative format or need assistance understanding it, please contact us at <a href="mailto:info@lsahome.co">info@lsahome.co</a> or call us at <a href="tel:+2348097148669">+2348097148669</a>.</p>`,
+  <p>We are committed to making our Site and this Privacy Policy accessible to all customers. If you require this Policy in an alternative format or need assistance understanding it, please contact us at <a href="mailto:{{supportEmail}}">{{supportEmail}}</a> or call us at <a href="tel:+2348097148669">+2348097148669</a>.</p>`,
 
   `<h2>California Residents: Your Rights</h2>
   <p>If you are a California resident, you may have rights under the California Consumer Privacy Act (“CCPA”) or similar laws. Subject to certain limitations, these rights may include:</p>
@@ -258,11 +266,11 @@ export const privacyPolicyHtml = [
     <li><strong>Right to Opt-Out of “Sale”:</strong> To request that we do not “sell” your Personal Information to third parties, where “sale” is defined under applicable law.</li>
     <li><strong>Right to Non-Discrimination:</strong> We will not discriminate against you for exercising any of these rights.</li>
   </ul>
-  <p>To exercise your rights, you may contact us at <a href="mailto:info@lsahome.co">info@lsahome.co</a>. We may need to verify your identity before fulfilling your request.</p>`,
+  <p>To exercise your rights, you may contact us at <a href="mailto:{{supportEmail}}">{{supportEmail}}</a>. We may need to verify your identity before fulfilling your request.</p>`,
 
   `<h2>Canadian Residents</h2>
   <p>If you are a Canadian resident, you may have the right to access, update, or correct inaccuracies in your Personal Information, and to withdraw your consent to the collection, use, or disclosure of your Personal Information, subject to legal or contractual restrictions.</p>
-  <p>To exercise these rights, or to ask questions about how we or our service providers process your Personal Information, please contact us at <a href="mailto:info@lsahome.co">info@lsahome.co</a>.</p>`,
+  <p>To exercise these rights, or to ask questions about how we or our service providers process your Personal Information, please contact us at <a href="mailto:{{supportEmail}}">{{supportEmail}}</a>.</p>`,
 
   `<h2>European Residents: Your Rights (GDPR)</h2>
   <p>If you are a resident of the European Economic Area (EEA), you have certain data protection rights under the General Data Protection Regulation (“GDPR”), which may include the right to:</p>
@@ -276,14 +284,14 @@ export const privacyPolicyHtml = [
   </ul>
   <p>We process your Personal Information to fulfill contracts we might have with you (for example, if you make an order through the Site), to pursue our legitimate business interests as described in this Policy, and to comply with legal obligations.</p>
   <p>Please note that your information may be transferred outside of Europe, including to Nigeria and other countries where our service providers are located. We will take appropriate measures to ensure your Personal Information is protected in accordance with applicable data protection laws.</p>
-  <p>If you would like to exercise any of your rights, please contact us at <a href="mailto:info@lsahome.co">info@lsahome.co</a>.</p>`,
+  <p>If you would like to exercise any of your rights, please contact us at <a href="mailto:{{supportEmail}}">{{supportEmail}}</a>.</p>`,
 
   `<h2>Contact Us</h2>
   <p>If you have any questions about this Privacy Policy, want to exercise your rights, or would like to make a complaint, please contact us using the details below:</p>
-  <p><strong>LSA HOME</strong><br />
+  <p><strong>{{storeName}}</strong><br />
   Plot 8 Omorinre Johnson Street,<br />
-  Lekki Phase 1, Lagos, Nigeria<br />
+  {{storeAddress}}, Lagos, Nigeria<br />
   Phone: <a href="tel:+2348097148669">+2348097148669</a><br />
-  Email: <a href="mailto:info@lsahome.co">info@lsahome.co</a></p>
+  Email: <a href="mailto:{{supportEmail}}">{{supportEmail}}</a></p>
   <p>For more information about the categories of Personal Information we collect and how we use and share that Personal Information, please refer to the other sections of this Policy.</p>`,
 ];
