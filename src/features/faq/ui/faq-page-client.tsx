@@ -1,61 +1,73 @@
 "use client";
 
-import Link from "next/link";
 import { useFaqPageController } from "@/features/faq/hooks/use-faq-page-controller";
+import { RichText } from "@/shared/ui/rich-text";
 
 export function FaqPageClient() {
-  const { grouped, sortedCategories, toggleCategory, getItemsToShow } =
+  const { sortedCategories, activeCategory, setActiveCategory, activeFaqs } =
     useFaqPageController();
 
   return (
     <main className="py-12 px-4 sm:px-6 lg:px-8">
-      <div className="mx-auto w-[90%] max-w-6xl">
+      <div className="mx-auto w-[95%] max-w-[88rem]">
         <header className="mb-10">
-          <h1 className="text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
+          <h1 className="font-heading text-3xl font-semibold text-foreground md:text-4xl">
             Frequently Asked Questions
           </h1>
-          <p className="mt-3 text-sm text-slate-600 sm:text-base">
-            Tap a question to see the full answer.
+          <p className="mt-3 text-base text-muted-foreground">
+            Browse by topic — every answer is on this page.
           </p>
         </header>
 
-        <div className="mt-20 grid grid-cols-1 gap-12 lg:grid-cols-2">
+        {/* Horizontal category tabs. The row scrolls on narrow screens
+            rather than wrapping, so the underline that marks the active
+            tab stays on one line and keeps reading as a tab strip. */}
+        <div
+          role="tablist"
+          aria-label="FAQ categories"
+          className="no-scrollbar flex gap-8 overflow-x-auto border-b border-border"
+        >
           {sortedCategories.map((category) => {
-            const questions = grouped[category] ?? [];
-            const { showingAll, itemsToShow } = getItemsToShow(category);
-
+            const isActive = category === activeCategory;
             return (
-              <section key={category} className="space-y-4">
-                <h2 className="text-3xl font-semibold text-slate-900">
-                  {category}
-                </h2>
-
-                <div className="space-y-2">
-                  {itemsToShow.map((faq) => (
-                    <Link
-                      key={faq.id}
-                      href={`/pages/faqs/${faq.id}`}
-                      className="flex w-full items-center justify-between gap-3 border-b border-slate-200 pb-2 text-left text-base font-medium text-slate-900 hover:text-slate-950 hover:underline"
-                    >
-                      <span>{faq.question}</span>
-                    </Link>
-                  ))}
-
-                  {questions.length > 4 && (
-                    <button
-                      type="button"
-                      onClick={() => toggleCategory(category)}
-                      className="mt-3 text-sm font-semibold text-slate-700 hover:underline"
-                    >
-                      {showingAll
-                        ? "See less"
-                        : `See more (${questions.length - 4} more)`}
-                    </button>
-                  )}
-                </div>
-              </section>
+              <button
+                key={category}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => setActiveCategory(category)}
+                className={`relative shrink-0 cursor-pointer whitespace-nowrap pb-4 text-lg transition-colors duration-200 md:text-2xl ${
+                  isActive
+                    ? "font-heading text-foreground"
+                    : "font-heading text-muted-foreground hover:text-foreground"
+                }`}
+              >
+                {category}
+                {/* The indicator sits on the tab rather than being a
+                    separate animated bar — one element, no measuring. */}
+                <span
+                  aria-hidden
+                  className={`absolute inset-x-0 -bottom-px h-0.5 transition-colors duration-200 ${
+                    isActive ? "bg-foreground" : "bg-transparent"
+                  }`}
+                />
+              </button>
             );
           })}
+        </div>
+
+        {/* Answers render inline. Keyed on the category so switching tabs
+            replays the reveal instead of swapping text in place. */}
+        <div key={activeCategory} className="mt-10 max-w-4xl space-y-10">
+          {activeFaqs.map((faq) => (
+            <article key={faq.id}>
+              <h2 className="font-heading text-lg font-medium text-foreground md:text-xl">
+                {faq.question}
+              </h2>
+              {/* answer is an HTML string in faq.ts, not plain text. */}
+              <RichText html={faq.answer} size="sm" className="mt-3" />
+            </article>
+          ))}
         </div>
       </div>
     </main>
