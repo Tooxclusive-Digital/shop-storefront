@@ -345,7 +345,7 @@
           "handle": "emiliaduncanmakeup",
           "ctaLabel": "View Full Gallery",
           "ctaHref": "/gallery",
-          "maxItems": 9,
+          "maxItems": 12,
           "layout": {
             "columns": 3,
             "gap": "4px",
@@ -354,6 +354,91 @@
           "adminPath": "/admin/gallery",
           "dataPath": "/api/gallery",
           "seed": [
+            {
+              "id": "ed-1",
+              "url": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019fde26-8dfc-7ce7-af4c-d5adf426c0d2/products/01a025d6-0c45-7772-8c56-6c692b785931/Facetune_14-08-2026-20-06-37.webp",
+              "type": "image"
+            },
+            {
+              "id": "ed-2",
+              "url": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019fde26-8dfc-7ce7-af4c-d5adf426c0d2/products/01a025d6-0c45-7772-8c56-6c692b785931/Facetune_14-08-2026-20-09-52.webp",
+              "type": "image"
+            },
+            {
+              "id": "ed-3",
+              "url": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019fde26-8dfc-7ce7-af4c-d5adf426c0d2/products/01a025d6-0c45-7772-8c56-6c692b785931/Facetune_14-08-2026-20-07-31.webp",
+              "type": "image"
+            },
+            {
+              "id": "ed-4",
+              "url": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019fde26-8dfc-7ce7-af4c-d5adf426c0d2/products/01a025d6-0c45-7772-8c56-6c692b785931/IMG_2104.webp",
+              "type": "image"
+            },
+            {
+              "id": "ed-5",
+              "url": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019fde26-8dfc-7ce7-af4c-d5adf426c0d2/products/01a025d6-0c45-7772-8c56-6c692b785931/IMG_2103.webp",
+              "type": "image"
+            },
+            {
+              "id": "ed-6",
+              "url": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019fde26-8dfc-7ce7-af4c-d5adf426c0d2/products/01a025d7-42b0-7256-8d29-654312edbb45/Facetune_10-08-2026-01-10-44.webp",
+              "type": "image"
+            },
+            {
+              "id": "ed-7",
+              "url": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019fde26-8dfc-7ce7-af4c-d5adf426c0d2/products/01a025d7-42b0-7256-8d29-654312edbb45/Facetune_10-08-2026-01-07-18.webp",
+              "type": "image"
+            },
+            {
+              "id": "ed-8",
+              "url": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019fde26-8dfc-7ce7-af4c-d5adf426c0d2/products/01a025d7-42b0-7256-8d29-654312edbb45/Facetune_10-08-2026-01-12-26.webp",
+              "type": "image"
+            },
+            {
+              "id": "ed-9",
+              "url": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019fde26-8dfc-7ce7-af4c-d5adf426c0d2/products/01a025d7-42b0-7256-8d29-654312edbb45/IMG_1613.webp",
+              "type": "image"
+            },
+            {
+              "id": "ed-10",
+              "url": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019fde26-8dfc-7ce7-af4c-d5adf426c0d2/products/01a025d7-42b0-7256-8d29-654312edbb45/IMG_1911.webp",
+              "type": "image"
+            },
+            {
+              "id": "ed-11",
+              "url": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019fde26-8dfc-7ce7-af4c-d5adf426c0d2/products/01a025d7-42b0-7256-8d29-654312edbb45/IMG_0862.webp",
+              "type": "image"
+            },
+            {
+              "id": "ed-12",
+              "url": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019fde26-8dfc-7ce7-af4c-d5adf426c0d2/products/01a025d7-42b0-7256-8d29-654312edbb45/IMG_0857.webp",
+              "type": "image"
+            },
+            {
+              "id": "ed-13",
+              "url": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019fde26-8dfc-7ce7-af4c-d5adf426c0d2/products/01a025d7-42b0-7256-8d29-654312edbb45/IMG_1615.webp",
+              "type": "image"
+            },
+            {
+              "id": "ed-14",
+              "url": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019fde26-8dfc-7ce7-af4c-d5adf426c0d2/products/01a025d7-42b0-7256-8d29-654312edbb45/IMG_1184.webp",
+              "type": "image"
+            },
+            {
+              "id": "ed-15",
+              "url": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019fde26-8dfc-7ce7-af4c-d5adf426c0d2/stores/019fde27-3bb7-72da-97f8-fbbd0cf47118/media/files/tmp/01a025d8-63c3-72e9-9917-47bdd648a3b9-IMG_1019.jpeg",
+              "type": "image"
+            },
+            {
+              "id": "ed-16",
+              "url": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019fde26-8dfc-7ce7-af4c-d5adf426c0d2/stores/019fde27-3bb7-72da-97f8-fbbd0cf47118/media/files/tmp/01a025d8-79b1-7fea-be18-c6a41eec3e06-IMG_1018.jpeg",
+              "type": "image"
+            },
+            {
+              "id": "ed-17",
+              "url": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019fde26-8dfc-7ce7-af4c-d5adf426c0d2/stores/019fde27-3bb7-72da-97f8-fbbd0cf47118/media/files/tmp/01a025d8-8d5a-733c-9983-0756386e1c32-Facetune_09-08-2026-23-34-30.jpeg",
+              "type": "image"
+            },
             {
               "id": "seed-1",
               "url": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019b40f4-a8f1-7b26-84d0-45069767fa8c/stores/019b40f5-7fce-7d21-b580-8724aa347d2b/media/files/tmp/019dfd4e-fab2-7eb5-86e5-fd8d8d1be78e-SnapInsta.to_476600255_17865692520327722_661566850615509507_n.jpg",
