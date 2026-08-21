@@ -43,7 +43,7 @@ export function ContactSection({ section }: { section?: ContactSectionV1 }) {
 
   if (social) {
     cards.push({
-      icon: <FaInstagram className="size-6" />,
+      icon: <FaInstagram className="size-5" />,
       title: social.handle ?? social.label ?? "Follow us",
       description: "Follow us on Instagram",
       href: social.href,
@@ -51,14 +51,14 @@ export function ContactSection({ section }: { section?: ContactSectionV1 }) {
   }
   if (location) {
     cards.push({
-      icon: <MapPin className="size-6" />,
+      icon: <MapPin className="size-5" />,
       title: location.address,
       description: location.label,
     });
   }
   if (phone) {
     cards.push({
-      icon: <Phone className="size-6" />,
+      icon: <Phone className="size-5" />,
       title: phone,
       description: "Call or WhatsApp us",
       href: `https://wa.me/${normalizePhone(phone).replace(/^\+/, "")}`,
@@ -66,7 +66,7 @@ export function ContactSection({ section }: { section?: ContactSectionV1 }) {
   }
   if (email) {
     cards.push({
-      icon: <Mail className="size-6" />,
+      icon: <Mail className="size-5" />,
       title: email,
       description: "Write us a message",
       href: `mailto:${email}`,
@@ -94,23 +94,30 @@ export function ContactSection({ section }: { section?: ContactSectionV1 }) {
           {title}
         </h2>
       )}
-      {subtitle && (
-        <p className="mt-2 text-xl text-primary">{subtitle}</p>
-      )}
+      {subtitle && <p className="mt-2 text-xl text-primary">{subtitle}</p>}
 
       {cards.length > 0 && (
-        <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-8">
+        <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-6">
           {cards.map((card, i) => {
             const content = (
-              <>
-                <div className="text-primary">{card.icon}</div>
-                <div className="mt-3 text-lg font-semibold text-foreground">
-                  {card.title}
+              // Icon beside the text rather than stacked above it: three
+              // single-line facts were taking ~250px each on mobile,
+              // most of it whitespace between an icon and the words it
+              // belongs to.
+              <div className="flex items-start gap-4">
+                <div className="mt-0.5 shrink-0 text-primary">{card.icon}</div>
+                <div className="min-w-0">
+                  {/* Label first. Rendered under the value it described,
+                      "BASED IN" read as a caption for the next card
+                      rather than context for this one. */}
+                  <div className="text-[0.7rem] font-medium uppercase tracking-[0.12em] text-muted-foreground">
+                    {card.description}
+                  </div>
+                  <div className="mt-1 text-base font-semibold break-words text-foreground">
+                    {card.title}
+                  </div>
                 </div>
-                <div className="mt-1 text-base text-muted-foreground">
-                  {card.description}
-                </div>
-              </>
+              </div>
             );
 
             return card.href ? (
