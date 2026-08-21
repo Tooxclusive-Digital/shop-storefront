@@ -37,18 +37,11 @@ function getPoster(item: GalleryItem): string | undefined {
   return "poster" in item ? item.poster : undefined;
 }
 
-function getInstagramUrl(item: GalleryItem): string | undefined {
-  return "instagramUrl" in item ? item.instagramUrl : undefined;
-}
-
 // ─── Skeleton ─────────────────────────────────────────────────────────────────
 
 function SkeletonGrid({ count, gap }: { count: number; gap: string }) {
   return (
-    <div
-      className="grid w-full grid-cols-1 md:grid-cols-3"
-      style={{ gap }}
-    >
+    <div className="grid w-full grid-cols-2 md:grid-cols-3" style={{ gap }}>
       {Array.from({ length: count }).map((_, i) => (
         <div
           key={i}
@@ -76,7 +69,6 @@ function GalleryModal({
 }) {
   const item = items[activeIndex];
   const videoRef = useRef<HTMLVideoElement>(null);
-  const instagramUrl = getInstagramUrl(item);
   const poster = getPoster(item);
 
   useEffect(() => {
@@ -111,7 +103,7 @@ function GalleryModal({
       {/* Close */}
       <button
         onClick={onClose}
-        className="absolute cursor-pointer top-4 right-4 z-10 text-white/70 hover:text-white transition-colors p-2"
+        className="absolute cursor-pointer top-4 right-4 z-20 text-white/70 hover:text-white transition-colors p-2"
         aria-label="Close"
       >
         <X size={40} />
@@ -123,11 +115,11 @@ function GalleryModal({
           e.stopPropagation();
           onPrev();
         }}
-        className="absolute cursor-pointer left-3 md:left-6 z-10 text-white/70 hover:text-white transition-colors p-2 disabled:opacity-20"
+        className="absolute cursor-pointer left-2 md:left-6 z-20 grid place-items-center size-10 md:size-auto rounded-full bg-black/30 md:bg-transparent text-white/80 hover:text-white transition-colors md:p-2 disabled:opacity-20"
         disabled={activeIndex === 0}
         aria-label="Previous"
       >
-        <ChevronLeft size={60} />
+        <ChevronLeft className="size-6 md:size-[60px]" />
       </button>
 
       {/* Next */}
@@ -136,20 +128,20 @@ function GalleryModal({
           e.stopPropagation();
           onNext();
         }}
-        className="absolute cursor-pointer right-3 md:right-6 z-10 text-white/70 hover:text-white transition-colors p-2 disabled:opacity-20"
+        className="absolute cursor-pointer right-2 md:right-6 z-20 grid place-items-center size-10 md:size-auto rounded-full bg-black/30 md:bg-transparent text-white/80 hover:text-white transition-colors md:p-2 disabled:opacity-20"
         disabled={activeIndex === items.length - 1}
         aria-label="Next"
       >
-        <ChevronRight size={60} />
+        <ChevronRight className="size-6 md:size-[60px]" />
       </button>
 
       {/* Card */}
       <div
-        className="relative z-10 flex flex-col md:flex-row bg-white w-full max-w-5xl max-h-[90svh] overflow-hidden mx-4 animate-scale-in"
+        className="relative z-10 flex max-h-[90svh] w-full max-w-5xl items-center justify-center overflow-hidden px-14 md:px-24 animate-scale-in"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Media */}
-        <div className="relative w-full md:w-[60%] aspect-square shrink-0 bg-black">
+        <div className="relative flex w-full items-center justify-center">
           {isVideo(item) ? (
             <video
               ref={videoRef}
@@ -157,69 +149,24 @@ function GalleryModal({
               poster={poster}
               loop
               playsInline
-              className="w-full h-full object-contain"
+              className="max-h-[85svh] w-auto max-w-full object-contain"
             />
           ) : (
             <Image
               src={item.url}
               alt={item.caption ?? `Gallery image ${activeIndex + 1}`}
-              fill
-              className="object-contain"
+              width={1200}
+              height={1600}
+              className="h-auto max-h-[85svh] w-auto max-w-full object-contain"
               unoptimized={item.url.startsWith("http")}
             />
           )}
         </div>
 
-        {/* Info */}
-        <div className="flex flex-col p-6 md:p-8 overflow-y-auto md:w-[40%]">
-          {/* Profile row */}
-          <div className="flex items-center gap-2.5 mb-6">
-            <div className="w-9 h-9 rounded-full bg-linear-to-tr from-yellow-400 via-pink-500 to-purple-600 flex items-center justify-center flex-shrink-0">
-              <FaInstagram className="w-4 h-4 text-white" />
-            </div>
-            <div>
-              <p className="text-sm font-medium text-neutral-900 leading-none">
-                Emilia Duncan
-              </p>
-              <p className="text-xs text-neutral-400 mt-0.5">
-                {"uploadedAt" in item && item.uploadedAt
-                  ? new Date(item.uploadedAt).toLocaleDateString("en-GB", {
-                      day: "numeric",
-                      month: "long",
-                      year: "numeric",
-                    })
-                  : ""}
-              </p>
-            </div>
-          </div>
-
-          {/* Caption */}
-          {item.caption ? (
-            <p className="text-sm text-neutral-700 leading-relaxed flex-1">
-              {item.caption}
-            </p>
-          ) : (
-            <p className="text-sm text-neutral-300 italic flex-1">No caption</p>
-          )}
-
-          {/* Counter */}
-          <p className="text-xs text-neutral-300 tracking-widest uppercase mt-6">
-            {activeIndex + 1} / {items.length}
-          </p>
-
-          {/* Instagram link */}
-          {instagramUrl && (
-            <a
-              href={instagramUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-4 inline-flex items-center gap-2 text-xs tracking-widest uppercase text-neutral-500 hover:text-neutral-900 transition-colors border-b border-neutral-200 hover:border-neutral-900 pb-0.5 w-fit"
-            >
-              <FaInstagram className="w-3.5 h-3.5" />
-              View on Instagram
-            </a>
-          )}
-        </div>
+        {/* Position in the set, which the info panel used to carry. */}
+        <p className="absolute bottom-4 left-1/2 -translate-x-1/2 z-20 rounded-full bg-black/40 px-3 py-1 text-[0.7rem] tracking-widest text-white/80">
+          {activeIndex + 1} / {items.length}
+        </p>
       </div>
     </div>
   );
@@ -272,6 +219,11 @@ function Tile({
           muted
           loop
           playsInline
+          // Without this a mobile tile renders black with only the play
+          // button: desktop looks right by accident because hover calls
+          // play(), which loads the file. "metadata" pulls enough for a
+          // first frame without downloading the whole video.
+          preload="metadata"
           className={`w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.25,0.46,0.45,0.94)] ${
             hovered ? "scale-[1.04]" : "scale-100"
           }`}
@@ -311,9 +263,6 @@ function Tile({
               : item.caption}
           </p>
         )}
-        <span className="text-white/60 text-[0.65rem] tracking-widest uppercase mt-1">
-          Tap to expand
-        </span>
       </div>
     </div>
   );
@@ -349,9 +298,35 @@ export default function LocalGallery({ config, paginated = false }: Props) {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [modalIndex, setModalIndex] = useState<number | null>(null);
   const [page, setPage] = useState(0);
+  // Distinguishes a page change from the initial mount, so the gallery
+  // does not yank the reader to the top on first render.
+  const didPage = useRef(false);
+
+  /**
+   * Paging swaps the items in place rather than navigating, so the
+   * browser keeps the scroll position and the reader lands mid-grid on
+   * page two.
+   *
+   * The scroll runs in an effect rather than in the click handler: a
+   * smooth scroll started before React commits the new page gets
+   * cancelled by the re-render, which is why calling it inline appeared
+   * to do nothing.
+   */
+  useEffect(() => {
+    if (!paginated || !didPage.current) return;
+    didPage.current = false;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [page, paginated]);
+
+  const goToPage = useCallback((next: number) => {
+    didPage.current = true;
+    setPage(next);
+  }, []);
 
   const pageSize = maxItems;
-  const pageCount = paginated ? Math.max(1, Math.ceil(seed.length / pageSize)) : 1;
+  const pageCount = paginated
+    ? Math.max(1, Math.ceil(seed.length / pageSize))
+    : 1;
   const items = paginated
     ? seed.slice(page * pageSize, page * pageSize + pageSize)
     : seed.slice(0, maxItems);
@@ -402,7 +377,7 @@ export default function LocalGallery({ config, paginated = false }: Props) {
           <SkeletonGrid count={maxItems} gap={gap} />
         ) : (
           <div
-            className="grid w-full grid-cols-1 md:grid-cols-3"
+            className="grid w-full grid-cols-2 md:grid-cols-3"
             style={{ gap }}
           >
             {items.map((item, i) => (
@@ -424,7 +399,7 @@ export default function LocalGallery({ config, paginated = false }: Props) {
           <div className="flex items-center justify-center gap-6 mt-10 px-6">
             <Button
               variant="pill"
-              onClick={() => setPage((p) => Math.max(0, p - 1))}
+              onClick={() => goToPage(Math.max(0, page - 1))}
               disabled={page === 0}
             >
               <ChevronLeft className="w-4 h-4" />
@@ -435,7 +410,7 @@ export default function LocalGallery({ config, paginated = false }: Props) {
             </span>
             <Button
               variant="pill"
-              onClick={() => setPage((p) => Math.min(pageCount - 1, p + 1))}
+              onClick={() => goToPage(Math.min(pageCount - 1, page + 1))}
               disabled={page === pageCount - 1}
             >
               Next

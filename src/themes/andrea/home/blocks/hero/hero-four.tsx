@@ -77,9 +77,7 @@ export function HeroFour({ config }: { config: HeroFourConfigV1 }) {
 
   return (
     <>
-      <section
-        className={`relative w-full overflow-hidden ${heightClass}`}
-      >
+      <section className={`relative w-full overflow-hidden ${heightClass}`}>
         {/* Background photo — full bleed. Separate desktop/mobile crops:
             a wide editorial shot often loses its subject when squeezed
             into a phone's tall aspect ratio, so mobileSrc (when set)
@@ -121,7 +119,10 @@ export function HeroFour({ config }: { config: HeroFourConfigV1 }) {
 
         {/* Rotating badge */}
         {config.badge && (
-          <RotatingBadge text={config.badge.text} subtext={config.badge.subtext} />
+          <RotatingBadge
+            text={config.badge.text}
+            subtext={config.badge.subtext}
+          />
         )}
 
         {/* Content — overlaid directly on the photo. absolute inset-0
@@ -140,26 +141,19 @@ export function HeroFour({ config }: { config: HeroFourConfigV1 }) {
           <div className="max-w-lg">
             {/* Eyebrow */}
             {config.content.eyebrow && (
-              <p className="text-[0.72rem] tracking-[0.2em] uppercase text-white/80 mb-4">
+              <p className="text-[0.65rem] md:text-[0.72rem] tracking-[0.2em] uppercase text-white/80 mb-4 [text-shadow:0_1px_12px_rgb(0_0_0_/_0.55)]">
                 {config.content.eyebrow}
               </p>
             )}
 
             {/* Heading */}
-            <h1 className="font-heading text-4xl md:text-5xl lg:text-6xl font-normal leading-[1.1] tracking-tight text-white">
+            <h1 className="font-heading text-3xl md:text-5xl lg:text-6xl font-normal leading-[1.1] tracking-tight text-white [text-shadow:0_1px_12px_rgb(0_0_0_/_0.55)]">
               {config.content.heading}
             </h1>
 
-            {/* Divider */}
-            <div
-              className={`w-12 h-px bg-primary mt-6 mb-6 ${
-                contentPosition === "right" ? "ml-auto" : ""
-              }`}
-            />
-
             {/* Description */}
             {config.content.description && (
-              <p className="text-lg md:text-xl text-white/90 leading-relaxed">
+              <p className="mt-6 text-base md:text-xl text-white/90 leading-relaxed [text-shadow:0_1px_12px_rgb(0_0_0_/_0.55)]">
                 {config.content.description}
               </p>
             )}
@@ -172,7 +166,7 @@ export function HeroFour({ config }: { config: HeroFourConfigV1 }) {
                 }`}
               >
                 <Link href={config.content.cta.href}>
-                  <Button size="lg" variant="pill" className="h-14 px-8">
+                  <Button variant="pill" className="h-12 px-7 md:h-14 md:px-8">
                     {config.content.cta.label}
                   </Button>
                 </Link>
@@ -181,7 +175,7 @@ export function HeroFour({ config }: { config: HeroFourConfigV1 }) {
 
             {/* Tagline */}
             {config.content.tagline && (
-              <p className="mt-6 text-[0.7rem] tracking-[0.15em] uppercase text-white/70">
+              <p className="mt-6 text-[0.63rem] md:text-[0.7rem] tracking-[0.15em] uppercase text-white/70 [text-shadow:0_1px_12px_rgb(0_0_0_/_0.55)]">
                 {config.content.tagline}
               </p>
             )}
