@@ -213,17 +213,21 @@ function Tile({
       {/* Media */}
       {isVideo(item) ? (
         <video
+          // Painted behind the element so the tile is black from first
+          // render rather than transparent until the poster resolves.
+          style={{ backgroundColor: "#000" }}
           ref={videoRef}
           src={item.url}
           poster={poster}
           muted
           loop
           playsInline
-          // Without this a mobile tile renders black with only the play
-          // button: desktop looks right by accident because hover calls
-          // play(), which loads the file. "metadata" pulls enough for a
-          // first frame without downloading the whole video.
-          preload="metadata"
+          // "none", not "metadata": the items have no poster, so
+          // fetching a first frame gave an inconsistent still — whatever
+          // the video happened to open on. A flat black tile with the
+          // play badge reads as deliberate, and costs no bytes until
+          // someone actually opens it.
+          preload="none"
           className={`w-full h-full object-cover transition-transform duration-500 ease-[cubic-bezier(0.25,0.46,0.45,0.94)] ${
             hovered ? "scale-[1.04]" : "scale-100"
           }`}
@@ -241,8 +245,9 @@ function Tile({
         />
       )}
 
-      {/* Video play badge — visible when not hovered */}
-      {isVideo(item) && !hovered && (
+      {/* Video play badge. Stays on hover: with no frame loading behind
+          it, hiding it would leave a plain black square. */}
+      {isVideo(item) && (
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
           <div className="w-12 h-12 rounded-full bg-black/30 border border-white/50 flex items-center justify-center text-white backdrop-blur-sm">
             <Play />
