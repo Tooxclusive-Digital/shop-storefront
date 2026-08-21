@@ -123,8 +123,8 @@
           "href": "/"
         },
         {
-          "label": "Shop",
-          "href": "/shop"
+          "label": "Services",
+          "href": "/services"
         },
         {
           "label": "About",
@@ -139,8 +139,8 @@
           "href": "/testimonials"
         },
         {
-          "label": "Services",
-          "href": "/services"
+          "label": "Shop",
+          "href": "/shop"
         },
         {
           "label": "Contact",
