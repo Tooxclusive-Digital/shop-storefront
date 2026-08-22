@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
+import {
+  useEffect,
+  useState,
+  type Dispatch,
+  type ReactNode,
+  type SetStateAction,
+} from "react";
 import Link from "next/link";
 import {
   Calendar as CalendarIcon,
@@ -176,7 +182,9 @@ export function BookingFlow({
 
   // Step 3: add-ons + confirm
   const [selectedAddonIds, setSelectedAddonIds] = useState<string[]>([]);
-  const [addonResponses, setAddonResponses] = useState<Record<string, string>>({});
+  const [addonResponses, setAddonResponses] = useState<Record<string, string>>(
+    {},
+  );
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [termsOpen, setTermsOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -212,7 +220,8 @@ export function BookingFlow({
 
   const goToStep = (next: Step) => setActiveStep(next);
 
-  const steps = addons.length > 0 ? ALL_STEPS : ALL_STEPS.filter((s) => s !== "addons");
+  const steps =
+    addons.length > 0 ? ALL_STEPS : ALL_STEPS.filter((s) => s !== "addons");
 
   const hasDeposit = !!service.depositPercent;
 
@@ -309,7 +318,9 @@ export function BookingFlow({
         const dependentIds = addons
           .filter((a) => a.requiresAddonId === addonId)
           .map((a) => a.id);
-        return prev.filter((id) => id !== addonId && !dependentIds.includes(id));
+        return prev.filter(
+          (id) => id !== addonId && !dependentIds.includes(id),
+        );
       }
       return [...prev, addonId];
     });
@@ -329,7 +340,37 @@ export function BookingFlow({
     goToStep(addons.length > 0 ? "addons" : "confirm");
   };
 
+  /**
+   * A parent add-on whose dependents are all unpicked.
+   *
+   * Checking "home service" reveals the options that go with it, but
+   * nothing forced a choice — so a booking could be submitted asking for
+   * home service with no travel option attached, which the merchant then
+   * has to chase.
+   */
+  const parentMissingDependent = () =>
+    addons.find((parent) => {
+      if (!selectedAddonIds.includes(parent.id)) return false;
+      const dependents = addons.filter((a) => a.requiresAddonId === parent.id);
+      if (dependents.length === 0) return false;
+      return !dependents.some((d) => selectedAddonIds.includes(d.id));
+    });
+
   const goToConfirmFromAddons = () => {
+    const missingDependent = parentMissingDependent();
+    if (missingDependent) {
+      toast.error(`Please choose an option for ${missingDependent.name}.`);
+      return;
+    }
+
+    const missingDependentOnSubmit = parentMissingDependent();
+    if (missingDependentOnSubmit) {
+      toast.error(
+        `Please choose an option for ${missingDependentOnSubmit.name}.`,
+      );
+      return;
+    }
+
     const missingResponse = addons.find(
       (a) =>
         a.requiresText &&
@@ -581,7 +622,11 @@ export function BookingFlow({
             >
               Back
             </Button>
-            <Button variant="pill" className="flex-1" onClick={goToNextAfterDetails}>
+            <Button
+              variant="pill"
+              className="flex-1"
+              onClick={goToNextAfterDetails}
+            >
               Next
             </Button>
           </div>
@@ -612,6 +657,11 @@ export function BookingFlow({
                     >
                       {checked && dependents.length > 0 && (
                         <div className="mt-2 pl-7 space-y-2">
+                          {/* Says the choice is required before the
+                              reader reaches an error telling them so. */}
+                          <p className="text-xs text-muted-foreground">
+                            Choose one to continue
+                          </p>
                           {dependents.map((dependent) => (
                             <AddonRow
                               key={dependent.id}
@@ -666,8 +716,8 @@ export function BookingFlow({
           </div>
 
           <p className="text-base text-muted-foreground">
-            Your slot is reserved as soon as you book — we&apos;ll email you
-            the details.
+            Your slot is reserved as soon as you book — we&apos;ll email you the
+            details.
           </p>
 
           {totalLabel && (
@@ -676,7 +726,10 @@ export function BookingFlow({
                 <div className="flex items-baseline justify-between gap-2">
                   <span>{service.name}</span>
                   <span className="text-muted-foreground">
-                    {formatMoneyFromMinor(service.priceMinor ?? 0, service.currency)}
+                    {formatMoneyFromMinor(
+                      service.priceMinor ?? 0,
+                      service.currency,
+                    )}
                   </span>
                 </div>
                 {addons
@@ -705,9 +758,8 @@ export function BookingFlow({
               <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-amber-600" />
               <p className="text-base text-amber-800">
                 <strong className="font-semibold">
-                  A deposit of{" "}
-                  {service.depositPercent}% is
-                  required to secure this booking.
+                  A deposit of {service.depositPercent}% is required to secure
+                  this booking.
                 </strong>{" "}
                 We&apos;ll contact you directly to arrange payment — your
                 booking isn&apos;t guaranteed until the deposit is paid.
@@ -803,9 +855,8 @@ export function BookingFlow({
               <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-amber-600" />
               <p className="text-base text-amber-800">
                 <strong className="font-semibold">
-                  A deposit of{" "}
-                  {service.depositPercent}% is
-                  required to secure this booking.
+                  A deposit of {service.depositPercent}% is required to secure
+                  this booking.
                 </strong>{" "}
                 We&apos;ll be in touch to arrange payment.
               </p>
