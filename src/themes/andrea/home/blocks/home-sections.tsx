@@ -5,9 +5,7 @@ import type {
 import { HomeSections as ModaveHomeSections } from "@/themes/modave/home/blocks/home-sections";
 import LocalGallery from "./local-gallery/local-gallery";
 
-function isLocalGallerySection(
-  s: HomeSectionV1,
-): s is LocalGallerySectionV1 {
+function isLocalGallerySection(s: HomeSectionV1): s is LocalGallerySectionV1 {
   return s.type === "localGallery";
 }
 

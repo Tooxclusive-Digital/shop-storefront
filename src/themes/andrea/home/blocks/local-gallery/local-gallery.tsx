@@ -11,6 +11,12 @@ import type {
 import { Play, ArrowRight, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { FaInstagram } from "react-icons/fa6";
 import { Button } from "@/shared/ui/button";
+import {
+  ScrollReveal,
+  RevealGroup,
+  RevealItem,
+} from "@/shared/animations/scroll-reveal";
+import { TextReveal } from "@/shared/animations/text-reveal";
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 interface GalleryApiItem {
@@ -360,22 +366,34 @@ export default function LocalGallery({ config, paginated = false }: Props) {
   return (
     <>
       <section className="w-[95%] mx-auto py-16">
-        {/* ── Header ── */}
-        <div className="text-center mb-10 px-6">
+        {/* ── Header ──
+            The tiles below are deliberately not animated: the grid
+            already has a skeleton-to-ready transition, and paging swaps
+            items in place, so a stagger would replay an entrance every
+            time the reader turned a page. */}
+        <RevealGroup className="text-center mb-10 px-6" stagger={0.07}>
           {handle && (
-            <div className="inline-flex items-center gap-1.5 text-[0.75rem] tracking-[0.14em] uppercase text-neutral-400 mb-3">
-              <FaInstagram className="w-4 h-4" />@{handle}
-            </div>
+            <RevealItem>
+              <div className="inline-flex items-center gap-1.5 text-[0.75rem] tracking-[0.14em] uppercase text-neutral-400 mb-3">
+                <FaInstagram className="w-4 h-4" />@{handle}
+              </div>
+            </RevealItem>
           )}
           {title && (
-            <h2 className="text-[clamp(1.6rem,3vw,2.4rem)] font-normal tracking-tight text-foreground mb-2">
+            <TextReveal
+              as="h2"
+              stagger={0.05}
+              className="text-[clamp(1.6rem,3vw,2.4rem)] font-normal tracking-tight text-foreground mb-2"
+            >
               {title}
-            </h2>
+            </TextReveal>
           )}
           {subtitle && (
-            <p className="text-[1rem] text-neutral-500">{subtitle}</p>
+            <RevealItem>
+              <p className="text-[1rem] text-neutral-500">{subtitle}</p>
+            </RevealItem>
           )}
-        </div>
+        </RevealGroup>
 
         {/* ── Grid ── */}
         {!ready ? (
@@ -426,14 +444,14 @@ export default function LocalGallery({ config, paginated = false }: Props) {
 
         {/* ── Footer ── */}
         {ctaHref && (
-          <div className="flex flex-col items-center gap-2 mt-8 px-6">
+          <ScrollReveal className="flex flex-col items-center gap-2 mt-8 px-6">
             <Link href={ctaHref}>
               <Button variant="pillClean" className="px-8">
                 {ctaLabel}
                 <ArrowRight className="w-4 h-4" />
               </Button>
             </Link>
-          </div>
+          </ScrollReveal>
         )}
       </section>
 
