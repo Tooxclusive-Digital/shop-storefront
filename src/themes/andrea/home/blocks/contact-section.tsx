@@ -8,6 +8,7 @@ import {
   RevealItem,
 } from "@/shared/animations/scroll-reveal";
 import { TextReveal } from "@/shared/animations/text-reveal";
+import { resolveMapEmbedUrl } from "@/features/Contact/lib/map-embed-url";
 
 type MapCardsSection = ContactSectionV1 & {
   layout: Extract<ContactSectionV1["layout"], { variant: "mapCards" }>;
@@ -36,8 +37,13 @@ export function ContactSection({ section }: { section?: ContactSectionV1 }) {
   // on, and `enabled` exists only to suppress one whose URL we want to
   // keep. Optional here too, so a mapCards section without a map is the
   // cards on their own rather than an empty bordered box.
-  const mapEnabled = layout.map?.enabled ?? Boolean(layout.map?.embedUrl);
-  const mapUrl = layout.map?.embedUrl;
+  // Falls back to the address in info.locations, so the map is not a
+  // second hardcoded copy of a place already named in config.
+  const mapUrl = resolveMapEmbedUrl(
+    layout.map?.embedUrl,
+    info?.locations?.[0]?.address,
+  );
+  const mapEnabled = layout.map?.enabled ?? Boolean(mapUrl);
   const mapHeight = layout.map?.heightClassName ?? "h-full min-h-[500px]";
 
   const social = info?.social?.find((s) => s.platform === "instagram");

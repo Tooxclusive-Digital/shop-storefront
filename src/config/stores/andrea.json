@@ -566,7 +566,6 @@
           "variant": "mapCards",
           "mapPosition": "left",
           "map": {
-            "embedUrl": "https://www.google.com/maps?q=Croydon,+London,+United+Kingdom&output=embed",
             "title": "Emilia Duncan — Croydon & London"
           }
         }
