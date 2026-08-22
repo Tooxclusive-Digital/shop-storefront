@@ -25,7 +25,14 @@ export function ContactSection({ section }: { section?: ContactSectionV1 }) {
 
   const { title, subtitle, info, layout } = cfg;
   const mapPosition = layout.mapPosition ?? "left";
-  const mapHeight = layout.map.heightClassName ?? "h-full min-h-[500px]";
+
+  // Same rule as the shared contact page: supplying a URL turns the map
+  // on, and `enabled` exists only to suppress one whose URL we want to
+  // keep. Optional here too, so a mapCards section without a map is the
+  // cards on their own rather than an empty bordered box.
+  const mapEnabled = layout.map?.enabled ?? Boolean(layout.map?.embedUrl);
+  const mapUrl = layout.map?.embedUrl;
+  const mapHeight = layout.map?.heightClassName ?? "h-full min-h-[500px]";
 
   const social = info?.social?.find((s) => s.platform === "instagram");
   const location = info?.locations?.[0];
@@ -73,19 +80,20 @@ export function ContactSection({ section }: { section?: ContactSectionV1 }) {
     });
   }
 
-  const mapBlock = (
-    <div className="overflow-hidden rounded-lg border bg-background">
-      <div className={`w-full ${mapHeight}`}>
-        <iframe
-          title={layout.map.title ?? "Map"}
-          src={layout.map.embedUrl}
-          className="h-full w-full"
-          loading="lazy"
-          referrerPolicy="no-referrer-when-downgrade"
-        />
+  const mapBlock =
+    mapEnabled && mapUrl ? (
+      <div className="overflow-hidden rounded-lg border bg-background">
+        <div className={`w-full ${mapHeight}`}>
+          <iframe
+            title={layout.map?.title ?? "Map"}
+            src={mapUrl}
+            className="h-full w-full"
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+          />
+        </div>
       </div>
-    </div>
-  );
+    ) : null;
 
   const detailsBlock = (
     <div>
@@ -140,8 +148,16 @@ export function ContactSection({ section }: { section?: ContactSectionV1 }) {
 
   return (
     <section className="min-h-[85svh] flex items-center py-16 md:py-20">
-      <div className="w-[95%] mx-auto grid grid-cols-1 lg:grid-cols-2 gap-10 items-stretch">
-        {mapPosition === "left" ? (
+      {/* Two columns only when there is a map to fill one. Left at
+          lg:grid-cols-2 without it, the cards sit in a half-width
+          column beside an empty gap. */}
+      <div
+        className={[
+          "w-[95%] mx-auto grid grid-cols-1 gap-10 items-stretch",
+          mapBlock ? "lg:grid-cols-2" : "",
+        ].join(" ")}
+      >
+        {mapBlock && mapPosition === "left" ? (
           <>
             {mapBlock}
             {detailsBlock}
