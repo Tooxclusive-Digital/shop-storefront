@@ -39,9 +39,25 @@ export function TextReveal({
   trigger?: "inView" | "mount";
 }) {
   const reduce = useReducedMotion();
-  const words = React.useMemo(() => children.split(/(\s+)/), [children]);
 
-  if (reduce) return <Tag className={className}>{children}</Tag>;
+  // children is typed string, but these strings come from storefront
+  // config resolved at runtime, where a number or a missing value is a
+  // shape TypeScript never sees. Splitting one threw inside a Server
+  // Component render, which takes down the whole page rather than
+  // degrading — so coerce, and render nothing when there is nothing.
+  const text =
+    typeof children === "string"
+      ? children
+      : typeof children === "number"
+        ? String(children)
+        : // Anything else (an object from a malformed config) has no
+          // sensible text form — "[object Object]" on a headline is
+          // worse than an absent headline.
+          "";
+  const words = React.useMemo(() => text.split(/(\s+)/), [text]);
+
+  if (!text) return null;
+  if (reduce) return <Tag className={className}>{text}</Tag>;
 
   const MotionTag = motion[Tag] as typeof motion.span;
 
@@ -68,7 +84,7 @@ export function TextReveal({
     >
       {/* The visible string for assistive tech and copy-paste; the split
           spans below are hidden from the a11y tree to avoid double-reading. */}
-      <span className="sr-only">{children}</span>
+      <span className="sr-only">{text}</span>
       <span aria-hidden className="inline">
         {words.map((w, i) =>
           /\s/.test(w) ? (
