@@ -20,6 +20,7 @@ import {
 import { storefrontAxios } from "@/shared/api/axios-storefront";
 import { getStoreHostHeader } from "@/shared/api/storefront-headers";
 import type { ContactSectionV1 } from "@/config/types/contact.types";
+import { resolveMapEmbedUrl } from "@/features/Contact/lib/map-embed-url";
 
 type FieldKey = "name" | "email" | "phone" | "company" | "subject" | "message";
 
@@ -83,9 +84,7 @@ export function ContactSection({
   const isSupported = variant === "full" || variant === "stacked";
 
   const cfg = (isSupported ? (section as any) : null) as
-    | FullSection
-    | StackedSection
-    | null;
+    FullSection | StackedSection | null;
 
   const fields = React.useMemo(() => {
     const cfgFields = cfg?.form?.fields;
@@ -180,8 +179,13 @@ export function ContactSection({
   const email0 = info?.email?.[0];
   const wa = info?.whatsapp;
 
-  const mapEnabled = layout.map?.enabled ?? Boolean(layout.map?.embedUrl);
-  const mapUrl = layout.map?.embedUrl;
+  // Falls back to the address in info.locations, so the map is not a
+  // second hardcoded copy of a place already named in config.
+  const mapUrl = resolveMapEmbedUrl(
+    layout.map?.embedUrl,
+    info?.locations?.[0]?.address,
+  );
+  const mapEnabled = layout.map?.enabled ?? Boolean(mapUrl);
   const mapTitle = layout.map?.title ?? "Map";
   const mapHeight = layout.map?.heightClassName ?? "h-[360px]";
 
