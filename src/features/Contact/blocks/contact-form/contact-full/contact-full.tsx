@@ -181,9 +181,11 @@ export function ContactSection({
 
   // Falls back to the address in info.locations, so the map is not a
   // second hardcoded copy of a place already named in config.
+  // Flat info.address first: it is what the customiser writes, while
+  // locations is the shipped default that would otherwise shadow it.
   const mapUrl = resolveMapEmbedUrl(
     layout.map?.embedUrl,
-    info?.locations?.[0]?.address,
+    info?.address ?? info?.locations?.[0]?.address,
   );
   const mapEnabled = layout.map?.enabled ?? Boolean(mapUrl);
   const mapTitle = layout.map?.title ?? "Map";

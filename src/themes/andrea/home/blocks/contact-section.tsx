@@ -14,8 +14,23 @@ type MapCardsSection = ContactSectionV1 & {
   layout: Extract<ContactSectionV1["layout"], { variant: "mapCards" }>;
 };
 
-function normalizePhone(p?: string) {
-  return p ? p.replace(/\s+/g, "") : "";
+/**
+ * A phone number from config, as a bare string of digits.
+ *
+ * Takes unknown rather than string: `info.whatsapp` holds a plain
+ * number string in seed configs but an object ({ enabled, agents, ... })
+ * elsewhere, and this runs in a Server Component — calling .replace on
+ * the object threw during render and took the whole page down with it.
+ * TypeScript could not catch it because the config is parsed from the
+ * database at runtime.
+ */
+/** Matches the contact page, which labels a social row by its platform. */
+function titleCase(str: string) {
+  return str ? str[0].toUpperCase() + str.slice(1) : str;
+}
+
+function normalizePhone(p?: unknown): string {
+  return typeof p === "string" ? p.replace(/\s+/g, "") : "";
 }
 
 // andrea's homepage "get in touch" section — map on one side, a card
@@ -37,58 +52,89 @@ export function ContactSection({ section }: { section?: ContactSectionV1 }) {
   // on, and `enabled` exists only to suppress one whose URL we want to
   // keep. Optional here too, so a mapCards section without a map is the
   // cards on their own rather than an empty bordered box.
-  // Falls back to the address in info.locations, so the map is not a
-  // second hardcoded copy of a place already named in config.
-  const mapUrl = resolveMapEmbedUrl(
-    layout.map?.embedUrl,
-    info?.locations?.[0]?.address,
-  );
+  // Two address shapes are in play. Seed configs carry a locations
+  // array of { label, address }; the customiser's contact editor writes
+  // a flat info.address instead. The contact page already reads both, so
+  // an address typed in the customiser showed up there but not here —
+  // this section only knew about locations.
+  // The customiser writes a flat info.address; seed configs carry a
+  // locations array. Flat wins: it is what a merchant just typed, while
+  // locations is the shipped default that would otherwise shadow it.
+  const location = info?.locations?.[0];
+  const address = info?.address ?? location?.address;
+
+  // Falls back to whichever address shape config supplied, so the map is
+  // not a second hardcoded copy of a place already named in config.
+  const mapUrl = resolveMapEmbedUrl(layout.map?.embedUrl, address);
   const mapEnabled = layout.map?.enabled ?? Boolean(mapUrl);
   const mapHeight = layout.map?.heightClassName ?? "h-full min-h-[500px]";
 
   const social = info?.social?.find((s) => s.platform === "instagram");
-  const location = info?.locations?.[0];
-  const phone = info?.phone?.[0] ?? info?.whatsapp;
+  // Only accept a whatsapp value that is actually a number. The object
+  // shape carries its number at agents[0].phone instead, so reach for
+  // that before giving up.
+  const whatsappRaw: unknown = info?.whatsapp;
+  const whatsappNumber =
+    typeof whatsappRaw === "string"
+      ? whatsappRaw
+      : ((whatsappRaw as { agents?: { phone?: string }[] } | undefined)
+          ?.agents?.[0]?.phone ?? undefined);
+
+  // Guarded on string: a number in config would otherwise produce a
+  // card linking to an empty wa.me/ URL.
+  const phoneRaw: unknown = info?.phone?.[0] ?? whatsappNumber;
+  const phone =
+    typeof phoneRaw === "string" && phoneRaw.trim() ? phoneRaw : undefined;
   const email = info?.email?.[0];
 
   type Card = {
     icon: ReactNode;
+    /** The field heading — "Phone", "Email", "Address", "Instagram". */
+    label: string;
     title: string;
-    description?: string;
+    /** Only locations carry one, e.g. "BASED IN". */
+    sublabel?: string;
     href?: string;
   };
 
   const cards: Card[] = [];
 
-  if (social) {
-    cards.push({
-      icon: <FaInstagram className="size-5" />,
-      title: social.handle ?? social.label ?? "Follow us",
-      description: "Follow us on Instagram",
-      href: social.href,
-    });
-  }
-  if (location) {
-    cards.push({
-      icon: <MapPin className="size-5" />,
-      title: location.address,
-      description: location.label,
-    });
-  }
+  // Same fields, order and labels as the contact page's details column
+  // (Phone, Email, Address, Instagram), so the two read as one site
+  // rather than two designs of the same information.
   if (phone) {
     cards.push({
       icon: <Phone className="size-5" />,
+      label: "Phone",
       title: phone,
-      description: "Call or WhatsApp us",
-      href: `https://wa.me/${normalizePhone(phone).replace(/^\+/, "")}`,
+      href: `tel:${normalizePhone(phone)}`,
     });
   }
   if (email) {
     cards.push({
       icon: <Mail className="size-5" />,
+      label: "Email",
       title: email,
-      description: "Write us a message",
       href: `mailto:${email}`,
+    });
+  }
+  if (address) {
+    cards.push({
+      icon: <MapPin className="size-5" />,
+      label: "Address",
+      title: address,
+      // Only when the address came from that location. Reading the
+      // label unconditionally paired a customiser-typed address with
+      // the seed entry's "BASED IN" — two unrelated sources in one card.
+      sublabel: info?.address ? undefined : location?.label,
+    });
+  }
+  if (social) {
+    cards.push({
+      icon: <FaInstagram className="size-5" />,
+      label: titleCase(social.platform),
+      title: social.handle ?? social.label ?? social.href ?? "",
+      href: social.href,
     });
   }
 
@@ -147,8 +193,13 @@ export function ContactSection({ section }: { section?: ContactSectionV1 }) {
                       "BASED IN" read as a caption for the next card
                       rather than context for this one. */}
                   <div className="text-[0.7rem] font-medium uppercase tracking-[0.12em] text-muted-foreground">
-                    {card.description}
+                    {card.label}
                   </div>
+                  {card.sublabel && (
+                    <div className="mt-1 text-sm font-semibold text-foreground">
+                      {card.sublabel}
+                    </div>
+                  )}
                   <div className="mt-1 text-base font-semibold break-words text-foreground">
                     {card.title}
                   </div>
