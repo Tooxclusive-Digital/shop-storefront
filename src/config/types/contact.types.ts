@@ -117,8 +117,9 @@ export type ContactSectionLayoutV1 =
        */
       variant: "mapCards";
 
-      map: {
-        embedUrl: string;
+      map?: {
+        enabled?: boolean; // default true if embedUrl provided
+        embedUrl?: string;
         heightClassName?: string; // default "h-full min-h-[420px]"
         title?: string;
       };
