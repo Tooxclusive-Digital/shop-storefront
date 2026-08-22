@@ -18,7 +18,29 @@ export function resolveMapEmbedUrl(
   explicitUrl: string | undefined,
   address: string | undefined,
 ): string | undefined {
-  if (explicitUrl) return explicitUrl;
-  if (!address?.trim()) return undefined;
-  return `https://www.google.com/maps?q=${encodeURIComponent(address.trim())}&output=embed`;
+  // The address wins over a stored embedUrl.
+  //
+  // Only the contact page's editor rewrites embedUrl when an address
+  // changes; the homepage block keeps its own copy that nothing updates,
+  // so a saved URL there outlives the address it was built from. Letting
+  // it win meant a merchant could change their address and watch the map
+  // keep pointing at the old place, with nothing to indicate why.
+  //
+  // A stored URL still serves a store with no address, and one that is
+  // not a derived ?q= link — a hand-picked place pin — is left alone.
+  const derived = address?.trim()
+    ? `https://www.google.com/maps?q=${encodeURIComponent(address.trim())}&output=embed`
+    : undefined;
+
+  if (explicitUrl && !isDerivedSearchUrl(explicitUrl)) return explicitUrl;
+  return derived ?? explicitUrl;
+}
+
+/**
+ * Whether a URL is one this helper (or the contact editor) generated
+ * from an address, as opposed to a specific place link a merchant
+ * chose deliberately. Only the generated kind is safe to replace.
+ */
+function isDerivedSearchUrl(url: string): boolean {
+  return /^https:\/\/www\.google\.com\/maps\?q=/.test(url);
 }
