@@ -2,6 +2,12 @@ import type { ReactNode } from "react";
 import { FaInstagram } from "react-icons/fa6";
 import { MapPin, Phone, Mail } from "lucide-react";
 import type { ContactSectionV1 } from "@/config/types/contact.types";
+import {
+  ScrollReveal,
+  RevealGroup,
+  RevealItem,
+} from "@/shared/animations/scroll-reveal";
+import { TextReveal } from "@/shared/animations/text-reveal";
 
 type MapCardsSection = ContactSectionV1 & {
   layout: Extract<ContactSectionV1["layout"], { variant: "mapCards" }>;
@@ -82,7 +88,12 @@ export function ContactSection({ section }: { section?: ContactSectionV1 }) {
 
   const mapBlock =
     mapEnabled && mapUrl ? (
-      <div className="overflow-hidden rounded-lg border bg-background">
+      // Travels in from the edge it occupies, so the two columns meet in
+      // the middle rather than both arriving from below.
+      <ScrollReveal
+        direction={mapPosition === "left" ? "left" : "right"}
+        className="overflow-hidden rounded-lg border bg-background"
+      >
         <div className={`w-full ${mapHeight}`}>
           <iframe
             title={layout.map?.title ?? "Map"}
@@ -92,20 +103,31 @@ export function ContactSection({ section }: { section?: ContactSectionV1 }) {
             referrerPolicy="no-referrer-when-downgrade"
           />
         </div>
-      </div>
+      </ScrollReveal>
     ) : null;
 
   const detailsBlock = (
     <div>
       {title && (
-        <h2 className="font-heading text-3xl md:text-4xl font-normal text-foreground">
+        <TextReveal
+          as="h2"
+          stagger={0.05}
+          className="font-heading text-3xl md:text-4xl font-normal text-foreground"
+        >
           {title}
-        </h2>
+        </TextReveal>
       )}
-      {subtitle && <p className="mt-2 text-xl text-primary">{subtitle}</p>}
+      {subtitle && (
+        <ScrollReveal delay={0.1}>
+          <p className="mt-2 text-xl text-primary">{subtitle}</p>
+        </ScrollReveal>
+      )}
 
       {cards.length > 0 && (
-        <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-6">
+        <RevealGroup
+          className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-6"
+          delay={0.15}
+        >
           {cards.map((card, i) => {
             const content = (
               // Icon beside the text rather than stacked above it: three
@@ -129,19 +151,20 @@ export function ContactSection({ section }: { section?: ContactSectionV1 }) {
             );
 
             return card.href ? (
-              <a
-                key={i}
-                href={card.href}
-                target={card.href.startsWith("http") ? "_blank" : undefined}
-                rel={card.href.startsWith("http") ? "noreferrer" : undefined}
-              >
-                {content}
-              </a>
+              <RevealItem key={i}>
+                <a
+                  href={card.href}
+                  target={card.href.startsWith("http") ? "_blank" : undefined}
+                  rel={card.href.startsWith("http") ? "noreferrer" : undefined}
+                >
+                  {content}
+                </a>
+              </RevealItem>
             ) : (
-              <div key={i}>{content}</div>
+              <RevealItem key={i}>{content}</RevealItem>
             );
           })}
-        </div>
+        </RevealGroup>
       )}
     </div>
   );

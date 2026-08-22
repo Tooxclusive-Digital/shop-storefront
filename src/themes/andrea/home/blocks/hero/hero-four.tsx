@@ -4,6 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { HeroFourConfigV1 } from "@/config/types/pages/Hero/hero.types";
 import { Button } from "@/shared/ui/button";
+import { TextReveal } from "@/shared/animations/text-reveal";
+import { RevealGroup, RevealItem } from "@/shared/animations/scroll-reveal";
 
 // ─── Content alignment map ────────────────────────────────────────────────────
 
@@ -138,48 +140,70 @@ export function HeroFour({ config }: { config: HeroFourConfigV1 }) {
             px-8 md:px-12 lg:px-16 py-16
           `}
         >
-          <div className="max-w-lg">
+          {/* trigger="mount", not the default in-view: this is above the
+              fold, and a scroll trigger that is already satisfied on
+              first paint never fires again. */}
+          <RevealGroup className="max-w-lg" trigger="mount" stagger={0.09}>
             {/* Eyebrow */}
             {config.content.eyebrow && (
-              <p className="text-[0.65rem] md:text-[0.72rem] tracking-[0.2em] uppercase text-white/80 mb-4 [text-shadow:0_1px_12px_rgb(0_0_0_/_0.55)]">
-                {config.content.eyebrow}
-              </p>
+              <RevealItem>
+                <p className="text-[0.65rem] md:text-[0.72rem] tracking-[0.2em] uppercase text-white/80 mb-4 [text-shadow:0_1px_12px_rgb(0_0_0_/_0.55)]">
+                  {config.content.eyebrow}
+                </p>
+              </RevealItem>
             )}
 
-            {/* Heading */}
-            <h1 className="font-heading text-3xl md:text-5xl lg:text-6xl font-normal leading-[1.1] tracking-tight text-white [text-shadow:0_1px_12px_rgb(0_0_0_/_0.55)]">
+            {/* Heading — masked line reveal rather than a fade. The
+                headline is the one place the extra craft reads, and it
+                is the reason TextReveal exists. */}
+            <TextReveal
+              as="h1"
+              trigger="mount"
+              delay={0.12}
+              stagger={0.05}
+              className="font-heading text-3xl md:text-5xl lg:text-6xl font-normal leading-[1.1] tracking-tight text-white [text-shadow:0_1px_12px_rgb(0_0_0_/_0.55)]"
+            >
               {config.content.heading}
-            </h1>
+            </TextReveal>
 
             {/* Description */}
             {config.content.description && (
-              <p className="mt-6 text-base md:text-xl text-white/90 leading-relaxed [text-shadow:0_1px_12px_rgb(0_0_0_/_0.55)]">
-                {config.content.description}
-              </p>
+              <RevealItem>
+                <p className="mt-6 text-base md:text-xl text-white/90 leading-relaxed [text-shadow:0_1px_12px_rgb(0_0_0_/_0.55)]">
+                  {config.content.description}
+                </p>
+              </RevealItem>
             )}
 
             {/* CTA */}
             {config.content.cta && (
-              <div
-                className={`flex flex-wrap items-center gap-3 mt-8 ${
-                  contentPosition === "right" ? "justify-end" : ""
-                }`}
-              >
-                <Link href={config.content.cta.href}>
-                  <Button variant="pill" className="h-12 px-7 md:h-14 md:px-8">
-                    {config.content.cta.label}
-                  </Button>
-                </Link>
-              </div>
+              <RevealItem>
+                <div
+                  className={`flex flex-wrap items-center gap-3 mt-8 ${
+                    contentPosition === "right" ? "justify-end" : ""
+                  }`}
+                >
+                  <Link href={config.content.cta.href}>
+                    <Button
+                      variant="pill"
+                      className="h-12 px-7 md:h-14 md:px-8"
+                    >
+                      {config.content.cta.label}
+                    </Button>
+                  </Link>
+                </div>
+              </RevealItem>
             )}
 
             {/* Tagline */}
             {config.content.tagline && (
-              <p className="mt-6 text-[0.63rem] md:text-[0.7rem] tracking-[0.15em] uppercase text-white/70 [text-shadow:0_1px_12px_rgb(0_0_0_/_0.55)]">
-                {config.content.tagline}
-              </p>
+              <RevealItem>
+                <p className="mt-6 text-[0.63rem] md:text-[0.7rem] tracking-[0.15em] uppercase text-white/70 [text-shadow:0_1px_12px_rgb(0_0_0_/_0.55)]">
+                  {config.content.tagline}
+                </p>
+              </RevealItem>
             )}
-          </div>
+          </RevealGroup>
         </div>
       </section>
 
