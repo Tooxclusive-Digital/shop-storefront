@@ -431,7 +431,7 @@ export function ProductCard({
           )}
 
           {colorOptions.length > 0 ? (
-            <div className="mt-1 flex items-center gap-2">
+            <div className="mt-1 flex flex-wrap items-center gap-2">
               {colorOptions.map((c) => {
                 const isSelected = selectedColor === c.name;
                 const swatch = resolveColorSwatch(c.name);
