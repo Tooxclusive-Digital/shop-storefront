@@ -10,6 +10,7 @@ import { Input } from "@/shared/ui/input";
 import { searchProductsQuickAction } from "@/features/Products/actions/search-products";
 import { usePriceDisplay } from "@/shared/hooks/use-price-display";
 import { useCanSeePrice } from "@/shared/hooks/use-can-see-price";
+import { cleanPriceHtml } from "@/shared/utils/cleanPriceHtml";
 
 type QuickProduct = {
   id: string | number;
@@ -147,11 +148,10 @@ export function HeaderSearch({ placeholder = "Search..." }: { placeholder?: stri
     const regularPrice = p.regularPrice ?? p.regular_price ?? p.price;
     const salePrice = p.salePrice ?? p.sale_price;
 
-    // priceHtml is already a fully-formatted currency string/range from
-    // the backend — formatPrice() expects a raw numeric string and
-    // returns null for anything it can't parse as a number, so running
-    // priceHtml through it always failed and silently hid the price.
-    const priceHtmlFormatted = priceHtml ?? null;
+    // priceHtml is a WooCommerce-style HTML string (can contain <del>/<ins>
+    // for a struck-through original price) — it must be injected as HTML,
+    // not rendered as JSX text, or the raw tags show up literally.
+    const priceHtmlFormatted = cleanPriceHtml(priceHtml);
     const regularFormatted = formatPrice(regularPrice);
     const saleFormatted = formatPrice(salePrice);
 
@@ -160,7 +160,7 @@ export function HeaderSearch({ placeholder = "Search..." }: { placeholder?: stri
     return priceHtmlFormatted ? (
       <p className="text-xs font-semibold text-foreground">
         {pricePrefix}
-        {priceHtmlFormatted}
+        <span dangerouslySetInnerHTML={{ __html: priceHtmlFormatted }} />
       </p>
     ) : saleFormatted && regularFormatted ? (
       <div className="flex items-center gap-2 text-xs">

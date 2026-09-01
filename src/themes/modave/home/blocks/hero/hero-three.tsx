@@ -128,7 +128,7 @@ export function HeroThree({ config }: { config: HeroThreeConfigV1 }) {
                       </StaggerItem>
                     )}
 
-                    {content.cta && (
+                    {content.cta?.label && (
                       <StaggerItem y={10}>
                         <div className="mt-6">
                           <Link href={content.cta.href}>
