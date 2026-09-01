@@ -56,7 +56,11 @@ export default async function RootLayout({
         <AuthProvider>
           <AppProviders config={config}>
             <QueryProvider>
-              {!isSystemPage && <AnalyticsTagLoader />}
+              {!isSystemPage && (
+                <Suspense fallback={null}>
+                  <AnalyticsTagLoader />
+                </Suspense>
+              )}
               {!isSystemPage && (
                 <AnalyticsScripts integrations={integrations} />
               )}
@@ -65,22 +69,14 @@ export default async function RootLayout({
               {!isSystemPage && <SiteHeaderSwitch config={config} />}
               <RuntimeConfigHydrator config={config} />
 
-              <Suspense
-                fallback={
-                  <main className="flex-1 min-h-[60vh] flex items-center justify-center">
-                    Loading...
-                  </main>
-                }
-              >
-                <main className="flex-1">
-                  <ScrollToTop />
-                  {isSystemPage ? (
-                    <SystemPageClient config={config} />
-                  ) : (
-                    children
-                  )}
-                </main>
-              </Suspense>
+              <main className="flex-1">
+                <ScrollToTop />
+                {isSystemPage ? (
+                  <SystemPageClient config={config} />
+                ) : (
+                  children
+                )}
+              </main>
 
               {!isSystemPage && <SiteFooterSwitch config={config} />}
               <Toaster position="top-right" />
