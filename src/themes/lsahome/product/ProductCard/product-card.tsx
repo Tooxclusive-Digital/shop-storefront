@@ -18,6 +18,7 @@ import { useCanSeePrice } from "@/shared/hooks/use-can-see-price";
 import { resolveColorSwatch } from "@/shared/constants/product-colors";
 import { isProductInStock } from "@/shared/utils/product-stock";
 import { useHydrated } from "@/shared/hooks/use-hydrated";
+import { cleanPriceHtml } from "@/shared/utils/cleanPriceHtml";
 import {
   Tooltip,
   TooltipContent,
@@ -155,12 +156,10 @@ export function ProductCard({
     : null;
   const displayedImageSrc = activeColorImage || imageSrc;
 
-  // priceHtml is already a fully-formatted currency string/range from the
-  // backend (e.g. "₦8,500.00 – ₦35,000.00") — formatPrice() expects raw
-  // numeric strings and returns null for anything it can't parse as a
-  // number, so running priceHtml through it always failed and silently
-  // fell back to the single regularPrice, hiding the price range.
-  const priceHtmlFormatted = priceHtml ?? null;
+  // priceHtml is a WooCommerce-style HTML string (can contain <del>/<ins>
+  // for a struck-through original price) — it must be injected as HTML,
+  // not rendered as JSX text, or the raw tags show up literally.
+  const priceHtmlFormatted = cleanPriceHtml(priceHtml);
   const regularFormatted = formatPrice(regularPrice);
   const saleFormatted = formatPrice(salePrice);
   const pricePrefix = priceRange ? "From " : "";
@@ -395,7 +394,7 @@ export function ProductCard({
             priceHtmlFormatted ? (
               <p className="text-sm font-semibold text-foreground">
                 {pricePrefix}
-                {priceHtmlFormatted}
+                <span dangerouslySetInnerHTML={{ __html: priceHtmlFormatted }} />
               </p>
             ) : saleFormatted && regularFormatted ? (
               <div className="flex items-center gap-2 text-sm">
