@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { searchProductsPageAction } from "../actions/search-products-page";
 import { ProductRail } from "../../Products/ui/ProductRail/product-rail";
+import { ProductGridSkeleton } from "../../Products/ui/ProductGrid/product-grid-skeleton";
 
 export function SearchPageClient() {
   const router = useRouter();
@@ -76,7 +77,7 @@ export function SearchPageClient() {
       </header>
 
       {loading ? (
-        <div className="text-sm text-muted-foreground">Searching…</div>
+        <ProductGridSkeleton count={perPage} />
       ) : items.length === 0 ? (
         <div className="rounded-xl border p-6">
           <p className="text-muted-foreground">No results found.</p>
