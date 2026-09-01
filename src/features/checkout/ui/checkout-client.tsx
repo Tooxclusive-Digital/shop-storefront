@@ -13,6 +13,7 @@ import { CheckoutOrderSummary } from "@/features/checkout/ui/checkout-order-summ
 
 import { useCheckoutController } from "@/features/checkout/hooks/use-checkout-controller";
 import { LoadingProgress } from "@/shared/ui/loading/loading-progress";
+import { CheckoutSkeleton } from "@/features/checkout/ui/checkout-skeleton";
 import type { Product } from "@/features/Products/types/products";
 
 export function CheckoutClient({
@@ -54,7 +55,13 @@ export function CheckoutClient({
     isRemovingDiscountCode,
   } = useCheckoutController(checkoutId);
 
-  if (isLoading) return <LoadingProgress />;
+  if (isLoading)
+    return (
+      <>
+        <LoadingProgress />
+        <CheckoutSkeleton />
+      </>
+    );
 
   return (
     <div className="min-h-screen bg-muted/30 text-foreground">
