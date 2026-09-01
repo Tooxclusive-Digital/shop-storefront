@@ -74,7 +74,7 @@ export function HeroTwo({ config }: { config: HeroTwoConfigV1 }) {
               </StaggerItem>
             ) : null}
 
-            {config.content.cta ? (
+            {config.content.cta?.label ? (
               <StaggerItem y={10}>
                 <div className="mt-6 transition">
                   <Link href={config.content.cta.href}>

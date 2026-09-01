@@ -43,7 +43,7 @@ export function HeroOne({ config }: { config: HeroOneConfigV1 }) {
           </p>
         ) : null}
 
-        {config.content.cta ? (
+        {config.content.cta?.label ? (
           <Link href={config.content.cta.href} className="mt-6 transition">
             <Button>{config.content.cta.label}</Button>
           </Link>

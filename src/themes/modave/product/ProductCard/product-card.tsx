@@ -14,6 +14,7 @@ import { QuickViewDialog } from "../ProductQuickView/quick-view-modal";
 import dynamic from "next/dynamic";
 import { usePriceDisplay } from "@/shared/hooks/use-price-display";
 import { useCanSeePrice } from "@/shared/hooks/use-can-see-price";
+import { cleanPriceHtml } from "@/shared/utils/cleanPriceHtml";
 
 const WishlistButton = dynamic(
   () =>
@@ -70,11 +71,10 @@ export function ProductCard({
   const formatPrice = usePriceDisplay();
   const { canSee, rule, isLoggedIn, priceRange } = useCanSeePrice();
   const hasQuickView = Boolean(quickViewProduct);
-  // priceHtml is already a fully-formatted currency string/range from the
-  // backend — formatPrice() expects a raw numeric string and returns null
-  // for anything it can't parse as a number, so running priceHtml through
-  // it always failed and silently hid the price (or the range).
-  const priceHtmlFormatted = priceHtml ?? null;
+  // priceHtml is a WooCommerce-style HTML string (can contain <del>/<ins>
+  // for a struck-through original price) — it must be injected as HTML,
+  // not rendered as JSX text, or the raw tags show up literally.
+  const priceHtmlFormatted = cleanPriceHtml(priceHtml);
   const regularFormatted = formatPrice(regularPrice);
   const saleFormatted = formatPrice(salePrice);
 
@@ -283,7 +283,7 @@ export function ProductCard({
             priceHtmlFormatted ? (
               <p className={`${priceClass} font-semibold text-foreground`}>
                 {pricePrefix}
-                {priceHtmlFormatted}
+                <span dangerouslySetInnerHTML={{ __html: priceHtmlFormatted }} />
               </p>
             ) : saleFormatted && regularFormatted ? (
               <div className={`flex items-center gap-2 text-lg ${priceClass}`}>
