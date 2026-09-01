@@ -3,6 +3,7 @@ import type { HomeSectionV1 } from "@/config/types/pages/Home/home-sections.type
 import { ScrollReveal } from "@/shared/animations/scroll-reveal";
 import { CategoryBrowserSection } from "./category-browser/category-browser";
 import { CategoryBrowserSectionLive } from "./category-browser/category-browser-live";
+import { CategoryBrowserSectionLiveSkeleton } from "./category-browser/category-browser-live.skeleton";
 import { FabricBrowserSection } from "./fabric-browser/fabric-browser";
 import { ColorSwatchSection } from "./color-swatch/color-swatch";
 import { EditorialStorySection } from "./editorial-story/editorial-story";
@@ -10,7 +11,7 @@ import { TrustPressSection } from "./trust-press/trust-press";
 import { FabricGuideTeaserSection } from "./fabric-guide-teaser/fabric-guide-teaser";
 import { BlogTeaserSection } from "./blog-teaser/blog-teaser";
 import BestSellersProductsSection from "./product-rails/best-sellers-products/best-sellers-products";
-import { ProductRailSkeleton } from "@/features/skeletons";
+import { ProductRailSkeleton } from "../../product/ProductRail/product-rail-skeleton";
 
 /**
  * lsahome's own section dispatcher — renders only the section types this
@@ -36,7 +37,13 @@ export function HomeSections({ sections }: { sections?: HomeSectionV1[] }) {
           switch (section.type) {
             case "categoryBrowserSection":
               return section.useLiveCategories ? (
-                <CategoryBrowserSectionLive config={section} />
+                <Suspense
+                  fallback={
+                    <CategoryBrowserSectionLiveSkeleton config={section} />
+                  }
+                >
+                  <CategoryBrowserSectionLive config={section} />
+                </Suspense>
               ) : (
                 <CategoryBrowserSection config={section} />
               );
