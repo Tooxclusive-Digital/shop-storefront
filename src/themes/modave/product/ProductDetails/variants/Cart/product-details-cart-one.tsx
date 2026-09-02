@@ -2,11 +2,13 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { Minus, Plus } from "lucide-react";
 import Link from "next/link";
 import { Rating } from "@/features/reviews/ui/rating";
 import { VariantSelectors } from "@/features/Products/ui/ProductInfo/variant-selectors";
 import { WishlistButton } from "@/features/Products/ui/ProductInfo/wishlist-button";
 import { AddToCartButton } from "@/features/cart/add-to-cart-button";
+import { Share } from "@/shared/ui/share";
 import type { Product } from "@/features/Products/types/products";
 import { ProductInfoSections } from "@/features/Products/ui/ProductInfo/product-info-sections";
 import { useMoney } from "@/shared/hooks/use-money";
@@ -340,7 +342,42 @@ export function ProductDetailsCartOne({
         ) : (
           /* ✅ All other stores: existing behaviour, untouched */
           <div className="flex flex-col gap-3">
-            <div className="flex items-center gap-2">
+            {/* Stepper and cart button share one row, matching lsahome's
+                PDP. The "Quantity" label is dropped — the −/+ controls
+                around a number are already unambiguous, and the
+                aria-labels carry the meaning for screen readers. h-11 on
+                both keeps them the same height. */}
+            <div className="flex items-stretch gap-3">
+              <div className="flex shrink-0 items-center">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setQuantity((q) => String(Math.max(1, Number(q) - 1)))
+                  }
+                  disabled={!isInStock}
+                  className="flex h-11 w-10 cursor-pointer items-center justify-center border border-border text-foreground transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50"
+                  aria-label="Decrease quantity"
+                >
+                  <Minus className="h-4 w-4" />
+                </button>
+                <span className="flex h-11 w-12 items-center justify-center border-y border-border bg-background text-sm font-medium text-foreground">
+                  {quantity}
+                </span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setQuantity((q) =>
+                      String(Math.min(qtyOptionsCount, Number(q) + 1)),
+                    )
+                  }
+                  disabled={!isInStock}
+                  className="flex h-11 w-10 cursor-pointer items-center justify-center border border-border text-foreground transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50"
+                  aria-label="Increase quantity"
+                >
+                  <Plus className="h-4 w-4" />
+                </button>
+              </div>
+
               <AddToCartButton
                 slug={product.slug}
                 quantity={Number(quantity)}
@@ -352,32 +389,14 @@ export function ProductDetailsCartOne({
                 unitPrice={Number(salePrice ?? regularPrice ?? 0)}
                 maxQty={maxQty}
                 description={product.short_description}
+                size="lg"
+                className="h-11! w-full max-w-xs rounded-xs! bg-primary text-primary-foreground hover:bg-primary/90"
                 attributes={{
                   ...(effectiveColor ? { Color: effectiveColor } : {}),
                   ...(effectiveSize ? { Size: effectiveSize } : {}),
                   ...selectedExtras,
                 }}
               />
-
-              <div className="relative">
-                <div className="relative">
-                  <input
-                    type="number"
-                    min={1}
-                    max={qtyOptionsCount}
-                    value={quantity}
-                    disabled={!isInStock}
-                    onChange={(e) => {
-                      const val = Math.min(
-                        qtyOptionsCount,
-                        Math.max(1, Number(e.target.value) || 1),
-                      );
-                      setQuantity(String(val));
-                    }}
-                    className="h-10 w-20 rounded-md border bg-background px-3 text-xs font-medium"
-                  />
-                </div>
-              </div>
 
               <WishlistButton
                 item={{
@@ -402,23 +421,11 @@ export function ProductDetailsCartOne({
               </p>
             ) : null}
 
-            <div className="flex items-start gap-3 rounded-lg bg-muted/60 px-3 py-2">
-              <div className="mt-0.75 h-6 w-6 rounded-full bg-primary/10" />
-              <div className="space-y-1">
-                <p className="text-xs font-medium">
-                  Join Rewards to earn points on this purchase!
-                </p>
-                <p className="text-[11px] text-muted-foreground">
-                  <Link href="/register" className="underline">
-                    Sign up
-                  </Link>{" "}
-                  or{" "}
-                  <Link href="/login" className="underline">
-                    sign in
-                  </Link>{" "}
-                  today.
-                </p>
-              </div>
+            <div className="mt-2 border-t border-border pt-6">
+              <Share
+                title={product.name}
+                image={variationImageSrc ?? product.images?.[0]?.src ?? null}
+              />
             </div>
           </div>
         )}
