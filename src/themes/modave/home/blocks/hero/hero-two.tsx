@@ -14,8 +14,22 @@ export function HeroTwo({ config }: { config: HeroTwoConfigV1 }) {
   const contentAlignClass =
     align === "center" ? "items-center text-center" : "items-start text-left";
 
-  const containerAlignClass =
-    align === "center" ? "justify-center" : "justify-start";
+  // When a merchant's own hero image already carries their branding (logo,
+  // tagline baked into the photo — common with uploaded brand imagery), a
+  // vertically-centered CTA collides with it. If the CTA is the only
+  // content configured (no heading/description/eyebrow), anchor it to the
+  // bottom instead, clear of that busy center zone.
+  const buttonOnly =
+    !config.content.eyebrow &&
+    !config.content.heading &&
+    !config.content.description &&
+    !!config.content.cta?.label;
+
+  const containerAlignClass = buttonOnly
+    ? "justify-end pb-12 md:pb-16"
+    : align === "center"
+      ? "justify-center"
+      : "justify-start";
 
   const stripEnabled = config.bottomStrip?.enabled ?? true;
   const stripClass =
@@ -60,11 +74,13 @@ export function HeroTwo({ config }: { config: HeroTwoConfigV1 }) {
               </StaggerItem>
             ) : null}
 
-            <StaggerItem y={14}>
-              <h1 className="text-3xl md:text-6xl font-bold text-white drop-shadow-xl capitalize">
-                {config.content.heading}
-              </h1>
-            </StaggerItem>
+            {config.content.heading ? (
+              <StaggerItem y={14}>
+                <h1 className="text-3xl md:text-6xl font-bold text-white drop-shadow-xl capitalize">
+                  {config.content.heading}
+                </h1>
+              </StaggerItem>
+            ) : null}
 
             {config.content.description ? (
               <StaggerItem y={12}>
