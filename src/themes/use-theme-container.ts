@@ -7,16 +7,20 @@ import { useThemeKey } from "./use-theme-key";
  *
  * Shared feature pages (shop, search, checkout) render inside every
  * theme, so they cannot hardcode a max-width without being wrong
- * somewhere. lsahome caps at 88rem across 39 of its own pages; modave
- * uses max-w-7xl. A page that set neither stretched edge to edge on a
- * wide screen while the rest of the theme stayed contained.
+ * somewhere. lsahome caps at 88rem across 39 of its own pages. A page
+ * that set neither stretched edge to edge on a wide screen while the
+ * rest of the theme stayed contained.
  *
- * Add a theme here when it joins — the fallback is modave's width, which
- * is what these pages used before this existed.
+ * modave's own chrome — site-header and footer-one — is `w-[95%]
+ * mx-auto` with no cap, so a capped shop page pulled away from the nav
+ * and footer above ~1345px. It takes "none" to stay in line with them.
+ *
+ * Add a theme here when it joins — the fallback is the previous
+ * behaviour for pages that predate this hook.
  */
 const BY_THEME: Record<string, string> = {
   lsahome: "max-w-[88rem]",
-  modave: "max-w-7xl",
+  modave: "none",
 };
 
 const FALLBACK = "max-w-7xl";
@@ -29,5 +33,6 @@ export function useThemeMaxWidth(): string {
 
 /** The full container: centred, 95% wide, capped to the theme's width. */
 export function useThemeContainer(): string {
-  return `mx-auto w-[95%] ${useThemeMaxWidth()}`;
+  const max = useThemeMaxWidth();
+  return max === "none" ? "mx-auto w-[95%]" : `mx-auto w-[95%] ${max}`;
 }

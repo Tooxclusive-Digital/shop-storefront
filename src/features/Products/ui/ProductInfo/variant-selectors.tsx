@@ -213,7 +213,7 @@ export function VariantSelectors({
                     type="button"
                     onClick={() => onSelectColor?.(opt)}
                     className={[
-                      "h-9 w-9 rounded-full border flex items-center justify-center transition",
+                      "h-9 w-9 rounded-xs border flex items-center justify-center transition",
                       "hover:scale-105 hover:border-primary",
                       selected
                         ? "border-primary ring-2 ring-primary/60"
@@ -223,7 +223,7 @@ export function VariantSelectors({
                     aria-label={opt}
                   >
                     <span
-                      className="h-7 w-7 rounded-full"
+                      className="h-full w-full rounded-xs"
                       style={{ backgroundColor: bg }}
                     />
                   </button>
