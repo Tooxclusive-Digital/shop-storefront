@@ -11,22 +11,25 @@ export function HeroTwo({ config }: { config: HeroTwoConfigV1 }) {
   const overlayClass = config.overlay?.className ?? "bg-black/40";
   const align = config.layout?.align ?? "left";
 
-  const contentAlignClass =
-    align === "center" ? "items-center text-center" : "items-start text-left";
-
   // When a merchant's own hero image already carries their branding (logo,
   // tagline baked into the photo — common with uploaded brand imagery), a
   // vertically-centered CTA collides with it. If the CTA is the only
   // content configured (no heading/description/eyebrow), anchor it to the
-  // bottom instead, clear of that busy center zone.
+  // bottom and center it horizontally instead — there's no body text left
+  // to justify a left edge, so `align` is overridden for this case.
   const buttonOnly =
     !config.content.eyebrow &&
     !config.content.heading &&
     !config.content.description &&
     !!config.content.cta?.label;
 
+  const contentAlignClass =
+    buttonOnly || align === "center"
+      ? "items-center text-center"
+      : "items-start text-left";
+
   const containerAlignClass = buttonOnly
-    ? "justify-end pb-12 md:pb-16"
+    ? "flex-col items-center justify-end pb-12 md:pb-16"
     : align === "center"
       ? "justify-center"
       : "justify-start";
