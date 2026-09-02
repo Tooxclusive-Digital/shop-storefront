@@ -27,28 +27,46 @@ export function HeroOne({ config }: { config: HeroOneConfigV1 }) {
 
       <div className={`absolute inset-0 ${overlayClass}`} />
 
-      <div
-        className={
-          config.layout?.contentClassName ??
-          "relative z-10 flex h-full flex-col items-center justify-center text-center px-6"
-        }
-      >
-        <h1 className="text-4xl md:text-5xl font-bold text-white drop-shadow-xl">
-          {config.content.heading}
-        </h1>
+      {(() => {
+        // When a merchant's own hero image already carries their branding
+        // (logo, tagline baked into the photo — common with uploaded
+        // brand imagery), a centered CTA collides with it. If the CTA is
+        // the only content configured (no heading/description), anchor it
+        // to the bottom instead, clear of that busy center zone.
+        const buttonOnly =
+          !config.content.heading &&
+          !config.content.description &&
+          !!config.content.cta?.label;
 
-        {config.content.description ? (
-          <p className="mt-4 max-w-lg text-xl md:text-4xl text-white/90 drop-shadow">
-            {config.content.description}
-          </p>
-        ) : null}
+        return (
+          <div
+            className={
+              config.layout?.contentClassName ??
+              (buttonOnly
+                ? "relative z-10 flex h-full flex-col items-center justify-end text-center px-6 pb-12 md:pb-16"
+                : "relative z-10 flex h-full flex-col items-center justify-center text-center px-6")
+            }
+          >
+            {config.content.heading ? (
+              <h1 className="text-4xl md:text-5xl font-bold text-white drop-shadow-xl">
+                {config.content.heading}
+              </h1>
+            ) : null}
 
-        {config.content.cta?.label ? (
-          <Link href={config.content.cta.href} className="mt-6 transition">
-            <Button>{config.content.cta.label}</Button>
-          </Link>
-        ) : null}
-      </div>
+            {config.content.description ? (
+              <p className="mt-4 max-w-lg text-xl md:text-4xl text-white/90 drop-shadow">
+                {config.content.description}
+              </p>
+            ) : null}
+
+            {config.content.cta?.label ? (
+              <Link href={config.content.cta.href} className="mt-6 transition">
+                <Button>{config.content.cta.label}</Button>
+              </Link>
+            ) : null}
+          </div>
+        );
+      })()}
     </section>
   );
 }
