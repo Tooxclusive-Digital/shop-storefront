@@ -1,7 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import { resolveColorSwatch } from "@/shared/constants/product-colors";
+import {
+  findSwatchHex,
+  resolveColorSwatch,
+} from "@/shared/constants/product-colors";
 import { ProductGalleryProps } from "@/features/Products/types/products";
 import { Button } from "../../../../shared/ui/button";
 
@@ -217,7 +220,12 @@ export function VariantSelectors({
             {colorAttributes[0].options?.map((opt) => {
               const selected = isColorSelected(opt);
               const hint = getOptionStockHint("Color", opt);
-              const bg = resolveColorSwatch(opt);
+              // The merchant's own hex when they have mapped this value
+              // to their palette; the name-matching guess otherwise.
+              const bg = resolveColorSwatch(
+                opt,
+                findSwatchHex(colorAttributes[0].optionSwatches, opt),
+              );
 
               return (
                 <div key={opt} className="flex flex-col items-center gap-1">
