@@ -136,7 +136,20 @@ function cssRecognizesColor(name: string): boolean {
  *  5. Grey fallback (colorSwatchMap.Default) — same as before, only
  *     reached when nothing above resolves.
  */
-export function resolveColorSwatch(name: string | null | undefined): string {
+export function resolveColorSwatch(
+  name: string | null | undefined,
+  /**
+   * The merchant's own hex for this colour, from their palette
+   * (product_colors, surfaced as `optionSwatches` on each attribute).
+   *
+   * When present it wins outright: it is an answer rather than a guess,
+   * and it is the whole point of letting merchants define their own
+   * colours. Everything below stays as the fallback for products nobody
+   * has mapped to a palette entry yet.
+   */
+  storedHex?: string | null,
+): string {
+  if (storedHex && /^#[0-9a-fA-F]{6}$/.test(storedHex)) return storedHex;
   if (!name) return colorSwatchMap.Default;
 
   const key = normalize(name);
@@ -158,4 +171,20 @@ export function resolveColorSwatch(name: string | null | undefined): string {
   }
 
   return colorSwatchMap.Default;
+}
+
+/**
+ * Look up a merchant's palette hex for one option value.
+ *
+ * Case-insensitive, because the value stored on the option and the name
+ * on the palette entry are the same string but nothing guarantees the
+ * casing survives an import untouched.
+ */
+export function findSwatchHex(
+  swatches: { value: string; hex: string }[] | undefined,
+  value: string | null | undefined,
+): string | undefined {
+  if (!swatches?.length || !value) return undefined;
+  const target = value.trim().toLowerCase();
+  return swatches.find((s) => s.value.trim().toLowerCase() === target)?.hex;
 }
