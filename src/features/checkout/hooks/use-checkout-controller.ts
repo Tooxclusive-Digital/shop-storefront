@@ -84,6 +84,20 @@ function getErrMsg(err: any) {
   );
 }
 
+/**
+ * The store's own subscription has lapsed, so the backend is refusing new
+ * orders while leaving the catalogue browsable. Deliberately phrased for a
+ * shopper — they have no idea the merchant has a billing state, and it
+ * isn't their problem to solve.
+ */
+export const STORE_NOT_ACCEPTING_ORDERS = "STORE_NOT_ACCEPTING_ORDERS";
+
+export function isStoreNotAcceptingOrders(err: any) {
+  return (
+    (err?.error?.code ?? err?.code) === STORE_NOT_ACCEPTING_ORDERS
+  );
+}
+
 export function useCheckoutController(checkoutId: string) {
   const router = useRouter();
   const form = useCheckoutForm();
@@ -106,6 +120,11 @@ export function useCheckoutController(checkoutId: string) {
 
   // ✅ prevent refresh loops (only one refresh attempt per checkoutId)
   const refreshAttemptedRef = useRef<string | null>(null);
+
+  // The store has stopped accepting orders (merchant's subscription
+  // lapsed). Sticky rather than a toast — retrying won't help.
+  const [storeNotAcceptingOrders, setStoreNotAcceptingOrders] =
+    useState(false);
 
   // -----------------------------
   // Watch fields
@@ -585,6 +604,13 @@ export function useCheckoutController(checkoutId: string) {
         await refreshCheckout(checkoutId);
         return;
       }
+      // Not a transient failure the shopper can retry past — the store
+      // itself has stopped taking orders, so surface it persistently
+      // rather than as a toast that disappears.
+      if (isStoreNotAcceptingOrders(err)) {
+        setStoreNotAcceptingOrders(true);
+        return;
+      }
       toast.error(getErrMsg(err));
     },
   });
@@ -693,6 +719,7 @@ export function useCheckoutController(checkoutId: string) {
     isSubmitting,
     isSummaryOpen,
     toggleSummary,
+    storeNotAcceptingOrders,
 
     // derived
     deliveryMethod,
