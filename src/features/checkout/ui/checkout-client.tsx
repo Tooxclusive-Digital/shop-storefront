@@ -53,6 +53,7 @@ export function CheckoutClient({
     isApplyingDiscountCode,
     removeDiscountCode,
     isRemovingDiscountCode,
+    storeNotAcceptingOrders,
   } = useCheckoutController(checkoutId);
 
   if (isLoading)
@@ -61,6 +62,30 @@ export function CheckoutClient({
         <LoadingProgress />
         <CheckoutSkeleton />
       </>
+    );
+
+  // The merchant's subscription has lapsed. Nothing the shopper can do
+  // about it, and retrying won't help — so replace the form rather than
+  // leaving them poking at a checkout that will keep refusing.
+  if (storeNotAcceptingOrders)
+    return (
+      <div className="min-h-screen bg-muted/30 text-foreground">
+        <main className="mx-auto flex w-[95%] max-w-2xl flex-col items-center gap-4 py-20 text-center">
+          <h1 className="text-2xl font-semibold">
+            This store isn&apos;t accepting orders right now
+          </h1>
+          <p className="text-muted-foreground">
+            Your items are still saved in your bag. Please check back soon, or
+            contact the store directly if you need help with an order.
+          </p>
+          <Link
+            href="/"
+            className="mt-2 rounded-lg border px-5 py-2.5 text-sm font-medium underline-offset-4 hover:underline"
+          >
+            Continue browsing
+          </Link>
+        </main>
+      </div>
     );
 
   return (

@@ -2,6 +2,7 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { storefrontFetch } from "@/shared/api/fetch";
+import { proxyStorefront } from "@/shared/api/storefront-proxy";
 
 const CART_ID_COOKIE = "sf_cart_id";
 const CART_TOKEN_COOKIE = "sf_cart_token";
@@ -22,18 +23,15 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "No cart session" }, { status: 401 });
   }
 
-  // Optional: pass email if you have it
-  const checkout = await storefrontFetch<any>(
-    `/api/storefront/checkouts/from-cart/${cartId}`,
-    {
+  // Wrapped so a backend rejection keeps its status and structured body
+  // (e.g. 400 STORE_NOT_ACCEPTING_ORDERS when the merchant's subscription
+  // has lapsed) instead of surfacing as an unhandled 500 with no code.
+  return proxyStorefront(async () =>
+    storefrontFetch<any>(`/api/storefront/checkouts/from-cart/${cartId}`, {
       method: "POST",
       cartToken,
       body, // e.g. { email, channel: "online" }
       cache: "no-store",
-    }
+    })
   );
-
-  return NextResponse.json(checkout, {
-    headers: { "Cache-Control": "no-store" },
-  });
 }
