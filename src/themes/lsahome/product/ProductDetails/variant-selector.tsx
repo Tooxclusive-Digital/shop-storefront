@@ -4,7 +4,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { Check } from "lucide-react";
 import type { Product } from "@/features/Products/types/products";
-import { resolveColorSwatch } from "@/shared/constants/product-colors";
+import {
+  findSwatchHex,
+  resolveColorSwatch,
+} from "@/shared/constants/product-colors";
 
 const norm = (s?: string | null) => (s ?? "").trim().toLowerCase();
 
@@ -282,7 +285,10 @@ export function VariantSelector({ product, onChange }: VariantSelectorProps) {
           <div className="flex flex-wrap gap-3">
             {colorAttributes[0].options?.map((opt: string) => {
               const selected = norm(effectiveColor) === norm(opt);
-              const swatch = resolveColorSwatch(opt);
+              const swatch = resolveColorSwatch(
+                opt,
+                findSwatchHex(colorAttributes[0].optionSwatches, opt),
+              );
               const hint = getOptionStockHint("Color", opt);
               return (
                 <button

@@ -15,7 +15,10 @@ import {
 } from "@/store/compareSlice";
 import { usePriceDisplay } from "@/shared/hooks/use-price-display";
 import { useCanSeePrice } from "@/shared/hooks/use-can-see-price";
-import { resolveColorSwatch } from "@/shared/constants/product-colors";
+import {
+  findSwatchHex,
+  resolveColorSwatch,
+} from "@/shared/constants/product-colors";
 import { isProductInStock } from "@/shared/utils/product-stock";
 import { useHydrated } from "@/shared/hooks/use-hydrated";
 import { cleanPriceHtml } from "@/shared/utils/cleanPriceHtml";
@@ -144,6 +147,14 @@ export function ProductCard({
 
   const showWishlistButton = useAppSelector(
     (s) => s.runtimeConfig.ui.product.showWishlistButton,
+  );
+
+  const colorSwatchSource = useMemo(
+    () =>
+      (quickViewProduct?.attributes ?? []).find((a: any) =>
+        a.name?.toLowerCase?.().includes("color"),
+      )?.optionSwatches,
+    [quickViewProduct],
   );
 
   const colorOptions = useMemo(
@@ -433,7 +444,13 @@ export function ProductCard({
             <div className="mt-1 flex flex-wrap items-center gap-2">
               {colorOptions.map((c) => {
                 const isSelected = selectedColor === c.name;
-                const swatch = resolveColorSwatch(c.name);
+                // Colours here come off the variations, so the palette
+                // hexes are looked up from the product's colour
+                // attribute rather than travelling with them.
+                const swatch = resolveColorSwatch(
+                  c.name,
+                  findSwatchHex(colorSwatchSource, c.name),
+                );
                 return (
                   <button
                     key={c.name}

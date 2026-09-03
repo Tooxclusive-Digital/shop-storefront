@@ -19,6 +19,13 @@ export type WooAttribute = {
   name: string;
   variation?: boolean;
   options: string[];
+  /**
+   * The merchant's palette hex per option value, where they have mapped
+   * one. Additive to `options`, which stays a plain string[] for Woo
+   * compatibility — only values backed by a palette colour appear here,
+   * so an unconfigured product sends an empty array rather than nulls.
+   */
+  optionSwatches?: { value: string; hex: string }[];
 };
 
 export type WooVariation = {
