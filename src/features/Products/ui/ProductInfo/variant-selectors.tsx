@@ -143,15 +143,27 @@ export function VariantSelectors({
             ? "border-primary bg-primary font-semibold border-none text-white"
             : "border-border bg-background text-primary",
           hint === "out" ? "opacity-60" : "",
+          // Low stock keeps a quiet amber border rather than a badge —
+          // enough to notice next to its neighbours, without the dot.
+          hint === "low" && !selected ? "border-amber-400" : "",
         ].join(" ")}
       >
         {opt}
+        {/* Out of stock reads as a diagonal strike through the whole
+            pill, top-left to bottom-right — the convention shoppers
+            already know from fashion retail. A bare dot carried no
+            meaning without a legend, and colour alone left the state
+            invisible to screen readers, hence the sr-only text. */}
         {hint === "out" && (
-          <span className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full bg-muted-foreground border-2 border-background" />
+          <>
+            <span
+              aria-hidden
+              className="pointer-events-none absolute left-0 top-1/2 h-0.5 w-full rotate-45 bg-current opacity-70"
+            />
+            <span className="sr-only">(out of stock)</span>
+          </>
         )}
-        {hint === "low" && (
-          <span className="absolute -top-1 -right-1 h-2.5 w-2.5 rounded-full bg-amber-400 border-2 border-background" />
-        )}
+        {hint === "low" && <span className="sr-only">(low stock)</span>}
       </Button>
       {/* ✅ labels removed */}
     </div>
