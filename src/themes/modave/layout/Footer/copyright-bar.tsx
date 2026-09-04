@@ -77,8 +77,11 @@ export const CopyrightBar = ({
     .filter(Boolean)
     .join(" ");
 
+  // Horizontal padding lives on the section rather than an inner container:
+  // the border-t should still span the full width, and footer-two mounts
+  // this as a bare sibling where the text otherwise ran to the screen edge.
   return (
-    <section className="w-full py-2 text-sm text-center border-t border-secondary/20 text-secondary">
+    <section className="w-full px-4 py-4 text-sm text-center border-t border-secondary/20 text-secondary sm:px-6">
       <div className="flex flex-col items-center justify-between gap-4 md:flex-row">
         {/* Copyright and the platform credit read as one line, so they stay
             grouped — justify-between previously pushed them to opposite
