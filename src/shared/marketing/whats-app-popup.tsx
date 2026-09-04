@@ -1,10 +1,17 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { HiOutlineXMark } from "react-icons/hi2";
 import { IoSend } from "react-icons/io5";
 import type { FooterConfigV1 } from "@/config/types/footer.types";
+
+/**
+ * How long the "…" bubble shows before the greeting lands. Long enough to
+ * read as someone typing, short enough not to make a shopper wait for the
+ * one piece of information the panel exists to give them.
+ */
+const TYPING_MS = 1200;
 
 /** WhatsApp's own header teal — used unless a store sets its own brandColor. */
 const DEFAULT_BRAND = "#075E54";
@@ -31,9 +38,34 @@ export function WhatsAppPopup({
 }) {
   const [message, setMessage] = useState("");
 
+  // The greeting arrives after a beat of "typing", the way a real reply
+  // would. Motion-sensitive visitors get it immediately instead — the
+  // delay is decoration, and withholding content for it would be worse
+  // than skipping the effect. Resolved in the initialiser rather than an
+  // effect so those visitors never see the dots flash first.
+  const [typing, setTyping] = useState(
+    () =>
+      !(
+        typeof window !== "undefined" &&
+        window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+      ),
+  );
+
+  useEffect(() => {
+    if (!typing) return;
+    const t = setTimeout(() => setTyping(false), TYPING_MS);
+    return () => clearTimeout(t);
+    // Runs once: `typing` only ever goes true -> false, and re-arming the
+    // timer when it flips would restart the animation.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const title = config.title ?? storeName ?? "Start a Conversation";
+  // Names the store and asks a question, so the bubble reads like a person
+  // opening a conversation rather than instructions for using the widget.
   const intro =
-    config.intro ?? "Hi! Click one of our members below to chat on WhatsApp.";
+    config.intro ??
+    `Hi, welcome to ${title}. How can we help you today? 🙂`;
   const note = config.note ?? "The team typically replies in a few minutes.";
   const agents = config.agents ?? [];
   const brand = config.brandColor ?? DEFAULT_BRAND;
@@ -123,14 +155,39 @@ export function WhatsAppPopup({
         className="max-h-72 space-y-3 overflow-y-auto px-4 py-5"
         style={{ backgroundColor: "#ECE5DD", backgroundImage: CHAT_BG }}
       >
-        <div className="max-w-[85%] rounded-lg rounded-tl-none bg-white px-3 py-2 shadow-sm">
-          <p className="text-[11px] font-semibold text-emerald-700">{title}</p>
-          <p className="mt-1 text-sm leading-snug text-neutral-800">{intro}</p>
-          <p className="mt-1 text-right text-[10px] text-neutral-400">{now}</p>
-        </div>
+        {typing ? (
+          <div
+            className="w-fit rounded-lg rounded-tl-none bg-white px-3.5 py-3 shadow-sm"
+            role="status"
+            aria-label={`${title} is typing`}
+          >
+            <span className="flex items-center gap-1">
+              {[0, 1, 2].map((i) => (
+                <span
+                  key={i}
+                  className="h-2 w-2 animate-bounce rounded-full bg-neutral-400"
+                  style={{ animationDelay: `${i * 0.15}s` }}
+                />
+              ))}
+            </span>
+          </div>
+        ) : (
+          <div className="max-w-[85%] animate-in fade-in slide-in-from-bottom-1 rounded-lg rounded-tl-none bg-white px-3 py-2 shadow-sm duration-300">
+            <p className="text-[11px] font-semibold text-emerald-700">
+              {title}
+            </p>
+            <p className="mt-1 text-sm leading-snug text-neutral-800">
+              {intro}
+            </p>
+            <p className="mt-1 text-right text-[10px] text-neutral-400">
+              {now}
+            </p>
+          </div>
+        )}
 
-        {/* Multi-agent stores choose a recipient here */}
-        {!singleAgent && agents.length > 0 ? (
+        {/* Multi-agent stores choose a recipient here — held back until the
+            greeting lands so the panel doesn't assemble itself backwards. */}
+        {!typing && !singleAgent && agents.length > 0 ? (
           <div className="space-y-2 pt-1">
             {agents.map((a) => (
               <button
@@ -189,7 +246,7 @@ export function WhatsAppPopup({
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-white transition hover:opacity-90"
             style={{ backgroundColor: "#25D366" }}
           >
-            <IoSend className="h-4 w-4 translate-x-[1px]" />
+            <IoSend className="h-4 w-4 translate-x-px" />
           </button>
         </form>
       ) : null}
