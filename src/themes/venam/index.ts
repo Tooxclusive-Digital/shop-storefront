@@ -1,9 +1,13 @@
 /**
  * Venam theme — scaffold.
  *
- * Every slot currently re-exports the modave implementation so a store on
- * the 'venam' theme renders correctly from day one. Replace slots with
- * real Venam components as they're built:
+ * Venam's own so far: the header (src/themes/venam/layout/ — flat nav,
+ * no mega panel, always-visible search) and the homepage section
+ * dispatcher (src/themes/venam/home/ — currently only the circular
+ * topCategories block differs; the rest still render modave's). The
+ * remaining slots re-export modave so a store on 'venam' renders
+ * correctly throughout. Replace slots with real Venam components as
+ * they're built:
  *
  *   1. Create the component under src/themes/venam/<area>/...
  *   2. Point the export below at it (drop the modave re-export)
@@ -14,12 +18,9 @@
  * The 'venam' key must stay in sync with the storefront_themes.key row.
  */
 import type { ThemeComponents } from "../registry";
-import {
-  SiteHeaderSwitch,
-  SiteFooterSwitch,
-} from "../modave/layout/site-chrome";
+import { SiteHeaderSwitch, SiteFooterSwitch } from "./layout/site-chrome";
 import { Hero } from "../modave/home/blocks/hero/hero";
-import { HomeSections } from "../modave/home/blocks/home-sections";
+import { HomeSections } from "./home/blocks/home-sections";
 import { ContactSectionCompact } from "@/features/Contact/blocks/contact-form/contact-compact/contact-compact";
 
 export const venam: ThemeComponents = {

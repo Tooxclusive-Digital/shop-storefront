@@ -5,6 +5,7 @@ import * as React from "react";
 import { useThemeKey } from "@/themes/use-theme-key";
 import { QuickViewDialog as ModaveQuickViewDialog } from "@/themes/modave/product/ProductQuickView/quick-view-modal";
 import { QuickViewDialog as LsaHomeQuickViewDialog } from "@/themes/lsahome/product/ProductQuickView/quick-view-modal";
+import { QuickViewDialog as VenamQuickViewDialog } from "@/themes/venam/product/ProductQuickView/quick-view-modal";
 
 const BY_THEME: Record<
   string,
@@ -12,6 +13,7 @@ const BY_THEME: Record<
 > = {
   modave: ModaveQuickViewDialog,
   lsahome: LsaHomeQuickViewDialog,
+  venam: VenamQuickViewDialog,
 };
 
 export function QuickViewDialog(

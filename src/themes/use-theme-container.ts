@@ -21,6 +21,10 @@ import { useThemeKey } from "./use-theme-key";
 const BY_THEME: Record<string, string> = {
   lsahome: "max-w-[88rem]",
   modave: "none",
+  // venam's header, category row and product rails are all
+  // `w-[95%] max-w-[88rem]`, so shared pages have to match or they pull
+  // away from the chrome on wide screens.
+  venam: "max-w-[88rem]",
 };
 
 const FALLBACK = "max-w-7xl";

@@ -6,10 +6,12 @@ import * as React from "react";
 import { useThemeKey } from "@/themes/use-theme-key";
 import { ProductCardSkeleton as ModaveProductCardSkeleton } from "@/features/skeletons/product-card.skeleton";
 import { ProductCardSkeleton as LsaHomeProductCardSkeleton } from "@/themes/lsahome/product/ProductCard/product-card-skeleton";
+import { ProductCardSkeleton as VenamProductCardSkeleton } from "@/themes/venam/product/ProductCard/product-card-skeleton";
 
 const BY_THEME: Record<string, React.ComponentType> = {
   modave: ModaveProductCardSkeleton,
   lsahome: LsaHomeProductCardSkeleton,
+  venam: VenamProductCardSkeleton,
 };
 
 /** No props: the two theme implementations take different, non-overlapping
