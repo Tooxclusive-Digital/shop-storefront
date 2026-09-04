@@ -5,6 +5,7 @@ import * as React from "react";
 import { useThemeKey } from "@/themes/use-theme-key";
 import { ProductRailSkeleton as ModaveProductRailSkeleton } from "@/themes/modave/product/ProductRail/product-rail-skeleton";
 import { ProductRailSkeleton as LsaHomeProductRailSkeleton } from "@/themes/lsahome/product/ProductRail/product-rail-skeleton";
+import { ProductRailSkeleton as VenamProductRailSkeleton } from "@/themes/venam/product/ProductRail/product-rail-skeleton";
 
 const BY_THEME: Record<
   string,
@@ -12,6 +13,7 @@ const BY_THEME: Record<
 > = {
   modave: ModaveProductRailSkeleton,
   lsahome: LsaHomeProductRailSkeleton,
+  venam: VenamProductRailSkeleton,
 };
 
 export function ProductRailSkeleton(

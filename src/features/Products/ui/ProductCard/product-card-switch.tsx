@@ -5,6 +5,7 @@ import * as React from "react";
 import { useThemeKey } from "@/themes/use-theme-key";
 import { ProductCardSwitch as ModaveProductCardSwitch } from "@/themes/modave/product/ProductCard/product-card-switch";
 import { ProductCardSwitch as LsaHomeProductCardSwitch } from "@/themes/lsahome/product/ProductCard/product-card-switch";
+import { ProductCardSwitch as VenamProductCardSwitch } from "@/themes/venam/product/ProductCard/product-card-switch";
 
 const BY_THEME: Record<
   string,
@@ -12,6 +13,7 @@ const BY_THEME: Record<
 > = {
   modave: ModaveProductCardSwitch,
   lsahome: LsaHomeProductCardSwitch,
+  venam: VenamProductCardSwitch,
 };
 
 export function ProductCardSwitch(
