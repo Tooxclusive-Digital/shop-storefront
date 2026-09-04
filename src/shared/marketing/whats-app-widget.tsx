@@ -7,8 +7,13 @@ import { WhatsAppButton } from "./whats-app-button";
 
 export function WhatsAppWidget({
   config,
+  storeName,
+  storeLogoUrl,
 }: {
   config?: FooterConfigV1["whatsapp"];
+  /** Used so the panel header reads as the store, not as generic WhatsApp. */
+  storeName?: string;
+  storeLogoUrl?: string;
 }) {
   const [open, setOpen] = useState(false);
 
@@ -18,7 +23,14 @@ export function WhatsAppWidget({
 
   return (
     <>
-      {open && <WhatsAppPopup config={config} onClose={() => setOpen(false)} />}
+      {open && (
+        <WhatsAppPopup
+          config={config}
+          onClose={() => setOpen(false)}
+          storeName={storeName}
+          storeLogoUrl={storeLogoUrl}
+        />
+      )}
       <WhatsAppButton config={config} open={open} onClick={toggle} />
     </>
   );

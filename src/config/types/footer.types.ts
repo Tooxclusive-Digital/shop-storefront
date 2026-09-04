@@ -42,9 +42,13 @@ export type FooterConfigV1 = {
   // ✅ NEW
   whatsapp?: {
     enabled: boolean;
-    title?: string; // "Start a Conversation"
-    intro?: string; // "Hi! Click one of our members..."
-    note?: string; // "The team typically replies..."
+    title?: string; // "Start a Conversation" — the store/brand name in the header
+    intro?: string; // "Hi! Click one of our members..." — shown as the first chat bubble
+    note?: string; // "The team typically replies..." — sits under the title
+    /** Brand mark in the panel header. Falls back to the store's own logo. */
+    logoUrl?: string;
+    /** Header background. Defaults to WhatsApp's own teal. */
+    brandColor?: string;
     agents?: Array<{
       name: string; // "Serene Hospitality"
       role?: string; // "Serene Hospitality Manager"
