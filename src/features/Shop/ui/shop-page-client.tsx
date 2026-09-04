@@ -15,6 +15,12 @@ import { ProductCardSwitch } from "@/features/Products/ui/ProductCard/product-ca
 import { isProductInStock } from "@/shared/utils/product-stock";
 import { GridDensityToggle } from "@/shared/ui/grid-density-toggle";
 import { useThemeContainer } from "@/themes/use-theme-container";
+import { useThemeKey } from "@/themes/use-theme-key";
+import {
+  ViewModeToggle,
+  type VenamViewMode,
+} from "@/themes/venam/ui/view-mode-toggle";
+import { ProductListRow } from "@/themes/venam/product/ProductCard/product-list-row";
 import { SlidersHorizontal } from "lucide-react";
 import {
   ShopFiltersSidebar,
@@ -35,7 +41,6 @@ import {
 
 // react-icons
 import { FaSortAmountDownAlt, FaSortAmountUpAlt, FaStar } from "react-icons/fa";
-import { HiOutlineTag } from "react-icons/hi";
 import { getStoreHostHeader } from "@/shared/api/storefront-headers";
 
 function asNumberPrice(p: Product): number | null {
@@ -128,7 +133,7 @@ function buildCounts(products: Product[]): ShopFilterMeta["counts"] {
 function applyFilters(
   products: Product[],
   filters: ShopFiltersState,
-  opts: { showOnSaleOnly: boolean }
+  opts: { showOnSaleOnly: boolean },
 ) {
   const { colors, sizes, tags, minPrice, maxPrice } = filters;
 
@@ -160,7 +165,7 @@ function applyFilters(
 
     const pTags = (anyP?.tags ?? []) as Array<{ name?: string }>;
     const tagNames = new Set(
-      pTags.map((t) => t?.name).filter(Boolean) as string[]
+      pTags.map((t) => t?.name).filter(Boolean) as string[],
     );
     if (tags.length > 0 && !tags.some((t) => tagNames.has(t))) return false;
 
@@ -183,13 +188,13 @@ function sortProducts(products: Product[], sort: SortOption) {
     case "price-asc":
       arr.sort(
         (a, b) =>
-          (asNumberPrice(a) ?? Infinity) - (asNumberPrice(b) ?? Infinity)
+          (asNumberPrice(a) ?? Infinity) - (asNumberPrice(b) ?? Infinity),
       );
       return arr;
     case "price-desc":
       arr.sort(
         (a, b) =>
-          (asNumberPrice(b) ?? -Infinity) - (asNumberPrice(a) ?? -Infinity)
+          (asNumberPrice(b) ?? -Infinity) - (asNumberPrice(a) ?? -Infinity),
       );
       return arr;
     case "rating-desc":
@@ -249,6 +254,20 @@ export function ShopPageClient({
   const [filtersOpen, setFiltersOpen] = useState(true);
   const container = useThemeContainer();
 
+  // modave and venam present a deliberately plainer shop: no filter
+  // collapse toggle and no on-sale checkbox. The filter sidebar itself
+  // stays (and stays open, since nothing can collapse it there) — only
+  // these two controls are withheld. lsahome and andrea keep both.
+  const themeKey = useThemeKey();
+  const showShopControls = !["modave", "venam"].includes(themeKey);
+
+  // Venam swaps the shared column-count control for a grid/list switch.
+  // Its own state: view mode and column count are different questions,
+  // and reusing gridCols for it would make "list" a density.
+  const isVenam = themeKey === "venam";
+  const [venamView, setVenamView] = useState<VenamViewMode>("grid");
+  const showListView = isVenam && venamView === "list";
+
   const { data, isFetchingNextPage, fetchNextPage, hasNextPage, isLoading } =
     useInfiniteQuery({
       queryKey: ["products", "shop", { limit: pageSize }],
@@ -274,12 +293,12 @@ export function ShopPageClient({
 
   const filteredProducts = useMemo(
     () => applyFilters(allProducts, filters, { showOnSaleOnly }),
-    [allProducts, filters, showOnSaleOnly]
+    [allProducts, filters, showOnSaleOnly],
   );
 
   const finalProducts = useMemo(
     () => sortProducts(filteredProducts, sort),
-    [filteredProducts, sort]
+    [filteredProducts, sort],
   );
 
   // Tailwind needs static class names => map
@@ -358,26 +377,30 @@ export function ShopPageClient({
           <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
             {/* left */}
             <div className="flex items-center gap-4">
-              <button
-                type="button"
-                onClick={() => setFiltersOpen((prev) => !prev)}
-                aria-expanded={filtersOpen}
-                className="hidden cursor-pointer items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground md:flex"
-              >
-                <SlidersHorizontal className="size-4" aria-hidden />
-                {filtersOpen ? "Hide filters" : "Show filters"}
-              </button>
+              {showShopControls ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setFiltersOpen((prev) => !prev)}
+                    aria-expanded={filtersOpen}
+                    className="hidden cursor-pointer items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground md:flex"
+                  >
+                    <SlidersHorizontal className="size-4" aria-hidden />
+                    {filtersOpen ? "Hide filters" : "Show filters"}
+                  </button>
 
-              <div className="flex items-center gap-2">
-              <Checkbox
-                id="saleOnly"
-                checked={showOnSaleOnly}
-                onCheckedChange={(v) => setShowOnSaleOnly(Boolean(v))}
-              />
-              <Label htmlFor="saleOnly" className="text-sm">
-                Show only products on sale
-              </Label>
-              </div>
+                  <div className="flex items-center gap-2">
+                    <Checkbox
+                      id="saleOnly"
+                      checked={showOnSaleOnly}
+                      onCheckedChange={(v) => setShowOnSaleOnly(Boolean(v))}
+                    />
+                    <Label htmlFor="saleOnly" className="text-sm">
+                      Show only products on sale
+                    </Label>
+                  </div>
+                </>
+              ) : null}
             </div>
 
             {/* middle — grid-density toggle doesn't do anything useful on
@@ -385,12 +408,15 @@ export function ShopPageClient({
                 skip rendering it below md instead of showing a broken
                 control. */}
             <div className="hidden items-center justify-center md:flex md:flex-1">
-              <GridDensityToggle value={gridCols} onChange={setGridCols} />
+              {isVenam ? (
+                <ViewModeToggle value={venamView} onChange={setVenamView} />
+              ) : (
+                <GridDensityToggle value={gridCols} onChange={setGridCols} />
+              )}
             </div>
 
             {/* right */}
             <div className="flex items-center justify-end gap-2">
-              <HiOutlineTag className="text-muted-foreground" />
               <Select
                 value={sort}
                 onValueChange={(v) => setSort(v as SortOption)}
@@ -426,27 +452,52 @@ export function ShopPageClient({
             </div>
           ) : (
             <>
-              <div className={gridClass}>
-                {finalProducts.map((p) => (
-                  <ProductCardSwitch
-                    size={cardSize}
-                    key={p.id}
-                    id={p.id}
-                    name={p.name}
-                    slug={p.slug}
-                    imageSrc={p.images?.[0]?.src ?? null}
-                    hoverImageSrc={p.images?.[1]?.src ?? null}
-                    priceHtml={(p as any)?.price_html ?? null}
-                    averageRating={Number((p as any)?.average_rating ?? 0)}
-                    ratingCount={Number((p as any)?.rating_count ?? 0)}
-                    quickViewProduct={p}
-                    regularPrice={(p as any)?.regular_price}
-                    salePrice={(p as any)?.sale_price}
-                    onSale={Boolean((p as any)?.on_sale)}
-                    inStock={isProductInStock(p)}
-                  />
-                ))}
-              </div>
+              {showListView ? (
+                // One full-width row per product — putting these in
+                // columns turns them back into cards, which is what the
+                // grid view is for.
+                <div className="flex flex-col">
+                  {finalProducts.map((p) => (
+                    <ProductListRow
+                      key={p.id}
+                      id={p.id}
+                      name={p.name}
+                      slug={p.slug}
+                      imageSrc={p.images?.[0]?.src ?? null}
+                      priceHtml={(p as any)?.price_html ?? null}
+                      averageRating={Number((p as any)?.average_rating ?? 0)}
+                      ratingCount={Number((p as any)?.rating_count ?? 0)}
+                      quickViewProduct={p}
+                      regularPrice={(p as any)?.regular_price}
+                      salePrice={(p as any)?.sale_price}
+                      onSale={Boolean((p as any)?.on_sale)}
+                      inStock={isProductInStock(p)}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div className={gridClass}>
+                  {finalProducts.map((p) => (
+                    <ProductCardSwitch
+                      size={cardSize}
+                      key={p.id}
+                      id={p.id}
+                      name={p.name}
+                      slug={p.slug}
+                      imageSrc={p.images?.[0]?.src ?? null}
+                      hoverImageSrc={p.images?.[1]?.src ?? null}
+                      priceHtml={(p as any)?.price_html ?? null}
+                      averageRating={Number((p as any)?.average_rating ?? 0)}
+                      ratingCount={Number((p as any)?.rating_count ?? 0)}
+                      quickViewProduct={p}
+                      regularPrice={(p as any)?.regular_price}
+                      salePrice={(p as any)?.sale_price}
+                      onSale={Boolean((p as any)?.on_sale)}
+                      inStock={isProductInStock(p)}
+                    />
+                  ))}
+                </div>
+              )}
 
               {hasNextPage ? (
                 <div className="flex justify-center pt-4">
