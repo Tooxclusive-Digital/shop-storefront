@@ -83,22 +83,22 @@ export const CopyrightBar = ({
     .join(" ");
 
   return (
-    <section className="w-full py-2 text-xs text-center border-t border-secondary/20 text-secondary">
+    <section className="w-full py-2 text-base text-center border-t border-secondary/20 text-secondary">
       <div className="flex flex-col items-center justify-between gap-4 md:flex-row">
         {/* Copyright and the platform credit read as one line, so they stay
             grouped — justify-between previously pushed them to opposite
             ends of the bar with the payment icons stranded between. */}
         <div className="flex flex-col items-center gap-1.5 sm:flex-row sm:gap-3">
-          <p className="text-sm font-bold">{copyrightLine}</p>
+          <p className="text-lg font-bold">{copyrightLine}</p>
 
-          <div className="flex items-center gap-1.5 text-xs text-secondary/70">
+          <div className="flex items-center gap-1.5 text-base text-secondary/70">
             <span>Powered by</span>
             <Image
               src="/images/logo/salescenta-logo.png"
               alt="SalesCenta"
               width={90}
               height={20}
-              className="h-4 w-auto object-contain opacity-80"
+              className="h-5 w-auto object-contain opacity-80"
             />
           </div>
         </div>
