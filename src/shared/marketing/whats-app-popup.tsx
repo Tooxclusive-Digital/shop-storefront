@@ -60,7 +60,20 @@ export function WhatsAppPopup({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const title = config.title ?? storeName ?? "Start a Conversation";
+  // The header is the store's identity, so the real store name (resolved by
+  // the backend) beats these older boilerplate titles. A store that sets a
+  // genuinely personal title — "Chat with Emilia" — still wins outright.
+  const isPlaceholderTitle =
+    !!config.title &&
+    ["start a conversation", "chat on whatsapp", "chat with us"].includes(
+      config.title.trim().toLowerCase(),
+    );
+
+  const title =
+    (isPlaceholderTitle ? undefined : config.title) ??
+    storeName ??
+    config.title ??
+    "Start a Conversation";
   // Names the store and asks a question, so the bubble reads like a person
   // opening a conversation rather than instructions for using the widget.
   const intro =
