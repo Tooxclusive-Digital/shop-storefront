@@ -77,8 +77,7 @@ export function WhatsAppPopup({
   // Names the store and asks a question, so the bubble reads like a person
   // opening a conversation rather than instructions for using the widget.
   const intro =
-    config.intro ??
-    `Hi, welcome to ${title}. How can we help you today? 🙂`;
+    config.intro ?? `Hi, welcome to ${title}. How can we help you today? 🙂`;
   const note = config.note ?? "The team typically replies in a few minutes.";
   const agents = config.agents ?? [];
   const brand = config.brandColor ?? DEFAULT_BRAND;
@@ -114,7 +113,7 @@ export function WhatsAppPopup({
 
   return (
     <div
-      className={`fixed bottom-24 ${positionClass} z-50 w-[22rem] max-w-[calc(100vw-3rem)] overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-black/5`}
+      className={`fixed bottom-24 ${positionClass} z-50 w-88 max-w-[calc(100vw-3rem)] overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-black/5`}
       role="dialog"
       aria-label={`Chat with ${title} on WhatsApp`}
     >
@@ -145,7 +144,7 @@ export function WhatsAppPopup({
         </div>
 
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold leading-tight">
+          <p className="truncate text-base font-bold uppercase leading-tight tracking-wide">
             {title}
           </p>
           <p className="truncate text-[11px] leading-tight text-white/75">
@@ -189,7 +188,7 @@ export function WhatsAppPopup({
           </div>
         ) : (
           <div className="max-w-[85%] animate-in fade-in slide-in-from-bottom-1 rounded-lg rounded-tl-none bg-white px-3 py-2 shadow-sm duration-300">
-            <p className="text-[11px] font-semibold text-emerald-700">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-emerald-700">
               {title}
             </p>
             <p className="mt-1 text-sm leading-snug text-neutral-800">

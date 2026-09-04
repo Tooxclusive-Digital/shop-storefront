@@ -70,12 +70,10 @@ export const CopyrightBar = ({
   // an arbitrary per-store override (e.g. a stale "Theme Powered by Centa"
   // string stored in the DB), but the platform credit below should never
   // be store-configurable, so it's no longer sourced from leftText at all.
-  // Built from parts rather than one template literal so an empty store
-  // name doesn't leave a dangling separator.
+  // Kept as separate nodes rather than one joined string so the name can be
+  // capitalised on its own — a CSS transform on the whole line would be
+  // harmless today but would also catch anything added around it later.
   const storeName = config.store?.name?.trim();
-  const copyrightLine = [`© ${computedYear}`, storeName]
-    .filter(Boolean)
-    .join(" ");
 
   // Horizontal padding lives on the section rather than an inner container:
   // the border-t should still span the full width, and footer-two mounts
@@ -87,7 +85,10 @@ export const CopyrightBar = ({
             grouped — justify-between previously pushed them to opposite
             ends of the bar with the payment icons stranded between. */}
         <div className="flex flex-col items-center gap-1.5 sm:flex-row sm:gap-3">
-          <p className="text-base font-bold">{copyrightLine}</p>
+          <p className="text-base font-bold">
+            © {computedYear}
+            {storeName ? <span className="capitalize"> {storeName}</span> : null}
+          </p>
 
           <div className="flex items-center gap-1.5 text-sm text-secondary/70">
             <span>Powered by</span>
