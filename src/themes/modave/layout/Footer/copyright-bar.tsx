@@ -70,36 +70,41 @@ export const CopyrightBar = ({
   // an arbitrary per-store override (e.g. a stale "Theme Powered by Centa"
   // string stored in the DB), but the platform credit below should never
   // be store-configurable, so it's no longer sourced from leftText at all.
-  // Built from parts rather than one template literal: an empty store name
-  // otherwise renders "© 2026 . All rights reserved." with a stray space
-  // before the period.
+  // Built from parts rather than one template literal so an empty store
+  // name doesn't leave a dangling separator.
   const storeName = config.store?.name?.trim();
-  const copyrightLine = [
-    `© ${computedYear}`,
-    storeName ? `${storeName}.` : null,
-    "All rights reserved.",
-  ]
+  const copyrightLine = [`© ${computedYear}`, storeName]
     .filter(Boolean)
     .join(" ");
 
   return (
-    <section className="w-full py-2 text-base text-center border-t border-secondary/20 text-secondary">
+    <section className="w-full py-2 text-sm text-center border-t border-secondary/20 text-secondary">
       <div className="flex flex-col items-center justify-between gap-4 md:flex-row">
         {/* Copyright and the platform credit read as one line, so they stay
             grouped — justify-between previously pushed them to opposite
             ends of the bar with the payment icons stranded between. */}
         <div className="flex flex-col items-center gap-1.5 sm:flex-row sm:gap-3">
-          <p className="text-lg font-bold">{copyrightLine}</p>
+          <p className="text-base font-bold">{copyrightLine}</p>
 
-          <div className="flex items-center gap-1.5 text-base text-secondary/70">
+          <div className="flex items-center gap-1.5 text-sm text-secondary/70">
             <span>Powered by</span>
-            <Image
-              src="/images/logo/salescenta-logo.png"
-              alt="SalesCenta"
-              width={90}
-              height={20}
-              className="h-5 w-auto object-contain opacity-80"
-            />
+            {/* rel="noopener" because of target="_blank"; the credit is a
+                genuine attribution link, so it stays followable. */}
+            <a
+              href="https://salescenta.com"
+              target="_blank"
+              rel="noopener"
+              aria-label="SalesCenta — visit salescenta.com"
+              className="inline-flex items-center rounded transition hover:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
+            >
+              <Image
+                src="/images/logo/salescenta-logo.png"
+                alt="SalesCenta"
+                width={90}
+                height={20}
+                className="h-4 w-auto object-contain opacity-80 transition hover:opacity-100"
+              />
+            </a>
           </div>
         </div>
 
