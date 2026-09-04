@@ -29,7 +29,11 @@ export function SiteFooter({ config }: Props) {
   return (
     <>
       <FooterOne footer={footer} config={config} />{" "}
-      <WhatsAppWidget config={config?.footer?.whatsapp} />
+      <WhatsAppWidget
+        config={config?.footer?.whatsapp}
+        storeName={config?.store?.name}
+        storeLogoUrl={config?.theme?.assets?.logoUrl}
+      />
     </>
   );
 }

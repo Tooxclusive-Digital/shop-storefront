@@ -151,8 +151,11 @@ export function WhatsAppPopup({
       </div>
 
       {/* Conversation area */}
+      {/* Fixed height, not max-height: the typing bubble is shorter than the
+          message that replaces it, so an auto-sized panel visibly jumps when
+          the greeting lands. Reserving the space up front keeps it still. */}
       <div
-        className="max-h-72 space-y-3 overflow-y-auto px-4 py-5"
+        className="h-64 space-y-3 overflow-y-auto px-4 py-5"
         style={{ backgroundColor: "#ECE5DD", backgroundImage: CHAT_BG }}
       >
         {typing ? (
