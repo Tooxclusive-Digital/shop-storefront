@@ -70,22 +70,37 @@ export const CopyrightBar = ({
   // an arbitrary per-store override (e.g. a stale "Theme Powered by Centa"
   // string stored in the DB), but the platform credit below should never
   // be store-configurable, so it's no longer sourced from leftText at all.
-  const copyrightLine = `© ${computedYear} ${config.store.name}. All rights reserved.`;
+  // Built from parts rather than one template literal: an empty store name
+  // otherwise renders "© 2026 . All rights reserved." with a stray space
+  // before the period.
+  const storeName = config.store?.name?.trim();
+  const copyrightLine = [
+    `© ${computedYear}`,
+    storeName ? `${storeName}.` : null,
+    "All rights reserved.",
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   return (
     <section className="w-full py-2 text-xs text-center border-t border-secondary/20 text-secondary">
       <div className="flex flex-col items-center justify-between gap-4 md:flex-row">
-        <p className="text-sm font-bold">{copyrightLine}</p>
+        {/* Copyright and the platform credit read as one line, so they stay
+            grouped — justify-between previously pushed them to opposite
+            ends of the bar with the payment icons stranded between. */}
+        <div className="flex flex-col items-center gap-1.5 sm:flex-row sm:gap-3">
+          <p className="text-sm font-bold">{copyrightLine}</p>
 
-        <div className="flex items-center gap-1.5 text-xs text-secondary/70">
-          <span>Powered by</span>
-          <Image
-            src="/images/logo/salescenta-logo.png"
-            alt="SalesCenta"
-            width={90}
-            height={20}
-            className="h-4 w-auto object-contain opacity-80"
-          />
+          <div className="flex items-center gap-1.5 text-xs text-secondary/70">
+            <span>Powered by</span>
+            <Image
+              src="/images/logo/salescenta-logo.png"
+              alt="SalesCenta"
+              width={90}
+              height={20}
+              className="h-4 w-auto object-contain opacity-80"
+            />
+          </div>
         </div>
 
         {showPayments && (
