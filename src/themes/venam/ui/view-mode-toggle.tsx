@@ -58,25 +58,26 @@ export function ViewModeToggle({
 }
 
 /**
- * A grid of dots `count` wide and two rows deep.
+ * A square grid of dots, `count` wide and `count` deep — 2x2, 3x3, 4x4.
  *
- * Dots shrink and tighten as the count rises so all three glyphs occupy
- * the same 16-unit box — otherwise the 4-column icon would read as
- * physically bigger than the 2-column one rather than denser.
+ * Both dimensions track the density, so the 3-column icon has three rows
+ * and the 4-column icon four. Drawing every glyph two rows deep (as an
+ * earlier version did) made the 3- and 4-column icons differ only in
+ * width, which read as the same picture stretched rather than as
+ * different densities.
+ *
+ * Dots shrink and tighten as the count rises so all three glyphs span
+ * the same 14 of the 16-unit box, leaving a 1-unit margin. Without that
+ * the 4-column icon ran edge to edge while the 2-column one sat inset,
+ * making the denser option look physically larger rather than denser.
  */
 function DensityGlyph({ count }: { count: number }) {
-  // Sized so all three glyphs span the same 14 units, leaving a 1-unit
-  // margin either side of the 16-unit box. Without matching widths the
-  // 4-column icon ran edge to edge while the 2-column one sat inset, so
-  // the denser option looked physically larger rather than denser.
-  const size = count === 2 ? 5 : count === 3 ? 3.4 : 2.4;
-  const gap = count === 2 ? 4 : count === 3 ? 1.9 : 1.47;
-  const width = count * size + (count - 1) * gap;
-  const startX = (16 - width) / 2;
-
-  const rowGap = 2.5;
-  const totalHeight = 2 * size + rowGap;
-  const startY = (16 - totalHeight) / 2;
+  const SPAN = 14;
+  // Dot-to-gap ratio held roughly constant so the grids read as the same
+  // family at every density.
+  const gap = count === 2 ? 4 : count === 3 ? 2.2 : 1.6;
+  const size = (SPAN - (count - 1) * gap) / count;
+  const start = (16 - SPAN) / 2;
 
   return (
     <svg
@@ -86,12 +87,12 @@ function DensityGlyph({ count }: { count: number }) {
       fill="currentColor"
       aria-hidden
     >
-      {[0, 1].map((row) =>
+      {Array.from({ length: count }).map((_, row) =>
         Array.from({ length: count }).map((_, col) => (
           <rect
             key={`${row}-${col}`}
-            x={startX + col * (size + gap)}
-            y={startY + row * (size + rowGap)}
+            x={start + col * (size + gap)}
+            y={start + row * (size + gap)}
             width={size}
             height={size}
             rx={0.5}
