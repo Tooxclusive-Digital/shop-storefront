@@ -180,11 +180,12 @@ export function ProductCard({
     ratingCount,
   ]);
 
-
   return (
     <>
       <article className="group flex flex-col w-full">
-        <div className={`relative w-full ${imageAspectClassName} overflow-hidden bg-muted`}>
+        <div
+          className={`relative w-full ${imageAspectClassName} overflow-hidden bg-muted`}
+        >
           {inStock === false ? (
             <span className="absolute left-3 top-3 z-10 rounded-full bg-foreground/80 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-background">
               Sold out
@@ -266,7 +267,6 @@ export function ProductCard({
               </button>
             </div>
           )}
-
         </div>
 
         <div className="mt-3 flex flex-col gap-1">
@@ -276,7 +276,11 @@ export function ProductCard({
             </span>
           ) : null}
           <div className="flex items-start justify-between gap-2">
-            <Link href={href} onClick={handleMarkRecentlyViewed} className="flex-1">
+            <Link
+              href={href}
+              onClick={handleMarkRecentlyViewed}
+              className="flex-1"
+            >
               <h3 className="font-heading text-sm font-semibold text-foreground line-clamp-2 md:text-base">
                 {name}
               </h3>
@@ -306,7 +310,9 @@ export function ProductCard({
             priceHtmlFormatted ? (
               <p className="text-sm font-semibold text-foreground">
                 {pricePrefix}
-                <span dangerouslySetInnerHTML={{ __html: priceHtmlFormatted }} />
+                <span
+                  dangerouslySetInnerHTML={{ __html: priceHtmlFormatted }}
+                />
               </p>
             ) : saleFormatted && regularFormatted ? (
               <div className="flex items-center gap-2 text-sm">

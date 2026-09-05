@@ -10,7 +10,9 @@ export function ProductCardSkeleton({
 }) {
   return (
     <article className="flex flex-col w-full">
-      <div className={`relative w-full ${imageAspectClassName} overflow-hidden bg-muted`}>
+      <div
+        className={`relative w-full ${imageAspectClassName} overflow-hidden bg-muted`}
+      >
         <Skeleton className="absolute inset-0" />
       </div>
       <div className="mt-3 flex flex-col gap-2">

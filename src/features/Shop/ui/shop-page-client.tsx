@@ -16,11 +16,7 @@ import { isProductInStock } from "@/shared/utils/product-stock";
 import { GridDensityToggle } from "@/shared/ui/grid-density-toggle";
 import { useThemeContainer } from "@/themes/use-theme-container";
 import { useThemeKey } from "@/themes/use-theme-key";
-import {
-  ViewModeToggle,
-  type VenamViewMode,
-} from "@/themes/venam/ui/view-mode-toggle";
-import { ProductListRow } from "@/themes/venam/product/ProductCard/product-list-row";
+import { ViewModeToggle } from "@/themes/venam/ui/view-mode-toggle";
 import { SlidersHorizontal } from "lucide-react";
 import {
   ShopFiltersSidebar,
@@ -261,12 +257,9 @@ export function ShopPageClient({
   const themeKey = useThemeKey();
   const showShopControls = !["modave", "venam"].includes(themeKey);
 
-  // Venam swaps the shared column-count control for a grid/list switch.
-  // Its own state: view mode and column count are different questions,
-  // and reusing gridCols for it would make "list" a density.
+  // Venam uses the same 2/3/4 densities as every other theme, but draws
+  // the control as dot grids rather than bar glyphs.
   const isVenam = themeKey === "venam";
-  const [venamView, setVenamView] = useState<VenamViewMode>("grid");
-  const showListView = isVenam && venamView === "list";
 
   const { data, isFetchingNextPage, fetchNextPage, hasNextPage, isLoading } =
     useInfiniteQuery({
@@ -409,7 +402,7 @@ export function ShopPageClient({
                 control. */}
             <div className="hidden items-center justify-center md:flex md:flex-1">
               {isVenam ? (
-                <ViewModeToggle value={venamView} onChange={setVenamView} />
+                <ViewModeToggle value={gridCols} onChange={setGridCols} />
               ) : (
                 <GridDensityToggle value={gridCols} onChange={setGridCols} />
               )}
@@ -452,52 +445,27 @@ export function ShopPageClient({
             </div>
           ) : (
             <>
-              {showListView ? (
-                // One full-width row per product — putting these in
-                // columns turns them back into cards, which is what the
-                // grid view is for.
-                <div className="flex flex-col">
-                  {finalProducts.map((p) => (
-                    <ProductListRow
-                      key={p.id}
-                      id={p.id}
-                      name={p.name}
-                      slug={p.slug}
-                      imageSrc={p.images?.[0]?.src ?? null}
-                      priceHtml={(p as any)?.price_html ?? null}
-                      averageRating={Number((p as any)?.average_rating ?? 0)}
-                      ratingCount={Number((p as any)?.rating_count ?? 0)}
-                      quickViewProduct={p}
-                      regularPrice={(p as any)?.regular_price}
-                      salePrice={(p as any)?.sale_price}
-                      onSale={Boolean((p as any)?.on_sale)}
-                      inStock={isProductInStock(p)}
-                    />
-                  ))}
-                </div>
-              ) : (
-                <div className={gridClass}>
-                  {finalProducts.map((p) => (
-                    <ProductCardSwitch
-                      size={cardSize}
-                      key={p.id}
-                      id={p.id}
-                      name={p.name}
-                      slug={p.slug}
-                      imageSrc={p.images?.[0]?.src ?? null}
-                      hoverImageSrc={p.images?.[1]?.src ?? null}
-                      priceHtml={(p as any)?.price_html ?? null}
-                      averageRating={Number((p as any)?.average_rating ?? 0)}
-                      ratingCount={Number((p as any)?.rating_count ?? 0)}
-                      quickViewProduct={p}
-                      regularPrice={(p as any)?.regular_price}
-                      salePrice={(p as any)?.sale_price}
-                      onSale={Boolean((p as any)?.on_sale)}
-                      inStock={isProductInStock(p)}
-                    />
-                  ))}
-                </div>
-              )}
+              <div className={gridClass}>
+                {finalProducts.map((p) => (
+                  <ProductCardSwitch
+                    size={cardSize}
+                    key={p.id}
+                    id={p.id}
+                    name={p.name}
+                    slug={p.slug}
+                    imageSrc={p.images?.[0]?.src ?? null}
+                    hoverImageSrc={p.images?.[1]?.src ?? null}
+                    priceHtml={(p as any)?.price_html ?? null}
+                    averageRating={Number((p as any)?.average_rating ?? 0)}
+                    ratingCount={Number((p as any)?.rating_count ?? 0)}
+                    quickViewProduct={p}
+                    regularPrice={(p as any)?.regular_price}
+                    salePrice={(p as any)?.sale_price}
+                    onSale={Boolean((p as any)?.on_sale)}
+                    inStock={isProductInStock(p)}
+                  />
+                ))}
+              </div>
 
               {hasNextPage ? (
                 <div className="flex justify-center pt-4">

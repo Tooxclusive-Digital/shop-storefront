@@ -12,7 +12,7 @@ import {
   SelectValue,
 } from "@/shared/ui/select";
 import { ProductReviewList } from "./product-review-list";
-import { HiMiniStar, HiOutlineStar } from "react-icons/hi2";
+import { HiMiniStar, HiOutlineStar, HiOutlinePencil } from "react-icons/hi2";
 
 interface ProductReviewsProps {
   averageRating: string; // from product.average_rating
@@ -156,20 +156,67 @@ export function ProductReviews({
     return reviews.filter((r) => r.rating === target);
   }, [reviews, ratingFilter]);
 
-  // No reviews at all
+  // No reviews at all.
+  //
+  // Deliberately NOT the summary header: at zero it renders "0 reviews",
+  // five empty stars, "0.0 of 5 stars" and an empty distribution chart,
+  // which reads as a bad rating rather than as an absence of data. A new
+  // store has no reviews on any product, so that would sit across the
+  // whole catalogue. Just say there are none, and keep the invitation to
+  // write the first one.
   if (!ratingCount && reviews.length === 0) {
     return (
-      <section className="space-y-4">
-        <h2 className="text-xl text-foreground uppercase font-bold">Reviews</h2>
-        <p className="text-sm text-muted-foreground">
-          No reviews yet. Be the first to share your thoughts.
+      <section className="flex flex-col items-center py-16 text-center">
+        {/* Outline stars, not filled: they picture what a review is
+            without implying a score. The whole point of this state is
+            that no rating exists yet.
+            
+            A real <button> rather than a div with a click handler — it
+            opens the same dialog as the link below, so it needs to be
+            keyboard-reachable and announced as a control. The stars stay
+            aria-hidden inside it; the button's own label carries the
+            meaning. */}
+        <button
+          type="button"
+          onClick={onWriteReview}
+          aria-label="Write a review"
+          className="group mb-5 flex cursor-pointer items-center gap-1 rounded-md p-1 text-2xl text-muted-foreground/35 transition-colors duration-200 hover:text-yellow-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+        >
+          {Array.from({ length: 5 }).map((_, i) => (
+            <HiOutlineStar
+              key={i}
+              aria-hidden
+              // Staggered so the row lights up left to right on hover,
+              // the way you'd fill a rating in.
+              className="transition-transform duration-200 group-hover:scale-110"
+              style={{ transitionDelay: `${i * 40}ms` }}
+            />
+          ))}
+        </button>
+
+        <h2 className="text-xl font-bold uppercase tracking-wide text-foreground">
+          Customer Reviews
+        </h2>
+
+        <p className="mt-2 max-w-sm text-sm text-muted-foreground">
+          There are no reviews yet. Share your thoughts and help other shoppers.
         </p>
-        <ReviewSummaryHeader
-          averageRating={0}
-          ratingCount={0}
-          distribution={distribution}
-          onWriteReview={onWriteReview}
-        />
+
+        {/* Rules either side of the link, rather than a boxed button: an
+            empty state shouldn't carry the same visual weight as the
+            page's real calls to action (add to cart, checkout). */}
+        <div className="mt-6 flex w-full max-w-xs items-center gap-4">
+          <span aria-hidden className="h-px flex-1 bg-border" />
+          <Button
+            onClick={onWriteReview}
+            variant="link"
+            className="group h-auto gap-2 p-0 text-base font-medium no-underline hover:no-underline"
+          >
+            <HiOutlinePencil className="h-4 w-4" aria-hidden />
+            <span className="underline underline-offset-8">Write a review</span>
+          </Button>
+          <span aria-hidden className="h-px flex-1 bg-border" />
+        </div>
       </section>
     );
   }
@@ -178,8 +225,8 @@ export function ProductReviews({
     <section className="space-y-6">
       {/* Title */}
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-xl text-foreground capitalize font-bold">
-          Product Reviews
+        <h2 className="text-xl font-bold uppercase text-foreground">
+          Customer Reviews
         </h2>
       </div>
 
