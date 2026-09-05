@@ -169,15 +169,30 @@ export function ProductReviews({
       <section className="flex flex-col items-center py-16 text-center">
         {/* Outline stars, not filled: they picture what a review is
             without implying a score. The whole point of this state is
-            that no rating exists yet. */}
-        <div
-          aria-hidden
-          className="mb-5 flex items-center gap-1 text-2xl text-muted-foreground/35"
+            that no rating exists yet.
+            
+            A real <button> rather than a div with a click handler — it
+            opens the same dialog as the link below, so it needs to be
+            keyboard-reachable and announced as a control. The stars stay
+            aria-hidden inside it; the button's own label carries the
+            meaning. */}
+        <button
+          type="button"
+          onClick={onWriteReview}
+          aria-label="Write a review"
+          className="group mb-5 flex cursor-pointer items-center gap-1 rounded-md p-1 text-2xl text-muted-foreground/35 transition-colors duration-200 hover:text-yellow-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
         >
           {Array.from({ length: 5 }).map((_, i) => (
-            <HiOutlineStar key={i} />
+            <HiOutlineStar
+              key={i}
+              aria-hidden
+              // Staggered so the row lights up left to right on hover,
+              // the way you'd fill a rating in.
+              className="transition-transform duration-200 group-hover:scale-110"
+              style={{ transitionDelay: `${i * 40}ms` }}
+            />
           ))}
-        </div>
+        </button>
 
         <h2 className="text-xl font-bold uppercase tracking-wide text-foreground">
           Customer Reviews
