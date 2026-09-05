@@ -210,25 +210,25 @@ export function ProductRail({
               distance={18}
               duration={0.55}
             >
-            <ProductCardSwitch
-              id={product.id}
-              name={product.name}
-              slug={product.slug}
-              permalink={product.permalink}
-              imageSrc={product.images?.[0]?.src}
-              hoverImageSrc={product.images?.[1]?.src}
-              priceHtml={product.price_html}
-              averageRating={Number(product.average_rating ?? 0)}
-              ratingCount={product.rating_count ?? 0}
-              badgeLabel={product.tags?.[0]?.name}
-              categoryLabel={product.categories?.[0]?.name}
-              quickViewProduct={product}
-              regularPrice={product.regular_price}
-              salePrice={product.sale_price}
-              onSale={product.on_sale}
-              inStock={isProductInStock(product)}
-              imageAspectClassName={imageAspectClassName}
-            />
+              <ProductCardSwitch
+                id={product.id}
+                name={product.name}
+                slug={product.slug}
+                permalink={product.permalink}
+                imageSrc={product.images?.[0]?.src}
+                hoverImageSrc={product.images?.[1]?.src}
+                priceHtml={product.price_html}
+                averageRating={Number(product.average_rating ?? 0)}
+                ratingCount={product.rating_count ?? 0}
+                badgeLabel={product.tags?.[0]?.name}
+                categoryLabel={product.categories?.[0]?.name}
+                quickViewProduct={product}
+                regularPrice={product.regular_price}
+                salePrice={product.sale_price}
+                onSale={product.on_sale}
+                inStock={isProductInStock(product)}
+                imageAspectClassName={imageAspectClassName}
+              />
             </ScrollReveal>
           ))}
         </div>

@@ -26,6 +26,9 @@ const SOCIAL_ICON = {
 
 type SocialPlatform = keyof typeof SOCIAL_ICON;
 
+/** Rendered whether or not the store has configured them — see below. */
+const ALWAYS_SHOWN: SocialPlatform[] = ["instagram", "facebook"];
+
 /**
  * Venam's header: an optional promo strip above the sticky nav row. The
  * strip renders in normal document flow and scrolls away with the page;
@@ -43,17 +46,29 @@ export function HeaderComposition({ config }: Props) {
   // Reuses the footer's social links rather than introducing a second
   // place to configure the same URLs.
   //
-  // An unconfigured platform keeps its icon but points at the store's own
-  // homepage rather than at the bare social network — a merchant who
-  // hasn't filled these in still gets a complete-looking strip, and a
-  // stray click lands back on their store instead of on somebody else's
-  // Facebook page.
-  const socials = config?.footer?.social
-    ?.filter((s) => (s.platform as string) in SOCIAL_ICON)
-    .map((s) => ({
-      platform: s.platform as SocialPlatform,
-      href: s.href || "/",
-    }));
+  // Instagram and Facebook always render — almost every store has both,
+  // and a strip that appears and disappears depending on which fields are
+  // filled looks broken rather than configurable. When one has no URL it
+  // points at the store's own homepage, so a stray click lands back on
+  // the store rather than on somebody else's profile.
+  //
+  // The rest (X, YouTube, LinkedIn) only appear once they have a real
+  // URL: a merchant who doesn't use them shouldn't advertise them.
+  const configured = new Map(
+    (config?.footer?.social ?? [])
+      .filter((s) => (s.platform as string) in SOCIAL_ICON)
+      .map((s) => [s.platform as SocialPlatform, s.href?.trim() || ""]),
+  );
+
+  const socials: Array<{ platform: SocialPlatform; href: string }> = [
+    ...ALWAYS_SHOWN.map((platform) => ({
+      platform,
+      href: configured.get(platform) || "/",
+    })),
+    ...[...configured.entries()]
+      .filter(([platform, href]) => !ALWAYS_SHOWN.includes(platform) && !!href)
+      .map(([platform, href]) => ({ platform, href })),
+  ];
 
   return (
     <>

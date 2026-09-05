@@ -21,7 +21,7 @@ import { FeatureShowcaseSection } from "@/themes/modave/home/blocks/feature-show
 import { TestimonialsSection } from "@/themes/modave/home/blocks/social-proof/testimonials/testimonials";
 import { HappyCustomersSection } from "@/themes/modave/home/blocks/social-proof/happy-customers/happy-customers";
 import { FeaturedProductSection } from "@/themes/modave/home/blocks/product-rails/featured-product/featured-product";
-import ProductTabsRailSection from "@/themes/modave/home/blocks/product-rails/product-tabs-rail/product-tabs-rail";
+import ProductTabsRailSection from "./product-rails/product-tabs-rail/product-tabs-rail";
 import LatestProductsSection from "./product-rails/latest-products/latest-products";
 import OnSaleProductsSection from "./product-rails/on-sale-products/on-sale-products";
 import BestSellersProductsSection from "./product-rails/best-sellers-products/best-sellers-products";
