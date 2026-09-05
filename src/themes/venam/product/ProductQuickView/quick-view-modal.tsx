@@ -79,7 +79,10 @@ export function QuickViewDialog({
         </DialogTitle>
 
         <div className="grid md:grid-cols-[1.4fr_1fr] gap-0 h-full">
-          <ProductGallery product={productToUse} selectedColor={selectedColor} />
+          <ProductGallery
+            product={productToUse}
+            selectedColor={selectedColor}
+          />
           <ProductDetails
             config={productConfig}
             product={productToUse}

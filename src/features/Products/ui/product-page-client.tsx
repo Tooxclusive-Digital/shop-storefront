@@ -5,6 +5,7 @@ import * as React from "react";
 import { useThemeKey } from "@/themes/use-theme-key";
 import { ProductPageClient as ModaveProductPageClient } from "@/themes/modave/product/product-page-client";
 import { ProductPageClient as LsaHomeProductPageClient } from "@/themes/lsahome/product/product-page-client";
+import { ProductPageClient as VenamProductPageClient } from "@/themes/venam/product/product-page-client";
 
 const BY_THEME: Record<
   string,
@@ -12,6 +13,7 @@ const BY_THEME: Record<
 > = {
   modave: ModaveProductPageClient,
   lsahome: LsaHomeProductPageClient,
+  venam: VenamProductPageClient,
 };
 
 export function ProductPageClient(

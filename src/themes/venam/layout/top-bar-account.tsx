@@ -33,7 +33,10 @@ export function TopBarAccount() {
 
     return (
       <div className="flex items-center gap-3">
-        <Link href="/account" className={`flex items-center gap-1.5 ${linkClass}`}>
+        <Link
+          href="/account"
+          className={`flex items-center gap-1.5 ${linkClass}`}
+        >
           <User className="h-3.5 w-3.5" aria-hidden />
           <span className="max-w-32 truncate">{name}</span>
         </Link>

@@ -2,11 +2,15 @@
  * Venam theme — scaffold.
  *
  * Venam's own so far: the header (src/themes/venam/layout/ — flat nav,
- * no mega panel, always-visible search) and the homepage section
- * dispatcher (src/themes/venam/home/ — currently only the circular
- * topCategories block differs; the rest still render modave's). The
- * remaining slots re-export modave so a store on 'venam' renders
- * correctly throughout. Replace slots with real Venam components as
+ * no mega panel, always-visible search), the homepage section dispatcher
+ * (src/themes/venam/home/), and the product layer
+ * (src/themes/venam/product/ — card, rails, tabs, recommendations,
+ * recently-viewed and the product page). Every path that renders a
+ * product tile now reaches venam's card rather than modave's.
+ *
+ * Still modave's: Hero, the footer, and the shared PDP internals
+ * (ProductGallery / ProductDetails) that carry cart-critical logic
+ * rather than theme UI. Replace slots with real Venam components as
  * they're built:
  *
  *   1. Create the component under src/themes/venam/<area>/...
