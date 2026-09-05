@@ -12,7 +12,7 @@ import {
   SelectValue,
 } from "@/shared/ui/select";
 import { ProductReviewList } from "./product-review-list";
-import { HiMiniStar, HiOutlineStar } from "react-icons/hi2";
+import { HiMiniStar, HiOutlineStar, HiOutlinePencil } from "react-icons/hi2";
 
 interface ProductReviewsProps {
   averageRating: string; // from product.average_rating
@@ -166,27 +166,42 @@ export function ProductReviews({
   // write the first one.
   if (!ratingCount && reviews.length === 0) {
     return (
-      <section className="flex flex-col items-center gap-3 py-14 text-center">
+      <section className="flex flex-col items-center py-16 text-center">
+        {/* Outline stars, not filled: they picture what a review is
+            without implying a score. The whole point of this state is
+            that no rating exists yet. */}
+        <div
+          aria-hidden
+          className="mb-5 flex items-center gap-1 text-2xl text-muted-foreground/35"
+        >
+          {Array.from({ length: 5 }).map((_, i) => (
+            <HiOutlineStar key={i} />
+          ))}
+        </div>
+
         <h2 className="text-xl font-bold uppercase tracking-wide text-foreground">
           Customer Reviews
         </h2>
 
-        {/* A hairline above the link rather than a boxed button: an empty
-            state shouldn't carry the same visual weight as the page's
-            real calls to action (add to cart, checkout). */}
-        <span aria-hidden className="h-px w-10 bg-border" />
-
-        <Button
-          onClick={onWriteReview}
-          variant="link"
-          className="h-auto p-0 text-base font-medium underline-offset-8"
-        >
-          Write a review
-        </Button>
-
-        <p className="text-sm text-muted-foreground">
-          There are no reviews yet.
+        <p className="mt-2 max-w-sm text-sm text-muted-foreground">
+          There are no reviews yet. Share your thoughts and help other shoppers.
         </p>
+
+        {/* Rules either side of the link, rather than a boxed button: an
+            empty state shouldn't carry the same visual weight as the
+            page's real calls to action (add to cart, checkout). */}
+        <div className="mt-6 flex w-full max-w-xs items-center gap-4">
+          <span aria-hidden className="h-px flex-1 bg-border" />
+          <Button
+            onClick={onWriteReview}
+            variant="link"
+            className="group h-auto gap-2 p-0 text-base font-medium no-underline hover:no-underline"
+          >
+            <HiOutlinePencil className="h-4 w-4" aria-hidden />
+            <span className="underline underline-offset-8">Write a review</span>
+          </Button>
+          <span aria-hidden className="h-px flex-1 bg-border" />
+        </div>
       </section>
     );
   }
