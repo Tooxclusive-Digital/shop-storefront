@@ -156,20 +156,28 @@ export function ProductReviews({
     return reviews.filter((r) => r.rating === target);
   }, [reviews, ratingFilter]);
 
-  // No reviews at all
+  // No reviews at all.
+  //
+  // Deliberately NOT the summary header: at zero it renders "0 reviews",
+  // five empty stars, "0.0 of 5 stars" and an empty distribution chart,
+  // which reads as a bad rating rather than as an absence of data. A new
+  // store has no reviews on any product, so that would sit across the
+  // whole catalogue. Just say there are none, and keep the invitation to
+  // write the first one.
   if (!ratingCount && reviews.length === 0) {
     return (
       <section className="space-y-4">
-        <h2 className="text-xl text-foreground uppercase font-bold">Reviews</h2>
+        <h2 className="text-xl font-bold uppercase text-foreground">
+          Customer Reviews
+        </h2>
+
+        <Button onClick={onWriteReview} variant="outline">
+          Write a Review
+        </Button>
+
         <p className="text-sm text-muted-foreground">
-          No reviews yet. Be the first to share your thoughts.
+          There are no reviews yet.
         </p>
-        <ReviewSummaryHeader
-          averageRating={0}
-          ratingCount={0}
-          distribution={distribution}
-          onWriteReview={onWriteReview}
-        />
       </section>
     );
   }
@@ -178,8 +186,8 @@ export function ProductReviews({
     <section className="space-y-6">
       {/* Title */}
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-xl text-foreground capitalize font-bold">
-          Product Reviews
+        <h2 className="text-xl font-bold uppercase text-foreground">
+          Customer Reviews
         </h2>
       </div>
 
