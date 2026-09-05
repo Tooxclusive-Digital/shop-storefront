@@ -1,51 +1,46 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-
-export type VenamViewMode = "grid" | "list";
+import type { GridDensity } from "@/shared/ui/grid-density-toggle";
 
 /**
- * Venam's view switcher — grid of cards, or a list of rows.
+ * Venam's column-count switcher — the same 2/3/4 densities every theme
+ * offers, drawn as dot grids rather than the shared control's vertical
+ * bars. Each icon is literally the layout it produces: two dots wide,
+ * three, four.
  *
- * Replaces the shared three-option column-count control: venam is a
- * free, deliberately simple theme, and "how many columns" is a finer
- * choice than most shoppers want to make. Grid-vs-list is the one that
- * changes how the page actually reads.
- *
- * Its own file (not a variant of the shared control) so changing venam's
- * shop chrome can never alter modave's or lsahome's.
+ * Its own file rather than a variant of the shared control, so changing
+ * venam's shop chrome can never alter modave's or lsahome's.
  */
 export function ViewModeToggle({
   value,
   onChange,
+  options = [2, 3, 4],
   className,
 }: {
-  value: VenamViewMode;
-  onChange: (next: VenamViewMode) => void;
+  value: GridDensity;
+  onChange: (next: GridDensity) => void;
+  /** Which densities to offer. Order is preserved. */
+  options?: GridDensity[];
   className?: string;
 }) {
-  const options: Array<{ mode: VenamViewMode; label: string }> = [
-    { mode: "grid", label: "Grid view" },
-    { mode: "list", label: "List view" },
-  ];
-
   return (
     <div
       role="radiogroup"
-      aria-label="Product layout"
+      aria-label="Products per row"
       className={cn("inline-flex items-center gap-1", className)}
     >
-      {options.map(({ mode, label }) => {
-        const isActive = value === mode;
+      {options.map((count) => {
+        const isActive = value === count;
         return (
           <button
-            key={mode}
+            key={count}
             type="button"
             role="radio"
             aria-checked={isActive}
-            aria-label={label}
-            title={label}
-            onClick={() => onChange(mode)}
+            aria-label={`${count} products per row`}
+            title={`${count} per row`}
+            onClick={() => onChange(count)}
             className={cn(
               "flex h-11 w-11 cursor-pointer items-center justify-center rounded-md transition-colors duration-200",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50",
@@ -54,7 +49,7 @@ export function ViewModeToggle({
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
-            {mode === "grid" ? <GridGlyph /> : <ListGlyph />}
+            <DensityGlyph count={count} />
           </button>
         );
       })}
@@ -62,8 +57,27 @@ export function ViewModeToggle({
   );
 }
 
-/** 3x3 dot grid — the card layout. */
-function GridGlyph() {
+/**
+ * A grid of dots `count` wide and two rows deep.
+ *
+ * Dots shrink and tighten as the count rises so all three glyphs occupy
+ * the same 16-unit box — otherwise the 4-column icon would read as
+ * physically bigger than the 2-column one rather than denser.
+ */
+function DensityGlyph({ count }: { count: number }) {
+  // Sized so all three glyphs span the same 14 units, leaving a 1-unit
+  // margin either side of the 16-unit box. Without matching widths the
+  // 4-column icon ran edge to edge while the 2-column one sat inset, so
+  // the denser option looked physically larger rather than denser.
+  const size = count === 2 ? 5 : count === 3 ? 3.4 : 2.4;
+  const gap = count === 2 ? 4 : count === 3 ? 1.9 : 1.47;
+  const width = count * size + (count - 1) * gap;
+  const startX = (16 - width) / 2;
+
+  const rowGap = 2.5;
+  const totalHeight = 2 * size + rowGap;
+  const startY = (16 - totalHeight) / 2;
+
   return (
     <svg
       width="22"
@@ -72,34 +86,18 @@ function GridGlyph() {
       fill="currentColor"
       aria-hidden
     >
-      {[1, 6.5, 12].map((y) =>
-        [1, 6.5, 12].map((x) => (
-          <rect key={`${x}-${y}`} x={x} y={y} width="3" height="3" rx="0.5" />
+      {[0, 1].map((row) =>
+        Array.from({ length: count }).map((_, col) => (
+          <rect
+            key={`${row}-${col}`}
+            x={startX + col * (size + gap)}
+            y={startY + row * (size + rowGap)}
+            width={size}
+            height={size}
+            rx={0.5}
+          />
         )),
       )}
-    </svg>
-  );
-}
-
-/** Three rows, each a square plus a line — the list layout. */
-function ListGlyph() {
-  return (
-    <svg
-      width="22"
-      height="22"
-      viewBox="0 0 16 16"
-      fill="currentColor"
-      aria-hidden
-    >
-      {/* Three rows on the same 1 / 6.5 / 12 baseline as the grid
-          glyph's dot rows, so the two icons share a rhythm and neither
-          looks taller than the other in the control. */}
-      <rect x="1" y="1" width="3" height="3" rx="0.5" />
-      <rect x="6" y="1.9" width="9" height="1.2" rx="0.6" />
-      <rect x="1" y="6.5" width="3" height="3" rx="0.5" />
-      <rect x="6" y="7.4" width="9" height="1.2" rx="0.6" />
-      <rect x="1" y="12" width="3" height="3" rx="0.5" />
-      <rect x="6" y="12.9" width="9" height="1.2" rx="0.6" />
     </svg>
   );
 }
