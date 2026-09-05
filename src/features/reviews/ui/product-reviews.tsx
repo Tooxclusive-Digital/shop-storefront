@@ -166,13 +166,22 @@ export function ProductReviews({
   // write the first one.
   if (!ratingCount && reviews.length === 0) {
     return (
-      <section className="space-y-4">
-        <h2 className="text-xl font-bold uppercase text-foreground">
+      <section className="flex flex-col items-center gap-3 py-14 text-center">
+        <h2 className="text-xl font-bold uppercase tracking-wide text-foreground">
           Customer Reviews
         </h2>
 
-        <Button onClick={onWriteReview} variant="outline">
-          Write a Review
+        {/* A hairline above the link rather than a boxed button: an empty
+            state shouldn't carry the same visual weight as the page's
+            real calls to action (add to cart, checkout). */}
+        <span aria-hidden className="h-px w-10 bg-border" />
+
+        <Button
+          onClick={onWriteReview}
+          variant="link"
+          className="h-auto p-0 text-base font-medium underline-offset-8"
+        >
+          Write a review
         </Button>
 
         <p className="text-sm text-muted-foreground">
