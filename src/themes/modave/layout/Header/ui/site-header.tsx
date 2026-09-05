@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import type { StorefrontConfigV1 } from "@/config/types/types";
 import { MobileNav } from "./mobile-nav";
+import { filterNavItems } from "@/shared/utils/header-menu";
 import { DesktopOne } from "./desktop-nav-one";
 import { DesktopTwo } from "./desktop-nav-two";
 import { HeaderIcons } from "./header-icons";
@@ -24,7 +25,7 @@ export function SiteHeader({ config }: Props) {
   // Home is always shown. Shop/About/Contact/Blog are controlled by ui.headerMenu flags.
   const filteredNavItems = React.useMemo(() => {
     const items = nav.items ?? [];
-    return items.filter((item) => emphasizesAlwaysShowOrAllowed(item, ui));
+    return filterNavItems(items, ui);
   }, [nav.items, ui]);
 
   const hasAnyNav = filteredNavItems.length > 0;
@@ -119,56 +120,3 @@ export function SiteHeader({ config }: Props) {
   );
 }
 
-/**
- * Home is always shown.
- * Shop/About/Contact/Blog are gated by config.ui.headerMenu flags.
- *
- * This is intentionally tolerant:
- * - supports various hrefs for "shop" (e.g. /shop, /products, /collections)
- * - supports various hrefs for "about" (e.g. /about, /about-us)
- * - supports various hrefs for "contact" (e.g. /contact, /contact-us)
- * - supports blog under /blog (and any nested routes)
- */
-function emphasizesAlwaysShowOrAllowed(
-  item: { label: string; href: string },
-  ui?: { shop?: boolean; blog?: boolean; about?: boolean; contact?: boolean },
-) {
-  const label = (item.label ?? "").trim().toLowerCase();
-  const href = (item.href ?? "").trim().toLowerCase();
-
-  // Always show this (by label OR by path)
-  const isHome = label === "home" || href === "/";
-
-  if (isHome) return true;
-
-  // If ui.headerMenu is missing, keep current behavior (show everything)
-  if (!ui) return true;
-
-  const isShop =
-    label === "shop" ||
-    href === "/shop" ||
-    href.startsWith("/shop/") ||
-    href.startsWith("/products") ||
-    href.startsWith("/collections");
-  const isBlog =
-    label === "blog" || href === "/blog" || href.startsWith("/blog/");
-  const isContact =
-    label === "contact" ||
-    href === "/contact" ||
-    href.startsWith("/contact") ||
-    href.includes("/contact-");
-  const isAbout =
-    label === "about" ||
-    label === "about us" ||
-    href === "/about" ||
-    href === "/about-us" ||
-    href.startsWith("/about");
-
-  if (isShop) return ui.shop !== false; // default: show unless explicitly false
-  if (isBlog) return ui.blog !== false;
-  if (isContact) return ui.contact !== false;
-  if (isAbout) return ui.about !== false;
-
-  // Anything else: leave it alone (still shown)
-  return true;
-}

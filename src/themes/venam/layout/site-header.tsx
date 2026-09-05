@@ -8,6 +8,7 @@ import type { StorefrontConfigV1 } from "@/config/types/types";
 import { CartDrawer } from "@/features/cart/ui/cart-drawer";
 import { useAppSelector } from "@/store/hooks";
 import { selectWishlistCount } from "@/store/wishlistSlice";
+import { filterNavItems } from "@/shared/utils/header-menu";
 import { HeaderSearch } from "./header-search";
 import { DesktopNav } from "./desktop-nav";
 import { MobileNavDrawer } from "./mobile-nav-drawer";
@@ -37,7 +38,10 @@ export function SiteHeader({ config }: Props) {
 
   if (!nav?.enabled) return null;
 
-  const items = nav.items ?? [];
+  // Respects the customiser's page toggles (ui.headerMenu). Without this
+  // a merchant could switch Shop or Blog off and the venam nav would keep
+  // linking to it.
+  const items = filterNavItems(nav.items, config?.ui?.headerMenu);
   const showSearch = nav.icons?.search ?? false;
   const showWishlist = nav.icons?.wishlist ?? false;
   const showCart = nav.icons?.cart ?? false;
