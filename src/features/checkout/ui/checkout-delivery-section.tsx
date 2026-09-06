@@ -2,7 +2,8 @@
 
 import * as React from "react";
 import { useWatch } from "react-hook-form";
-import { ChevronRight, MapPin, Pencil, Plus } from "lucide-react";
+import { AlertCircle, ChevronRight, MapPin, Pencil, Plus } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 import { Input } from "@/shared/ui/input";
 import { Button } from "@/shared/ui/button";
@@ -68,6 +69,28 @@ export function CheckoutDeliveryDetails({
     (!needsAddress || (values.address1?.trim() && values.city?.trim())),
   );
 
+  // Every field this component owns lives inside the modal, so on submit
+  // react-hook-form sets errors on inputs that are not mounted: nothing
+  // renders, and shouldFocusError tries to focus an element that is not
+  // there. The shopper gets silence and no way to know what is wrong.
+  // Surfaced here instead, on the row that opens the modal.
+  const relevantFields = needsAddress
+    ? MODAL_FIELDS
+    : (["firstName", "lastName", "email", "phone"] as const);
+
+  const errors = form.formState.errors;
+  const hasFieldError = relevantFields.some(
+    (f) => !!errors[f as keyof typeof errors],
+  );
+
+  // Named so the message says what to do, not just "required" — and
+  // says "check" rather than "add" once something is filled in, since
+  // the problem then is a bad value rather than a missing one.
+  const detailLabel = needsAddress ? "delivery address" : "contact details";
+  const errorLabel = hasDetails
+    ? `Check your ${detailLabel}`
+    : `Add your ${detailLabel} to continue`;
+
   const save = async () => {
     // Only this modal's fields: validating the whole form here would
     // surface errors for a shipping option or payment method the shopper
@@ -83,9 +106,16 @@ export function CheckoutDeliveryDetails({
   if (!deliveryMethod) return null;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-2">
       {hasDetails ? (
-        <div className="group flex items-start gap-4 rounded-xl border bg-card p-4 transition-colors hover:border-foreground/20">
+        <div
+          className={cn(
+            "group flex items-start gap-4 rounded-xl border bg-card p-4 transition-colors hover:border-foreground/20",
+            // hasDetails only checks the fields are non-empty; an invalid
+            // email or a phone that fails parsing still lands here.
+            hasFieldError && "border-destructive/60 bg-destructive/5",
+          )}
+        >
           <span className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-full bg-foreground text-background">
             <MapPin className="size-4.5" aria-hidden />
           </span>
@@ -123,7 +153,10 @@ export function CheckoutDeliveryDetails({
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          className="flex w-full items-center gap-4 rounded-xl border border-dashed bg-card p-4 text-left transition-colors hover:border-foreground/30 hover:bg-muted/40"
+          className={cn(
+            "flex w-full items-center gap-4 rounded-xl border border-dashed bg-card p-4 text-left transition-colors hover:border-foreground/30 hover:bg-muted/40",
+            hasFieldError && "border-destructive/60 bg-destructive/5",
+          )}
         >
           <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-muted">
             <Plus className="size-4.5" aria-hidden />
@@ -144,6 +177,20 @@ export function CheckoutDeliveryDetails({
             className="size-4 shrink-0 text-muted-foreground"
             aria-hidden
           />
+        </button>
+      )}
+
+      {/* Mirrors what a FormMessage would say if these fields were on the
+          page. Clicking it opens the modal, so the shopper is not left to
+          work out that the fix is behind the row above. */}
+      {hasFieldError && (
+        <button
+          type="button"
+          onClick={() => setIsOpen(true)}
+          className="flex items-center gap-1.5 text-sm font-medium text-destructive"
+        >
+          <AlertCircle className="size-3.5 shrink-0" aria-hidden />
+          {errorLabel}
         </button>
       )}
 
