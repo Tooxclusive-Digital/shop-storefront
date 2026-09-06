@@ -87,14 +87,28 @@ export function CheckoutContactSection({ form }: CheckoutContactSectionProps) {
           <FormField
             control={form.control}
             name="email"
-            rules={{ required: "Email is required" }}
+            // No `rules` here: the schema already requires this, and
+            // exempts WhatsApp checkout, where the customer is reached on
+            // their phone instead. A field-level rule ignored that
+            // exemption and demanded an email the order did not need.
+
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Email or mobile phone number</FormLabel>
+                <FormLabel>Email address</FormLabel>
                 <FormControl>
-                  <Input type="text" autoComplete="email" {...field} />
+                  {/* type="email", not "text" — it brings up the right
+                      keyboard on a phone and lets the browser autofill
+                      and validate. The label used to read "Email or
+                      mobile phone number" while the schema required a
+                      valid email, so anyone who took it at its word and
+                      typed a phone number was told their phone was not a
+                      valid email address. */}
+                  <Input type="email" autoComplete="email" {...field} />
                 </FormControl>
                 <FormMessage />
+                <p className="mt-1 text-xs text-muted-foreground">
+                  We&apos;ll send your order confirmation and receipt here.
+                </p>
               </FormItem>
             )}
           />
