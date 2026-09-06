@@ -97,6 +97,22 @@ export function isStoreNotAcceptingOrders(err: any) {
   return (err?.error?.code ?? err?.code) === STORE_NOT_ACCEPTING_ORDERS;
 }
 
+/** The contact details a pickup order carries, omitting anything blank
+ *  so an empty string never overwrites a value already on the record. */
+function buildPickupContact(input: {
+  email?: string;
+  firstName?: string;
+  lastName?: string;
+  phone?: string;
+}) {
+  const contact: Record<string, string> = {};
+  for (const [key, value] of Object.entries(input)) {
+    const trimmed = value?.trim();
+    if (trimmed) contact[key] = trimmed;
+  }
+  return Object.keys(contact).length ? contact : undefined;
+}
+
 export function useCheckoutController(checkoutId: string) {
   const router = useRouter();
   const form = useCheckoutForm();
@@ -408,10 +424,20 @@ export function useCheckoutController(checkoutId: string) {
       checkoutId: checkout.id,
       deliveryMethodType: "pickup",
       pickupLocationId,
-      // Pickup orders don't collect a shipping address, so this is the
-      // only place the customer's email reaches the checkout record —
-      // without it, order-confirmation emails have nowhere to send to.
-      billingAddress: email ? { email } : undefined,
+      // Pickup orders don't collect a shipping address, so this blob is
+      // the only place the customer's details reach the checkout record.
+      // Email matters most — without it, order-confirmation emails have
+      // nowhere to send — but the name is what the merchant needs to
+      // hand the goods to the right person at the counter, and it was
+      // being dropped: the admin order page showed a billing card with
+      // an email and nothing else. Phone is optional at checkout, so it
+      // is included only when given.
+      billingAddress: buildPickupContact({
+        email,
+        firstName: firstNameField,
+        lastName: lastNameField,
+        phone: phoneField,
+      }),
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
@@ -420,6 +446,12 @@ export function useCheckoutController(checkoutId: string) {
     pickupLocationId,
     isRefreshingCheckout,
     email,
+    // The details modal is filled in after a pickup point is chosen, so
+    // without these the mutation would have already fired with only an
+    // email and never run again.
+    firstNameField,
+    lastNameField,
+    phoneField,
   ]);
 
   // reset pickup location when state changes
