@@ -110,7 +110,11 @@ export function CheckoutOrderSummary({
   return (
     <aside
       className={cn(
-        "w-full md:w-112.5 lg:w-112.5",
+        // flex-1 rather than a fixed 450px: paired with the form
+        // column's own flex-1 the two share the row evenly, instead of
+        // the form running ~230px wider and the summary reading as a
+        // sidebar bolted on beside it.
+        "w-full md:flex-1",
         "md:sticky md:top-6 md:self-start",
       )}
     >
