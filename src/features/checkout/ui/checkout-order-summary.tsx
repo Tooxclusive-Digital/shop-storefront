@@ -30,6 +30,9 @@ interface CheckoutOrderSummaryProps {
   formattedSubtotal: string;
   formattedShipping: string | null;
   formattedDiscount?: string | null;
+  /** Null when the store charges no tax — the row is omitted entirely
+   *  rather than shown as a zero. */
+  formattedTax?: string | null;
   formattedTotal: string;
   isSummaryOpen: boolean;
   canCalculateShipping: boolean;
@@ -49,6 +52,7 @@ export function CheckoutOrderSummary({
   formattedSubtotal,
   formattedShipping,
   formattedDiscount,
+  formattedTax,
   formattedTotal,
   isSummaryOpen,
   canCalculateShipping,
@@ -227,6 +231,14 @@ export function CheckoutOrderSummary({
                   Enter shipping address
                 </span>
               )}
+            </div>
+          )}
+
+          {/* Tax — after shipping, since it can apply to both */}
+          {formattedTax && (
+            <div className="flex items-center justify-between">
+              <span className="text-muted-foreground">Tax</span>
+              <span className="font-medium">{formattedTax}</span>
             </div>
           )}
 

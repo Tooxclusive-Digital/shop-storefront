@@ -38,6 +38,7 @@ export function CheckoutClient({
     formattedSubtotal,
     formattedShipping,
     formattedDiscount,
+    formattedTax,
     formattedTotal,
     mobileAmount,
     onSubmit,
@@ -155,6 +156,7 @@ export function CheckoutClient({
           formattedSubtotal={formattedSubtotal}
           formattedShipping={formattedShipping}
           formattedDiscount={formattedDiscount}
+          formattedTax={formattedTax}
           formattedTotal={formattedTotal}
           isSummaryOpen={isSummaryOpen}
           canCalculateShipping={canCalculateShipping}

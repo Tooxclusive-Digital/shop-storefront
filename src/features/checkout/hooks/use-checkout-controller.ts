@@ -624,7 +624,12 @@ export function useCheckoutController(checkoutId: string) {
   const subtotal = Number(checkout?.subtotal ?? 0);
   const shippingTotal = Number(checkout?.shippingTotal ?? 0);
   const discountTotal = Number(checkout?.discountTotal ?? 0);
-  const total = Number(checkout?.total ?? subtotal + shippingTotal - discountTotal);
+  const taxTotal = Number(checkout?.taxTotal ?? 0);
+  // The fallback has to include tax too, or a checkout that hasn't
+  // returned a total yet quietly under-quotes the customer.
+  const total = Number(
+    checkout?.total ?? subtotal + shippingTotal + taxTotal - discountTotal,
+  );
   const appliedDiscountCodeId = checkout?.appliedDiscountCodeId ?? null;
 
   const formattedSubtotal = useMemo(() => money(subtotal), [money, subtotal]);
@@ -635,6 +640,12 @@ export function useCheckoutController(checkoutId: string) {
   const formattedDiscount = useMemo(
     () => (discountTotal > 0 ? money(discountTotal) : null),
     [discountTotal, money],
+  );
+  // Null when there is no tax, so the summary can omit the row entirely
+  // rather than show a "₦0.00" line to every store that charges none.
+  const formattedTax = useMemo(
+    () => (taxTotal > 0 ? money(taxTotal) : null),
+    [taxTotal, money],
   );
   const formattedTotal = useMemo(() => money(total), [money, total]);
 
@@ -730,6 +741,7 @@ export function useCheckoutController(checkoutId: string) {
     formattedSubtotal,
     formattedShipping,
     formattedDiscount,
+    formattedTax,
     formattedTotal,
     mobileAmount,
 
