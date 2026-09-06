@@ -91,7 +91,10 @@ export function CheckoutClient({
 
   return (
     <div className="min-h-screen bg-muted/30 text-foreground">
-      <main className="mx-auto flex w-[95%] max-w-6xl flex-col gap-6 py-6 md:flex-row md:py-10">
+      {/* max-w-7xl rather than 6xl: with the form and summary sharing the
+          row evenly, 6xl left each column ~564px and the three-across
+          city/state/postcode row cramped. */}
+      <main className="mx-auto flex w-[95%] max-w-7xl flex-col gap-6 py-6 md:flex-row md:gap-8 md:py-10">
         <div className="flex items-center justify-between rounded-lg border bg-card px-4 py-3 shadow-sm md:hidden">
           <button
             type="button"
