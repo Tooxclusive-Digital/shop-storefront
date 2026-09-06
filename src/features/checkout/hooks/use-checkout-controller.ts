@@ -214,7 +214,10 @@ export function useCheckoutController(checkoutId: string) {
     name: string;
     states: string[];
     area?: string;
-    price: number;
+    // String, not number: the API stores it via String(dto.price). Typed
+    // as a number it passed straight into toLocaleString as a string,
+    // which silently ignores the currency options and drops the symbol.
+    price: number | string;
   }> = shippingOptionsQuery.data?.data ?? shippingOptionsQuery.data ?? [];
 
   // -----------------------------

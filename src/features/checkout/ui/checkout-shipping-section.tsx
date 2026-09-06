@@ -40,7 +40,9 @@ type ShippingOption = {
   name: string;
   states: string[];
   area?: string;
-  price: number;
+  /** The API returns this as a string (stored via String(dto.price)) —
+   *  typing it as a number was a lie that cost the currency symbol. */
+  price: number | string;
 };
 
 interface CheckoutShippingSectionProps {
@@ -461,8 +463,12 @@ export function CheckoutShippingSection({
                                 htmlFor={inputId}
                                 className={cn(
                                   "flex w-full cursor-pointer items-center gap-3 rounded-lg px-4 py-3.5 text-left transition-colors",
+                                  // No ring on the selected row — the
+                                  // radio already says which is chosen,
+                                  // and a border on top of it is the same
+                                  // information twice.
                                   selected
-                                    ? "bg-primary/5 ring-1 ring-primary"
+                                    ? "bg-primary/5"
                                     : "bg-muted/30 hover:bg-muted/60",
                                 )}
                               >
