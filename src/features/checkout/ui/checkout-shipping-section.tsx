@@ -426,7 +426,10 @@ export function CheckoutShippingSection({
                     </button>
 
                     <Dialog open={isOptionsOpen} onOpenChange={setIsOptionsOpen}>
-                      <DialogContent className="sm:max-w-md">
+                      {/* Wider and height-capped: a store with ten rates
+                          would otherwise run past the viewport with no way
+                          to reach the ones at the bottom. */}
+                      <DialogContent className="sm:max-w-xl">
                         <DialogHeader>
                           <DialogTitle>Delivery options</DialogTitle>
                           <DialogDescription>
@@ -443,7 +446,11 @@ export function CheckoutShippingSection({
                             // a second click to confirm is friction.
                             setIsOptionsOpen(false);
                           }}
-                          className="gap-0 divide-y overflow-hidden rounded-lg border"
+                          // Each row is its own card rather than rows in a
+                          // bordered block: at ten options a divided list
+                          // reads as a wall, and the gaps give the eye
+                          // somewhere to rest while scanning prices.
+                          className="max-h-[60vh] gap-2 overflow-y-auto pr-1"
                         >
                           {shippingOptions.map((opt) => {
                             const selected = field.value === opt.id;
@@ -453,8 +460,10 @@ export function CheckoutShippingSection({
                                 key={opt.id}
                                 htmlFor={inputId}
                                 className={cn(
-                                  "flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-left transition-colors",
-                                  selected ? "bg-primary/5" : "hover:bg-muted/40",
+                                  "flex w-full cursor-pointer items-center gap-3 rounded-lg px-4 py-3.5 text-left transition-colors",
+                                  selected
+                                    ? "bg-primary/5 ring-1 ring-primary"
+                                    : "bg-muted/30 hover:bg-muted/60",
                                 )}
                               >
                                 <RadioGroupItem value={opt.id} id={inputId} />
