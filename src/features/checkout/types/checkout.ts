@@ -115,6 +115,16 @@ export const checkoutSchema = z
     }
   });
 
+/** A store's pickup point, as returned by /api/checkout/pickup. */
+export interface PickupLocation {
+  id: string;
+  name: string;
+  address1: string;
+  address2: string | null;
+  instructions: string | null;
+  state: string;
+}
+
 export type CheckoutFormValues = z.infer<typeof checkoutSchema>;
 
 export type DeliveryMethod = CheckoutFormValues["deliveryMethod"];

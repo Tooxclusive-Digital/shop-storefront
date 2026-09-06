@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useWatch } from "react-hook-form";
 import { useRouter } from "next/navigation";
 import { useCheckoutForm } from "@/features/checkout/config/checkout-form";
+import type { PickupLocation } from "@/features/checkout/types/checkout";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { refreshCartAndHydrate } from "@/store/cart-refresh-thunk";
@@ -93,9 +94,7 @@ function getErrMsg(err: any) {
 export const STORE_NOT_ACCEPTING_ORDERS = "STORE_NOT_ACCEPTING_ORDERS";
 
 export function isStoreNotAcceptingOrders(err: any) {
-  return (
-    (err?.error?.code ?? err?.code) === STORE_NOT_ACCEPTING_ORDERS
-  );
+  return (err?.error?.code ?? err?.code) === STORE_NOT_ACCEPTING_ORDERS;
 }
 
 export function useCheckoutController(checkoutId: string) {
@@ -103,7 +102,6 @@ export function useCheckoutController(checkoutId: string) {
   const form = useCheckoutForm();
   const qc = useQueryClient();
   const dispatch = useAppDispatch();
-  const [isSummaryOpen, setIsSummaryOpen] = useState(false);
   const money = useMoney();
   const storeCurrency = useAppSelector((s) => s.runtimeConfig.currency.code);
 
@@ -123,8 +121,7 @@ export function useCheckoutController(checkoutId: string) {
 
   // The store has stopped accepting orders (merchant's subscription
   // lapsed). Sticky rather than a toast — retrying won't help.
-  const [storeNotAcceptingOrders, setStoreNotAcceptingOrders] =
-    useState(false);
+  const [storeNotAcceptingOrders, setStoreNotAcceptingOrders] = useState(false);
 
   // -----------------------------
   // Watch fields
@@ -184,15 +181,41 @@ export function useCheckoutController(checkoutId: string) {
   // -----------------------------
   // Query: pickup locations
   // -----------------------------
+  // Fetched unfiltered — the ?state= param is optional and the store's
+  // full set of pickup points is small. Having them all is what lets the
+  // state dropdown be built from the merchant's real locations instead
+  // of a hardcoded country list, and filtering client-side then costs no
+  // extra request when the shopper changes state.
   const pickupLocationsQuery = useQuery({
-    queryKey: ["pickupLocations", pickupState],
-    enabled: deliveryMethod === "pickup" && !!pickupState,
-    queryFn: () =>
-      fetchJson(
-        `/api/checkout/pickup?state=${encodeURIComponent(pickupState)}`,
-      ),
+    queryKey: ["pickupLocations"],
+    enabled: deliveryMethod === "pickup",
+    queryFn: () => fetchJson(`/api/checkout/pickup`),
     staleTime: 60_000,
   });
+
+  const allPickupLocations = useMemo(
+    () => (pickupLocationsQuery.data ?? []) as PickupLocation[],
+    [pickupLocationsQuery.data],
+  );
+
+  // The states this store actually collects from, in the order the
+  // merchant's locations give them.
+  const pickupStates = useMemo(() => {
+    const seen = new Set<string>();
+    for (const loc of allPickupLocations) {
+      const st = String(loc?.state ?? "").trim();
+      if (st) seen.add(st);
+    }
+    return [...seen].sort();
+  }, [allPickupLocations]);
+
+  const pickupLocations = useMemo(
+    () =>
+      pickupState
+        ? allPickupLocations.filter((l) => l.state === pickupState)
+        : [],
+    [allPickupLocations, pickupState],
+  );
 
   // -----------------------------
   // Query: shipping options (debounced so free-text state doesn't fire on every keystroke)
@@ -391,7 +414,13 @@ export function useCheckoutController(checkoutId: string) {
       billingAddress: email ? { email } : undefined,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [checkout?.id, deliveryMethod, pickupLocationId, isRefreshingCheckout, email]);
+  }, [
+    checkout?.id,
+    deliveryMethod,
+    pickupLocationId,
+    isRefreshingCheckout,
+    email,
+  ]);
 
   // reset pickup location when state changes
   useEffect(() => {
@@ -652,12 +681,6 @@ export function useCheckoutController(checkoutId: string) {
   );
   const formattedTotal = useMemo(() => money(total), [money, total]);
 
-  const mobileAmount = canCalculateShipping
-    ? formattedTotal
-    : formattedSubtotal;
-
-  const toggleSummary = () => setIsSummaryOpen((p) => !p);
-
   const onSubmit = async () => {
     if (!checkout?.id) return;
 
@@ -731,8 +754,6 @@ export function useCheckoutController(checkoutId: string) {
     // states
     isLoading,
     isSubmitting,
-    isSummaryOpen,
-    toggleSummary,
     storeNotAcceptingOrders,
 
     // derived
@@ -746,7 +767,6 @@ export function useCheckoutController(checkoutId: string) {
     formattedDiscount,
     formattedTax,
     formattedTotal,
-    mobileAmount,
 
     // discount code
     appliedDiscountCodeId,
@@ -762,7 +782,8 @@ export function useCheckoutController(checkoutId: string) {
     error: checkoutQuery.error,
     refetch: checkoutQuery.refetch,
 
-    pickupLocations: pickupLocationsQuery.data ?? [],
+    pickupLocations,
+    pickupStates,
     isLoadingPickupLocations: pickupLocationsQuery.isLoading,
 
     shippingOptions,
