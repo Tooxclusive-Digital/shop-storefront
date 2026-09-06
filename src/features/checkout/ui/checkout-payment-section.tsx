@@ -32,7 +32,6 @@ import type {
   ApiWhatsApp,
 } from "../types/payment-methods.type";
 import Image from "next/image";
-import { CheckoutStepHeading } from "./checkout-step-heading";
 import { IoCashOutline } from "react-icons/io5";
 
 interface CheckoutPaymentSectionProps {
@@ -215,10 +214,13 @@ export function CheckoutPaymentSection({
   }, [methods.length, gateways.length, !!bankTransfer, !!cash, !!whatsapp]);
 
   return (
-    <section className="p-4 mt-6 space-y-2 bg-white md:p-6">
-      <div className="space-y-1">
-        <CheckoutStepHeading step={4} title="Payment" />
-      </div>
+    // No card chrome of its own: this renders inside the order panel, so
+    // its old white background and padding nested a card in a card. And
+    // no numbered step heading — the numbers belong to the left column's
+    // sequence, and a "4" over here pointed at a progression that is not
+    // on this side of the page.
+    <section className="space-y-3">
+      <h3 className="text-sm font-semibold">Choose payment method</h3>
 
       {isLoading ? (
         <div className="text-sm text-muted-foreground">

@@ -4,6 +4,7 @@
 
 import { useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
+import { CheckoutPaymentSection } from "./checkout-payment-section";
 import { CartItemRow } from "./cart-item-row";
 import { CartUpsellRail } from "@/features/cart/ui/cart-upsell-rail";
 import type { Product } from "@/features/Products/types/products";
@@ -125,7 +126,11 @@ export function CheckoutOrderSummary({
         )}
       >
         <div className="flex items-center justify-between mb-3">
-          <h2 className="text-base font-semibold">Order summary</h2>
+          {/* "Your order", not "Order summary" — this panel now carries the
+              payment choice and the button that places the order, so it is
+              the order itself rather than a summary of one. The cart page
+              keeps "Order summary", where it genuinely is just totals. */}
+          <h2 className="text-base font-semibold">Your order</h2>
           {items.length > 0 &&
             (() => {
               const itemCount = items.reduce(
@@ -257,6 +262,17 @@ export function CheckoutOrderSummary({
             </span>
             <span>{formattedTotal}</span>
           </div>
+        </div>
+
+        {/* The payment choice sits with the button that acts on it. In
+            the left column it was the last thing read before the eye
+            crossed to a Pay button in the other column, which is a long
+            way to carry a decision. */}
+        <div className="mt-4 border-t pt-4">
+          <CheckoutPaymentSection
+            form={form}
+            canProceedToPayment={canCalculateShipping}
+          />
         </div>
 
         <Button

@@ -8,7 +8,6 @@ import { Form } from "@/shared/ui/form";
 import { CheckoutContactSection } from "@/features/checkout/ui/checkout-contact-section";
 import { CheckoutDeliverySection } from "@/features/checkout/ui/checkout-delivery-section";
 import { CheckoutShippingSection } from "@/features/checkout/ui/checkout-shipping-section";
-import { CheckoutPaymentSection } from "@/features/checkout/ui/checkout-payment-section";
 import { CheckoutOrderSummary } from "@/features/checkout/ui/checkout-order-summary";
 
 import { useCheckoutController } from "@/features/checkout/hooks/use-checkout-controller";
@@ -101,7 +100,7 @@ export function CheckoutClient({
             className="text-sm font-medium underline underline-offset-4"
             onClick={toggleSummary}
           >
-            {isSummaryOpen ? "Hide order summary" : "Show order summary"}
+            {isSummaryOpen ? "Hide order" : "Show order"}
           </button>
           <span className="text-sm font-semibold">{mobileAmount}</span>
         </div>
@@ -125,11 +124,6 @@ export function CheckoutClient({
                 isSettingShipping={isSettingShipping}
                 isSettingPickup={isSettingPickup}
               />
-              <CheckoutPaymentSection
-                form={form}
-                canProceedToPayment={canCalculateShipping}
-              />
-
               <div className="flex flex-col gap-3 border-t pt-4">
                 {/* Kept unconditional: a consent line is a legal
                     requirement at checkout, not decoration, so it must
