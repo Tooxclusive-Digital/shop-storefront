@@ -6,7 +6,7 @@ import { Skeleton } from "@/shared/ui/skeleton";
 export function CheckoutSkeleton() {
   return (
     <div className="min-h-screen bg-muted/30 text-foreground">
-      <main className="mx-auto flex w-[95%] max-w-6xl flex-col gap-6 py-6 md:flex-row md:py-10">
+      <main className="mx-auto flex w-[95%] max-w-7xl flex-col gap-6 py-6 md:flex-row md:gap-8 md:py-10">
         <section className="flex-1 space-y-8">
           {Array.from({ length: 4 }).map((_, i) => (
             <div key={i} className="space-y-3 rounded-lg border bg-card p-4">
@@ -17,7 +17,9 @@ export function CheckoutSkeleton() {
           ))}
         </section>
 
-        <aside className="w-full space-y-4 rounded-lg border bg-card p-4 md:w-[360px]">
+        {/* flex-1, matching the real summary — at a fixed 360px the page
+            visibly reflowed the moment it loaded. */}
+        <aside className="w-full space-y-4 rounded-lg border bg-card p-4 md:flex-1">
           <Skeleton className="h-5 w-32" />
           {Array.from({ length: 3 }).map((_, i) => (
             <div key={i} className="flex gap-3">

@@ -24,11 +24,19 @@ export function localeForCurrency(currency: string): string | undefined {
 }
 
 export function formatMoney(
-  value: number,
+  value: number | string,
   currency: string,
   fractionDigits = 2,
 ): string {
-  return value.toLocaleString(localeForCurrency(currency), {
+  // Coerced because several APIs return money as a string — shipping
+  // option prices are stored via String(dto.price), for one. A string
+  // reaching this hits String.prototype.toLocaleString, which ignores
+  // every option silently: "10000" formats as "10000", with no currency
+  // symbol and no separators, and nothing anywhere errors.
+  const numeric = typeof value === 'number' ? value : Number(value);
+  if (!Number.isFinite(numeric)) return '';
+
+  return numeric.toLocaleString(localeForCurrency(currency), {
     style: "currency",
     currency,
     minimumFractionDigits: fractionDigits,

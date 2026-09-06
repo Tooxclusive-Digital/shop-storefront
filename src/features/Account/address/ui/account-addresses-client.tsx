@@ -25,13 +25,6 @@ import {
   FormLabel,
   FormMessage,
 } from "@/shared/ui/form";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/shared/ui/select";
 
 import {
   CreateCustomerAddressDto,
@@ -44,7 +37,6 @@ import {
   useListCustomerAddresses,
   useUpdateCustomerAddress,
 } from "../hooks/use-customer.addresses";
-import { NG_REGION_CODES } from "@/shared/constants/ng-regions";
 
 /**
  * Form schema excludes `label` + `country` (you'll inject them before submit).
@@ -231,24 +223,19 @@ function AddressForm({
               <FormItem>
                 <FormLabel>State</FormLabel>
 
-                <Select
-                  value={field.value ?? ""}
-                  onValueChange={field.onChange}
-                >
-                  <FormControl>
-                    <SelectTrigger className="w-full h-16">
-                      <SelectValue placeholder="Select a state" />
-                    </SelectTrigger>
-                  </FormControl>
-
-                  <SelectContent>
-                    {NG_REGION_CODES.map((code) => (
-                      <SelectItem key={code} value={code}>
-                        {code.replace(/_/g, " ")}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                {/* Free text, not a fixed list: this is a saved delivery
+                    address and the store may sell anywhere. A dropdown of
+                    Nigerian states made every other country's address
+                    unenterable, and checkout's own address form already
+                    takes this as text — the two now agree. */}
+                <FormControl>
+                  <Input
+                    autoComplete="address-level1"
+                    placeholder="State / Province / Region"
+                    {...field}
+                    value={field.value ?? ""}
+                  />
+                </FormControl>
 
                 <FormMessage />
               </FormItem>
@@ -439,7 +426,7 @@ export function AccountAddressesClient() {
                   { id: edit.id, dto: dto as UpdateCustomerAddressDto },
                   {
                     onSuccess: () => setEdit(null),
-                  }
+                  },
                 );
               }}
             />

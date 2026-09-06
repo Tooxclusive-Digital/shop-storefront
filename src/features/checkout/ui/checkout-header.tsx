@@ -15,7 +15,7 @@ export function CheckoutHeader({ config }: { config: StorefrontConfigV1 }) {
 
   return (
     <header className="border-b">
-      <div className="mx-auto flex w-[95%] max-w-6xl items-center justify-between py-4">
+      <div className="mx-auto flex w-[95%] max-w-7xl items-center justify-between py-4">
         <Link href="/" className="inline-flex items-center gap-2.5">
           {logoUrl && (
             <Image

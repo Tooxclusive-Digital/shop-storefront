@@ -19,6 +19,11 @@ export const checkoutDefaultValues: CheckoutFormValues = {
   postalCode: "",
   phone: "",
   country: "NG",
+  // Delivery by default. It was left empty while the choice was a pair of
+  // radio cards that expanded a form beneath them — defaulting there hid
+  // pickup behind an already-open address form. As a segmented toggle
+  // both options are visible at once, so a default costs nothing and
+  // saves the majority case a click.
   deliveryMethod: "shipping",
   paymentMethod: "paystack",
   pickupState: "",
