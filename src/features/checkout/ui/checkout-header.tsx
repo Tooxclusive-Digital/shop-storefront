@@ -15,15 +15,15 @@ export function CheckoutHeader({ config }: { config: StorefrontConfigV1 }) {
 
   return (
     <header className="border-b">
-      <div className="mx-auto flex w-[95%] max-w-7xl items-center justify-between py-4">
+      <div className="mx-auto flex w-full max-w-7xl items-center justify-between px-4 py-3 md:px-10">
         <Link href="/" className="inline-flex items-center gap-2.5">
           {logoUrl && (
             <Image
               src={logoUrl}
               alt={storeName}
-              width={32}
-              height={32}
-              className="h-8 w-8 rounded-full object-contain"
+              width={28}
+              height={28}
+              className="size-7 rounded-full object-contain"
               priority
             />
           )}
@@ -39,9 +39,9 @@ export function CheckoutHeader({ config }: { config: StorefrontConfigV1 }) {
           <Link
             href="/cart"
             aria-label="Cart"
-            className="relative flex h-9 w-9 items-center justify-center rounded-md transition hover:bg-muted"
+            className="relative flex size-8 items-center justify-center rounded-md transition hover:bg-muted"
           >
-            <BsCart3 className="h-5 w-5" />
+            <BsCart3 className="size-4.5" />
             {cartCount > 0 && (
               <span className="absolute -right-1 -top-1 inline-flex min-h-4 min-w-4 items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground">
                 {cartCount}

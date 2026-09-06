@@ -16,8 +16,8 @@ const POLICY_LINKS = [
 export function CheckoutFooter({ config }: { config: StorefrontConfigV1 }) {
   return (
     <footer>
-      <div className="mx-auto w-[95%] max-w-7xl py-4">
-        <nav className="flex flex-wrap justify-center mb-2 text-xs gap-x-6 gap-y-1 text-muted-foreground">
+      <div className="mx-auto w-full max-w-7xl px-4 py-3 md:px-10">
+        <nav className="mb-1.5 flex flex-wrap justify-center gap-x-6 gap-y-1 text-xs text-muted-foreground">
           {/* Only link to pages this store actually has. The footer is
               shared by every theme, so a hardcoded list pointed several
               of them at policy pages that now 404 — a broken terms link
