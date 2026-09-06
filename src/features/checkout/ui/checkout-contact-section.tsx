@@ -6,16 +6,7 @@ import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { GoogleSignInButton } from "@/features/Account/login/ui/google-sign-in-button";
 
-import { Input } from "@/shared/ui/input";
-import {
-  FormField,
-  FormItem,
-  FormLabel,
-  FormControl,
-  FormMessage,
-} from "@/shared/ui/form";
 import type { CheckoutFormInstance } from "@/features/checkout/types/checkout";
-import { CheckoutStepHeading } from "./checkout-step-heading";
 
 interface CheckoutContactSectionProps {
   form: CheckoutFormInstance;
@@ -39,21 +30,11 @@ export function CheckoutContactSection({ form }: CheckoutContactSectionProps) {
   }, [isAuthenticated, userEmail, form]);
 
   return (
-    <section className="space-y-4 bg-white p-4 md:p-6 mb-6">
-      <CheckoutStepHeading
-        step={1}
-        title="Contact"
-        action={
-          !isAuthenticated && (
-            <Link
-              href="/account/login"
-              className="text-sm underline underline-offset-4"
-            >
-              Sign in
-            </Link>
-          )
-        }
-      />
+    <section className="rounded-xl border bg-card p-5 md:rounded-none md:border-0 md:bg-transparent md:p-0 space-y-4">
+      {/* No step number: with delivery and its options merged into one
+          card there are two sections left, and numbering two things is
+          scaffolding for a sequence that no longer exists. */}
+      <h2 className="text-lg font-semibold tracking-tight">Contact</h2>
 
       {/* Signed-out guests get a sign-in link, nothing more. The full
           contact block — email field, Google button, divider, marketing

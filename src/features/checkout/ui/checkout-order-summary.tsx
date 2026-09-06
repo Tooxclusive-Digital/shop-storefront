@@ -4,7 +4,6 @@
 
 import { useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
-import { CheckoutPaymentSection } from "./checkout-payment-section";
 import { CartItemRow } from "./cart-item-row";
 import { CartUpsellRail } from "@/features/cart/ui/cart-upsell-rail";
 import type { Product } from "@/features/Products/types/products";
@@ -35,7 +34,6 @@ interface CheckoutOrderSummaryProps {
    *  rather than shown as a zero. */
   formattedTax?: string | null;
   formattedTotal: string;
-  isSummaryOpen: boolean;
   canCalculateShipping: boolean;
   isPickup: boolean; // 👈 NEW
   relatedProducts?: Product[];
@@ -55,7 +53,6 @@ export function CheckoutOrderSummary({
   formattedDiscount,
   formattedTax,
   formattedTotal,
-  isSummaryOpen,
   canCalculateShipping,
   isPickup,
   relatedProducts = [],
@@ -82,6 +79,21 @@ export function CheckoutOrderSummary({
     methods.length > 0 &&
     isValidPaymentValue(selectedValue) &&
     canCalculateShipping;
+
+  // Mirrors the wording of the cards in the payment section so the two
+  // read as the same choice, not two different vocabularies.
+  const selectedMethodLabel = useMemo(() => {
+    const v = String(selectedValue ?? "");
+    if (v === "bank") return "Bank transfer";
+    if (v === "cash") return "Cash";
+    if (v === "whatsapp") return "WhatsApp";
+    if (v.startsWith("gateway:")) {
+      const provider = v.split(":")[1]?.trim();
+      if (!provider) return null;
+      return provider.charAt(0).toUpperCase() + provider.slice(1);
+    }
+    return null;
+  }, [selectedValue]);
 
   const submitLabel = isWhatsAppSelected
     ? "Continue on WhatsApp"
@@ -111,26 +123,29 @@ export function CheckoutOrderSummary({
   return (
     <aside
       className={cn(
-        // flex-1 rather than a fixed 450px: paired with the form
-        // column's own flex-1 the two share the row evenly, instead of
-        // the form running ~230px wider and the summary reading as a
-        // sidebar bolted on beside it.
-        "w-full md:flex-1",
-        "md:sticky md:top-6 md:self-start",
+        // 5 of 12, against the form column's 7. Payment moved back to
+        // the left column, so this panel is items and totals only — it
+        // no longer needs an even half, and the form's three-across
+        // city/state/postcode row uses the width better.
+        "w-full min-w-0 md:basis-5/12",
+        // Grey on mobile, where the columns stack and each paints its
+        // own block. From md up the full-bleed layer in checkout-client
+        // paints both sides edge to edge, so this goes transparent
+        // rather than repainting the same pixels.
+        //
+        // Note the old md:sticky is gone from here: a sticky element
+        // cannot also stretch, and the seam reaching the bottom is what
+        // makes the two-panel look work. It moved to the inner div.
+        "bg-muted/40 px-4 pb-8 md:bg-transparent md:px-10 md:py-12",
       )}
     >
-      <div
-        className={cn(
-          "mb-4 rounded-xl border bg-card p-4 md:mb-0 md:block md:p-6",
-          !isSummaryOpen && "hidden md:block",
-        )}
-      >
+      <div className="rounded-xl border bg-card p-5 md:sticky md:top-12 md:rounded-none md:border-0 md:bg-transparent md:p-0">
         <div className="flex items-center justify-between mb-3">
           {/* "Your order", not "Order summary" — this panel now carries the
               payment choice and the button that places the order, so it is
               the order itself rather than a summary of one. The cart page
               keeps "Order summary", where it genuinely is just totals. */}
-          <h2 className="text-base font-semibold">Your order</h2>
+          <h2 className="text-lg font-semibold tracking-tight">Your order</h2>
           {items.length > 0 &&
             (() => {
               const itemCount = items.reduce(
@@ -182,7 +197,12 @@ export function CheckoutOrderSummary({
                   placeholder="Discount code"
                   value={codeInput}
                   onChange={(e) => setCodeInput(e.target.value)}
-                  className="flex-1 h-10"
+                  // md only: on the grey desktop panel the Input's
+                  // default bg-muted is the same colour as the surface
+                  // behind it, so it needs a white fill to read as a
+                  // field. On mobile it sits on a white card, where the
+                  // muted default is what separates it.
+                  className="h-10 flex-1 md:bg-background"
                   onKeyDown={(e) => {
                     if (e.key === "Enter") {
                       e.preventDefault();
@@ -264,16 +284,17 @@ export function CheckoutOrderSummary({
           </div>
         </div>
 
-        {/* The payment choice sits with the button that acts on it. In
-            the left column it was the last thing read before the eye
-            crossed to a Pay button in the other column, which is a long
-            way to carry a decision. */}
-        <div className="mt-4 border-t pt-4">
-          <CheckoutPaymentSection
-            form={form}
-            canProceedToPayment={canCalculateShipping}
-          />
-        </div>
+        {/* The controls live with the rest of the form on the left —
+            bank transfer and WhatsApp each expand into a block of
+            fields, and putting those here buried the totals and pushed
+            the button off-screen. What stays is the decision itself, so
+            the button still says what it is about to do. */}
+        {selectedMethodLabel && (
+          <div className="mt-4 flex items-center justify-between gap-3 border-t pt-4 text-sm">
+            <span className="text-muted-foreground">Payment method</span>
+            <span className="truncate font-medium">{selectedMethodLabel}</span>
+          </div>
+        )}
 
         <Button
           type="submit"

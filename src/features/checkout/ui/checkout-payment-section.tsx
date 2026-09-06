@@ -12,10 +12,9 @@ import {
 import { Input } from "@/shared/ui/input";
 import { cn } from "@/lib/utils";
 import type { CheckoutFormInstance } from "@/features/checkout/types/checkout";
-import { Card, CardContent } from "@/shared/ui/card";
 import { RadioGroup, RadioGroupItem } from "@/shared/ui/radio-group";
-import { FaCreditCard, FaUniversity, FaWhatsapp } from "react-icons/fa";
-import { FiCopy, FiCheck } from "react-icons/fi";
+import { FaCreditCard, FaWhatsapp } from "react-icons/fa";
+import { FiCopy, FiCheck, FiLock } from "react-icons/fi";
 import { RiBankFill } from "react-icons/ri";
 import { useWatch } from "react-hook-form";
 import {
@@ -52,7 +51,7 @@ function GatewayIcon({ provider }: { provider: string }) {
   const src = GATEWAY_LOGOS[provider];
   if (src) {
     return (
-      <div className="relative w-14 h-8">
+      <div className="relative size-10">
         <Image
           src={src}
           alt={`${provider} logo`}
@@ -62,7 +61,7 @@ function GatewayIcon({ provider }: { provider: string }) {
       </div>
     );
   }
-  return <FaCreditCard className="w-8 h-8" />;
+  return <FaCreditCard className="size-4" aria-hidden />;
 }
 
 function CopyRow({ label, value }: { label: string; value: string }) {
@@ -79,16 +78,23 @@ function CopyRow({ label, value }: { label: string; value: string }) {
   };
 
   return (
-    <div className="flex items-center justify-between gap-3 px-3 py-2 border rounded-md bg-muted/30">
+    <div className="flex items-center justify-between gap-3 rounded-lg border bg-background px-3 py-2">
       <div className="min-w-0">
-        <p className="text-[11px] text-muted-foreground">{label}</p>
-        <p className="text-sm font-medium truncate">{value}</p>
+        <p className="text-[11px] uppercase tracking-wide text-muted-foreground">
+          {label}
+        </p>
+        <p className="truncate text-sm font-medium tabular-nums">{value}</p>
       </div>
 
       <button
         type="button"
         onClick={onCopy}
-        className="inline-flex items-center gap-2 rounded-md border bg-background px-2.5 py-1.5 text-xs transition hover:bg-muted"
+        className={cn(
+          "inline-flex shrink-0 items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium transition",
+          copied
+            ? "border-transparent bg-foreground text-background"
+            : "bg-background hover:bg-muted",
+        )}
       >
         {copied ? (
           <FiCheck className="w-4 h-4" />
@@ -111,33 +117,71 @@ function MethodCard(props: {
   value: string;
   selected: boolean;
   title: string;
-  description: string;
+  description?: string;
   icon: React.ReactNode;
+  /** Gateway rows render the brand mark on its own — no circle, no
+   *  background. A Paystack or Stripe logo is already a finished mark
+   *  and dressing it in a badge makes it look like a generic icon. */
+  plainIcon?: boolean;
+  /** Rendered inside the card's border, under a divider, when selected. */
+  children?: React.ReactNode;
 }) {
-  const { value, selected, title, description, icon } = props;
+  const { value, selected, title, description, icon, plainIcon, children } =
+    props;
   const inputId = `payment-method-${value}`;
 
+  // The border lives on an outer div rather than on the label, so an
+  // expanded panel (bank details, the WhatsApp fields) sits inside the
+  // same box as the row that opened it. The label stays wrapped around
+  // the row alone — putting inputs inside a <label> would route their
+  // clicks to the radio and make the fields unfocusable.
   return (
-    <label htmlFor={inputId} className="block cursor-pointer">
-      <div
-        className={cn(
-          "flex items-center gap-3 rounded-md border py-1 px-3 transition",
-          selected
-            ? "border-primary ring-1 ring-primary bg-white"
-            : "hover:border-muted-foreground/30",
-        )}
+    <div
+      className={cn(
+        "overflow-hidden rounded-xl border transition-colors",
+        selected
+          ? "border-foreground/30 bg-muted/40"
+          : "hover:border-foreground/20 hover:bg-muted/20",
+      )}
+    >
+      <label
+        htmlFor={inputId}
+        className="flex w-full cursor-pointer items-center gap-3 p-4 text-left"
       >
-        <RadioGroupItem value={value} id={inputId} />
-
-        <div className="flex items-center gap-1.5 flex-1 min-w-0">
-          <p className="text-sm font-semibold whitespace-nowrap">{title}</p>
-        </div>
-
-        <div className="flex items-center justify-center w-14 h-10 shrink-0">
+        <span
+          className={cn(
+            "flex size-10 shrink-0 items-center justify-center",
+            // Online gateways only: the brand mark stands on its own,
+            // with no circle and no background. Every other method uses
+            // a generic glyph, which needs the filled circle to read as
+            // an icon rather than a stray symbol.
+            !plainIcon &&
+              "overflow-hidden rounded-full bg-foreground text-background",
+          )}
+        >
           {icon}
-        </div>
-      </div>
-    </label>
+        </span>
+
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-semibold leading-tight">
+            {title}
+          </span>
+          {description ? (
+            <span className="mt-0.5 block truncate text-xs text-muted-foreground">
+              {description}
+            </span>
+          ) : null}
+        </span>
+
+        <RadioGroupItem value={value} id={inputId} />
+      </label>
+
+      {/* Divider rather than a nested border: the panel is part of this
+          card, not a second card stacked under it. */}
+      {children ? (
+        <div className="border-t border-foreground/10 p-4">{children}</div>
+      ) : null}
+    </div>
   );
 }
 
@@ -189,6 +233,32 @@ export function CheckoutPaymentSection({
 
   const bankDetails = bankTransfer?.bankDetails ?? null;
 
+  const hasOnline = gateways.length > 0;
+  const hasManual = !!(bankTransfer || cash || whatsapp);
+  // Only worth a toggle when both sides exist; a store with one kind of
+  // payment gets the plain list rather than a tab bar with one tab.
+  const showTabs = hasOnline && hasManual;
+
+  const selected = String(form.watch("paymentMethod") ?? "");
+  const selectedGroup: "online" | "manual" = selected.startsWith("gateway:")
+    ? "online"
+    : "manual";
+
+  // Local, not a form field: the tab is a view of the list, so browsing
+  // the other group must not clear a payment method the shopper already
+  // picked. It follows the selection when that changes elsewhere (the
+  // default-selection effect below), and otherwise stays where they put it.
+  const [tab, setTab] = useState<"online" | "manual">(selectedGroup);
+  useEffect(() => {
+    setTab(selectedGroup);
+  }, [selectedGroup]);
+
+  const activeTab: "online" | "manual" = showTabs
+    ? tab
+    : hasOnline
+      ? "online"
+      : "manual";
+
   // ✅ Set a default payment method once methods load
   useEffect(() => {
     if (!methods.length) return;
@@ -214,13 +284,55 @@ export function CheckoutPaymentSection({
   }, [methods.length, gateways.length, !!bankTransfer, !!cash, !!whatsapp]);
 
   return (
-    // No card chrome of its own: this renders inside the order panel, so
-    // its old white background and padding nested a card in a card. And
-    // no numbered step heading — the numbers belong to the left column's
-    // sequence, and a "4" over here pointed at a progression that is not
-    // on this side of the page.
-    <section className="space-y-3">
-      <h3 className="text-sm font-semibold">Choose payment method</h3>
+    // Card chrome matching Contact and Delivery info details — three
+    // peers in one column. Still no step number: two sections did not
+    // need numbering and three do not either, and bank transfer and
+    // WhatsApp expand inline rather than gating what comes next.
+    <section className="rounded-xl border bg-card p-5 md:rounded-none md:border-0 md:bg-transparent md:p-0 space-y-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="space-y-0.5">
+          <h2 className="text-lg font-semibold tracking-tight">Payment</h2>
+          <p className="text-sm text-muted-foreground">
+            All transactions are secure and encrypted.
+          </p>
+        </div>
+
+        {/* Same pill as the Delivery/Pickup toggle one card up — the two
+            choices look like the same kind of choice because they are. */}
+        {showTabs && (
+          <div
+            role="tablist"
+            aria-label="Payment type"
+            className="inline-flex rounded-full bg-muted p-1"
+          >
+            {(
+              [
+                { value: "online", label: "Online" },
+                { value: "manual", label: "Manual" },
+              ] as const
+            ).map((opt) => {
+              const active = activeTab === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setTab(opt.value)}
+                  className={cn(
+                    "rounded-full px-5 py-1.5 text-sm font-medium transition-all",
+                    active
+                      ? "bg-background text-foreground shadow-sm ring-1 ring-black/5"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
 
       {isLoading ? (
         <div className="text-sm text-muted-foreground">
@@ -251,241 +363,240 @@ export function CheckoutPaymentSection({
                   <RadioGroup
                     value={val}
                     onValueChange={field.onChange}
-                    className="space-y-5"
+                    // space-y-3 throughout: the old space-y-5 was sized
+                    // for the gap between the Online and Manual group
+                    // headings. With the tabs only one group renders at
+                    // a time, so that 5 fell between manual's three
+                    // method rows — which are siblings here — while
+                    // online's single wrapper spaced its own at 3.
+                    className="space-y-3"
                   >
                     {/* Online — gateways */}
-                    {gateways.length > 0 && (
-                      <div className="space-y-2">
-                        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                          Online payment
-                        </p>
-                        <div className="space-y-3">
-                          {gateways.map((g) => {
-                            const value = `gateway:${g.provider}`;
-                            const selected = val === value;
+                    {hasOnline && activeTab === "online" && (
+                      <div className="space-y-3">
+                        {!showTabs && (
+                          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                            Online payment
+                          </p>
+                        )}
+                        {gateways.map((g) => {
+                          const value = `gateway:${g.provider}`;
+                          const selected = val === value;
 
-                            const title = TitleCase(g.provider);
-                            const description =
-                              g.provider === "paystack"
-                                ? "Pay with card, bank transfer, or USSD"
-                                : "Pay with card or supported options";
+                          const title = TitleCase(g.provider);
+                          const description =
+                            g.provider === "paystack"
+                              ? "Card, bank transfer, or USSD"
+                              : "Card and supported options";
 
-                            return (
-                              <MethodCard
-                                key={value}
-                                value={value}
-                                selected={selected}
-                                title={title}
-                                description={description}
-                                icon={<GatewayIcon provider={g.provider} />}
-                              />
-                            );
-                          })}
-                        </div>
+                          return (
+                            <MethodCard
+                              key={value}
+                              value={value}
+                              selected={selected}
+                              title={title}
+                              description={description}
+                              plainIcon
+                              icon={<GatewayIcon provider={g.provider} />}
+                            />
+                          );
+                        })}
                       </div>
                     )}
 
-                    {(bankTransfer || whatsapp || cash) && (
-                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                        Manual payment
-                      </p>
-                    )}
-
-                    {/* Bank transfer */}
-                    {bankTransfer ? (
-                      <div className="space-y-2">
-                        <MethodCard
-                          value="bank"
-                          selected={isBank}
-                          title="Bank transfer"
-                          description="Transfer directly to our bank account"
-                          icon={<RiBankFill className="w-8 h-8" />}
-                        />
-
-                        {isBank && bankDetails && (
-                          <Card className="border-primary/30">
-                            <CardContent className="p-4 space-y-3">
-                              <p className="text-sm font-semibold">
-                                Bank account details
-                              </p>
-
-                              <CopyRow
-                                label="Bank"
-                                value={bankDetails.bankName}
-                              />
-                              <CopyRow
-                                label="Account name"
-                                value={bankDetails.accountName}
-                              />
-                              <CopyRow
-                                label="Account number"
-                                value={bankDetails.accountNumber}
-                              />
-
-                              {bankDetails.instructions ? (
-                                <p className="text-xs text-muted-foreground">
-                                  {bankDetails.instructions}
-                                </p>
-                              ) : null}
-
-                              <p className="text-sm text-red-500">
-                                Proof of payment will be required to process
-                                your order.
-                              </p>
-                            </CardContent>
-                          </Card>
+                    {/* Manual — mirrors the online group exactly: one
+                        wrapper holding a flat list of cards. Previously
+                        each method was its own child of the RadioGroup,
+                        so its space-y fell between them while online's
+                        single wrapper absorbed its own spacing — the two
+                        groups ended up on different rhythms. */}
+                    {hasManual && activeTab === "manual" && (
+                      <div className="space-y-3">
+                        {!showTabs && (
+                          <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                            Manual payment
+                          </p>
                         )}
 
-                        {isBank && !bankDetails ? (
-                          <div className="text-xs text-muted-foreground">
-                            Bank details are not configured for this store.
-                          </div>
-                        ) : null}
-                      </div>
-                    ) : null}
+                        {bankTransfer ? (
+                          <MethodCard
+                            value="bank"
+                            selected={isBank}
+                            title="Bank transfer"
+                            description="Transfer to our account"
+                            icon={<RiBankFill className="size-4" aria-hidden />}
+                          >
+                            {isBank && bankDetails ? (
+                              <div className="space-y-3">
+                                <p className="text-sm font-semibold">
+                                  Bank account details
+                                </p>
 
-                    {/* WhatsApp */}
-                    {whatsapp ? (
-                      <div className="space-y-2">
-                        <MethodCard
-                          value="whatsapp"
-                          selected={isWhatsApp}
-                          title="WhatsApp"
-                          description="Order via WhatsApp — pay directly with the seller"
-                          icon={
-                            <FaWhatsapp
-                              className="w-8 h-8"
-                              style={{ color: "#25d366" }}
-                            />
-                          }
-                        />
-
-                        {isWhatsApp && (
-                          <Card className="border-primary/30">
-                            <CardContent className="p-4 space-y-3">
-                              <p className="text-sm font-semibold">
-                                Your details
-                              </p>
-                              <p className="text-xs text-muted-foreground">
-                                We&apos;ll create your order and open WhatsApp
-                                so you can confirm with the seller.
-                              </p>
-
-                              <div className="grid grid-cols-2 gap-3">
-                                <FormField
-                                  control={form.control}
-                                  name="firstName"
-                                  render={({ field: nameField }) => (
-                                    <FormItem>
-                                      <FormLabel className="text-xs">
-                                        First name
-                                      </FormLabel>
-                                      <FormControl>
-                                        <Input
-                                          {...nameField}
-                                          value={nameField.value ?? ""}
-                                          placeholder="First name"
-                                        />
-                                      </FormControl>
-                                      <FormMessage />
-                                    </FormItem>
-                                  )}
+                                <CopyRow
+                                  label="Bank"
+                                  value={bankDetails.bankName}
+                                />
+                                <CopyRow
+                                  label="Account name"
+                                  value={bankDetails.accountName}
+                                />
+                                <CopyRow
+                                  label="Account number"
+                                  value={bankDetails.accountNumber}
                                 />
 
+                                {bankDetails.instructions ? (
+                                  <p className="text-xs text-muted-foreground">
+                                    {bankDetails.instructions}
+                                  </p>
+                                ) : null}
+
+                                <p className="text-xs text-muted-foreground">
+                                  Proof of payment will be required to process
+                                  your order.
+                                </p>
+                              </div>
+                            ) : isBank ? (
+                              <p className="text-xs text-muted-foreground">
+                                Bank details are not configured for this store.
+                              </p>
+                            ) : null}
+                          </MethodCard>
+                        ) : null}
+
+                        {whatsapp ? (
+                          <MethodCard
+                            value="whatsapp"
+                            selected={isWhatsApp}
+                            title="WhatsApp"
+                            description="Confirm with the seller directly"
+                            icon={<FaWhatsapp className="size-4" aria-hidden />}
+                          >
+                            {isWhatsApp ? (
+                              <div className="space-y-3">
+                                <p className="text-sm font-semibold">
+                                  Your details
+                                </p>
+                                <p className="text-xs text-muted-foreground">
+                                  We&apos;ll create your order and open WhatsApp
+                                  so you can confirm with the seller.
+                                </p>
+
+                                <div className="grid grid-cols-2 gap-3">
+                                  <FormField
+                                    control={form.control}
+                                    name="firstName"
+                                    render={({ field: nameField }) => (
+                                      <FormItem>
+                                        <FormLabel className="text-xs">
+                                          First name
+                                        </FormLabel>
+                                        <FormControl>
+                                          <Input
+                                            {...nameField}
+                                            value={nameField.value ?? ""}
+                                            placeholder="First name"
+                                          />
+                                        </FormControl>
+                                        <FormMessage />
+                                      </FormItem>
+                                    )}
+                                  />
+
+                                  <FormField
+                                    control={form.control}
+                                    name="lastName"
+                                    render={({ field: nameField }) => (
+                                      <FormItem>
+                                        <FormLabel className="text-xs">
+                                          Last name
+                                        </FormLabel>
+                                        <FormControl>
+                                          <Input
+                                            {...nameField}
+                                            value={nameField.value ?? ""}
+                                            placeholder="Last name"
+                                          />
+                                        </FormControl>
+                                        <FormMessage />
+                                      </FormItem>
+                                    )}
+                                  />
+                                </div>
+
                                 <FormField
                                   control={form.control}
-                                  name="lastName"
-                                  render={({ field: nameField }) => (
-                                    <FormItem>
-                                      <FormLabel className="text-xs">
-                                        Last name
-                                      </FormLabel>
-                                      <FormControl>
-                                        <Input
-                                          {...nameField}
-                                          value={nameField.value ?? ""}
-                                          placeholder="Last name"
-                                        />
-                                      </FormControl>
-                                      <FormMessage />
-                                    </FormItem>
-                                  )}
+                                  name="phone"
+                                  render={({ field: phoneField }) => {
+                                    const phoneVal = String(
+                                      phoneField.value ?? "",
+                                    );
+                                    // Validated against the store's own
+                                    // country, not a hardcoded "NG". A
+                                    // merchant selling from Panama was
+                                    // told to "enter a valid Nigerian
+                                    // phone number" and could not check
+                                    // out at all.
+                                    //
+                                    // A local number (0803…) only parses
+                                    // with a country to interpret it
+                                    // against; an international one
+                                    // (+507…) carries its own, so both
+                                    // work — and a number in any format
+                                    // this cannot parse is left alone
+                                    // rather than blocked, since a wrong
+                                    // rejection costs an order.
+                                    const showInvalid =
+                                      phoneVal.trim().length > 0 &&
+                                      !isValidPhoneNumber(
+                                        phoneVal,
+                                        storeCountry,
+                                      ) &&
+                                      !isValidPhoneNumber(phoneVal);
+
+                                    return (
+                                      <FormItem>
+                                        <FormLabel className="text-xs">
+                                          Phone number
+                                        </FormLabel>
+                                        <FormControl>
+                                          <Input
+                                            {...phoneField}
+                                            value={phoneVal}
+                                            placeholder={phonePlaceholder}
+                                          />
+                                        </FormControl>
+                                        {showInvalid ? (
+                                          <p className="text-xs text-destructive">
+                                            Enter a valid phone number.
+                                          </p>
+                                        ) : (
+                                          <FormMessage />
+                                        )}
+                                      </FormItem>
+                                    );
+                                  }}
                                 />
                               </div>
+                            ) : null}
+                          </MethodCard>
+                        ) : null}
 
-                              <FormField
-                                control={form.control}
-                                name="phone"
-                                render={({ field: phoneField }) => {
-                                  const phoneVal = String(
-                                    phoneField.value ?? "",
-                                  );
-                                  // Validated against the store's own
-                                  // country, not a hardcoded "NG". A
-                                  // merchant selling from Panama was
-                                  // told to "enter a valid Nigerian
-                                  // phone number" and could not check
-                                  // out at all.
-                                  //
-                                  // A local number (0803…) only parses
-                                  // with a country to interpret it
-                                  // against; an international one
-                                  // (+507…) carries its own, so both
-                                  // work — and a number in any format
-                                  // this cannot parse is left alone
-                                  // rather than blocked, since a wrong
-                                  // rejection costs an order.
-                                  const showInvalid =
-                                    phoneVal.trim().length > 0 &&
-                                    !isValidPhoneNumber(
-                                      phoneVal,
-                                      storeCountry,
-                                    ) &&
-                                    !isValidPhoneNumber(phoneVal);
-
-                                  return (
-                                    <FormItem>
-                                      <FormLabel className="text-xs">
-                                        Phone number
-                                      </FormLabel>
-                                      <FormControl>
-                                        <Input
-                                          {...phoneField}
-                                          value={phoneVal}
-                                          placeholder={phonePlaceholder}
-                                        />
-                                      </FormControl>
-                                      {showInvalid ? (
-                                        <p className="text-xs text-destructive">
-                                          Enter a valid phone number.
-                                        </p>
-                                      ) : (
-                                        <FormMessage />
-                                      )}
-                                    </FormItem>
-                                  );
-                                }}
-                              />
-                            </CardContent>
-                          </Card>
-                        )}
+                        {cash ? (
+                          <MethodCard
+                            value="cash"
+                            selected={isCash}
+                            title="Cash"
+                            description={
+                              cash.note ?? "Pay on delivery or pickup"
+                            }
+                            icon={
+                              <IoCashOutline className="size-4" aria-hidden />
+                            }
+                          />
+                        ) : null}
                       </div>
-                    ) : null}
-
-                    {/* Cash */}
-                    {cash ? (
-                      <MethodCard
-                        value="cash"
-                        selected={isCash}
-                        title="Cash"
-                        description={
-                          cash.note ?? "Pay with cash on delivery/pickup."
-                        }
-                        icon={
-                          <IoCashOutline className="w-8 h-8 text-green-600" />
-                        }
-                      />
-                    ) : null}
+                    )}
 
                     {/* invalid */}
                     {val && !isValidPaymentValue(val) ? (
@@ -507,6 +618,15 @@ export function CheckoutPaymentSection({
           Select a shipping option or pickup point above to continue.
         </p>
       )}
+
+      {/* Placed under the methods rather than in the heading: it reassures
+          at the moment of choosing, which is where the hesitation is. */}
+      {!isLoading && !isError && methods.length > 0 ? (
+        <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <FiLock className="size-3.5 shrink-0" />
+          Your payment information is encrypted and never stored by this store.
+        </p>
+      ) : null}
     </section>
   );
 }

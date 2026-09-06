@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useWatch } from "react-hook-form";
-import { MapPin, Pencil } from "lucide-react";
+import { ChevronRight, MapPin, Pencil, Plus } from "lucide-react";
 
 import { Input } from "@/shared/ui/input";
 import { Button } from "@/shared/ui/button";
@@ -22,9 +22,8 @@ import {
   FormMessage,
 } from "@/shared/ui/form";
 import type { CheckoutFormInstance } from "@/features/checkout/types/checkout";
-import { CheckoutStepHeading } from "./checkout-step-heading";
 
-interface CheckoutDeliverySectionProps {
+interface CheckoutDeliveryDetailsProps {
   form: CheckoutFormInstance;
 }
 
@@ -40,9 +39,9 @@ const MODAL_FIELDS = [
   "state",
 ] as const;
 
-export function CheckoutDeliverySection({
+export function CheckoutDeliveryDetails({
   form,
-}: CheckoutDeliverySectionProps) {
+}: CheckoutDeliveryDetailsProps) {
   const [isOpen, setIsOpen] = React.useState(false);
 
   const deliveryMethod = useWatch({
@@ -84,36 +83,19 @@ export function CheckoutDeliverySection({
   if (!deliveryMethod) return null;
 
   return (
-    <section className="mb-6 space-y-4 bg-white p-4 md:p-6">
-      <CheckoutStepHeading
-        step={3}
-        title={needsAddress ? "Delivery details" : "Your details"}
-        action={
-          hasDetails ? (
-            <button
-              type="button"
-              onClick={() => setIsOpen(true)}
-              className="inline-flex items-center gap-1.5 text-sm underline underline-offset-4"
-            >
-              <Pencil className="size-3.5" aria-hidden />
-              Edit
-            </button>
-          ) : undefined
-        }
-      />
-
+    <div className="space-y-4">
       {hasDetails ? (
-        <div className="flex items-start gap-3 rounded-lg border p-4">
-          <span className="mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full bg-muted">
-            <MapPin className="size-4" aria-hidden />
+        <div className="group flex items-start gap-4 rounded-xl border bg-card p-4 transition-colors hover:border-foreground/20">
+          <span className="mt-0.5 flex size-11 shrink-0 items-center justify-center rounded-full bg-foreground text-background">
+            <MapPin className="size-4.5" aria-hidden />
           </span>
 
-          <div className="min-w-0 flex-1 space-y-0.5">
-            <p className="text-sm font-medium">
+          <div className="min-w-0 flex-1 space-y-1">
+            <p className="text-sm font-semibold leading-tight">
               {values.firstName} {values.lastName}
             </p>
             {needsAddress && (
-              <p className="text-sm text-muted-foreground">
+              <p className="text-sm leading-snug text-muted-foreground">
                 {[values.address1, values.address2, values.city, values.state]
                   .filter(Boolean)
                   .join(", ")}
@@ -123,31 +105,46 @@ export function CheckoutDeliverySection({
               {[values.email, values.phone].filter(Boolean).join(" · ")}
             </p>
           </div>
+
+          <button
+            type="button"
+            onClick={() => setIsOpen(true)}
+            aria-label="Edit delivery details"
+            className="flex size-9 shrink-0 items-center justify-center rounded-full border bg-background transition-colors hover:bg-muted"
+          >
+            <Pencil className="size-3.5" aria-hidden />
+          </button>
         </div>
       ) : (
-        /* A button rather than an empty form: nothing is asked for until
-           the shopper says they are ready to give it, and the step reads
-           as one action instead of eight fields. */
-        <Button
+        /* A plain button, not the Button component: its base class carries
+           shrink-0, which collapsed the two-line label to zero width
+           inside a flex row — the icon and the border rendered, the text
+           did not. */
+        <button
           type="button"
-          variant="outline"
           onClick={() => setIsOpen(true)}
-          className="h-auto w-full justify-start gap-3 px-4 py-4 text-left"
+          className="flex w-full items-center gap-4 rounded-xl border border-dashed bg-card p-4 text-left transition-colors hover:border-foreground/30 hover:bg-muted/40"
         >
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted">
-            <MapPin className="size-4" aria-hidden />
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-muted">
+            <Plus className="size-4.5" aria-hidden />
           </span>
-          <span className="min-w-0">
-            <span className="block text-sm font-medium">
+
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-semibold leading-tight">
               {needsAddress ? "Add delivery address" : "Add your details"}
             </span>
-            <span className="block text-xs font-normal text-muted-foreground">
+            <span className="mt-0.5 block text-sm text-muted-foreground">
               {needsAddress
                 ? "Where should this order go?"
                 : "So we know who this order is for"}
             </span>
           </span>
-        </Button>
+
+          <ChevronRight
+            className="size-4 shrink-0 text-muted-foreground"
+            aria-hidden
+          />
+        </button>
       )}
 
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
@@ -163,7 +160,11 @@ export function CheckoutDeliverySection({
             </DialogDescription>
           </DialogHeader>
 
-          <div className="max-h-[60vh] space-y-4 overflow-y-auto pr-1">
+          {/* px-1 -mx-1 rather than pr-1: a scroll container clips anything
+              drawn outside its children, and a focus ring is drawn outside.
+              The padding gives it room; the negative margin keeps the
+              fields aligned with the rest of the dialog. */}
+          <div className="-mx-1 max-h-[60vh] space-y-4 overflow-y-auto px-1 py-1">
             <div className="grid gap-3 md:grid-cols-2">
               <FormField
                 control={form.control}
@@ -346,6 +347,6 @@ export function CheckoutDeliverySection({
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </section>
+    </div>
   );
 }
