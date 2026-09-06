@@ -6,7 +6,11 @@ import { PaymentFooterBar } from "@/themes/modave/layout/Footer/payment-footer-b
 const POLICY_LINKS = [
   { key: "refund", href: "/policies/refund-policy", label: "Refund policy" },
   { key: "privacy", href: "/policies/privacy-policy", label: "Privacy policy" },
-  { key: "terms", href: "/policies/terms-of-service", label: "Terms of service" },
+  {
+    key: "terms",
+    href: "/policies/terms-of-service",
+    label: "Terms of service",
+  },
 ] as const;
 
 export function CheckoutFooter({ config }: { config: StorefrontConfigV1 }) {

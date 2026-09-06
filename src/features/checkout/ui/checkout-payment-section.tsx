@@ -437,7 +437,10 @@ export function CheckoutPaymentSection({
                                   // rejection costs an order.
                                   const showInvalid =
                                     phoneVal.trim().length > 0 &&
-                                    !isValidPhoneNumber(phoneVal, storeCountry) &&
+                                    !isValidPhoneNumber(
+                                      phoneVal,
+                                      storeCountry,
+                                    ) &&
                                     !isValidPhoneNumber(phoneVal);
 
                                   return (

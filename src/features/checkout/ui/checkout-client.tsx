@@ -119,7 +119,6 @@ export function CheckoutClient({
               noValidate
             >
               <CheckoutContactSection form={form} />
-              <CheckoutDeliverySection form={form} />
               <CheckoutShippingSection
                 form={form}
                 pickupLocations={pickupLocations}
@@ -129,6 +128,7 @@ export function CheckoutClient({
                 isSettingShipping={isSettingShipping}
                 isSettingPickup={isSettingPickup}
               />
+              <CheckoutDeliverySection form={form} />
               <div className="flex flex-col gap-3 border-t pt-4">
                 {/* Kept unconditional: a consent line is a legal
                     requirement at checkout, not decoration, so it must

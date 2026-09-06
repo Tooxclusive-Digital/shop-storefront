@@ -99,7 +99,10 @@ export function CheckoutShippingSection({
     control: form.control,
     name: "pickupLocationId",
   });
-  const paymentMethod = useWatch({ control: form.control, name: "paymentMethod" });
+  const paymentMethod = useWatch({
+    control: form.control,
+    name: "paymentMethod",
+  });
 
   const isPickup = deliveryMethod === "pickup";
   const isShipping = deliveryMethod === "shipping";
@@ -123,85 +126,72 @@ export function CheckoutShippingSection({
   return (
     <section className="p-4 space-y-5 bg-white md:p-6">
       <CheckoutStepHeading
-        step={3}
+        step={2}
         title="Shipping"
         action={
-          isSettingPickup || isSettingShipping ? (
-            <div className="flex items-center gap-2 text-xs text-muted-foreground">
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              <span>Saving…</span>
-            </div>
-          ) : null
+          <div className="flex items-center gap-3">
+            {isSettingPickup || isSettingShipping ? (
+              <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <Loader2 className="size-3.5 animate-spin" />
+                Saving…
+              </span>
+            ) : null}
+
+            <FormField
+              control={form.control}
+              name="deliveryMethod"
+              render={({ field }) => (
+                <FormItem className="space-y-0">
+                  <FormControl>
+                    <div
+                      role="radiogroup"
+                      aria-label="Delivery method"
+                      className={cn(
+                        "inline-flex rounded-lg bg-muted p-1",
+                        (isSettingPickup || isSettingShipping) &&
+                          "pointer-events-none opacity-60",
+                      )}
+                    >
+                      {(
+                        [
+                          { value: "shipping", label: "Delivery" },
+                          { value: "pickup", label: "Pickup" },
+                        ] as const
+                      ).map((opt) => {
+                        const active = field.value === opt.value;
+                        return (
+                          <button
+                            key={opt.value}
+                            type="button"
+                            role="radio"
+                            aria-checked={active}
+                            onClick={() => field.onChange(opt.value)}
+                            className={cn(
+                              "rounded-md px-4 py-1.5 text-sm font-medium transition-colors",
+                              active
+                                ? "bg-background text-foreground shadow-sm"
+                                : "text-muted-foreground hover:text-foreground",
+                            )}
+                          >
+                            {opt.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
         }
       />
 
-      {/* Delivery method cards */}
-      <FormField
-        control={form.control}
-        name="deliveryMethod"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel className="text-sm">Choose a delivery method</FormLabel>
-            <FormControl>
-              <RadioGroup
-                value={field.value}
-                onValueChange={field.onChange}
-                className={cn(
-                  "grid gap-3 md:grid-cols-2",
-                  isSettingPickup && "pointer-events-none opacity-60",
-                )}
-              >
-                <label htmlFor="delivery-shipping" className="cursor-pointer">
-                  <Card
-                    className={cn(
-                      "transition",
-                      field.value === "shipping"
-                        ? "border-primary ring-1 ring-primary"
-                        : "hover:border-muted-foreground/30",
-                    )}
-                  >
-                    <CardContent className="flex items-start gap-3">
-                      <RadioGroupItem
-                        value="shipping"
-                        id="delivery-shipping"
-                        className="mt-1"
-                      />
-
-                      <div className="flex-1">
-                        <p className="text-sm font-semibold">Ship to address</p>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </label>
-
-                <label htmlFor="delivery-pickup" className="cursor-pointer">
-                  <Card
-                    className={cn(
-                      "transition",
-                      field.value === "pickup"
-                        ? "border-primary ring-1 ring-primary"
-                        : "hover:border-muted-foreground/30",
-                    )}
-                  >
-                    <CardContent className="flex items-start gap-3">
-                      <RadioGroupItem
-                        value="pickup"
-                        id="delivery-pickup"
-                        className="mt-1"
-                      />
-                      <div className="flex-1">
-                        <p className="text-sm font-semibold">Pick up</p>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </label>
-              </RadioGroup>
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
-
+      {/* A segmented toggle in the heading, not two full-width cards.
+          The choice is binary and the labels are two words each — a pair
+          of cards spent a whole row saying what a switch says in a
+          corner, and pushed the options that actually need reading below
+          the fold. */}
       {/* PICKUP FLOW */}
       {isPickup && (
         <div className="space-y-3">
@@ -406,12 +396,15 @@ export function CheckoutShippingSection({
                             </span>
                             {selectedOption.area && (
                               <span className="block text-xs text-muted-foreground">
-                                {selectedOption.states[0]} · {selectedOption.area}
+                                {selectedOption.states[0]} ·{" "}
+                                {selectedOption.area}
                               </span>
                             )}
                           </>
                         ) : (
-                          <span className="text-sm">Choose a delivery option</span>
+                          <span className="text-sm">
+                            Choose a delivery option
+                          </span>
                         )}
                       </span>
 
@@ -427,7 +420,10 @@ export function CheckoutShippingSection({
                       </span>
                     </button>
 
-                    <Dialog open={isOptionsOpen} onOpenChange={setIsOptionsOpen}>
+                    <Dialog
+                      open={isOptionsOpen}
+                      onOpenChange={setIsOptionsOpen}
+                    >
                       {/* Wider and height-capped: a store with ten rates
                           would otherwise run past the viewport with no way
                           to reach the ones at the bottom. */}
@@ -488,7 +484,9 @@ export function CheckoutShippingSection({
                                 <span
                                   className={cn(
                                     "shrink-0 text-sm font-semibold",
-                                    selected ? "text-primary" : "text-foreground",
+                                    selected
+                                      ? "text-primary"
+                                      : "text-foreground",
                                   )}
                                 >
                                   {money(opt.price)}
