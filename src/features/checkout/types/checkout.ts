@@ -38,7 +38,10 @@ export const checkoutSchema = z
       z.literal("whatsapp"),
       z.string().regex(/^gateway:[a-z0-9_-]+$/i, "Invalid gateway method"),
     ]),
-    deliveryMethod: z.enum(["shipping", "pickup"]),
+    // "" is the unchosen state — the form starts with neither method
+    // selected so the shopper actively picks. Validation below still
+    // requires one of the real values before submit.
+    deliveryMethod: z.enum(["shipping", "pickup", ""]),
   })
   .superRefine((v, ctx) => {
     const isWhatsApp = v.paymentMethod === "whatsapp";
@@ -47,6 +50,14 @@ export const checkoutSchema = z
     // WhatsApp reaches the customer via phone instead.
     if (!isWhatsApp && !v.email?.trim()) {
       ctx.addIssue({ code: "custom", path: ["email"], message: "Required" });
+    }
+
+    if (!v.deliveryMethod) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["deliveryMethod"],
+        message: "Choose how you'd like your order delivered",
+      });
     }
 
     if (v.deliveryMethod === "shipping") {

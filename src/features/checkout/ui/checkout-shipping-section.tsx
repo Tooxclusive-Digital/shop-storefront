@@ -1,5 +1,6 @@
 "use client";
 
+import * as React from "react";
 import {
   FormField,
   FormItem,
@@ -13,6 +14,13 @@ import { useWatch } from "react-hook-form";
 
 import { Card, CardContent } from "@/shared/ui/card";
 import { RadioGroup, RadioGroupItem } from "@/shared/ui/radio-group";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/shared/ui/dialog";
 import {
   Select,
   SelectContent,
@@ -72,6 +80,19 @@ export function CheckoutShippingSection({
   });
   const stateField = useWatch({ control: form.control, name: "state" });
   const pickupState = useWatch({ control: form.control, name: "pickupState" });
+
+  const [isOptionsOpen, setIsOptionsOpen] = React.useState(false);
+
+  // Watched rather than read from the field render prop, so the summary
+  // row can name the chosen option outside the FormField's scope.
+  const shippingOptionId = useWatch({
+    control: form.control,
+    name: "shippingOptionId",
+  });
+  const selectedOption = shippingOptions.find(
+    (opt) => opt.id === shippingOptionId,
+  );
+
   const selectedPickupId = useWatch({
     control: form.control,
     name: "pickupLocationId",
@@ -81,6 +102,20 @@ export function CheckoutShippingSection({
   const isPickup = deliveryMethod === "pickup";
   const isShipping = deliveryMethod === "shipping";
   const showShippingOptions = isShipping && !!stateField?.trim();
+  // Opens the moment rates arrive after choosing "Ship to address", so
+  // picking a delivery method leads straight to picking a rate rather
+  // than leaving a summary row to be noticed. Only when nothing is chosen
+  // yet: re-opening over a shopper who has already decided, because a
+  // rate refetched, would be its own bug.
+  const shouldAutoOpen =
+    isShipping &&
+    !isLoadingShippingOptions &&
+    shippingOptions.length > 0 &&
+    !shippingOptionId;
+
+  React.useEffect(() => {
+    if (shouldAutoOpen) setIsOptionsOpen(true);
+  }, [shouldAutoOpen]);
   const isWhatsAppCheckout = paymentMethod === "whatsapp";
 
   return (
@@ -346,51 +381,110 @@ export function CheckoutShippingSection({
                     No shipping options available for this location.
                   </p>
                 ) : (
-                  <RadioGroup
-                    value={field.value}
-                    onValueChange={field.onChange}
-                    className={cn(
-                      "gap-0 divide-y rounded-lg border overflow-hidden",
-                      isSettingShipping && "opacity-60 pointer-events-none",
-                    )}
-                  >
-                    {shippingOptions.map((opt) => {
-                      const selected = field.value === opt.id;
-                      const inputId = `shipping-option-${opt.id}`;
-                      return (
-                        <label
-                          key={opt.id}
-                          htmlFor={inputId}
-                          className={cn(
-                            "flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-left transition-colors",
-                            selected ? "bg-primary/5" : "hover:bg-muted/40",
-                          )}
-                        >
-                          <RadioGroupItem value={opt.id} id={inputId} />
-
-                          <span className="flex-1 min-w-0">
-                            <span className="block text-sm font-medium leading-tight">
-                              {opt.name}
+                  /* A summary row that opens the choices, rather than the
+                     full list inline. A store with several rates pushed
+                     the payment step and the pay button below the fold,
+                     and the list is read once and then ignored. */
+                  <div>
+                    <button
+                      type="button"
+                      onClick={() => setIsOptionsOpen(true)}
+                      disabled={isSettingShipping}
+                      className={cn(
+                        "flex w-full items-center justify-between gap-3 rounded-lg border px-4 py-3 text-left transition-colors",
+                        "hover:bg-muted/40 disabled:pointer-events-none disabled:opacity-60",
+                        !selectedOption && "text-muted-foreground",
+                      )}
+                    >
+                      <span className="min-w-0 flex-1">
+                        {selectedOption ? (
+                          <>
+                            <span className="block text-sm font-medium leading-tight text-foreground">
+                              {selectedOption.name}
                             </span>
-                            {opt.area && (
+                            {selectedOption.area && (
                               <span className="block text-xs text-muted-foreground">
-                                {opt.states[0]} · {opt.area}
+                                {selectedOption.states[0]} · {selectedOption.area}
                               </span>
                             )}
-                          </span>
+                          </>
+                        ) : (
+                          <span className="text-sm">Choose a delivery option</span>
+                        )}
+                      </span>
 
-                          <span
-                            className={cn(
-                              "text-sm font-semibold shrink-0",
-                              selected ? "text-primary" : "text-foreground",
-                            )}
-                          >
-                            {money(opt.price)}
+                      <span className="flex shrink-0 items-center gap-2">
+                        {selectedOption && (
+                          <span className="text-sm font-semibold text-foreground">
+                            {money(selectedOption.price)}
                           </span>
-                        </label>
-                      );
-                    })}
-                  </RadioGroup>
+                        )}
+                        <span className="text-xs font-medium text-primary underline">
+                          {selectedOption ? "Change" : "Select"}
+                        </span>
+                      </span>
+                    </button>
+
+                    <Dialog open={isOptionsOpen} onOpenChange={setIsOptionsOpen}>
+                      <DialogContent className="sm:max-w-md">
+                        <DialogHeader>
+                          <DialogTitle>Delivery options</DialogTitle>
+                          <DialogDescription>
+                            Choose how you&apos;d like this order delivered.
+                          </DialogDescription>
+                        </DialogHeader>
+
+                        <RadioGroup
+                          value={field.value}
+                          onValueChange={(value) => {
+                            field.onChange(value);
+                            // Closed on choose: a single-select list has
+                            // nothing left to do once one is picked, and
+                            // a second click to confirm is friction.
+                            setIsOptionsOpen(false);
+                          }}
+                          className="gap-0 divide-y overflow-hidden rounded-lg border"
+                        >
+                          {shippingOptions.map((opt) => {
+                            const selected = field.value === opt.id;
+                            const inputId = `shipping-option-${opt.id}`;
+                            return (
+                              <label
+                                key={opt.id}
+                                htmlFor={inputId}
+                                className={cn(
+                                  "flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-left transition-colors",
+                                  selected ? "bg-primary/5" : "hover:bg-muted/40",
+                                )}
+                              >
+                                <RadioGroupItem value={opt.id} id={inputId} />
+
+                                <span className="min-w-0 flex-1">
+                                  <span className="block text-sm font-medium leading-tight">
+                                    {opt.name}
+                                  </span>
+                                  {opt.area && (
+                                    <span className="block text-xs text-muted-foreground">
+                                      {opt.states[0]} · {opt.area}
+                                    </span>
+                                  )}
+                                </span>
+
+                                <span
+                                  className={cn(
+                                    "shrink-0 text-sm font-semibold",
+                                    selected ? "text-primary" : "text-foreground",
+                                  )}
+                                >
+                                  {money(opt.price)}
+                                </span>
+                              </label>
+                            );
+                          })}
+                        </RadioGroup>
+                      </DialogContent>
+                    </Dialog>
+                  </div>
                 )}
               </FormControl>
               <FormMessage />

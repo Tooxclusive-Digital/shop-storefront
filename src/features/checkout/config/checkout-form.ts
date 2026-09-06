@@ -19,7 +19,10 @@ export const checkoutDefaultValues: CheckoutFormValues = {
   postalCode: "",
   phone: "",
   country: "NG",
-  deliveryMethod: "shipping",
+  // Deliberately empty: the shopper picks. Defaulting to shipping meant
+  // the address fields were already expanded before anyone had said they
+  // wanted delivery, and a pickup customer had to notice and undo it.
+  deliveryMethod: "",
   paymentMethod: "paystack",
   pickupState: "",
   shippingOptionId: "",
