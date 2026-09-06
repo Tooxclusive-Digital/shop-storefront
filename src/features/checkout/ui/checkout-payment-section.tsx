@@ -17,7 +17,12 @@ import { RadioGroup, RadioGroupItem } from "@/shared/ui/radio-group";
 import { FaCreditCard, FaUniversity, FaWhatsapp } from "react-icons/fa";
 import { FiCopy, FiCheck } from "react-icons/fi";
 import { RiBankFill } from "react-icons/ri";
-import { isValidPhoneNumber } from "libphonenumber-js";
+import { useWatch } from "react-hook-form";
+import {
+  getCountryCallingCode,
+  isValidPhoneNumber,
+  type CountryCode,
+} from "libphonenumber-js";
 import { usePaymentMethods } from "../hooks/use-payment-methods";
 import type {
   ApiBankTransfer,
@@ -152,6 +157,20 @@ export function CheckoutPaymentSection({
   canProceedToPayment = true,
 }: CheckoutPaymentSectionProps) {
   const { data, isLoading, isError } = usePaymentMethods();
+
+  // The shopper's own country drives phone validation. Previously
+  // hardcoded to "NG", which told a customer of a Panamanian store to
+  // "enter a valid Nigerian phone number" and blocked the order.
+  const formCountry = useWatch({ control: form.control, name: "country" });
+  const storeCountry = (formCountry || "NG") as CountryCode;
+
+  // Shown as an example, so it has to match the country being validated
+  // against — a Nigerian sample under a Panamanian rule is what made the
+  // old field read as Nigeria-only even before anything was typed.
+  const phonePlaceholder =
+    storeCountry === "NG"
+      ? "e.g. 0803 123 4567"
+      : `e.g. +${getCountryCallingCode(storeCountry)} …`;
 
   const methods: ApiPaymentMethod[] = useMemo(() => {
     const raw = (data as any)?.methods ?? (data as any)?.data?.methods ?? [];
@@ -399,9 +418,25 @@ export function CheckoutPaymentSection({
                                   const phoneVal = String(
                                     phoneField.value ?? "",
                                   );
+                                  // Validated against the store's own
+                                  // country, not a hardcoded "NG". A
+                                  // merchant selling from Panama was
+                                  // told to "enter a valid Nigerian
+                                  // phone number" and could not check
+                                  // out at all.
+                                  //
+                                  // A local number (0803…) only parses
+                                  // with a country to interpret it
+                                  // against; an international one
+                                  // (+507…) carries its own, so both
+                                  // work — and a number in any format
+                                  // this cannot parse is left alone
+                                  // rather than blocked, since a wrong
+                                  // rejection costs an order.
                                   const showInvalid =
                                     phoneVal.trim().length > 0 &&
-                                    !isValidPhoneNumber(phoneVal, "NG");
+                                    !isValidPhoneNumber(phoneVal, storeCountry) &&
+                                    !isValidPhoneNumber(phoneVal);
 
                                   return (
                                     <FormItem>
@@ -412,12 +447,12 @@ export function CheckoutPaymentSection({
                                         <Input
                                           {...phoneField}
                                           value={phoneVal}
-                                          placeholder="e.g. 0803 123 4567"
+                                          placeholder={phonePlaceholder}
                                         />
                                       </FormControl>
                                       {showInvalid ? (
                                         <p className="text-xs text-destructive">
-                                          Enter a valid Nigerian phone number.
+                                          Enter a valid phone number.
                                         </p>
                                       ) : (
                                         <FormMessage />
