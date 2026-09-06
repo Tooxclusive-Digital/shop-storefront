@@ -67,18 +67,9 @@ export async function loadLocalStorefrontConfig(
       const mod = await import("../stores/lsahome.json");
       return mod.default as StorefrontConfigV1;
     }
-    // Venam has no store JSON of its own — it reuses the generic default
-    // store and only overrides the theme key, so previewing it locally
-    // shows venam's chrome around the same content every other
-    // general-purpose theme renders. That's the point of the preview:
-    // to compare themes, not configs.
     case "venam": {
-      const mod = await import("../stores/default.json");
-      const config = mod.default as StorefrontConfigV1;
-      return {
-        ...config,
-        meta: { ...config.meta, themeKey: "venam" },
-      } as StorefrontConfigV1;
+      const mod = await import("../stores/venam.json");
+      return mod.default as StorefrontConfigV1;
     }
     default: {
       const mod = await import("../stores/default.json");
