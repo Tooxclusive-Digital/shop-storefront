@@ -30,9 +30,19 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
         <input
           type={inputType}
           className={cn(
-            "flex h-12 w-full rounded-md border-input bg-muted px-3 py-2 text-base",
+            "flex h-12 w-full rounded-md border border-input bg-muted px-3 py-2 text-base",
             "placeholder:text-muted-foreground placeholder:text-xs",
-            "focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
+            // ring-inset, not an outside ring: drawn outside the box it
+            // gets clipped by any scrolling ancestor — the delivery
+            // modal's overflow-y-auto cut the right-hand edge, which read
+            // as a border that failed to close. And 2px rather than 1:
+            // a single pixel lands on fractional device pixels and the
+            // browser drops or lightens parts of it.
+            //
+            // `border` was missing entirely too: border-input set a colour
+            // with no width, so there was no resting border at all.
+            "transition-colors focus-visible:border-ring focus-visible:outline-none",
+            "focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:ring-inset",
             "disabled:cursor-not-allowed disabled:opacity-50",
             // Padding adjustments for icons
             (leftIcon || isPassword) && "pl-10",
