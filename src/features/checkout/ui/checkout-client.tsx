@@ -105,8 +105,13 @@ export function CheckoutClient({
           <span className="text-sm font-semibold">{mobileAmount}</span>
         </div>
 
-        <section className="flex-1 space-y-6">
-          <Form {...form}>
+        {/* The provider wraps BOTH columns, not just the form element:
+            the payment fields now live in the order panel on the right,
+            and every FormField there needs this context. The <form> tag
+            itself stays in the left column — the Pay button targets it by
+            id, so it does not need to contain it. */}
+        <Form {...form}>
+          <section className="flex-1 space-y-6">
             <form
               id="checkout-form"
               onSubmit={form.handleSubmit(onSubmit)}
@@ -144,28 +149,28 @@ export function CheckoutClient({
                 </p>
               </div>
             </form>
-          </Form>
-        </section>
+          </section>
 
-        <CheckoutOrderSummary
-          form={form}
-          items={items}
-          formattedSubtotal={formattedSubtotal}
-          formattedShipping={formattedShipping}
-          formattedDiscount={formattedDiscount}
-          formattedTax={formattedTax}
-          formattedTotal={formattedTotal}
-          isSummaryOpen={isSummaryOpen}
-          canCalculateShipping={canCalculateShipping}
-          isPickup={deliveryMethod === "pickup"}
-          relatedProducts={relatedProducts}
-          appliedDiscountCodeId={appliedDiscountCodeId}
-          onApplyDiscountCode={applyDiscountCode}
-          isApplyingDiscountCode={isApplyingDiscountCode}
-          onRemoveDiscountCode={removeDiscountCode}
-          isRemovingDiscountCode={isRemovingDiscountCode}
-          isSubmitting={isSubmitting}
-        />
+          <CheckoutOrderSummary
+            form={form}
+            items={items}
+            formattedSubtotal={formattedSubtotal}
+            formattedShipping={formattedShipping}
+            formattedDiscount={formattedDiscount}
+            formattedTax={formattedTax}
+            formattedTotal={formattedTotal}
+            isSummaryOpen={isSummaryOpen}
+            canCalculateShipping={canCalculateShipping}
+            isPickup={deliveryMethod === "pickup"}
+            relatedProducts={relatedProducts}
+            appliedDiscountCodeId={appliedDiscountCodeId}
+            onApplyDiscountCode={applyDiscountCode}
+            isApplyingDiscountCode={isApplyingDiscountCode}
+            onRemoveDiscountCode={removeDiscountCode}
+            isRemovingDiscountCode={isRemovingDiscountCode}
+            isSubmitting={isSubmitting}
+          />
+        </Form>
       </main>
     </div>
   );
