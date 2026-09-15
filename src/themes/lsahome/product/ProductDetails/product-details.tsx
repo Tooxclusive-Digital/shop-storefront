@@ -106,8 +106,6 @@ export function ProductDetails({
   // prompt entirely rather than linking from a product that can't take one.
   const monogramKind = useMemo(() => resolveMonogramKind(product), [product]);
 
-
-
   const variantImage = useMemo(
     () => resolved?.variantOwnImage ?? product.images?.[0]?.src ?? null,
     [resolved, product.images],
@@ -194,10 +192,13 @@ export function ProductDetails({
 
       {product.short_description || product.description ? (
         <RevealItem>
+          {/* Medium weight only — the muted tone is now dark enough in
+              the theme that forcing text-foreground here would make
+              this diverge from body copy everywhere else. */}
           <RichText
             html={product.short_description || product.description}
             size="sm"
-            className="mt-3"
+            className="mt-3 prose-p:font-medium prose-li:font-medium"
           />
         </RevealItem>
       ) : null}
@@ -213,27 +214,30 @@ export function ProductDetails({
       ) : null}
 
       <RevealItem className="mt-4 flex items-center gap-3">
-          {onSale && formattedSale && formattedRegular ? (
-            <>
-              <span className="text-xl font-semibold text-foreground md:text-2xl">
-                {formattedSale}
-              </span>
-              <span className="text-base text-muted-foreground line-through">
-                {formattedRegular}
-              </span>
-              <span className="rounded-full bg-destructive/10 px-2.5 py-1 text-xs font-semibold text-destructive">
-                On Sale
-              </span>
-            </>
-          ) : formattedRegular ? (
+        {onSale && formattedSale && formattedRegular ? (
+          <>
             <span className="text-xl font-semibold text-foreground md:text-2xl">
+              {formattedSale}
+            </span>
+            <span className="text-base text-muted-foreground line-through">
               {formattedRegular}
             </span>
-          ) : (
-            <span className="text-xl font-semibold text-foreground md:text-2xl">
-              Price unavailable
+            {/* Accent, not destructive: a sale is good news and the
+                  red read as a warning. The warm clay is also the only
+                  non-green on the page, so it actually draws the eye. */}
+            <span className="rounded-full bg-accent/12 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-accent">
+              On Sale
             </span>
-          )}
+          </>
+        ) : formattedRegular ? (
+          <span className="text-xl font-semibold text-foreground md:text-2xl">
+            {formattedRegular}
+          </span>
+        ) : (
+          <span className="text-xl font-semibold text-foreground md:text-2xl">
+            Price unavailable
+          </span>
+        )}
       </RevealItem>
 
       <div className="mt-5">
@@ -334,7 +338,11 @@ export function ProductDetails({
           </div>
 
           {isVeryLowStock ? (
-            <p className="text-xs text-destructive">
+            // Accent with a dot rather than red text: urgency without
+            // the page shouting an error at a shopper who has done
+            // nothing wrong.
+            <p className="flex items-center gap-2 text-xs font-medium text-accent">
+              <span aria-hidden className="size-1.5 rounded-full bg-accent" />
               Only {maxQty} left in stock — order soon
             </p>
           ) : isLowStock ? (
@@ -359,7 +367,6 @@ export function ProductDetails({
           image={variantImage ?? product.images?.[0]?.src ?? null}
         />
       </div>
-
     </RevealGroup>
   );
 }

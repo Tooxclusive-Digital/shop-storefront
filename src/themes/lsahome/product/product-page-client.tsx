@@ -1,15 +1,20 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import type { Product, ProductReview } from "@/features/Products/types/products";
+import type {
+  Product,
+  ProductReview,
+} from "@/features/Products/types/products";
 import type { StorefrontConfigV1 } from "@/config/types/types";
 import { resolveProductGuide } from "@/shared/utils/resolve-guide";
 import { getCategoryHref } from "@/shared/utils/getCategoryHref";
 import { Breadcrumb } from "@/themes/lsahome/collections/breadcrumb";
 import { ScrollReveal } from "@/shared/animations/scroll-reveal";
+import { useAppSelector } from "@/store/hooks";
 import { ProductGallery } from "./ProductGallery/product-gallery";
 import { ProductDetails } from "./ProductDetails/product-details";
 import { ProductAccordion } from "./ProductDetails/product-accordion";
+import { ProductSections } from "./ProductSections/product-sections";
 import { CompleteTheLook } from "./CompleteTheLook/complete-the-look";
 import { ProductReviews } from "./ProductReviews/product-reviews";
 import { RecommendedRail } from "./ProductRecommendations/recommended-rail";
@@ -47,6 +52,14 @@ export function ProductPageClient({
 
   // Which size guide (if any) this product offers in a modal — matched
   // on category, so a mattress PDP gets the mattress chart.
+  // From the runtime store, not the config prop: the admin's toggle
+  // writes to the runtime payload, and reading `config` directly meant
+  // the flag only worked for the local JSON preset — a toggle in the
+  // customizer changed nothing on a database-backed store.
+  const showInfoSections = useAppSelector(
+    (s) => s.runtimeConfig.ui.product.productDetails.showInfoSections,
+  );
+
   const productGuide = useMemo(
     () => resolveProductGuide(product, config?.pages?.guides?.entries),
     [product, config],
@@ -76,8 +89,15 @@ export function ProductPageClient({
 
       <section className="w-full pb-6 pt-1 md:pb-10 md:pt-2">
         <div className="mx-auto w-[95%] max-w-[88rem]">
-          <div className="flex flex-col gap-10 lg:flex-row lg:gap-14">
-            <div className="w-full lg:w-[55%]">
+          {/* items-start so the sticky child has room to travel — with
+              the default stretch both columns match the taller one and
+              sticky has nothing to scroll within. */}
+          <div className="flex flex-col items-start gap-10 lg:flex-row lg:gap-14">
+            {/* The gallery holds while the buy box and its info sections
+                scroll past, the same treatment modave gives it. Only
+                from lg, where the two sit side by side; stacked on
+                mobile it would pin over the content below. */}
+            <div className="w-full self-start lg:sticky lg:top-24 lg:w-[55%]">
               <ProductGallery
                 product={product}
                 activeVariantImage={activeVariantImage}
@@ -91,6 +111,16 @@ export function ProductPageClient({
                 productGuide={productGuide}
                 onActiveVariantImageChange={setActiveVariantImage}
               />
+
+              {/* With the flag on, the info sections sit beside the
+                  gallery rather than in their own band below — the same
+                  placement switch modave makes, so one JSON value
+                  behaves the same on both themes. */}
+              {showInfoSections && (
+                <div className="mt-8">
+                  <ProductAccordion product={product} inline />
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -99,33 +129,56 @@ export function ProductPageClient({
       {/* Everything below the buy box reveals on scroll. The gallery and
           details above are deliberately excluded — they are above the
           fold and animate on mount instead. */}
+      {/* The product's own story first — construction, layers, FAQ —
+          then the sideways click. Sending a shopper to other products
+          before explaining this one gives up on the sale too early.
+          Renders nothing for a product with no entry, in which case the
+          related rail follows the buy box directly. */}
+      <ProductSections
+        sections={config?.pages?.product?.bySlug?.[product.slug]?.sections}
+        product={product}
+      />
+
       <ScrollReveal>
-        <section className="w-full py-10 md:py-14" style={{ backgroundColor: "oklch(0.966 0.004 56.4)" }}>
-          <ProductAccordion product={product} />
-        </section>
+        <RecommendedRail
+          currentSlug={product.slug}
+          relatedProducts={relatedProducts}
+        />
       </ScrollReveal>
+
+      {/* Flag off: the accordion falls back to its own full-width band
+          below the buy box. */}
+      {!showInfoSections && (
+        <ScrollReveal>
+          {/* bg-muted rather than a hardcoded oklch literal: the tint
+              now comes from the theme, so it follows the brand hue and
+              changes with the palette. */}
+          <section className="w-full bg-muted py-10 md:py-14">
+            <ProductAccordion product={product} />
+          </section>
+        </ScrollReveal>
+      )}
 
       <ScrollReveal>
         <CompleteTheLook productId={product.id} />
       </ScrollReveal>
 
       <ScrollReveal>
-      <ProductReviews
-        productId={product.id}
-        slug={product.slug}
-        reviews={reviews}
-        rating={rating}
-        count={reviewCount}
-        user={user}
-      />
-      </ScrollReveal>
-
-      <ScrollReveal>
-        <RecommendedRail currentSlug={product.slug} relatedProducts={relatedProducts} />
-      </ScrollReveal>
-
-      <ScrollReveal>
         <RecentlyViewedRail currentSlug={product.slug} />
+      </ScrollReveal>
+
+      {/* Reviews last: an empty state reading "no reviews yet" is a weak
+          note to end the product story on, so the rails get to sell
+          first. */}
+      <ScrollReveal>
+        <ProductReviews
+          productId={product.id}
+          slug={product.slug}
+          reviews={reviews}
+          rating={rating}
+          count={reviewCount}
+          user={user}
+        />
       </ScrollReveal>
     </div>
   );
