@@ -1,24 +1,21 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 // src/config/productSections.ts
 import type { Product } from "@/features/Products/types/products";
-import {
-  DEFAULT_DIMENSIONS_COPY,
-  DEFAULT_RETURNS_POLICY,
-} from "@/shared/constants/product-policy";
-
 import CATEGORY_KEYWORDS from "./category-keywords.json";
 import {
   CARE_BY_CATEGORY,
   DEFAULT_CARE_INSTRUCTIONS,
 } from "@/shared/constants/productCare";
 
-type SectionKey =
-  | "why-love"
-  | "feel-look"
-  | "details"
-  | "care"
-  | "returns"
-  | "dimensions";
+/**
+ * Care, Returns and Dimensions used to live here too, each falling back
+ * to boilerplate that was identical on every product — store policy and
+ * category guesses dressed as product content. Dimensions is now real
+ * data in the `dimensions` spec group; Care and Returns belong to the
+ * store, not the catalogue, and are better placed once than repeated on
+ * every page.
+ */
+type SectionKey = "why-love" | "feel-look" | "details";
 
 export type ProductSection = {
   key: SectionKey;
@@ -60,7 +57,7 @@ export function getCategoryHaystack(product: Product): string {
     cats
       .flatMap((c) => [c.slug, c.name])
       .filter(Boolean)
-      .join(" ")
+      .join(" "),
   );
 }
 
@@ -108,7 +105,7 @@ export function getCategoryCare(product: Product): string | null {
   ] as const);
 
   const hasSupportedBucket = Array.from(buckets).some((b) =>
-    CARE_SUPPORTED_BUCKETS.has(b as any)
+    CARE_SUPPORTED_BUCKETS.has(b as any),
   );
 
   if (!hasSupportedBucket) return null; // ✅ hides Care section
@@ -164,29 +161,6 @@ export const BASE_SECTIONS: ProductSection[] = [
     order: 30,
     getValue: (p) => getMetaValue(p, "details"),
   },
-  {
-    key: "care",
-    title: "Care",
-    kind: "text",
-    order: 40,
-    getValue: (p) => getCategoryCare(p),
-  },
-  {
-    key: "returns",
-    title: "Returns",
-    kind: "text",
-    order: 50,
-    getValue: (p) =>
-      getMetaValue(p, "returns_policy") || DEFAULT_RETURNS_POLICY,
-  },
-  {
-    key: "dimensions",
-    title: "Dimensions",
-    kind: "text",
-    order: 60,
-    getValue: (p) =>
-      getMetaValue(p, "dimensions_copy") || DEFAULT_DIMENSIONS_COPY,
-  },
 ];
 
 /**
@@ -203,21 +177,6 @@ export type CategorySectionRule = {
 
 export const SECTION_RULES: CategorySectionRule[] = [
   {
-    // Tech gadgets: hide Care
-    match: [
-      "tech",
-      "gadget",
-      "electronics",
-      "device",
-      "charger",
-      "powerbank",
-      "usb",
-      "wireless",
-    ],
-    exclude: ["care"],
-    priority: 50,
-  },
-  {
     // Audio category: hide Care and rename details
     match: [
       "speaker",
@@ -229,32 +188,7 @@ export const SECTION_RULES: CategorySectionRule[] = [
       "audio",
       "soundbar",
     ],
-    exclude: ["care"],
     titleOverrides: { details: "Specs & Details" },
     priority: 60,
-  },
-  {
-    // Bedding/towels/apparel: show Care (allowlist if you want strict control)
-    match: [
-      "bedding",
-      "duvet",
-      "bedsheet",
-      "pillow",
-      "towel",
-      "towels",
-      "loungewear",
-      "sleepwear",
-      "apparel",
-      "clothing",
-    ],
-    include: [
-      "why-love",
-      "feel-look",
-      "details",
-      "care",
-      "returns",
-      "dimensions",
-    ],
-    priority: 70,
   },
 ];

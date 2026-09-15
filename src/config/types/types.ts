@@ -9,6 +9,7 @@ import { BlogPageConfigV1 } from "./pages/Blog/blog-page.types";
 import { CataloguePageConfigV1 } from "./pages/Catalogue/catalogue-page.types";
 import { CollectionsPageConfigV1 } from "./pages/Collections/collections-page.types";
 import { ContactPageConfigV1 } from "./pages/Contact/contact-page.types";
+import { ProductPageConfigV1 } from "./pages/Product/product-page.types";
 import { HomePageConfigV1 } from "./pages/Home/home-page.types";
 import { ServicesPageConfigV1 } from "./pages/Services/services-page.types";
 import { StoresPageConfigV1 } from "./pages/Stores/stores-page.types";
@@ -113,6 +114,8 @@ export type StorefrontConfigV1 = {
     guides?: GuidesPageConfigV1;
     policies?: PoliciesPageConfigV1;
     newsletterPopup?: NewsletterPopupConfigV1;
+    /** Extra per-product sections, keyed by slug. */
+    product?: ProductPageConfigV1;
   };
 
   /* ---------------------------------- */

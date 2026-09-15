@@ -34,7 +34,12 @@
         "primary": "oklch(0.272 0.046 164.3)",
         "primaryForeground": "oklch(1 0 0)",
         "secondary": "oklch(0.526 0.028 159.9)",
-        "secondaryForeground": "oklch(1 0 0)"
+        "secondaryForeground": "oklch(1 0 0)",
+        "muted": "oklch(0.968 0.006 164.3)",
+        "mutedForeground": "oklch(0.38 0.026 164.3)",
+        "border": "oklch(0.905 0.010 164.3)",
+        "accent": "oklch(0.641 0.098 48.5)",
+        "accentForeground": "oklch(1 0 0)"
       }
     }
   },
@@ -2380,6 +2385,154 @@
       "dismissLabel": "No thanks",
       "footnote": "Unsubscribe any time.",
       "scrollThreshold": 0.5
+    },
+    "product": {
+      "version": 1,
+      "bySlug": {
+        "signature-mattress": {
+          "sections": [
+            {
+              "type": "intro",
+              "eyebrow": "Inside the mattress",
+              "heading": "Every layer has a job",
+              "body": [
+                "Pocket springs carry the weight while latex takes pressure off your hips and shoulders. Each spring sits in its own fabric pocket, so it answers to your body and not your partner's."
+              ],
+              "image": {
+                "src": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/stores/019efeca-7959-715e-9402-a26caf90cde0/media/files/tmp/01a09733-d257-701a-b5e7-8e514c00b135-WhatsApp_Image_2024-10-09_at_3.40.31_PM_1.webp",
+                "alt": "Cutaway showing each layer and what it does"
+              },
+              "layout": {
+                "variant": "split",
+                "imageCardClassName": "bg-muted/40",
+                "imageFit": "contain",
+                "imageAspect": "1/1",
+                "imageSide": "right"
+              }
+            },
+            {
+              "type": "specs",
+              "heading": "Specifications",
+              "description": "Sizes are made to order. Measure your frame before choosing.",
+              "layout": {
+                "className": "bg-muted mb-20 md:mb-28"
+              }
+            },
+            {
+              "type": "faq",
+              "heading": "Frequently Asked Questions",
+              "items": [
+                {
+                  "question": "How long is the trial period?",
+                  "answer": "You have 100 nights to sleep on it. If it is not right, we will arrange collection and a full refund — no need to keep the packaging."
+                },
+                {
+                  "question": "Do I need a new bed frame or foundation?",
+                  "answer": "No. The mattress works on any solid or slatted base, provided the slats are no more than 7cm apart. A box spring is not required."
+                },
+                {
+                  "question": "How firm is it?",
+                  "answer": "Both mattresses sit in the medium-firm range. The Sublime reads slightly firmer, which is why it is preferred by those who like a firm surface or manage back pain."
+                },
+                {
+                  "question": "How long does delivery take?",
+                  "answer": "Two to five working days within Lagos, and five to ten elsewhere in Nigeria. We will call to agree a delivery window before we set out."
+                },
+                {
+                  "question": "What is the warranty?",
+                  "answer": "Ten years against manufacturing defects in the foam, springs and stitching. Normal softening with use is not covered."
+                },
+                {
+                  "question": "How do I care for it?",
+                  "answer": "Rotate it head to foot every three months for the first year, then twice a year after that. Do not flip it — the comfort layers are built for one side."
+                }
+              ],
+              "layout": {
+                "imageSide": "left"
+              },
+              "image": {
+                "src": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/stores/019efeca-7959-715e-9402-a26caf90cde0/media/files/tmp/01a09733-ed3a-7d7d-bdf8-1263bae5be88-IMG_9328.webp",
+                "alt": "LSA mattress detail"
+              }
+            }
+          ]
+        },
+        "sublime-mattress": {
+          "sections": [
+            {
+              "type": "intro",
+              "eyebrow": "Inside the mattress",
+              "heading": "Every layer has a job",
+              "body": [
+                "Latex at the surface for breathability. Memory foam beneath it, absorbing weight where you press hardest. High-density foam at the base, carrying the load so the top layers stay soft."
+              ],
+              "image": {
+                "src": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/stores/019efeca-7959-715e-9402-a26caf90cde0/media/files/tmp/01a09733-d257-701a-b5e7-8e514c00b135-WhatsApp_Image_2024-10-09_at_3.40.31_PM_1.webp",
+                "alt": "Cutaway showing each layer and what it does"
+              },
+              "layout": {
+                "variant": "split",
+                "imageCardClassName": "bg-muted/40",
+                "imageFit": "contain",
+                "imageAspect": "1/1",
+                "imageSide": "right"
+              }
+            },
+            {
+              "type": "specs",
+              "heading": "Specifications",
+              "description": "Sizes are made to order. Measure your frame before choosing.",
+              "layout": {
+                "className": "bg-muted mb-20 md:mb-28"
+              }
+            },
+            {
+              "type": "faq",
+              "heading": "Frequently Asked Questions",
+              "items": [
+                {
+                  "question": "How long is the trial period?",
+                  "answer": "You have 100 nights to sleep on it. If it is not right, we will arrange collection and a full refund — no need to keep the packaging."
+                },
+                {
+                  "question": "Do I need a new bed frame or foundation?",
+                  "answer": "No. The mattress works on any solid or slatted base, provided the slats are no more than 7cm apart. A box spring is not required."
+                },
+                {
+                  "question": "How firm is it?",
+                  "answer": "Both mattresses sit in the medium-firm range. The Sublime reads slightly firmer, which is why it is preferred by those who like a firm surface or manage back pain."
+                },
+                {
+                  "question": "How long does delivery take?",
+                  "answer": "Two to five working days within Lagos, and five to ten elsewhere in Nigeria. We will call to agree a delivery window before we set out."
+                },
+                {
+                  "question": "What is the warranty?",
+                  "answer": "Ten years against manufacturing defects in the foam, springs and stitching. Normal softening with use is not covered."
+                },
+                {
+                  "question": "How do I care for it?",
+                  "answer": "Rotate it head to foot every three months for the first year, then twice a year after that. Do not flip it — the comfort layers are built for one side."
+                }
+              ],
+              "layout": {
+                "imageSide": "left"
+              },
+              "image": {
+                "src": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/stores/019efeca-7959-715e-9402-a26caf90cde0/media/files/tmp/01a09733-ed3a-7d7d-bdf8-1263bae5be88-IMG_9328.webp",
+                "alt": "LSA mattress detail"
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "ui": {
+    "product": {
+      "productDetails": {
+        "showInfoSections": true
+      }
     }
   }
 }

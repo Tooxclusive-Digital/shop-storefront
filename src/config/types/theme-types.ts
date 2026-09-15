@@ -77,6 +77,21 @@ export type BrandColors = {
 
   secondary: string;
   secondaryForeground: string;
+
+  /**
+   * Supporting tokens. Optional, because every theme predates them and
+   * the framework defaults still apply when they are absent — but the
+   * components reference `bg-muted` and `border-border` heavily, so a
+   * theme that leaves them unset renders those as neutral greys rather
+   * than anything on brand.
+   */
+  muted?: string;
+  mutedForeground?: string;
+  /** Section tints, hairlines and the swatch outlines. */
+  border?: string;
+  /** A warm counterpoint to the brand colour, for prices and badges. */
+  accent?: string;
+  accentForeground?: string;
 };
 
 export type RadiusToken =

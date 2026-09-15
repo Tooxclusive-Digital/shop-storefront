@@ -36,6 +36,7 @@ export type RuntimeConfigState = {
       productDetails: {
         context: "CART" | "QUOTE";
         variant: "V1" | "V2";
+        showInfoSections: boolean;
       };
       productCardVariant?: "DEFAULT" | "HOVER_ACTIONS";
     };
@@ -71,6 +72,7 @@ export const runtimeConfigInitialState: RuntimeConfigState = {
       productDetails: {
         context: "CART",
         variant: "V1",
+        showInfoSections: true,
       },
       productCardVariant: "DEFAULT",
     },

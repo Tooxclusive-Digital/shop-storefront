@@ -20,7 +20,7 @@ function mergeRules(product: Product) {
 
   // pick all matching rules, apply by priority ascending (so higher priority applies last)
   const matching = SECTION_RULES.filter((r) =>
-    r.match.some((m) => haystack.includes(normalize(m)))
+    r.match.some((m) => haystack.includes(normalize(m))),
   ).sort((a, b) => (a.priority ?? 0) - (b.priority ?? 0));
 
   for (const rule of matching) {

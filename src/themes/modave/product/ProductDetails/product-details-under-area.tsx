@@ -8,6 +8,7 @@ import type {
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import { ProductInfoSections } from "@/features/Products/ui/ProductInfo/product-info-sections";
+import { ProductSpecBlocks } from "@/features/Products/ui/ProductInfo/product-spec-blocks";
 import { ProductReviews } from "@/features/reviews/ui/product-reviews";
 
 // Replace this with your real reviews component
@@ -61,8 +62,10 @@ export function ProductDetailsUnderArea({
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="description" className="mt-8">
+        <TabsContent value="description" className="mt-8 space-y-10">
           <ProductInfoSections product={product} />
+          {/* Only renders when the product has specs. */}
+          <ProductSpecBlocks specs={product.specs} />
         </TabsContent>
 
         <TabsContent value="reviews" className="mt-8">

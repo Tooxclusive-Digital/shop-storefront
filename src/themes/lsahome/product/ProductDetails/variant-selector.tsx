@@ -76,7 +76,8 @@ export function VariantSelector({ product, onChange }: VariantSelectorProps) {
     for (const a of attrs) {
       const name = String(a?.name ?? "");
       const hit = OPTION_PRESETS.find(
-        (p) => norm(p.value) === norm(name) || norm(name).includes(norm(p.value)),
+        (p) =>
+          norm(p.value) === norm(name) || norm(name).includes(norm(p.value)),
       );
       if (hit) byPreset.get(hit.value)!.push(a);
     }
@@ -198,10 +199,18 @@ export function VariantSelector({ product, onChange }: VariantSelectorProps) {
     const vAny = activeVariation as any | null;
     const pAny = product as any;
     const finalRegular =
-      vAny?.regular_price || vAny?.price || pAny?.regular_price || pAny?.price || null;
+      vAny?.regular_price ||
+      vAny?.price ||
+      pAny?.regular_price ||
+      pAny?.price ||
+      null;
     const finalSale = vAny?.sale_price || pAny?.sale_price || null;
     const finalOnSale = (vAny?.on_sale || pAny?.on_sale) ?? false;
-    return { regularPrice: finalRegular, salePrice: finalSale, onSale: finalOnSale };
+    return {
+      regularPrice: finalRegular,
+      salePrice: finalSale,
+      onSale: finalOnSale,
+    };
   }, [activeVariation, product]);
 
   const variantOwnImage = useMemo(() => {
@@ -222,7 +231,16 @@ export function VariantSelector({ product, onChange }: VariantSelectorProps) {
       effectiveColor,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeVariation, regularPrice, salePrice, onSale, isInStock, maxQty, variantOwnImage, effectiveColor]);
+  }, [
+    activeVariation,
+    regularPrice,
+    salePrice,
+    onSale,
+    isInStock,
+    maxQty,
+    variantOwnImage,
+    effectiveColor,
+  ]);
 
   const getOptionStockHint = (
     presetName: PresetName,
@@ -254,7 +272,8 @@ export function VariantSelector({ product, onChange }: VariantSelectorProps) {
     if (matching.length === 0) return "in";
 
     const allOut = matching.every((v) => {
-      if (typeof v.stock_status === "string") return v.stock_status === "outofstock";
+      if (typeof v.stock_status === "string")
+        return v.stock_status === "outofstock";
       if (v.manage_stock) return Number(v.stock_quantity ?? 0) <= 0;
       return false;
     });
@@ -340,12 +359,30 @@ export function VariantSelector({ product, onChange }: VariantSelectorProps) {
                 <button
                   key={opt}
                   type="button"
+                  // Genuinely unavailable, so not selectable — the pill
+                  // used to be clickable and would set a size with no
+                  // buyable variant behind it.
+                  disabled={hint === "out"}
                   onClick={() => setSelectedSize(opt)}
+                  aria-label={
+                    hint === "out"
+                      ? `${displayName(opt)} — out of stock`
+                      : displayName(opt)
+                  }
                   className={`rounded-full border px-4 py-2 text-sm font-medium transition-all ${
                     selected
                       ? "border-foreground bg-foreground text-background"
                       : "border-border bg-background text-foreground hover:border-foreground/50"
-                  } ${hint === "out" ? "opacity-40" : ""}`}
+                  } ${
+                    hint === "out"
+                      ? // Diagonal hatching, the same treatment the rota
+                        // calendar uses for a day with no shift: reads as
+                        // "nothing here" rather than "crossed off", and
+                        // unlike opacity alone it cannot be mistaken for
+                        // a merely unselected pill.
+                        "cursor-not-allowed border-dashed text-muted-foreground/70 bg-[repeating-linear-gradient(45deg,var(--color-border)_0px,var(--color-border)_1px,transparent_1px,transparent_6px)]"
+                      : ""
+                  }`}
                 >
                   {displayName(opt)}
                 </button>
@@ -364,7 +401,9 @@ export function VariantSelector({ product, onChange }: VariantSelectorProps) {
               <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 {key}:
               </span>
-              <span className="text-sm font-medium text-foreground">{displayName(effective)}</span>
+              <span className="text-sm font-medium text-foreground">
+                {displayName(effective)}
+              </span>
             </div>
             <div className="flex flex-wrap gap-2">
               {attr.options?.map((opt: string) => {
@@ -377,11 +416,21 @@ export function VariantSelector({ product, onChange }: VariantSelectorProps) {
                     onClick={() =>
                       setSelectedExtras((p) => ({ ...p, [key]: opt }))
                     }
+                    disabled={hint === "out"}
+                    aria-label={
+                      hint === "out"
+                        ? `${displayName(opt)} — out of stock`
+                        : displayName(opt)
+                    }
                     className={`rounded-full border px-4 py-2 text-sm font-medium transition-all ${
                       selected
                         ? "border-foreground bg-foreground text-background"
                         : "border-border bg-background text-foreground hover:border-foreground/50"
-                    } ${hint === "out" ? "opacity-40" : ""}`}
+                    } ${
+                      hint === "out"
+                        ? "cursor-not-allowed border-dashed text-muted-foreground/70 bg-[repeating-linear-gradient(45deg,var(--color-border)_0px,var(--color-border)_1px,transparent_1px,transparent_6px)]"
+                        : ""
+                    }`}
                   >
                     {displayName(opt)}
                   </button>
