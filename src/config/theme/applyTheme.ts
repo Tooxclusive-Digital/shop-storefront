@@ -30,6 +30,15 @@ export function applyTheme(theme: ThemeConfigV1, mode?: Mode) {
   setVar(root, "--secondary", tokens.secondary);
   setVar(root, "--secondary-foreground", tokens.secondaryForeground);
 
+  // Optional: setVar skips undefined, so a theme that omits these keeps
+  // the framework defaults rather than getting empty custom properties.
+  setVar(root, "--muted", tokens.muted);
+  setVar(root, "--muted-foreground", tokens.mutedForeground);
+  setVar(root, "--border", tokens.border);
+  setVar(root, "--input", tokens.border);
+  setVar(root, "--accent", tokens.accent);
+  setVar(root, "--accent-foreground", tokens.accentForeground);
+
   setVar(root, "--radius", theme.radius?.base);
   const buttonRadius = resolveRadiusToken(theme.components?.button?.radius);
   const cardRadius = resolveRadiusToken(theme.components?.card?.radius);

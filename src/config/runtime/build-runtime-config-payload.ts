@@ -31,6 +31,8 @@ export function buildRuntimeConfigPayload(
         productDetails: {
           context: config.ui?.product?.productDetails?.context ?? "CART",
           variant: config.ui?.product?.productDetails?.variant ?? "V1",
+          showInfoSections:
+            config.ui?.product?.productDetails?.showInfoSections ?? true,
         },
         productCardVariant:
           config.ui?.product?.productCardVariant ?? "DEFAULT",

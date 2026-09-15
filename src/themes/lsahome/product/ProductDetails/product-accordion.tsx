@@ -8,6 +8,12 @@ import { buildProductSections } from "@/features/Products/config/build-product-s
 
 interface ProductAccordionProps {
   product: Product;
+  /**
+   * Rendered inside the buy-box column rather than its own full-width
+   * band, so it drops the centring container that would otherwise
+   * fight the column's width.
+   */
+  inline?: boolean;
 }
 
 /** lsahome's own accordion for Description/Care/Returns/etc — content is
@@ -15,32 +21,48 @@ interface ProductAccordionProps {
  * logic), but the accordion UI itself is new, matching the demo's
  * +/- toggle pattern rather than the shared Accordion primitives used
  * elsewhere in the app. */
-export function ProductAccordion({ product }: ProductAccordionProps) {
+export function ProductAccordion({
+  product,
+  inline = false,
+}: ProductAccordionProps) {
   const sections = buildProductSections(product);
-  const [openKey, setOpenKey] = useState<string | null>(
-    sections[0]?.key ?? null,
-  );
 
-  if (sections.length === 0) return null;
+  // Specs are not here: they render as a tabbed Specifications section
+  // further down the page, where a size table has the width it needs.
+  // Listing them in both places meant two "Dimensions" on one page.
+  const rows = sections.map((s) => ({
+    type: "prose" as const,
+    key: s.key,
+    title: s.title,
+  }));
+
+  const [openKey, setOpenKey] = useState<string | null>(rows[0]?.key ?? null);
+
+  if (rows.length === 0) return null;
 
   return (
     // w-[95%] matches the rest of the PDP's containers — max-w alone left
     // the accordion flush against the viewport edge on narrow screens,
-    // since the section wrapping it has vertical padding only.
-    <div className="mx-auto w-[95%] max-w-3xl">
-      {sections.map((section) => {
-        const value = section.getValue(product) ?? "";
-        const isOpen = openKey === section.key;
+    // since the section wrapping it has vertical padding only. Inline it
+    // already sits inside a padded column, so it fills that instead.
+    <div className={inline ? "w-full" : "mx-auto w-[95%] max-w-3xl"}>
+      {rows.map((row) => {
+        const section =
+          row.type === "prose"
+            ? sections.find((s) => s.key === row.key)
+            : undefined;
+        const value = section?.getValue(product) ?? "";
+        const isOpen = openKey === row.key;
 
         return (
-          <div key={section.key} className="border-b border-border">
+          <div key={row.key} className="border-b border-border">
             <button
               type="button"
-              onClick={() => setOpenKey(isOpen ? null : section.key)}
+              onClick={() => setOpenKey(isOpen ? null : row.key)}
               className="flex w-full items-center justify-between py-5 text-left"
             >
               <span className="font-heading text-lg font-semibold text-foreground md:text-xl">
-                {section.title}
+                {row.title}
               </span>
               {isOpen ? (
                 <Minus className="h-5 w-5 shrink-0 text-muted-foreground transition-transform" />
@@ -54,10 +76,19 @@ export function ProductAccordion({ product }: ProductAccordionProps) {
                 isOpen ? "max-h-200 pb-6" : "max-h-0"
               }`}
             >
-              {section.kind === "html" ? (
-                <RichText html={value} size="sm" />
+              {section?.kind === "html" ? (
+                // font-medium on the paragraphs only: Plus Jakarta
+                // Sans reads thin at body size, and lsahome's long
+                // green-on-white passages need the extra weight to
+                // hold. Applied here rather than in RichText, which
+                // every theme shares.
+                <RichText
+                  html={value}
+                  size="sm"
+                  className="prose-p:font-medium prose-li:font-medium"
+                />
               ) : (
-                <p className="whitespace-pre-line text-sm leading-relaxed text-muted-foreground md:text-base">
+                <p className="whitespace-pre-line text-sm font-medium leading-relaxed text-muted-foreground md:text-base">
                   {value}
                 </p>
               )}

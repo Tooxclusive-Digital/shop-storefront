@@ -14,6 +14,25 @@ export type WooCategory = {
   isHub: boolean; // ✅ required now
 };
 
+/** One specification row, as the backend groups them. */
+export type ProductSpecItem = {
+  key: string;
+  label: string;
+  value: string;
+  unit: string | null;
+};
+
+/**
+ * Specs grouped for rendering. The group name decides layout —
+ * "dimensions" a size table, "layers" an ordered list, anything else a
+ * plain label/value table — so a product simply having specs is what
+ * makes those blocks appear.
+ */
+export type ProductSpecGroup = {
+  group: string | null;
+  items: ProductSpecItem[];
+};
+
 export type WooAttribute = {
   id?: number;
   name: string;
@@ -77,6 +96,8 @@ export type WooProductApi = {
 
   categories: WooCategory[];
   attributes?: WooAttribute[];
+  /** Grouped specifications; absent or empty for products with none. */
+  specs?: ProductSpecGroup[];
 
   description: string;
   short_description?: string;
