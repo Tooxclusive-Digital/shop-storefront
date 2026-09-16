@@ -23,7 +23,9 @@ function readHistory(): string[] {
   try {
     const raw = window.localStorage.getItem(HISTORY_KEY);
     const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed.filter((v) => typeof v === "string") : [];
+    return Array.isArray(parsed)
+      ? parsed.filter((v) => typeof v === "string")
+      : [];
   } catch {
     return [];
   }
@@ -255,128 +257,124 @@ export function HeaderSearch({
         />
       </form>
 
-        {open ? (
-          <div className="absolute left-0 right-0 mt-2 overflow-hidden border border-muted bg-background shadow-sm">
-            {!q.trim() ? (
-              history.length ? (
-                <div className="max-h-80 overflow-auto p-2">
-                  <div className="flex items-center justify-between px-1 pb-2">
-                    <span className="text-sm text-muted-foreground">
-                      Your search history
-                    </span>
-                    <button
-                      type="button"
-                      onClick={clearHistory}
-                      className="text-sm font-medium underline underline-offset-4 text-foreground hover:text-primary"
-                    >
-                      Clear
-                    </button>
-                  </div>
-                  <ul>
-                    {history.map((term) => (
-                      <li key={term}>
-                        <button
-                          type="button"
-                          onClick={() => applyHistoryTerm(term)}
-                          className="flex w-full items-center gap-3 rounded px-2 py-2 text-left hover:bg-muted"
-                        >
-                          <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
-                          <span className="truncate text-sm font-medium text-foreground">
-                            {term}
-                          </span>
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
+      {open ? (
+        <div className="absolute left-0 right-0 mt-2 overflow-hidden border border-muted bg-background shadow-sm">
+          {!q.trim() ? (
+            history.length ? (
+              <div className="max-h-80 overflow-auto p-2">
+                <div className="flex items-center justify-between px-1 pb-2">
+                  <span className="text-sm text-muted-foreground">
+                    Your search history
+                  </span>
+                  <button
+                    type="button"
+                    onClick={clearHistory}
+                    className="cursor-pointer text-sm font-medium underline underline-offset-4 text-foreground hover:text-primary"
+                  >
+                    Clear
+                  </button>
                 </div>
-              ) : (
-                <div className="p-2">
-                  <p className="px-1 pb-2 text-sm text-muted-foreground">
-                    Popular searches
-                  </p>
-                  <ul>
-                    {SUGGESTED_TERMS.map((term) => (
-                      <li key={term}>
-                        <button
-                          type="button"
-                          onClick={() => applyHistoryTerm(term)}
-                          className="flex w-full items-center gap-3 rounded px-2 py-2 text-left hover:bg-muted"
-                        >
-                          <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
-                          <span className="truncate text-sm font-medium text-foreground">
-                            {term}
-                          </span>
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )
-            ) : loading ? (
-              <div className="p-3 text-sm text-muted-foreground">
-                Searching…
-              </div>
-            ) : results.length ? (
-              <ul className="max-h-80 overflow-auto">
-                {results.map((p) => {
-                  const href = getHref(p);
-                  const img = getImg(p);
-                  const label = getLabel(p);
-
-                  return (
-                    <li key={p.id}>
-                      <Link
-                        href={href}
-                        className="flex w-full items-center gap-3 px-3 py-2 hover:bg-muted"
-                        onClick={() => {
-                          setOpen(false);
-                          onClose?.();
-                        }}
+                <ul>
+                  {history.map((term) => (
+                    <li key={term}>
+                      <button
+                        type="button"
+                        onClick={() => applyHistoryTerm(term)}
+                        className="flex w-full cursor-pointer items-center gap-3 rounded px-2 py-2 text-left hover:bg-muted"
                       >
-                        {img ? (
-                          <div className="relative h-10 w-10 shrink-0 overflow-hidden border border-muted bg-muted">
-                            <Image
-                              src={img}
-                              alt={getAlt(p)}
-                              fill
-                              className="object-cover"
-                              sizes="40px"
-                            />
-                          </div>
-                        ) : (
-                          <div className="h-10 w-10 shrink-0 border border-muted bg-muted" />
-                        )}
-
-                        <div className="min-w-0 flex-1">
-                          <div className="truncate text-sm font-medium">
-                            {label}
-                          </div>
-
-                          <PriceNode p={p} />
-                        </div>
-                      </Link>
+                        <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
+                        <span className="truncate text-sm font-medium text-foreground">
+                          {term}
+                        </span>
+                      </button>
                     </li>
-                  );
-                })}
-              </ul>
-            ) : (
-              <div className="p-3 text-sm text-muted-foreground">
-                No results
+                  ))}
+                </ul>
               </div>
-            )}
+            ) : (
+              <div className="p-2">
+                <p className="px-1 pb-2 text-sm text-muted-foreground">
+                  Popular searches
+                </p>
+                <ul>
+                  {SUGGESTED_TERMS.map((term) => (
+                    <li key={term}>
+                      <button
+                        type="button"
+                        onClick={() => applyHistoryTerm(term)}
+                        className="flex w-full cursor-pointer items-center gap-3 rounded px-2 py-2 text-left hover:bg-muted"
+                      >
+                        <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
+                        <span className="truncate text-sm font-medium text-foreground">
+                          {term}
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )
+          ) : loading ? (
+            <div className="p-3 text-sm text-muted-foreground">Searching…</div>
+          ) : results.length ? (
+            <ul className="max-h-80 overflow-auto">
+              {results.map((p) => {
+                const href = getHref(p);
+                const img = getImg(p);
+                const label = getLabel(p);
 
-            <div className="border-t border-muted p-2">
-              <Button
-                variant="link"
-                type="button"
-                className="w-full text-sm underline underline-offset-4"
-                onClick={viewAll}
-              >
-                View all results
-              </Button>
-            </div>
+                return (
+                  <li key={p.id}>
+                    <Link
+                      href={href}
+                      className="flex w-full items-center gap-3 px-3 py-2 hover:bg-muted"
+                      onClick={() => {
+                        setOpen(false);
+                        onClose?.();
+                      }}
+                    >
+                      {img ? (
+                        <div className="relative h-10 w-10 shrink-0 overflow-hidden border border-muted bg-muted">
+                          <Image
+                            src={img}
+                            alt={getAlt(p)}
+                            fill
+                            className="object-cover"
+                            sizes="40px"
+                          />
+                        </div>
+                      ) : (
+                        <div className="h-10 w-10 shrink-0 border border-muted bg-muted" />
+                      )}
+
+                      <div className="min-w-0 flex-1">
+                        <div className="truncate text-sm font-medium">
+                          {label}
+                        </div>
+
+                        <PriceNode p={p} />
+                      </div>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <div className="p-3 text-sm text-muted-foreground">No results</div>
+          )}
+
+          <div className="border-t border-muted p-2">
+            <Button
+              variant="link"
+              type="button"
+              className="w-full text-sm underline underline-offset-4"
+              onClick={viewAll}
+            >
+              View all results
+            </Button>
           </div>
-        ) : null}
+        </div>
+      ) : null}
     </div>
   );
 }

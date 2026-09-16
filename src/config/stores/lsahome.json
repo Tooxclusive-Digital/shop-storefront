@@ -66,7 +66,7 @@
           "type": "mega",
           "sections": [
             {
-              "title": "Shop by category",
+              "title": "",
               "items": [
                 {
                   "label": "Mattress Toppers",
@@ -102,7 +102,7 @@
           "type": "mega",
           "sections": [
             {
-              "title": "Shop by category",
+              "title": "",
               "items": [
                 {
                   "label": "Sheet Sets + Duvet Covers",
@@ -158,7 +158,7 @@
           "type": "mega",
           "sections": [
             {
-              "title": "Shop by category",
+              "title": "",
               "items": [
                 {
                   "label": "Towels",
@@ -202,7 +202,7 @@
           "type": "mega",
           "sections": [
             {
-              "title": "Shop by category",
+              "title": "",
               "items": [
                 {
                   "label": "Scented Candles",
@@ -238,7 +238,7 @@
           "type": "mega",
           "sections": [
             {
-              "title": "Shop by category",
+              "title": "",
               "items": [
                 {
                   "label": "Throw Blankets",

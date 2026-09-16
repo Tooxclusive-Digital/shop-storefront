@@ -33,6 +33,7 @@ export type RuntimeConfigState = {
     };
     product: {
       showWishlistButton?: boolean;
+      galleryVariant?: "V1" | "V2" | "V3";
       productDetails: {
         context: "CART" | "QUOTE";
         variant: "V1" | "V2";
@@ -69,6 +70,7 @@ export const runtimeConfigInitialState: RuntimeConfigState = {
     },
     product: {
       showWishlistButton: true,
+      galleryVariant: "V1",
       productDetails: {
         context: "CART",
         variant: "V1",

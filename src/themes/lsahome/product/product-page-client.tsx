@@ -47,6 +47,7 @@ export function ProductPageClient({
   const [activeVariantImage, setActiveVariantImage] = useState<string | null>(
     null,
   );
+  const [activeColour, setActiveColour] = useState<string | null>(null);
 
   const primaryCategory = product.categories?.[0];
 
@@ -98,9 +99,17 @@ export function ProductPageClient({
                 from lg, where the two sit side by side; stacked on
                 mobile it would pin over the content below. */}
             <div className="w-full self-start lg:sticky lg:top-24 lg:w-[55%]">
+              {/* Keyed on the colour: when the merchant has tagged
+                  photos to it the gallery is a different set of images,
+                  so remounting resets the active index to that colour's
+                  first shot. Without it a shopper on Navy's fifth photo
+                  would land on Clay's fifth, since both lists are the
+                  same length and nothing else would reset position. */}
               <ProductGallery
+                key={activeColour ?? "default"}
                 product={product}
                 activeVariantImage={activeVariantImage}
+                activeColour={activeColour}
               />
             </div>
 
@@ -110,6 +119,7 @@ export function ProductPageClient({
                 categoryLabel={primaryCategory?.name}
                 productGuide={productGuide}
                 onActiveVariantImageChange={setActiveVariantImage}
+                onActiveColourChange={setActiveColour}
               />
 
               {/* With the flag on, the info sections sit beside the

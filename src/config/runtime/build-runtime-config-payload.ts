@@ -28,6 +28,7 @@ export function buildRuntimeConfigPayload(
       },
       product: {
         showWishlistButton: config.ui?.product?.showWishlistButton ?? true,
+        galleryVariant: config.ui?.product?.galleryVariant ?? "V1",
         productDetails: {
           context: config.ui?.product?.productDetails?.context ?? "CART",
           variant: config.ui?.product?.productDetails?.variant ?? "V1",
