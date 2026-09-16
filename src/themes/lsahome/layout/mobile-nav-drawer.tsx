@@ -97,30 +97,42 @@ function BackRow({ label, onClick }: { label: string; onClick: () => void }) {
   );
 }
 
-function TitleRow({
-  title,
-  seeAllHref,
-  onNavigate,
-}: {
-  title: string;
-  seeAllHref?: string;
-  onNavigate: () => void;
-}) {
+function TitleRow({ title }: { title: string }) {
   return (
-    <div className="flex items-center justify-between px-4 pb-4 pt-5">
+    <div className="px-4 pb-3 pt-5">
       <h2 className="font-heading text-2xl font-bold text-foreground">
         {title}
       </h2>
-      {seeAllHref ? (
-        <Link
-          href={seeAllHref}
-          onClick={onNavigate}
-          className="text-sm font-medium text-primary underline underline-offset-2"
-        >
-          See All
-        </Link>
-      ) : null}
     </div>
+  );
+}
+
+/**
+ * "Shop all Mattress →", matching the desktop mega menu.
+ *
+ * Its own row above the links rather than a small "See All" beside the
+ * heading: it is the same destination the desktop panel gives top
+ * billing, and the wording should match so a shopper moving between
+ * breakpoints is not learning two names for one link.
+ */
+function ShopAllRow({
+  label,
+  href,
+  onNavigate,
+}: {
+  label: string;
+  href: string;
+  onNavigate: () => void;
+}) {
+  return (
+    <Link
+      href={href}
+      onClick={onNavigate}
+      className="flex w-full cursor-pointer items-center justify-between border-b border-border px-4 py-3 text-sm font-semibold text-primary"
+    >
+      Shop all {label}
+      <span aria-hidden>→</span>
+    </Link>
   );
 }
 
@@ -240,25 +252,47 @@ export function MobileNavDrawer({
                 </div>
               ) : null}
 
-              <p className="px-4 pb-2 pt-5 text-sm font-bold text-foreground">
-                Departments
-              </p>
-
               <nav>
-                {config.items.filter(isMega).map((item) => (
-                  <button
-                    key={item.label}
-                    type="button"
-                    onClick={() => push({ level: "department", item })}
-                    className="flex w-full cursor-pointer items-center gap-3 border-b border-border px-4 py-3 text-left"
-                  >
-                    <RowThumb image={item.feature?.image} alt={item.label} />
-                    <span className="flex-1 text-base font-medium text-foreground">
-                      {item.label}
-                    </span>
-                    <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
-                  </button>
-                ))}
+                {/* Plain links as well as departments: the nav carries
+                    both ("Shop All" and "Concierge Service" are
+                    type:"link"), and filtering to isMega dropped them
+                    entirely — two items a shopper can reach on desktop
+                    but not here. They navigate straight rather than
+                    drilling in, so no chevron. */}
+                {config.items.map((item) =>
+                  isMega(item) ? (
+                    <button
+                      key={item.label}
+                      type="button"
+                      onClick={() => push({ level: "department", item })}
+                      className="flex w-full cursor-pointer items-center gap-3 border-b border-border px-4 py-3 text-left"
+                    >
+                      <RowThumb image={item.feature?.image} alt={item.label} />
+                      <span className="flex-1 text-base font-medium text-foreground">
+                        {item.label}
+                      </span>
+                      <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+                    </button>
+                  ) : (
+                    <Link
+                      key={item.label}
+                      href={item.href}
+                      onClick={navigate}
+                      className="flex w-full cursor-pointer items-center gap-3 border-b border-border px-4 py-3 text-left"
+                    >
+                      {/* An empty thumb slot rather than none: these
+                          links carry no image, and without it the label
+                          sits flush left while every department row is
+                          indented past its thumbnail — which read as a
+                          heading rather than a row. */}
+                      <div className="h-11.5 w-11.5 shrink-0" aria-hidden />
+                      <span className="flex-1 text-base font-medium text-foreground">
+                        {item.label}
+                      </span>
+                      <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+                    </Link>
+                  ),
+                )}
 
                 {/* Shop by Room — same room taxonomy as the homepage,
                     always last in the department list. */}
@@ -285,10 +319,7 @@ export function MobileNavDrawer({
           {current.level === "room" ? (
             <>
               <BackRow label="Back to Main Menu" onClick={pop} />
-              <TitleRow
-                title={LSAHOME_SHOP_BY_ROOM.title ?? "Shop by Room"}
-                onNavigate={navigate}
-              />
+              <TitleRow title={LSAHOME_SHOP_BY_ROOM.title ?? "Shop by Room"} />
 
               <div className="flex flex-col gap-6 px-4 pb-6">
                 {LSAHOME_SHOP_BY_ROOM.items.map((room) => (
@@ -314,9 +345,11 @@ export function MobileNavDrawer({
           {current.level === "department" ? (
             <>
               <BackRow label="Back to Main Menu" onClick={pop} />
-              <TitleRow
-                title={current.item.label}
-                seeAllHref={current.item.href}
+              <TitleRow title={current.item.label} />
+
+              <ShopAllRow
+                label={current.item.label}
+                href={current.item.href}
                 onNavigate={navigate}
               />
 
