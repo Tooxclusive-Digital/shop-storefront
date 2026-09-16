@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
 
@@ -11,8 +12,8 @@ interface ImageLightboxProps {
   onClose: () => void;
   onPrev: () => void;
   onNext: () => void;
-  /** Jump straight to an image — what the dots need, since prev/next
-   *  cannot express "go to the fourth one". */
+  /** Jump straight to an image — what the thumbnail strip needs, since
+   *  prev/next cannot express "go to the fourth one". */
   onSelect?: (index: number) => void;
   productName: string;
 }
@@ -42,11 +43,25 @@ export function ImageLightbox({
     };
   }, [isOpen, onClose, onPrev, onNext]);
 
-  if (!isOpen) return null;
+  // `document` does not exist during SSR, so there is nothing to portal
+  // into until the client has it. Checked directly rather than via a
+  // mounted flag, which would setState in an effect on every mount.
+  if (!isOpen || typeof document === "undefined") return null;
 
-  return (
+  // Portaled to document.body, not rendered in place. The gallery sits
+  // inside a `lg:sticky` wrapper on the product page, and a sticky
+  // element creates its own stacking context — so an inline overlay can
+  // only ever stack against its siblings inside that wrapper, never
+  // against the sticky header outside it. No z-index fixes that; the
+  // node has to leave the context. (Same reason the admin's sidebar
+  // account menu is portaled.)
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/90 backdrop-blur-sm"
+      // z-9999 is the app's "above everything" tier, shared with
+      // loading-progress and the mobile footer. It only means anything
+      // because of the portal above — inside the sticky wrapper this
+      // value did nothing at all.
+      className="fixed inset-0 z-9999 flex items-center justify-center bg-foreground/90 backdrop-blur-sm"
       onClick={onClose}
     >
       <button
@@ -87,10 +102,14 @@ export function ImageLightbox({
       ) : null}
 
       <div
-        className="flex max-h-[85vh] max-w-[90vw] flex-col items-center"
+        className="flex h-[85vh] max-w-[90vw] flex-col items-center"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="relative h-[75vh] w-[90vw] max-w-3xl">
+        {/* min-h-0 + flex-1: the thumbnail strip and counter below are
+            fixed-height, so the image is what yields when the viewport
+            is short. A hard 75vh here plus a 56px strip overflowed the
+            85vh cap and pushed the thumbnails off-screen. */}
+        <div className="relative min-h-0 w-[90vw] max-w-3xl flex-1">
           <Image
             src={images[currentIndex]}
             alt={`${productName} — view ${currentIndex + 1} of ${images.length}`}
@@ -101,13 +120,19 @@ export function ImageLightbox({
         </div>
 
         {images.length > 1 ? (
-          <div className="mt-4 flex items-center gap-3">
-            {/* Real buttons, not spans: these looked interactive but did
-                nothing, so clicking a dot in the lightbox appeared broken
-                next to the working chevrons. */}
-            {images.map((_, idx) => (
+          // Thumbnails rather than dots: at this size a shopper is
+          // comparing shots of the same product, and a dot says only
+          // "there is another one" where a thumbnail says which.
+          // Scrolls horizontally so a colour with ten photos does not
+          // squeeze them, and the scrollbar is hidden to match the
+          // strip on the page behind it.
+          <div
+            style={{ scrollbarWidth: "none" }}
+            className="mt-4 flex max-w-[90vw] gap-2 overflow-x-auto [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {images.map((src, idx) => (
               <button
-                key={idx}
+                key={src}
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
@@ -115,12 +140,20 @@ export function ImageLightbox({
                 }}
                 aria-label={`Go to image ${idx + 1}`}
                 aria-current={idx === currentIndex ? "true" : undefined}
-                className={`h-2.5 cursor-pointer rounded-full transition-all ${
+                className={`relative h-14 w-14 shrink-0 cursor-pointer overflow-hidden rounded-xs border-2 transition-all ${
                   idx === currentIndex
-                    ? "w-6 bg-background"
-                    : "w-2.5 bg-background/40 hover:bg-background/70"
+                    ? "border-background opacity-100"
+                    : "border-transparent opacity-50 hover:opacity-90"
                 }`}
-              />
+              >
+                <Image
+                  src={src}
+                  alt=""
+                  fill
+                  className="object-cover"
+                  sizes="56px"
+                />
+              </button>
             ))}
           </div>
         ) : null}
@@ -129,6 +162,7 @@ export function ImageLightbox({
           {currentIndex + 1} / {images.length}
         </span>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
