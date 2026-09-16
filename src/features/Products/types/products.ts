@@ -45,6 +45,16 @@ export type WooAttribute = {
    * so an unconfigured product sends an empty array rather than nulls.
    */
   optionSwatches?: { value: string; hex: string }[];
+  /**
+   * The gallery to show when a value is selected — the five Navy shots,
+   * the five Clay shots. Keyed by value string like optionSwatches, and
+   * likewise additive: only values the merchant has tagged appear, so a
+   * product with none sends nothing and the gallery behaves as before.
+   */
+  optionImages?: {
+    value: string;
+    images: { id: string; src: string; alt: string | null }[];
+  }[];
 };
 
 export type WooVariation = {

@@ -13,12 +13,7 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
 export type ShareChannel =
-  | "whatsapp"
-  | "facebook"
-  | "x"
-  | "pinterest"
-  | "email"
-  | "copy";
+  "whatsapp" | "facebook" | "x" | "pinterest" | "email" | "copy";
 
 const DEFAULT_CHANNELS: ShareChannel[] = [
   "whatsapp",
@@ -134,7 +129,9 @@ export function Share({
       label: "WhatsApp",
       icon: <FaWhatsapp />,
       onClick: () =>
-        openShare(`https://api.whatsapp.com/send?text=${enc.text}%20${enc.url}`),
+        openShare(
+          `https://api.whatsapp.com/send?text=${enc.text}%20${enc.url}`,
+        ),
     },
     facebook: {
       label: "Facebook",
@@ -179,8 +176,15 @@ export function Share({
 
   const active = channels
     .map((c) => ({ key: c, ...(CHANNELS[c] ?? {}) }))
-    .filter((c): c is { key: ShareChannel; label: string; icon: React.ReactNode; onClick: () => void } =>
-      Boolean(c.label && c.onClick),
+    .filter(
+      (
+        c,
+      ): c is {
+        key: ShareChannel;
+        label: string;
+        icon: React.ReactNode;
+        onClick: () => void;
+      } => Boolean(c.label && c.onClick),
     );
 
   const nativeShare = React.useCallback(async () => {
@@ -193,8 +197,21 @@ export function Share({
     }
   }, [title, body, href]);
 
-  const canNativeShare =
-    typeof navigator !== "undefined" && "share" in navigator;
+  // Deferred past hydration rather than read during render. `navigator`
+  // does not exist on the server, so a direct check renders no button
+  // server-side and one client-side — a guaranteed hydration mismatch,
+  // and exactly the "server/client branch" React's error names.
+  //
+  // useSyncExternalStore rather than an effect: it takes a server
+  // snapshot as a first-class argument, so the first client render
+  // matches the HTML and the button appears on the next paint. An
+  // effect would setState during hydration, which the React Compiler
+  // rejects.
+  const canNativeShare = React.useSyncExternalStore(
+    () => () => {},
+    () => typeof navigator !== "undefined" && "share" in navigator,
+    () => false,
+  );
 
   return (
     <div className={cn("flex flex-wrap items-center gap-3", className)}>

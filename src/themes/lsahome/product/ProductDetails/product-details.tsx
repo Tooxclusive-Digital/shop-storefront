@@ -54,6 +54,9 @@ interface ProductDetailsProps {
    *  targets this product's category. */
   productGuide?: GuideEntryV1 | null;
   onActiveVariantImageChange?: (src: string | null) => void;
+  /** The selected colour's value ("Navy"), so the gallery can show that
+   *  colour's own photos when the merchant has tagged any. */
+  onActiveColourChange?: (value: string | null) => void;
 }
 
 /** lsahome's own product-details panel — category eyebrow, name, rating,
@@ -65,6 +68,7 @@ export function ProductDetails({
   categoryLabel,
   productGuide,
   onActiveVariantImageChange,
+  onActiveColourChange,
 }: ProductDetailsProps) {
   const formatMoney = useMoney();
   const [quantity, setQuantity] = useState(1);
@@ -73,6 +77,7 @@ export function ProductDetails({
   const handleVariantChange = (next: ResolvedVariant) => {
     setResolved(next);
     onActiveVariantImageChange?.(next.variantOwnImage);
+    onActiveColourChange?.(next.effectiveColor);
     setQuantity((q) => {
       const cap = Math.min(10, Math.max(1, next.maxQty || 0));
       if (!next.isInStock || cap <= 0) return 1;

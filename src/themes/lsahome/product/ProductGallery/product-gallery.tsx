@@ -7,18 +7,18 @@ import { Maximize2, ChevronLeft, ChevronRight } from "lucide-react";
 import type { ProductGalleryProps } from "@/features/Products/types/products";
 import { motion } from "framer-motion";
 import { EASE } from "@/shared/animations/motion-tokens";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/shared/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui/tooltip";
 import { ImageLightbox } from "./image-lightbox";
+import { useAppSelector } from "@/store/hooks";
 
 interface LsaHomeGalleryProps extends ProductGalleryProps {
   /** The currently-selected variant's own image, from any attribute
    * (color, size, etc) — swaps the active gallery image whenever the
    * matched variant has its own distinct photo. */
   activeVariantImage?: string | null;
+  /** The selected colour's value ("Navy"). When the merchant has tagged
+   * photos to it, those replace the gallery outright. */
+  activeColour?: string | null;
 }
 
 /** lsahome's own product gallery — thumbnail strip beside a click-to-zoom
@@ -27,12 +27,60 @@ interface LsaHomeGalleryProps extends ProductGalleryProps {
  * modave's since it's genuinely reusable data-shaping, but is
  * reimplemented here rather than imported (that file also carries
  * modave's own layout-variant switch, which lsahome doesn't need). */
-export function ProductGallery({ product, activeVariantImage }: LsaHomeGalleryProps) {
+export function ProductGallery({
+  product,
+  activeVariantImage,
+  activeColour,
+}: LsaHomeGalleryProps) {
   const [activeIndex, setActiveIndex] = useState(0);
+
+  // From the runtime store rather than a config prop — the customiser
+  // writes there, and reading the static config would mean the toggle
+  // only worked for a local JSON preset, not a database-backed store.
+  // Same reasoning as showInfoSections on the product page.
+  const galleryVariant = useAppSelector(
+    (s) => s.runtimeConfig.ui.product.galleryVariant ?? "V1",
+  );
+
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  // The lightbox browses independently of the strip behind it. Sharing
+  // one index meant every chevron click in the lightbox also scrolled
+  // the gallery underneath the overlay, which reads as the page moving
+  // on its own.
+  const [lightboxIndex, setLightboxIndex] = useState(0);
   const lastVariantImageRef = useRef<string | null>(null);
 
+  /**
+   * The photos the merchant tagged to the selected colour, if any.
+   *
+   * Matched on the value string rather than an id because that is all
+   * the storefront ever sees of an option — `options` is a plain
+   * string[] for Woo compatibility, and optionImages rides alongside it
+   * keyed the same way.
+   */
+  const colourImages = useMemo(() => {
+    if (!activeColour) return null;
+    const norm = (v: string) => v.trim().toLowerCase();
+
+    for (const attr of (product?.attributes ?? []) as any[]) {
+      const match = (attr?.optionImages ?? []).find(
+        (entry: any) => norm(entry.value ?? "") === norm(activeColour),
+      );
+      const srcs = (match?.images ?? [])
+        .map((img: any) => img?.src)
+        .filter(Boolean) as string[];
+      if (srcs.length) return srcs;
+    }
+    return null;
+  }, [product, activeColour]);
+
   const galleryImages = useMemo(() => {
+    // A tagged colour owns the gallery outright — that is the whole
+    // point of tagging it. Anything else falls through to the product's
+    // own photos, so a product with no tagging, or a colour the merchant
+    // has not got to yet, renders exactly as it did before.
+    if (colourImages?.length) return colourImages;
+
     const seen = new Set<string>();
     const out: string[] = [];
     const push = (src?: string | null) => {
@@ -48,7 +96,7 @@ export function ProductGallery({ product, activeVariantImage }: LsaHomeGalleryPr
     }
 
     return out.length ? out : ["/placeholder.png"];
-  }, [product]);
+  }, [product, colourImages]);
 
   useEffect(() => {
     setActiveIndex((i) => Math.max(0, Math.min(i, galleryImages.length - 1)));
@@ -70,13 +118,34 @@ export function ProductGallery({ product, activeVariantImage }: LsaHomeGalleryPr
   const goNext = () =>
     setActiveIndex((i) => (i === galleryImages.length - 1 ? 0 : i + 1));
 
+  // Opens on whatever the gallery is showing; from there the two are
+  // independent, and closing leaves the gallery where it was.
+  const openLightbox = (at?: number) => {
+    setLightboxIndex(at ?? safeIndex);
+    setLightboxOpen(true);
+  };
+
+  const lightboxPrev = () =>
+    setLightboxIndex((i) => (i === 0 ? galleryImages.length - 1 : i - 1));
+  const lightboxNext = () =>
+    setLightboxIndex((i) => (i === galleryImages.length - 1 ? 0 : i + 1));
+
   return (
     <>
       <div className="flex flex-col gap-3 lg:flex-row">
-        {galleryImages.length > 1 ? (
+        {/* V3 is "Single image" — no strip at all. V1/V2 differ only in
+            which side it sits on, which the existing order- classes
+            already express. */}
+        {galleryImages.length > 1 && galleryVariant !== "V3" ? (
           <div
             style={{ scrollbarWidth: "none" }}
-            className="order-2 flex gap-2 overflow-x-auto lg:order-1 lg:max-h-[700px] lg:w-16 lg:flex-col lg:overflow-y-auto [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+            // lg:h-auto rather than a fixed max-height: the flex row
+            // stretches it to the main image's height, so the strip
+            // tracks the 4:5 box instead of an unrelated pixel value
+            // that only matched it at one column width.
+            className={`order-2 flex gap-2 overflow-x-auto lg:h-auto lg:w-16 lg:flex-col lg:overflow-y-auto [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden ${
+              galleryVariant === "V2" ? "lg:order-2" : "lg:order-1"
+            }`}
           >
             {galleryImages.map((src, idx) => (
               <button
@@ -102,8 +171,14 @@ export function ProductGallery({ product, activeVariantImage }: LsaHomeGalleryPr
         ) : null}
 
         <div
-          className="group relative order-1 aspect-[4/5] max-h-[700px] flex-1 cursor-zoom-in overflow-hidden bg-muted lg:order-2"
-          onClick={() => setLightboxOpen(true)}
+          // No max-height: a cap fights aspect-[4/5], since above ~560px
+          // of width the clamp wins and the box stops being 4:5. The
+          // ratio is the constraint here; the column width decides the
+          // size.
+          className={`group relative order-1 aspect-[4/5] flex-1 cursor-zoom-in overflow-hidden bg-muted ${
+            galleryVariant === "V2" ? "lg:order-1" : "lg:order-2"
+          }`}
+          onClick={() => openLightbox()}
         >
           {/* key on the src so switching thumbnails crossfades rather
               than hard-cutting; the scale settles at the same time so the
@@ -146,7 +221,7 @@ export function ProductGallery({ product, activeVariantImage }: LsaHomeGalleryPr
                     // The tile itself opens the lightbox too, so without
                     // this the click fires both handlers.
                     e.stopPropagation();
-                    setLightboxOpen(true);
+                    openLightbox();
                   }}
                   aria-label="Enlarge image"
                   className="flex size-9 cursor-pointer items-center justify-center rounded-xs bg-foreground/85 text-background backdrop-blur-sm transition-colors duration-300 hover:bg-foreground"
@@ -190,12 +265,12 @@ export function ProductGallery({ product, activeVariantImage }: LsaHomeGalleryPr
 
       <ImageLightbox
         images={galleryImages}
-        currentIndex={safeIndex}
+        currentIndex={Math.min(lightboxIndex, galleryImages.length - 1)}
         isOpen={lightboxOpen}
         onClose={() => setLightboxOpen(false)}
-        onPrev={goPrev}
-        onNext={goNext}
-        onSelect={setActiveIndex}
+        onPrev={lightboxPrev}
+        onNext={lightboxNext}
+        onSelect={setLightboxIndex}
         productName={product.name}
       />
     </>

@@ -90,7 +90,7 @@ export function SiteHeader({ config }: Props) {
 
           <button
             type="button"
-            className="inline-flex text-foreground lg:hidden"
+            className="inline-flex cursor-pointer text-foreground lg:hidden"
             aria-label="Menu"
             onClick={() => setMobileOpen((open) => !open)}
           >
