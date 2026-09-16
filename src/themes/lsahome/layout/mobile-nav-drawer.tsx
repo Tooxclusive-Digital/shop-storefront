@@ -4,7 +4,14 @@ import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
-import { X, ChevronLeft, ChevronRight, Package, Heart, Store } from "lucide-react";
+import {
+  X,
+  ChevronLeft,
+  ChevronRight,
+  Package,
+  Heart,
+  Store,
+} from "lucide-react";
 import type { NavItem, NavSectionItem } from "@/config/types/header-types";
 import { Button } from "@/shared/ui/button";
 import { LSAHOME_SHOP_BY_ROOM } from "@/themes/lsahome/data/shop-by-room";
@@ -82,7 +89,7 @@ function BackRow({ label, onClick }: { label: string; onClick: () => void }) {
     <button
       type="button"
       onClick={onClick}
-      className="flex w-full items-center gap-2 border-b border-border bg-muted px-4 py-3 text-left text-sm text-foreground"
+      className="flex w-full cursor-pointer items-center gap-2 border-b border-border bg-muted px-4 py-3 text-left text-sm text-foreground"
     >
       <ChevronLeft className="h-4 w-4 shrink-0" />
       <span className="underline underline-offset-2">{label}</span>
@@ -128,7 +135,7 @@ function SaleRow({
     <Link
       href={sale.href}
       onClick={onNavigate}
-      className="flex w-full items-center gap-3 border-b border-border px-4 py-3 text-left"
+      className="flex w-full cursor-pointer items-center gap-3 border-b border-border px-4 py-3 text-left"
     >
       <div className="relative h-11.5 w-11.5 shrink-0 overflow-hidden bg-destructive">
         <Image
@@ -243,7 +250,7 @@ export function MobileNavDrawer({
                     key={item.label}
                     type="button"
                     onClick={() => push({ level: "department", item })}
-                    className="flex w-full items-center gap-3 border-b border-border px-4 py-3 text-left"
+                    className="flex w-full cursor-pointer items-center gap-3 border-b border-border px-4 py-3 text-left"
                   >
                     <RowThumb image={item.feature?.image} alt={item.label} />
                     <span className="flex-1 text-base font-medium text-foreground">
@@ -258,7 +265,7 @@ export function MobileNavDrawer({
                 <button
                   type="button"
                   onClick={() => push({ level: "room" })}
-                  className="flex w-full items-center gap-3 border-b border-border px-4 py-3 text-left"
+                  className="flex w-full cursor-pointer items-center gap-3 border-b border-border px-4 py-3 text-left"
                 >
                   <RowThumb
                     image={{

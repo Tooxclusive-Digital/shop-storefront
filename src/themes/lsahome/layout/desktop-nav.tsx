@@ -13,7 +13,9 @@ function isSamePath(pathname: string, href: string) {
   const strip = (p: string) => p.replace(/\/+$/, "") || "/";
   const current = strip(pathname.split(/[?#]/)[0]);
   const target = strip(href.split(/[?#]/)[0]);
-  return target === "/" ? current === "/" : current === target || current.startsWith(target + "/");
+  return target === "/"
+    ? current === "/"
+    : current === target || current.startsWith(target + "/");
 }
 
 /**
@@ -71,10 +73,7 @@ export function DesktopNav({ items }: { items: NavItem[] }) {
                   doesn't read as another category. Decorative only —
                   hidden from assistive tech. */}
               {item.dividerBefore ? (
-                <span
-                  aria-hidden
-                  className="h-4 w-px shrink-0 bg-border"
-                />
+                <span aria-hidden className="h-4 w-px shrink-0 bg-border" />
               ) : null}
               <Link
                 href={item.href}
@@ -100,7 +99,12 @@ export function DesktopNav({ items }: { items: NavItem[] }) {
               onClick={() => toggle(mega.label)}
               aria-expanded={isOpen}
               aria-controls={`lsa-mega-${mega.label}`}
-              className={`text-sm transition-colors ${
+              // cursor-pointer explicitly: this is a <button>, which
+              // defaults to the arrow cursor, while its plain-link
+              // siblings are <a href> and get the hand for free — so
+              // without it the mega-menu items feel unclickable next to
+              // the ones beside them.
+              className={`cursor-pointer text-sm transition-colors ${
                 isOpen
                   ? "font-semibold text-primary"
                   : "font-medium text-foreground hover:text-primary"
@@ -147,21 +151,48 @@ function MegaPanel({
         id={id}
         className="border-t border-b border-border bg-background shadow-xl"
       >
-        <div className="mx-auto w-[95%] max-w-[88rem] py-6">
-          <div className="grid gap-10 lg:grid-cols-[2fr_1fr] items-stretch">
-            <div className="space-y-5">
-              {sections.map((section) => (
-                <div key={section.title}>
-                  <p className="mb-2 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-                    {section.title}
-                  </p>
-                  <ul className="grid grid-cols-2 gap-x-6 gap-y-2.5">
+        {/* Inset well past the header's own w-[95%] max-w-[88rem]: the
+            panel's background still spans the full width, but its
+            contents pull in so the menu reads as its own surface rather
+            than a continuation of the header bar. The inset only applies
+            from xl — below that there is not enough room to give away
+            200px. */}
+        <div className="mx-auto w-[95%] max-w-[88rem] px-0 pt-5 pb-[25px] xl:px-[100px]">
+          <div className="grid gap-8 lg:grid-cols-[2fr_1fr] items-stretch">
+            <div className="space-y-4">
+              {/* Above the links, in the slot the "Shop by category"
+                  heading used to occupy: it names the whole menu, so it
+                  reads as the lead-in to the list rather than an
+                  afterthought below it. */}
+              <Link
+                href={item.href}
+                onClick={onNavigate}
+                className="inline-block text-sm font-semibold text-primary hover:underline"
+              >
+                Shop all {item.label} →
+              </Link>
+
+              {sections.map((section, idx) => (
+                // Index, not title: titles are blank for lsahome (see
+                // below), so keying on them would give every section the
+                // same key the moment a menu has more than one.
+                <div key={section.title || idx}>
+                  {/* Skipped when the title is blank: a menu whose only
+                      section is the links themselves does not need a
+                      heading above them, and lsahome sets "" for that.
+                      Other stores keep theirs. */}
+                  {section.title ? (
+                    <p className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                      {section.title}
+                    </p>
+                  ) : null}
+                  <ul className="grid grid-cols-2 gap-x-6 gap-y-1.5">
                     {section.items.map((link) => (
                       <li key={link.href}>
                         <Link
                           href={link.href}
                           onClick={onNavigate}
-                          className="block py-0.5 text-base text-foreground hover:text-primary"
+                          className="block py-0.5 text-sm text-foreground hover:text-primary"
                         >
                           {link.label}
                         </Link>
@@ -171,19 +202,11 @@ function MegaPanel({
                 </div>
               ))}
 
-              <Link
-                href={item.href}
-                onClick={onNavigate}
-                className="inline-block pt-1 text-base font-semibold text-primary hover:underline"
-              >
-                Shop all {item.label} →
-              </Link>
-
-              <div className="border-t border-border pt-5">
-                <p className="mb-3 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+              <div className="border-t border-border pt-4">
+                <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   {LSAHOME_SHOP_BY_ROOM.title}
                 </p>
-                <div className="grid grid-cols-4 gap-4">
+                <div className="grid grid-cols-4 gap-3">
                   {LSAHOME_SHOP_BY_ROOM.items.map((room) => (
                     <Link
                       key={room.id}
@@ -191,7 +214,12 @@ function MegaPanel({
                       onClick={onNavigate}
                       className="group block"
                     >
-                      <div className="relative aspect-square w-full overflow-hidden">
+                      {/* 4:3 rather than square: four of these across
+                          two-thirds of the panel made the tallest block
+                          in the menu, and a room shot is a wide scene
+                          anyway — the crop suits it better than a
+                          square did. */}
+                      <div className="relative aspect-[4/3] w-full overflow-hidden">
                         <Image
                           src={room.image.src}
                           alt={room.image.alt ?? room.name}
@@ -200,7 +228,7 @@ function MegaPanel({
                           className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                         />
                       </div>
-                      <p className="mt-1.5 text-sm font-medium text-foreground group-hover:text-primary">
+                      <p className="mt-1 text-xs font-medium text-foreground group-hover:text-primary">
                         {room.name}
                       </p>
                     </Link>
