@@ -157,7 +157,7 @@ function MegaPanel({
             than a continuation of the header bar. The inset only applies
             from xl — below that there is not enough room to give away
             200px. */}
-        <div className="mx-auto w-[95%] max-w-[88rem] px-0 pt-5 pb-[25px] xl:px-[100px]">
+        <div className="mx-auto w-[95%] max-w-352 px-0 pt-5 pb-6.25 xl:px-25">
           <div className="grid gap-8 lg:grid-cols-[2fr_1fr] items-stretch">
             <div className="space-y-4">
               {/* Above the links, in the slot the "Shop by category"
@@ -219,7 +219,7 @@ function MegaPanel({
                           in the menu, and a room shot is a wide scene
                           anyway — the crop suits it better than a
                           square did. */}
-                      <div className="relative aspect-[4/3] w-full overflow-hidden">
+                      <div className="relative aspect-4/3 w-full overflow-hidden">
                         <Image
                           src={room.image.src}
                           alt={room.image.alt ?? room.name}

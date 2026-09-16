@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
@@ -175,7 +176,7 @@ export function ProductGallery({
           // of width the clamp wins and the box stops being 4:5. The
           // ratio is the constraint here; the column width decides the
           // size.
-          className={`group relative order-1 aspect-[4/5] flex-1 cursor-zoom-in overflow-hidden bg-muted ${
+          className={`group relative order-1 aspect-4/5 flex-1 cursor-zoom-in overflow-hidden bg-muted ${
             galleryVariant === "V2" ? "lg:order-1" : "lg:order-2"
           }`}
           onClick={() => openLightbox()}
