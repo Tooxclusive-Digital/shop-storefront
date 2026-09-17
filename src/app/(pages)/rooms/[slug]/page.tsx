@@ -76,7 +76,7 @@ export async function generateMetadata({
     ogImage: { url: room.hero.image.src, alt: room.hero.image.alt },
   };
 
-  const base = buildMetadata({
+  const base = await buildMetadata({
     globalSeo: config.seo,
     pageSeo,
   });

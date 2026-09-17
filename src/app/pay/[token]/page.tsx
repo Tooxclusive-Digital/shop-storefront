@@ -30,7 +30,7 @@ export async function generateMetadata({
     `/api/storefront/payment-links/${token}`,
   );
 
-  return buildMetadata({
+  return await buildMetadata({
     globalSeo: config.seo,
     pageSeo: {
       title: result.ok ? result.data.title : "Pay",

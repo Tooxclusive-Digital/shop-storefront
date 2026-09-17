@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const baseUrl = await getRequestBaseUrl();
   const canonical = baseUrl ? `${baseUrl}/404` : "/404";
 
-  const base = buildMetadata({
+  const base = await buildMetadata({
     globalSeo: config.seo,
     pageSeo: {
       title: `Page not found | ${storeName}`,

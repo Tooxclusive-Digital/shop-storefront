@@ -6,7 +6,7 @@ import { ThankYouSubscribingClient } from "@/features/marketing-opt-in/ui/thank-
 export async function generateMetadata(): Promise<Metadata> {
   const config = await getStorefrontConfig();
 
-  return buildMetadata({
+  return await buildMetadata({
     globalSeo: config.seo,
     pageSeo: {
       title: "Subscribed",

@@ -49,7 +49,7 @@ export async function generateMetadata({
 
   const pageSeo = productToSeo(product);
 
-  const base = buildMetadata({
+  const base = await buildMetadata({
     globalSeo: config.seo,
     pageSeo,
   });

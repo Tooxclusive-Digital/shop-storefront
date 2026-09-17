@@ -23,7 +23,7 @@ export async function generateMetadata({
     return { title: "Service not found", robots: { index: false, follow: false } };
   }
 
-  return buildMetadata({
+  return await buildMetadata({
     globalSeo: config.seo,
     pageSeo: {
       title: service.name,

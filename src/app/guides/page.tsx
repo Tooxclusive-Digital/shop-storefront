@@ -7,7 +7,7 @@ import { GuidesHubClient } from "@/themes/lsahome/guides/guides-hub-client";
 export async function generateMetadata(): Promise<Metadata> {
   const config = await getStorefrontConfig();
 
-  return buildMetadata({
+  return await buildMetadata({
     globalSeo: config.seo,
     pageSeo: config.pages?.guides?.seo,
   });

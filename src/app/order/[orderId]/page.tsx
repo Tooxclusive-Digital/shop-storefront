@@ -6,7 +6,7 @@ import { getStorefrontConfig } from "@/config/runtime/get-storefront-config";
 export async function generateMetadata(): Promise<Metadata> {
   const config = await getStorefrontConfig();
 
-  return buildMetadata({
+  return await buildMetadata({
     globalSeo: config.seo, // favicon / icons
     pageSeo: {
       title: "Order details",

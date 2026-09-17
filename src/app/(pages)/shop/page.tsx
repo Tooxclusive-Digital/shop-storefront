@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const canonical = baseUrl ? `${baseUrl}/shop` : "/shop";
 
   return {
-    ...buildMetadata({
+    ...await buildMetadata({
       globalSeo: config.seo,
       pageSeo: {
         title: `Shop | ${storeName}`,
