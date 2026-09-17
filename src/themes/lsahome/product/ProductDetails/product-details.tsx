@@ -3,6 +3,7 @@
 
 import { useCallback, useMemo, useState } from "react";
 import { Minus, Plus, Star } from "lucide-react";
+import { Link as ScrollLink } from "react-scroll";
 import type { Product } from "@/features/Products/types/products";
 import type { GuideEntryV1 } from "@/config/types/pages/Guides/guides.types";
 import { Button } from "@/shared/ui/button";
@@ -36,10 +37,13 @@ function StarRating({ rating }: { rating: number }) {
       {[1, 2, 3, 4, 5].map((s) => (
         <Star
           key={s}
+          // yellow-400, matching the shared Rating component and the
+          // write-review dialog. fill-primary was lsahome's dark green,
+          // which does not read as a star rating at all.
           className={`h-3.5 w-3.5 ${
             s <= Math.round(rating)
-              ? "fill-primary text-primary"
-              : "text-muted-foreground/30"
+              ? "fill-yellow-400 text-yellow-400"
+              : "fill-yellow-400/15 text-yellow-400/40"
           }`}
         />
       ))}
@@ -209,12 +213,26 @@ export function ProductDetails({
       ) : null}
 
       {rating > 0 && reviewCount > 0 ? (
-        <RevealItem className="mt-3 flex items-center gap-2">
-          <StarRating rating={rating} />
-          <span className="text-sm text-foreground">{rating.toFixed(1)}</span>
-          <span className="text-sm text-muted-foreground">
-            ({reviewCount} reviews)
-          </span>
+        <RevealItem className="mt-3">
+          {/* Scrolls to the reviews, the same way modave and venam do —
+              react-scroll to the shared "reviews-section" target, with
+              the same 500ms and -100 header offset. Not the shared
+              Rating component: lsahome has its own star treatment, and
+              this keeps the look while adopting the behaviour. */}
+          <ScrollLink
+            to="reviews-section"
+            smooth
+            duration={500}
+            offset={-100}
+            className="inline-flex cursor-pointer items-center gap-2"
+            aria-label={`Rated ${rating.toFixed(1)} out of 5 from ${reviewCount} reviews — read them`}
+          >
+            <StarRating rating={rating} />
+            <span className="text-sm text-foreground">{rating.toFixed(1)}</span>
+            <span className="text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline">
+              ({reviewCount} reviews)
+            </span>
+          </ScrollLink>
         </RevealItem>
       ) : null}
 

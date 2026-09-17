@@ -8,6 +8,13 @@ export function Rating({
   rating: number;
   reviews: number;
 }) {
+  // Nothing to show, and nowhere to scroll to: a product with no reviews
+  // rendered "0.0 (0)" against five empty stars, which reads as a bad
+  // score rather than an absence. Guarded here rather than at each call
+  // site so any future caller gets it too — lsahome guards its own
+  // equivalent block the same way.
+  if (!(rating > 0) || !(reviews > 0)) return null;
+
   const full = Math.floor(rating);
   const half = rating - full >= 0.5;
 

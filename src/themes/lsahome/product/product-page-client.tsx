@@ -16,6 +16,7 @@ import { ProductDetails } from "./ProductDetails/product-details";
 import { ProductAccordion } from "./ProductDetails/product-accordion";
 import { ProductSections } from "./ProductSections/product-sections";
 import { CompleteTheLook } from "./CompleteTheLook/complete-the-look";
+import { Element } from "react-scroll";
 import { ProductReviews } from "./ProductReviews/product-reviews";
 import { RecommendedRail } from "./ProductRecommendations/recommended-rail";
 import { RecentlyViewedRail } from "./ProductRecommendations/recently-viewed-rail";
@@ -180,16 +181,22 @@ export function ProductPageClient({
       {/* Reviews last: an empty state reading "no reviews yet" is a weak
           note to end the product story on, so the rails get to sell
           first. */}
-      <ScrollReveal>
-        <ProductReviews
-          productId={product.id}
-          slug={product.slug}
-          reviews={reviews}
-          rating={rating}
-          count={reviewCount}
-          user={user}
-        />
-      </ScrollReveal>
+      {/* Named target for the star rating in the buy box, matching the
+          convention modave and venam already use — same name, same
+          react-scroll mechanism, so one Rating component works across
+          every theme. */}
+      <Element name="reviews-section">
+        <ScrollReveal>
+          <ProductReviews
+            productId={product.id}
+            slug={product.slug}
+            reviews={reviews}
+            rating={rating}
+            count={reviewCount}
+            user={user}
+          />
+        </ScrollReveal>
+      </Element>
     </div>
   );
 }
