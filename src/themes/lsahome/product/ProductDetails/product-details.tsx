@@ -194,24 +194,17 @@ export function ProductDetails({
         as="h1"
         trigger="mount"
         stagger={0.04}
-        className="font-heading text-2xl font-semibold leading-tight text-foreground md:text-3xl lg:text-4xl"
+        className="font-heading text-xl font-semibold leading-tight text-foreground md:text-2xl lg:text-3xl"
       >
         {product.name}
       </TextReveal>
 
-      {product.short_description || product.description ? (
-        <RevealItem>
-          {/* Medium weight only — the muted tone is now dark enough in
-              the theme that forcing text-foreground here would make
-              this diverge from body copy everywhere else. */}
-          <RichText
-            html={product.short_description || product.description}
-            size="sm"
-            className="mt-3 prose-p:font-medium prose-li:font-medium"
-          />
-        </RevealItem>
-      ) : null}
-
+      {/* Rating and price precede the description: "how much" is the
+          question a shopper asks straight after "what is this", and it
+          qualifies them in or out before they spend attention on copy.
+          The description also falls back to the FULL description when
+          short_description is empty, so leaving it here put whole
+          paragraphs between the title and the price. */}
       {rating > 0 && reviewCount > 0 ? (
         <RevealItem className="mt-3">
           {/* Scrolls to the reviews, the same way modave and venam do —
@@ -223,7 +216,7 @@ export function ProductDetails({
             to="reviews-section"
             smooth
             duration={500}
-            offset={-100}
+            offset={-84}
             className="inline-flex cursor-pointer items-center gap-2"
             aria-label={`Rated ${rating.toFixed(1)} out of 5 from ${reviewCount} reviews — read them`}
           >
@@ -239,10 +232,10 @@ export function ProductDetails({
       <RevealItem className="mt-4 flex items-center gap-3">
         {onSale && formattedSale && formattedRegular ? (
           <>
-            <span className="text-xl font-semibold text-foreground md:text-2xl">
+            <span className="text-base font-semibold text-foreground md:text-lg">
               {formattedSale}
             </span>
-            <span className="text-base text-muted-foreground line-through">
+            <span className="text-xs text-muted-foreground line-through">
               {formattedRegular}
             </span>
             {/* Accent, not destructive: a sale is good news and the
@@ -253,15 +246,42 @@ export function ProductDetails({
             </span>
           </>
         ) : formattedRegular ? (
-          <span className="text-xl font-semibold text-foreground md:text-2xl">
+          <span className="text-base font-semibold text-foreground md:text-lg">
             {formattedRegular}
           </span>
         ) : (
-          <span className="text-xl font-semibold text-foreground md:text-2xl">
+          <span className="text-base font-semibold text-foreground md:text-lg">
             Price unavailable
           </span>
         )}
       </RevealItem>
+
+      {product.description ? (
+        <RevealItem className="mt-4">
+          {/* Clamped to three lines. short_description reads like a
+              fallback here but is not one: there is no column for it and
+              the mapper hardcodes '', so EVERY product was rendering its
+              full description in the buy box — paragraphs between the
+              price and the variant selector.
+              Nothing is hidden by the clamp: the accordion's "Why You'll
+              Love It" section falls back to the same product.description
+              (see product-sections.ts), so the full copy is a scroll
+              away. No "read more" link: the accordion renders in one of
+              two places depending on showInfoSections and has no scroll
+              target, so a link would have to guess which — and a link to
+              the wrong section is worse than none. Medium weight only:
+              the muted tone is dark enough in this theme that forcing
+              text-foreground would diverge from body copy elsewhere. */}
+          <RichText
+            html={product.description}
+            size="sm"
+            // prose-p:md:text-sm overrides RichText's size="sm", which
+            // still steps paragraphs up to text-base on desktop — the
+            // same desktop jump the accordion had.
+            className="line-clamp-3 prose-p:font-medium prose-p:md:text-sm prose-li:font-medium prose-li:md:text-sm"
+          />
+        </RevealItem>
+      ) : null}
 
       <div className="mt-5">
         <VariantSelector product={product} onChange={handleVariantChange} />
