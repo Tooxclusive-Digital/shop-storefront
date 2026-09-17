@@ -6,7 +6,7 @@ import { BookingTermsClient } from "@/features/Services/ui/booking-terms-client"
 export async function generateMetadata(): Promise<Metadata> {
   const config = await getStorefrontConfig();
 
-  return buildMetadata({
+  return await buildMetadata({
     globalSeo: config.seo,
     pageSeo: {
       title: "Booking Terms & Conditions",

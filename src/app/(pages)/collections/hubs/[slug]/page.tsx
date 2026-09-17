@@ -62,7 +62,7 @@ export async function generateMetadata({
       : undefined,
   };
 
-  const base = buildMetadata({
+  const base = await buildMetadata({
     globalSeo: config.seo,
     pageSeo,
   });

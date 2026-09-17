@@ -8,7 +8,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
   // ✅ System page metadata
   if (config.ui?.systemPage?.kind === "store-not-found") {
-    return buildMetadata({
+    return await buildMetadata({
       globalSeo: {
         title: config.ui.systemPage.title ?? "Store not found",
         description:
@@ -18,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
     });
   }
 
-  return buildMetadata({
+  return await buildMetadata({
     globalSeo: config.seo,
     pageSeo: config.pages?.home?.seo,
   });

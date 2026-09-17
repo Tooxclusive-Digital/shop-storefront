@@ -29,7 +29,7 @@ export async function generateMetadata({
     getBlogPostBySlugPublic(slug),
   ]);
 
-  const base = buildMetadata({
+  const base = await buildMetadata({
     globalSeo: config.seo,
     pageSeo: post
       ? {
