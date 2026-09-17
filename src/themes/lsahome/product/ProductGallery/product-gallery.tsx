@@ -43,6 +43,16 @@ export function ProductGallery({
     (s) => s.runtimeConfig.ui.product.galleryVariant ?? "V1",
   );
 
+  // Click-to-zoom on the main image. Only the enlarge button opens the
+  // lightbox now — the photo itself magnifies in place, which is what a
+  // shopper reaches for when checking a weave or a stitch.
+  //
+  // Click rather than hover: hover does not exist on touch, and this is
+  // a mobile-first storefront. origin tracks the pointer so the zoom
+  // pans to wherever you move while held open.
+  const [zoomed, setZoomed] = useState(false);
+  const [origin, setOrigin] = useState({ x: 50, y: 50 });
+
   const [lightboxOpen, setLightboxOpen] = useState(false);
   // The lightbox browses independently of the strip behind it. Sharing
   // one index meant every chevron click in the lightbox also scrolled
@@ -114,13 +124,32 @@ export function ProductGallery({
 
   const safeIndex = Math.min(activeIndex, galleryImages.length - 1);
 
-  const goPrev = () =>
+  const goPrev = () => {
+    setZoomed(false);
     setActiveIndex((i) => (i === 0 ? galleryImages.length - 1 : i - 1));
-  const goNext = () =>
+  };
+  const goNext = () => {
+    setZoomed(false);
     setActiveIndex((i) => (i === galleryImages.length - 1 ? 0 : i + 1));
+  };
 
   // Opens on whatever the gallery is showing; from there the two are
   // independent, and closing leaves the gallery where it was.
+  // Switching thumbnail or colour while zoomed would leave the new photo
+  // magnified at the previous pointer position. Reset with the image.
+  const showImage = (idx: number) => {
+    setZoomed(false);
+    setActiveIndex(idx);
+  };
+
+  const trackOrigin = (e: React.MouseEvent<HTMLDivElement>) => {
+    const box = e.currentTarget.getBoundingClientRect();
+    setOrigin({
+      x: ((e.clientX - box.left) / box.width) * 100,
+      y: ((e.clientY - box.top) / box.height) * 100,
+    });
+  };
+
   const openLightbox = (at?: number) => {
     setLightboxIndex(at ?? safeIndex);
     setLightboxOpen(true);
@@ -133,25 +162,28 @@ export function ProductGallery({
 
   return (
     <>
-      {/* items-start: without it the row stretches, and the thumbnail
-          strip — 64px per thumb plus gaps — becomes the tallest child
-          once there are ten of them (712px against the image's 692px).
-          It then dragged the image past its own aspect ratio, so the
-          ratio acted as a minimum rather than the height. */}
-      <div className="flex flex-col items-start gap-3 lg:flex-row">
+      {/* items-stretch (the default) from lg, deliberately: the image
+          is the only child with an intrinsic height — aspect-6/7 off its
+          own width — so it defines the row, and the strip stretches to
+          match. items-start was wrong here: it made the row take its
+          TALLEST child, which at ten thumbnails is the 712px strip, and
+          the strip's own h-full then resolved against that. Circular,
+          and the image grew to fill it. */}
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-stretch">
         {/* V3 is "Single image" — no strip at all. V1/V2 differ only in
             which side it sits on, which the existing order- classes
             already express. */}
         {galleryImages.length > 1 && galleryVariant !== "V3" ? (
           <div
             style={{ scrollbarWidth: "none" }}
-            // h-full inside an items-start row: the strip takes the
-            // image's height (the row's only height-defining child) and
-            // scrolls past it, so an eleventh thumbnail no longer makes
-            // the photo taller. Without items-start above, the strip
-            // stretched the row instead — at ten thumbs it wanted 712px
-            // against the image's 692px and won.
-            className={`order-2 flex gap-2 overflow-x-auto lg:h-full lg:w-16 lg:flex-col lg:overflow-y-auto [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden ${
+            // min-h-0 is what stops the stretch becoming a push: a
+            // flex item's automatic minimum size is its content, so ten
+            // 64px thumbnails gave this a 712px floor that the row had
+            // to honour — dragging the image past its aspect ratio.
+            // With min-h-0 the strip can be shorter than its content
+            // and scrolls instead, leaving the image's ratio to set the
+            // height. No h-full needed; items-stretch does that.
+            className={`order-2 flex gap-2 overflow-x-auto lg:min-h-0 lg:w-16 lg:flex-col lg:overflow-y-auto [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden ${
               galleryVariant === "V2" ? "lg:order-2" : "lg:order-1"
             }`}
           >
@@ -159,7 +191,7 @@ export function ProductGallery({
               <button
                 key={src}
                 type="button"
-                onClick={() => setActiveIndex(idx)}
+                onClick={() => showImage(idx)}
                 className={`relative h-16 w-14 shrink-0 overflow-hidden border-2 transition-all lg:h-16 lg:w-16 ${
                   safeIndex === idx
                     ? "border-foreground opacity-100"
@@ -179,21 +211,29 @@ export function ProductGallery({
         ) : null}
 
         <div
-          // 6:7, not the source files' 4:5. At a ~700px column a true
-          // 4:5 box is 873px tall, which sits below the fold on a
-          // 1440x900 laptop; 6:7 brings that to ~789px, just inside the
-          // ~790px usable under the header. object-cover trims ~7% —
-          // roughly 180px off a 5200px-tall original, split top and
-          // bottom.
+          // Height is a consequence of the ratio, not a setting: with a
+          // fixed aspect the column width sets it. Changing this to get
+          // a shorter gallery was tried and does not work — cropping to
+          // square loses a fifth of a 4:5 frame, and object-contain
+          // letterboxes a grey-backed photo against the near-white
+          // bg-muted. If the gallery must be wide AND short it needs
+          // square exports for the gallery while the card keeps 4:5.
           //
           // No max-height: a cap fights an aspect ratio, since past a
           // certain width the clamp wins and the box stops holding the
           // ratio at all. The ratio is the constraint; the column width
           // decides the size.
-          className={`group relative order-1 aspect-6/7 flex-1 cursor-zoom-in overflow-hidden bg-muted ${
-            galleryVariant === "V2" ? "lg:order-1" : "lg:order-2"
-          }`}
-          onClick={() => openLightbox()}
+          className={`group relative order-1 aspect-6/7 flex-1 overflow-hidden bg-muted ${
+            zoomed ? "cursor-zoom-out" : "cursor-zoom-in"
+          } ${galleryVariant === "V2" ? "lg:order-1" : "lg:order-2"}`}
+          onClick={(e) => {
+            if (!zoomed) trackOrigin(e);
+            setZoomed((z) => !z);
+          }}
+          onMouseMove={(e) => {
+            if (zoomed) trackOrigin(e);
+          }}
+          onMouseLeave={() => setZoomed(false)}
         >
           {/* key on the src so switching thumbnails crossfades rather
               than hard-cutting; the scale settles at the same time so the
@@ -210,7 +250,12 @@ export function ProductGallery({
               src={galleryImages[safeIndex]}
               alt={product.name}
               fill
-              className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
+              // transform-origin follows the pointer, so zooming in on
+              // a corner shows that corner rather than the middle.
+              style={{ transformOrigin: `${origin.x}% ${origin.y}%` }}
+              className={`object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                zoomed ? "scale-200" : "scale-100"
+              }`}
               sizes="(min-width: 1024px) 55vw, 100vw"
               priority
             />
