@@ -15,6 +15,29 @@ import { cn } from "@/lib/utils";
 export type ShareChannel =
   "whatsapp" | "facebook" | "x" | "pinterest" | "email" | "copy";
 
+/**
+ * Each platform's own colour, so a share row is scannable by shape AND
+ * hue rather than six identical grey circles.
+ *
+ * Hex rather than Tailwind tokens: these are other companies' brand
+ * colours, not ours, and pinning them to the palette would drift the
+ * moment the theme changes. X is black by brand, which needs a light
+ * value in dark mode — hence the pair.
+ *
+ * Email and copy are ours, not a platform's, so they follow the theme
+ * and stay neutral.
+ */
+const BRAND_COLOR: Partial<
+  Record<ShareChannel, { light: string; dark: string }>
+> = {
+  whatsapp: { light: "#25D366", dark: "#25D366" },
+  facebook: { light: "#1877F2", dark: "#1877F2" },
+  // X is black by brand, which disappears against a dark background —
+  // white is the mark's own inverse, used on its dark-theme assets.
+  x: { light: "#000000", dark: "#FFFFFF" },
+  pinterest: { light: "#E60023", dark: "#E60023" },
+};
+
 const DEFAULT_CHANNELS: ShareChannel[] = [
   "whatsapp",
   "facebook",
@@ -249,9 +272,27 @@ export function Share({
             aria-label={`Share via ${c.label}`}
             title={c.label}
             className={cn(
-              "flex size-9 cursor-pointer items-center justify-center rounded-full border border-border text-foreground transition-colors hover:border-primary hover:bg-primary hover:text-primary-foreground [&>svg]:size-4",
+              "flex size-9 cursor-pointer items-center justify-center rounded-full border border-border transition-colors [&>svg]:size-4",
+              // A branded channel keeps its own colour and darkens its
+              // border on hover; email and copy are ours, so they take
+              // the theme's primary like any other control.
+              BRAND_COLOR[c.key]
+                ? "text-(--brand) hover:border-current hover:bg-current/10"
+                : "text-foreground hover:border-primary hover:bg-primary hover:text-primary-foreground",
               iconClassName,
             )}
+            // Two custom properties rather than one inline colour: an
+            // inline style cannot respond to the dark class, and X needs
+            // to invert. globals.css swaps --brand to --brand-dark under
+            // .dark.
+            style={
+              BRAND_COLOR[c.key]
+                ? ({
+                    "--brand": BRAND_COLOR[c.key]!.light,
+                    "--brand-dark": BRAND_COLOR[c.key]!.dark,
+                  } as React.CSSProperties)
+                : undefined
+            }
           >
             {c.icon}
           </button>

@@ -141,6 +141,12 @@
   * {
     @apply border-border outline-ring/50;
   }
+  /* Share icons carry their platform's own colour via --brand (see
+     shared/ui/share.tsx). X's mark is black, which vanishes on a dark
+     background, so under .dark each icon switches to its inverse. */
+  .dark [style*="--brand-dark"] {
+    --brand: var(--brand-dark);
+  }
   body {
     @apply bg-background text-foreground font-sans;
     overscroll-behavior-y: none; /* stops pull-to-refresh on most modern browsers */
