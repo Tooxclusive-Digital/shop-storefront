@@ -133,18 +133,25 @@ export function ProductGallery({
 
   return (
     <>
-      <div className="flex flex-col gap-3 lg:flex-row">
+      {/* items-start: without it the row stretches, and the thumbnail
+          strip — 64px per thumb plus gaps — becomes the tallest child
+          once there are ten of them (712px against the image's 692px).
+          It then dragged the image past its own aspect ratio, so the
+          ratio acted as a minimum rather than the height. */}
+      <div className="flex flex-col items-start gap-3 lg:flex-row">
         {/* V3 is "Single image" — no strip at all. V1/V2 differ only in
             which side it sits on, which the existing order- classes
             already express. */}
         {galleryImages.length > 1 && galleryVariant !== "V3" ? (
           <div
             style={{ scrollbarWidth: "none" }}
-            // lg:h-auto rather than a fixed max-height: the flex row
-            // stretches it to the main image's height, so the strip
-            // tracks the 4:5 box instead of an unrelated pixel value
-            // that only matched it at one column width.
-            className={`order-2 flex gap-2 overflow-x-auto lg:h-auto lg:w-16 lg:flex-col lg:overflow-y-auto [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden ${
+            // h-full inside an items-start row: the strip takes the
+            // image's height (the row's only height-defining child) and
+            // scrolls past it, so an eleventh thumbnail no longer makes
+            // the photo taller. Without items-start above, the strip
+            // stretched the row instead — at ten thumbs it wanted 712px
+            // against the image's 692px and won.
+            className={`order-2 flex gap-2 overflow-x-auto lg:h-full lg:w-16 lg:flex-col lg:overflow-y-auto [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden ${
               galleryVariant === "V2" ? "lg:order-2" : "lg:order-1"
             }`}
           >
@@ -172,11 +179,18 @@ export function ProductGallery({
         ) : null}
 
         <div
-          // No max-height: a cap fights aspect-[4/5], since above ~560px
-          // of width the clamp wins and the box stops being 4:5. The
-          // ratio is the constraint here; the column width decides the
-          // size.
-          className={`group relative order-1 aspect-4/5 flex-1 cursor-zoom-in overflow-hidden bg-muted ${
+          // 6:7, not the source files' 4:5. At a ~700px column a true
+          // 4:5 box is 873px tall, which sits below the fold on a
+          // 1440x900 laptop; 6:7 brings that to ~789px, just inside the
+          // ~790px usable under the header. object-cover trims ~7% —
+          // roughly 180px off a 5200px-tall original, split top and
+          // bottom.
+          //
+          // No max-height: a cap fights an aspect ratio, since past a
+          // certain width the clamp wins and the box stops holding the
+          // ratio at all. The ratio is the constraint; the column width
+          // decides the size.
+          className={`group relative order-1 aspect-6/7 flex-1 cursor-zoom-in overflow-hidden bg-muted ${
             galleryVariant === "V2" ? "lg:order-1" : "lg:order-2"
           }`}
           onClick={() => openLightbox()}
