@@ -7,7 +7,7 @@ import LocalGallery from "@/themes/andrea/home/blocks/local-gallery/local-galler
 export async function generateMetadata(): Promise<Metadata> {
   const config = await getStorefrontConfig();
 
-  return buildMetadata({
+  return await buildMetadata({
     globalSeo: config.seo,
     pageSeo: { title: "Gallery" },
   });

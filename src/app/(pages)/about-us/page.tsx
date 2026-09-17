@@ -6,7 +6,7 @@ import { AboutSections } from "@/features/About/blocks/about-sections";
 export async function generateMetadata(): Promise<Metadata> {
   const config = await getStorefrontConfig();
 
-  return buildMetadata({
+  return await buildMetadata({
     globalSeo: config.seo,
     pageSeo: config.pages?.about?.seo,
   });

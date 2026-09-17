@@ -6,7 +6,7 @@ import { ConciergePageClient } from "@/themes/lsahome/concierge/concierge-page-c
 export async function generateMetadata(): Promise<Metadata> {
   const config = await getStorefrontConfig();
 
-  return buildMetadata({
+  return await buildMetadata({
     globalSeo: config.seo,
     pageSeo: config.pages?.concierge?.seo,
   });

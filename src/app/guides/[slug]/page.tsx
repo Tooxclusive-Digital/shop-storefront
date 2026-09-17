@@ -23,7 +23,7 @@ export async function generateMetadata({
     getEntry(slug),
   ]);
 
-  return buildMetadata({
+  return await buildMetadata({
     globalSeo: config.seo,
     pageSeo: entry?.seo ?? {
       title: entry?.title,

@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type { Metadata } from "next";
 import type { SeoConfigV1 } from "@/config/types/seo.types";
+import { getRequestBaseUrl } from "./get-request-base-url";
 
 // ✅ Resolve relative URLs against the canonical base
 function resolveUrl(
@@ -14,13 +15,13 @@ function resolveUrl(
   return url; // leave as-is if no base (will likely not work for crawlers but better than crashing)
 }
 
-export function buildMetadata({
+export async function buildMetadata({
   globalSeo,
   pageSeo,
 }: {
   globalSeo?: SeoConfigV1;
   pageSeo?: SeoConfigV1;
-}): Metadata {
+}): Promise<Metadata> {
   const seo = { ...globalSeo, ...(pageSeo ?? {}) };
 
   const siteName = seo.siteName ?? globalSeo?.siteName;
@@ -32,7 +33,26 @@ export function buildMetadata({
         : `${seo.title} | ${siteName}`
       : (seo.title ?? siteName);
 
-  const base = seo.canonicalBaseUrl ?? globalSeo?.canonicalBaseUrl;
+  // The host this request actually arrived on, preferred over the
+  // configured canonicalBaseUrl.
+  //
+  // A crawler will not resolve a relative og:image — it needs an
+  // absolute URL — so the base here decides whether a shared link shows
+  // the store's favicon or a generic default. canonicalBaseUrl is a
+  // hardcoded per-store value, which is right for a custom domain and
+  // wrong for every wildcard subdomain: those have no config entry of
+  // their own, so they inherit whatever the fallback preset says (both
+  // default.json and venam.json say "https://example.com") or nothing
+  // at all. Either way the crawler is pointed somewhere that is not the
+  // store, which is why the browser shows the right favicon and a
+  // WhatsApp preview does not.
+  //
+  // Resolved here rather than passed in by each page: buildMetadata has
+  // 33 call sites, and a page that forgot to thread it would silently
+  // keep the bug.
+  const requestBaseUrl = await getRequestBaseUrl();
+  const base =
+    requestBaseUrl || seo.canonicalBaseUrl || globalSeo?.canonicalBaseUrl;
 
   // ✅ Favicon always from globalSeo — page SEO never has a favicon
   const faviconSource = globalSeo?.favicon ?? seo.favicon;
