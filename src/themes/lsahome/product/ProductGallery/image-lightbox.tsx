@@ -67,7 +67,7 @@ export function ImageLightbox({
       <button
         type="button"
         onClick={onClose}
-        className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-background/20 text-background transition-colors hover:bg-background/30 md:right-6 md:top-6"
+        className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white text-foreground shadow-md transition-colors hover:bg-white/90 md:right-6 md:top-6"
         aria-label="Close lightbox"
       >
         <X className="h-5 w-5" />
@@ -81,7 +81,7 @@ export function ImageLightbox({
               e.stopPropagation();
               onPrev();
             }}
-            className="absolute left-3 flex h-10 w-10 items-center justify-center rounded-full bg-background/20 text-background transition-colors hover:bg-background/30 md:left-6"
+            className="absolute left-3 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white text-foreground shadow-md transition-colors hover:bg-white/90 md:left-6"
             aria-label="Previous image"
           >
             <ChevronLeft className="h-5 w-5" />
@@ -93,7 +93,7 @@ export function ImageLightbox({
               e.stopPropagation();
               onNext();
             }}
-            className="absolute right-3 flex h-10 w-10 items-center justify-center rounded-full bg-background/20 text-background transition-colors hover:bg-background/30 md:right-6"
+            className="absolute right-3 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white text-foreground shadow-md transition-colors hover:bg-white/90 md:right-6"
             aria-label="Next image"
           >
             <ChevronRight className="h-5 w-5" />
