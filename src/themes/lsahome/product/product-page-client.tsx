@@ -99,7 +99,7 @@ export function ProductPageClient({
                 scroll past, the same treatment modave gives it. Only
                 from lg, where the two sit side by side; stacked on
                 mobile it would pin over the content below. */}
-            <div className="w-full self-start lg:sticky lg:top-24 lg:w-[55%]">
+            <div className="w-full self-start lg:sticky lg:top-20 lg:w-[55%]">
               {/* Keyed on the colour: when the merchant has tagged
                   photos to it the gallery is a different set of images,
                   so remounting resets the active index to that colour's

@@ -56,7 +56,7 @@ export function HeaderComposition({ config }: Props) {
   return (
     <>
       {showTopBar ? (
-        <div className="bg-primary text-primary-foreground text-xs md:text-sm py-3.5">
+        <div className="bg-primary text-primary-foreground text-xs md:text-sm py-2.5">
           <div className="mx-auto flex w-[95%] max-w-352 items-center justify-between lg:grid lg:grid-cols-[1fr_auto_1fr]">
             {/* Socials sit in the left column on desktop. Hidden below lg:
                 the strip has room for the promo text and one link on a
@@ -71,7 +71,7 @@ export function HeaderComposition({ config }: Props) {
                       target="_blank"
                       rel="noreferrer noopener"
                       aria-label={platform}
-                      className="group flex h-8 w-8 items-center justify-center"
+                      className="group flex h-4 w-4 cursor-pointer items-center justify-center"
                     >
                       {/* The lift is on the icon, not the link box, so the
                           hit area stays put while the glyph rises. */}
