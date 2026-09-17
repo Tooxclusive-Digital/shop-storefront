@@ -211,22 +211,19 @@ export function ProductGallery({
         ) : null}
 
         <div
-          // 4:5 with object-cover, matching both the source files
-          // (4160x5200) and the product card's aspect-[4/5]. The photo
-          // fills the box and nothing is cropped.
-          //
-          // Height is a consequence, not a setting: with a fixed ratio
-          // the column width sets it, so ~897px at a 58% column. Two
-          // shortcuts were tried and rejected — cropping to square
-          // loses a fifth of the frame, and object-contain in a square
-          // box letterboxes a grey-backed photo against the theme's
-          // near-white muted, which reads as a rendering fault.
+          // Height is a consequence of the ratio, not a setting: with a
+          // fixed aspect the column width sets it. Changing this to get
+          // a shorter gallery was tried and does not work — cropping to
+          // square loses a fifth of a 4:5 frame, and object-contain
+          // letterboxes a grey-backed photo against the near-white
+          // bg-muted. If the gallery must be wide AND short it needs
+          // square exports for the gallery while the card keeps 4:5.
           //
           // No max-height: a cap fights an aspect ratio, since past a
           // certain width the clamp wins and the box stops holding the
           // ratio at all. The ratio is the constraint; the column width
           // decides the size.
-          className={`group relative order-1 aspect-[4/5] flex-1 overflow-hidden bg-muted ${
+          className={`group relative order-1 aspect-6/7 flex-1 overflow-hidden bg-muted ${
             zoomed ? "cursor-zoom-out" : "cursor-zoom-in"
           } ${galleryVariant === "V2" ? "lg:order-1" : "lg:order-2"}`}
           onClick={(e) => {
@@ -259,7 +256,7 @@ export function ProductGallery({
               className={`object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                 zoomed ? "scale-200" : "scale-100"
               }`}
-              sizes="(min-width: 1024px) 58vw, 100vw"
+              sizes="(min-width: 1024px) 55vw, 100vw"
               priority
             />
           </motion.div>
