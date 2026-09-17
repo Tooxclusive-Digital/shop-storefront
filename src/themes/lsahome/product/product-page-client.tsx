@@ -94,12 +94,24 @@ export function ProductPageClient({
           {/* items-start so the sticky child has room to travel — with
               the default stretch both columns match the taller one and
               sticky has nothing to scroll within. */}
-          <div className="flex flex-col items-start gap-10 lg:flex-row lg:gap-14">
+          {/* 58/42 with a 40px gap. The percentages plus the gap exceed
+              100%, which is deliberate and how flex handles it: the two
+              shrink to fit, so the gap comes out of both rather than
+              overflowing.
+              With a fixed 4:5 ratio, column width and image height are
+              locked together — a dominant gallery is necessarily a tall
+              one, ~897px here, which runs past the fold on a 1440x900
+              laptop. Taken deliberately: cropping to square instead
+              would lose a fifth of the photography, and scrolling a
+              product gallery is expected behaviour. Do not "fix" the
+              height by changing the ratio; 4:5 matches both the source
+              files and the product card. */}
+          <div className="flex flex-col items-start gap-10 lg:flex-row lg:gap-10">
             {/* The gallery holds while the buy box and its info sections
                 scroll past, the same treatment modave gives it. Only
                 from lg, where the two sit side by side; stacked on
                 mobile it would pin over the content below. */}
-            <div className="w-full self-start lg:sticky lg:top-20 lg:w-[55%]">
+            <div className="w-full self-start lg:sticky lg:top-20 lg:w-[58%]">
               {/* Keyed on the colour: when the merchant has tagged
                   photos to it the gallery is a different set of images,
                   so remounting resets the active index to that colour's
@@ -114,7 +126,7 @@ export function ProductPageClient({
               />
             </div>
 
-            <div className="w-full lg:w-[45%]">
+            <div className="w-full lg:w-[42%]">
               <ProductDetails
                 product={product}
                 categoryLabel={primaryCategory?.name}
