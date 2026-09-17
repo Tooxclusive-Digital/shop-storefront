@@ -36,7 +36,10 @@ export function ProductAccordion({
     title: s.title,
   }));
 
-  const [openKey, setOpenKey] = useState<string | null>(rows[0]?.key ?? null);
+  // All closed until asked. Opening the first row by default meant the
+  // buy box was pushed down by content nobody had requested, and it
+  // implied that row mattered more than the rest.
+  const [openKey, setOpenKey] = useState<string | null>(null);
 
   if (rows.length === 0) return null;
 
@@ -59,21 +62,21 @@ export function ProductAccordion({
             <button
               type="button"
               onClick={() => setOpenKey(isOpen ? null : row.key)}
-              className="flex w-full items-center justify-between py-5 text-left"
+              className="flex w-full cursor-pointer items-center justify-between py-4 text-left"
             >
-              <span className="font-heading text-lg font-semibold text-foreground md:text-xl">
+              <span className="font-heading text-sm font-semibold text-foreground md:text-base">
                 {row.title}
               </span>
               {isOpen ? (
-                <Minus className="h-5 w-5 shrink-0 text-muted-foreground transition-transform" />
+                <Minus className="h-4 w-4 shrink-0 text-muted-foreground transition-transform" />
               ) : (
-                <Plus className="h-5 w-5 shrink-0 text-muted-foreground transition-transform" />
+                <Plus className="h-4 w-4 shrink-0 text-muted-foreground transition-transform" />
               )}
             </button>
 
             <div
               className={`overflow-hidden transition-all duration-300 ${
-                isOpen ? "max-h-200 pb-6" : "max-h-0"
+                isOpen ? "max-h-200 pb-5" : "max-h-0"
               }`}
             >
               {section?.kind === "html" ? (
@@ -85,10 +88,10 @@ export function ProductAccordion({
                 <RichText
                   html={value}
                   size="sm"
-                  className="prose-p:font-medium prose-li:font-medium"
+                  className="prose-p:font-medium prose-p:md:text-sm prose-li:font-medium prose-li:md:text-sm"
                 />
               ) : (
-                <p className="whitespace-pre-line text-sm font-medium leading-relaxed text-muted-foreground md:text-base">
+                <p className="whitespace-pre-line text-sm font-medium leading-relaxed text-muted-foreground">
                   {value}
                 </p>
               )}
