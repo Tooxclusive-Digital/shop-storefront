@@ -216,7 +216,7 @@ export function ProductDetails({
             to="reviews-section"
             smooth
             duration={500}
-            offset={-84}
+            offset={-76}
             className="inline-flex cursor-pointer items-center gap-2"
             aria-label={`Rated ${rating.toFixed(1)} out of 5 from ${reviewCount} reviews — read them`}
           >

@@ -316,7 +316,15 @@ export function VariantSelector({ product, onChange }: VariantSelectorProps) {
                   onClick={() => setSelectedColor(opt)}
                   title={displayName(opt)}
                   aria-label={`Select ${displayName(opt)}`}
-                  className={`relative h-9 w-9 rounded-full border-2 transition-all ${
+                  // Square, where the size pills below stay round: a square
+                  // shows ~21% more of the colour than a circle of the
+                  // same box, which matters when the difference between
+                  // Stone, Linen and Cream is the whole decision. It also
+                  // reads as a material sample rather than an option
+                  // token — the convention Parachute and Brooklinen use.
+                  // rounded-sm, not a hard corner, which looks cheap at
+                  // this size.
+                  className={`relative h-7 w-7 rounded-sm border-2 transition-all ${
                     selected
                       ? "border-foreground scale-110"
                       : "border-muted-foreground/30 hover:border-foreground/50"
@@ -326,7 +334,7 @@ export function VariantSelector({ product, onChange }: VariantSelectorProps) {
                   {selected ? (
                     <span className="absolute inset-0 flex items-center justify-center">
                       <Check
-                        className={`h-4 w-4 ${
+                        className={`h-3.5 w-3.5 ${
                           ["White", "Ecru", "Oat", "Cream"].includes(opt)
                             ? "text-foreground"
                             : "text-background"

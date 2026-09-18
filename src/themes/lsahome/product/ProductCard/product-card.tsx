@@ -22,11 +22,7 @@ import {
 import { isProductInStock } from "@/shared/utils/product-stock";
 import { useHydrated } from "@/shared/hooks/use-hydrated";
 import { cleanPriceHtml } from "@/shared/utils/cleanPriceHtml";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/shared/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui/tooltip";
 import { QuickViewDialog } from "../ProductQuickView/quick-view-modal";
 
 const WishlistButton = dynamic(
@@ -204,7 +200,6 @@ export function ProductCard({
     ratingCount,
   ]);
 
-
   const handleToggleCompare = useCallback(() => {
     dispatch(
       toggleCompare({
@@ -257,7 +252,9 @@ export function ProductCard({
   return (
     <>
       <article className="group flex flex-col w-full">
-        <div className={`relative w-full ${imageAspectClassName} overflow-hidden bg-muted`}>
+        <div
+          className={`relative w-full ${imageAspectClassName} overflow-hidden bg-muted`}
+        >
           {inStock === false ? (
             <span className="absolute left-3 top-3 z-10 rounded-full bg-foreground/80 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-background">
               Sold out
@@ -365,7 +362,6 @@ export function ProductCard({
               </button>
             </div>
           )}
-
         </div>
 
         <div className="mt-3 flex flex-col gap-1">
@@ -375,8 +371,17 @@ export function ProductCard({
             </span>
           ) : null}
           <div className="flex items-start justify-between gap-2">
-            <Link href={href} onClick={handleMarkRecentlyViewed} className="flex-1">
-              <h3 className="font-heading text-lg font-semibold text-foreground line-clamp-2 md:text-xl">
+            <Link
+              href={href}
+              onClick={handleMarkRecentlyViewed}
+              className="flex-1"
+            >
+              {/* font-bold where the price beside it is only semibold:
+                  the name is Cormorant Garamond and the price is Plus
+                  Jakarta Sans, and Cormorant is a light, high-contrast
+                  serif — matching the numeric weight left the name
+                  looking the lighter of the two. */}
+              <h3 className="font-heading text-lg font-bold text-foreground line-clamp-2 md:text-xl">
                 {name}
               </h3>
             </Link>
@@ -405,7 +410,9 @@ export function ProductCard({
             priceHtmlFormatted ? (
               <p className="text-sm font-semibold text-foreground">
                 {pricePrefix}
-                <span dangerouslySetInnerHTML={{ __html: priceHtmlFormatted }} />
+                <span
+                  dangerouslySetInnerHTML={{ __html: priceHtmlFormatted }}
+                />
               </p>
             ) : saleFormatted && regularFormatted ? (
               <div className="flex items-center gap-2 text-sm">
@@ -441,7 +448,11 @@ export function ProductCard({
           )}
 
           {colorOptions.length > 0 ? (
-            <div className="mt-1 flex flex-wrap items-center gap-2">
+            // 16px swatches with a 1px border: at h-8 with border-2
+            // these read as tappable controls, but on a card they are
+            // an at-a-glance "comes in four colours" rather than a
+            // picker — the PDP is where a colour is chosen.
+            <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
               {colorOptions.map((c) => {
                 const isSelected = selectedColor === c.name;
                 // Colours here come off the variations, so the palette
@@ -463,7 +474,7 @@ export function ProductCard({
                     title={c.name}
                     aria-label={`Select ${c.name}`}
                     aria-pressed={isSelected}
-                    className={`h-8 w-8 rounded-full border-2 transition-all ${
+                    className={`h-4 w-4 rounded-sm border transition-all ${
                       isSelected
                         ? "border-foreground scale-110"
                         : "border-muted-foreground/30 hover:border-foreground/50"
