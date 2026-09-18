@@ -120,7 +120,7 @@ export function CollectionPageClient({
 
       <CategoryBrowserSection config={LSAHOME_SHOP_BY_ROOM_COMPACT} />
 
-      <section className="mx-auto w-[95%] max-w-[88rem] pt-6 pb-2 border-t">
+      <section className="mx-auto w-[95%] max-w-352 pt-6 pb-2 border-t">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <span className="text-sm text-muted-foreground">
             {filteredProducts.length}{" "}
