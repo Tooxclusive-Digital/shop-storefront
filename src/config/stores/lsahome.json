@@ -69,6 +69,14 @@
               "title": "",
               "items": [
                 {
+                  "label": "Signature Mattress",
+                  "href": "/products/signature-mattress"
+                },
+                {
+                  "label": "Sublime Mattress",
+                  "href": "/products/sublime-mattress"
+                },
+                {
                   "label": "Mattress Toppers",
                   "href": "/collections/mattress-topper"
                 },

@@ -41,7 +41,7 @@ export function SiteHeader({ config }: Props) {
 
   return (
     <div className="mx-auto w-[95%] max-w-[88rem]">
-      <div className="flex h-14 md:h-16 items-center gap-4">
+      <div className="flex h-12 md:h-14 items-center gap-4">
         <Link href="/" className="flex shrink-0 items-center gap-2">
           {logoUrl ? (
             <div className="relative h-9 w-32">
