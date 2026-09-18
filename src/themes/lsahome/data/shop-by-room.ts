@@ -61,9 +61,16 @@ export const LSAHOME_SHOP_BY_ROOM_COMPACT: CategoryBrowserSectionV1 = {
   ...LSAHOME_SHOP_BY_ROOM,
   layout: {
     columns: 3,
-    aspectRatioClassName: "aspect-[16/9]",
-    paddingClassName: "pt-6 pb-6 md:pt-8 md:pb-8",
+    // 21:9 rather than 16:9 — as a cross-sell strip below the products
+    // this only needs to be recognisable, not browsed.
+    aspectRatioClassName: "aspect-[21/9]",
+    paddingClassName: "pt-4 pb-4 md:pt-5 md:pb-5",
     scrollableOnMobile: true,
+    labelClassName: "text-sm md:text-base",
+    // Below the collection page's own h1 (text-2xl md:text-3xl). The
+    // homepage default is md:text-5xl, which made this cross-sell strip
+    // shout louder than the page it sits on.
+    headingClassName: "text-lg md:text-xl",
   },
   items: [
     {
