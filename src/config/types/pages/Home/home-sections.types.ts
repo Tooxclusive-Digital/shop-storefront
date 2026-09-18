@@ -452,6 +452,21 @@ export type CategoryBrowserSectionV1 = {
      * visible) with left/right arrow nav instead of a wrapping grid.
      * Desktop/tablet always uses the wrapping grid. Default false. */
     scrollableOnMobile?: boolean;
+
+    /**
+     * Tailwind classes for the tile's name label. Defaults to the
+     * homepage's "text-lg md:text-xl"; a compact strip reusing this
+     * section wants it smaller without shrinking the homepage too.
+     */
+    labelClassName?: string;
+
+    /**
+     * Tailwind classes for the section heading. Defaults to the
+     * homepage's "text-2xl md:text-5xl", which is right for a
+     * full-bleed section but outsizes the page's own h1 when this is
+     * reused as a cross-sell strip.
+     */
+    headingClassName?: string;
     /** "left" (default): eyebrow/title on the left, CTA + scroll arrows
      * on the right, matching "Shop by Category". "center": eyebrow,
      * title, and subtitle all centered, no CTA row — matching the demo's

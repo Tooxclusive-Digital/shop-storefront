@@ -110,12 +110,25 @@ export function ProductRail({
             <div className="flex items-baseline gap-3">
               <TextReveal
                 as="h2"
-                className="font-heading text-2xl md:text-5xl font-semibold text-foreground"
+                // Smaller where an item count is shown, which only the
+                // collections hub does: there these are subheadings
+                // under the page's own h1 (text-3xl md:text-4xl), and
+                // the rail default of md:text-5xl made every category
+                // shout louder than the page title. Elsewhere — the
+                // homepage rails, Complete the Look — the rail IS the
+                // section heading, so the larger size stands.
+                //
+                // Keep it clear of the product card titles below
+                // (text-lg md:text-xl): at text-lg the section heading
+                // reads as just another card name.
+                className={`font-heading font-semibold text-foreground ${
+                  showItemCount ? "text-xl md:text-3xl" : "text-2xl md:text-5xl"
+                }`}
               >
                 {title}
               </TextReveal>
               {showItemCount ? (
-                <span className="text-sm text-muted-foreground">
+                <span className="text-xs text-muted-foreground">
                   {products.length} {products.length === 1 ? "item" : "items"}
                 </span>
               ) : null}
@@ -193,8 +206,21 @@ export function ProductRail({
 
       {isWrap ? (
         /* Wrap: flat responsive grid, no scroll — used on collection
+           pages.
+
+           The 4th column from xl only when cardsPerRow allows it: a
+           collection WITH filters gives the grid ~1460px beside a 260px
+           sidebar, so three cards are ~430px; WITHOUT filters the same
+           three share the full ~1730px and balloon to ~600px each. The
+           filtered page passes cardsPerRow={3} and keeps three; the
+           unfiltered one takes the default 4 and fills the extra width
+           with another card rather than stretching the ones it has.
            listing pages alongside a filters sidebar. */
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:gap-6">
+        <div
+          className={`grid grid-cols-2 gap-4 sm:grid-cols-3 md:gap-6 ${
+            cardsPerRow === 4 ? "xl:grid-cols-4" : ""
+          }`}
+        >
           {filteredProducts.map((product, index) => (
             <ScrollReveal
               key={createStableKey("product", product.id, "wrap", index)}
@@ -211,25 +237,25 @@ export function ProductRail({
               distance={18}
               duration={0.55}
             >
-            <ProductCardSwitch
-              id={product.id}
-              name={product.name}
-              slug={product.slug}
-              permalink={product.permalink}
-              imageSrc={product.images?.[0]?.src}
-              hoverImageSrc={product.images?.[1]?.src}
-              priceHtml={product.price_html}
-              averageRating={Number(product.average_rating ?? 0)}
-              ratingCount={product.rating_count ?? 0}
-              badgeLabel={product.tags?.[0]?.name}
-              categoryLabel={product.categories?.[0]?.name}
-              quickViewProduct={product}
-              regularPrice={product.regular_price}
-              salePrice={product.sale_price}
-              onSale={product.on_sale}
-              inStock={isProductInStock(product)}
-              imageAspectClassName={imageAspectClassName}
-            />
+              <ProductCardSwitch
+                id={product.id}
+                name={product.name}
+                slug={product.slug}
+                permalink={product.permalink}
+                imageSrc={product.images?.[0]?.src}
+                hoverImageSrc={product.images?.[1]?.src}
+                priceHtml={product.price_html}
+                averageRating={Number(product.average_rating ?? 0)}
+                ratingCount={product.rating_count ?? 0}
+                badgeLabel={product.tags?.[0]?.name}
+                categoryLabel={product.categories?.[0]?.name}
+                quickViewProduct={product}
+                regularPrice={product.regular_price}
+                salePrice={product.sale_price}
+                onSale={product.on_sale}
+                inStock={isProductInStock(product)}
+                imageAspectClassName={imageAspectClassName}
+              />
             </ScrollReveal>
           ))}
         </div>
