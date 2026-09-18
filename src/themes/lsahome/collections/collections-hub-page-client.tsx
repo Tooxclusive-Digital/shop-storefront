@@ -8,7 +8,11 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { ProductRail } from "@/themes/lsahome/product/ProductRail/product-rail";
 import { Breadcrumb } from "@/themes/lsahome/collections/breadcrumb";
 import { TextReveal } from "@/shared/animations/text-reveal";
-import { RevealGroup, RevealItem, ScrollReveal } from "@/shared/animations/scroll-reveal";
+import {
+  RevealGroup,
+  RevealItem,
+  ScrollReveal,
+} from "@/shared/animations/scroll-reveal";
 import { CategoryAfterContent } from "@/features/Collections/ui/category-after-content";
 import { CategoryBrowserSection } from "@/themes/lsahome/home/blocks/category-browser/category-browser";
 import { LSAHOME_SHOP_BY_ROOM_COMPACT } from "@/themes/lsahome/data/shop-by-room";
@@ -82,7 +86,12 @@ export function CollectionsHubPageClient({
   // The promo strip above the header scrolls away independently now (only
   // the nav row is sticky), so this pill row always sits flush under just
   // the nav row's own height, regardless of whether the strip is shown.
-  const pillRowTopClassName = "top-16 md:top-20";
+  //
+  // These MUST track site-header's `h-12 md:h-14`. They were top-16
+  // md:top-20 against the old h-16 md:h-20 header, and when that
+  // shrank the stale offset left an 8px/16px gap of page showing
+  // between the two sticky bars.
+  const pillRowTopClassName = "top-12 md:top-14";
   const nonEmptyGroups = useMemo(
     () => groups.filter((g) => g.products?.length),
     [groups],
@@ -109,7 +118,9 @@ export function CollectionsHubPageClient({
       (entries) => {
         const visible = entries
           .filter((e) => e.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+          .sort(
+            (a, b) => a.boundingClientRect.top - b.boundingClientRect.top,
+          )[0];
         if (visible) {
           const slug = els.find(([, el]) => el === visible.target)?.[0];
           if (slug) setActiveCategorySlug(slug);
@@ -190,17 +201,17 @@ export function CollectionsHubPageClient({
           ref={(el) => {
             sectionRefs.current[g.category.slug] = el;
           }}
-          className="scroll-mt-40"
+          className="scroll-mt-32"
         >
           <ScrollReveal distance={24} duration={0.65}>
-          <ProductRail
-            title={g.category.name}
-            products={g.products}
-            layout="rail"
-            sectionClassName=""
-            showItemCount
-            cardsPerRow={3}
-          />
+            <ProductRail
+              title={g.category.name}
+              products={g.products}
+              layout="rail"
+              sectionClassName=""
+              showItemCount
+              cardsPerRow={3}
+            />
           </ScrollReveal>
         </div>
       ))}
@@ -228,10 +239,14 @@ export function CollectionsHubPageClient({
         className="border-b"
         style={{ backgroundColor: "oklch(0.966 0.004 56.4)" }}
       >
-        <header className="mx-auto w-[95%] max-w-[88rem] flex flex-col gap-3 pt-8 pb-10 md:pt-10 md:pb-12">
+        <header className="mx-auto w-[95%] max-w-352 flex flex-col gap-2 pt-5 pb-6 md:pt-6 md:pb-7">
           <Breadcrumb items={breadcrumbItems} />
 
-          <RevealGroup className="flex flex-col gap-2" stagger={0.08} trigger="mount">
+          <RevealGroup
+            className="flex flex-col gap-1"
+            stagger={0.08}
+            trigger="mount"
+          >
             <TextReveal
               as="h1"
               trigger="mount"
@@ -242,7 +257,7 @@ export function CollectionsHubPageClient({
 
             {description ? (
               <RevealItem>
-                <p className="max-w-2xl text-base md:text-lg text-muted-foreground">
+                <p className="max-w-2xl text-sm text-muted-foreground">
                   {description}
                 </p>
               </RevealItem>
@@ -258,7 +273,7 @@ export function CollectionsHubPageClient({
           style={{ scrollbarWidth: "none" }}
           className={`sticky ${pillRowTopClassName} z-30 bg-background border-b mx-auto w-full overflow-x-auto py-3 [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden`}
         >
-          <div className="mx-auto w-[95%] max-w-[88rem]">
+          <div className="mx-auto w-[95%] max-w-352">
             <div className="flex gap-2">
               <button
                 type="button"
@@ -311,7 +326,7 @@ export function CollectionsHubPageClient({
 
       <section
         ref={resultsTopRef}
-        className="mx-auto w-[95%] max-w-[88rem] pt-6 pb-2 scroll-mt-40"
+        className="mx-auto w-[95%] max-w-352 pt-6 pb-2 scroll-mt-32"
       >
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <span className="text-sm text-muted-foreground">
@@ -355,7 +370,7 @@ export function CollectionsHubPageClient({
       {/* Explore More — room-style tile grid, matches lsahome's
           category-browser visual treatment */}
       {exploreMore?.length ? (
-        <section className="w-[95%] mx-auto max-w-[88rem] py-14 mt-20">
+        <section className="w-[95%] mx-auto max-w-352 py-14 mt-20">
           <div className="mb-8 flex items-center justify-between">
             <h2 className="font-heading text-2xl md:text-3xl font-semibold text-foreground">
               Explore More
@@ -390,7 +405,7 @@ export function CollectionsHubPageClient({
               <Link
                 key={item.id}
                 href={`/collections/${item.slug}`}
-                className="group relative block aspect-[3/4] w-[calc(50%-0.5rem)] shrink-0 snap-start overflow-hidden md:w-auto md:shrink"
+                className="group relative block aspect-3/4 w-[calc(50%-0.5rem)] shrink-0 snap-start overflow-hidden md:w-auto md:shrink"
               >
                 <Image
                   src={item.imageUrl ?? ""}
@@ -410,7 +425,7 @@ export function CollectionsHubPageClient({
       ) : null}
 
       {parent?.afterContentHtml ? (
-        <div className="mx-auto w-[95%] max-w-[88rem] border-t pt-6 pb-14">
+        <div className="mx-auto mt-12 w-[95%] max-w-352 border-t pt-8 pb-14">
           <CategoryAfterContent
             html={parent.afterContentHtml}
             ui={{}}
