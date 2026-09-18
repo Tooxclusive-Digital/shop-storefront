@@ -164,10 +164,13 @@ function MegaPanel({
                   heading used to occupy: it names the whole menu, so it
                   reads as the lead-in to the list rather than an
                   afterthought below it. */}
+              {/* border-b on the Link itself, which is inline-block —
+                  so the rule stops at the end of the text rather than
+                  running the width of the column. */}
               <Link
                 href={item.href}
                 onClick={onNavigate}
-                className="inline-block text-sm font-semibold text-primary hover:underline"
+                className="inline-block border-b border-primary/60 pb-1 text-xs font-bold uppercase tracking-wider text-primary transition-colors hover:border-primary"
               >
                 Shop all {item.label} →
               </Link>
@@ -186,13 +189,21 @@ function MegaPanel({
                       {section.title}
                     </p>
                   ) : null}
-                  <ul className="grid grid-cols-2 gap-x-6 gap-y-1.5">
+                  {/* grid-flow-col with a fixed 4 rows: the default row-major
+                      flow put item 1 and item 2 side by side, so two
+                      products added to the top of the list landed in
+                      different columns instead of following each other.
+                      Column-major fills 4 down, then wraps — and
+                      grid-cols-[max-content] keeps the second column
+                      beside the first rather than pushed to the far
+                      edge by an equal-width split. */}
+                  <ul className="grid grid-flow-col grid-rows-4 auto-cols-max gap-x-16 gap-y-1.5">
                     {section.items.map((link) => (
                       <li key={link.href}>
                         <Link
                           href={link.href}
                           onClick={onNavigate}
-                          className="block py-0.5 text-sm text-foreground hover:text-primary"
+                          className="block py-0.5 text-sm font-semibold text-foreground hover:text-primary"
                         >
                           {link.label}
                         </Link>

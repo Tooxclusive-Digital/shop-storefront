@@ -58,7 +58,8 @@ export function CollectionPageClient({
   const [sortBy, setSortBy] = useState<CollectionSortOption>("featured");
 
   const filteredProducts = useMemo(
-    () => sortCollectionProducts(applyCollectionFilters(products, filters), sortBy),
+    () =>
+      sortCollectionProducts(applyCollectionFilters(products, filters), sortBy),
     [products, filters, sortBy],
   );
 
@@ -87,10 +88,14 @@ export function CollectionPageClient({
         className="border-b"
         style={{ backgroundColor: "oklch(0.966 0.004 56.4)" }}
       >
-        <header className="mx-auto w-[95%] max-w-[88rem] flex flex-col gap-3 pt-8 pb-10 md:pt-10 md:pb-12">
+        <header className="mx-auto w-[95%] max-w-352 flex flex-col gap-2 pt-5 pb-6 md:pt-6 md:pb-7">
           <Breadcrumb items={breadcrumbItems} />
 
-          <RevealGroup className="flex flex-col gap-2" stagger={0.08} trigger="mount">
+          <RevealGroup
+            className="flex flex-col gap-1"
+            stagger={0.08}
+            trigger="mount"
+          >
             {/* trigger="mount": the header is above the fold, so an
                 in-view trigger would have already fired before the user
                 can see it settle. */}
@@ -104,7 +109,7 @@ export function CollectionPageClient({
 
             {description ? (
               <RevealItem>
-                <p className="max-w-2xl text-base md:text-lg text-muted-foreground">
+                <p className="max-w-2xl text-sm text-muted-foreground">
                   {description}
                 </p>
               </RevealItem>
@@ -148,19 +153,34 @@ export function CollectionPageClient({
               filters={filters}
               onChange={setFilters}
             />
+            {/* Three across, not four: the 260px sidebar beside this
+                leaves ~1460px, and a fourth card there would be
+                narrower than the filter panel next to it. */}
             <ProductRail
               products={filteredProducts}
               layout="wrap"
               sectionClassName=""
+              cardsPerRow={3}
             />
           </div>
         ) : (
-          <ProductRail products={filteredProducts} layout="wrap" />
+          // sectionClassName="" like the filtered branch above: the rail
+          // defaults to its own w-[95%] max-w-[88rem] container, and the
+          // <section> wrapping this already has one — so without it the
+          // grid rendered at 95% of 95% and lost ~91px at 1920, plus a
+          // second helping of py-14.
+          <ProductRail
+            products={filteredProducts}
+            layout="wrap"
+            sectionClassName=""
+          />
         )}
       </section>
 
       {afterHtml ? (
-        <div className="mx-auto w-[95%] max-w-[88rem] border-t pt-6 pb-14">
+        // mt-12 above the rule: pt-6 only spaced the content BELOW it,
+        // so the border itself sat hard against the last row of cards.
+        <div className="mx-auto mt-12 w-[95%] max-w-[88rem] border-t pt-8 pb-14">
           <CategoryAfterContent
             html={afterHtml}
             ui={collectionsConfig?.ui}
