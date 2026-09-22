@@ -57,7 +57,7 @@
       "variant": "V2",
       "items": [
         {
-          "label": "Shop All",
+          "label": "Shop",
           "href": "/shop"
         },
         {
@@ -77,20 +77,8 @@
                   "href": "/products/sublime-mattress"
                 },
                 {
-                  "label": "Mattress Toppers",
-                  "href": "/collections/mattress-topper"
-                },
-                {
-                  "label": "Mattress Protectors",
-                  "href": "/collections/mattress-protector"
-                },
-                {
-                  "label": "Mattress Accessories",
-                  "href": "/collections/mattress-accessories"
-                },
-                {
-                  "label": "Protectors",
-                  "href": "/collections/protectors"
+                  "label": "Mattress Toppers & Protectors",
+                  "href": "/collections/mattress-toppers-protectors"
                 }
               ]
             }
@@ -105,64 +93,8 @@
           }
         },
         {
-          "label": "Bedding",
-          "href": "/collections/hubs/bedding",
-          "type": "mega",
-          "sections": [
-            {
-              "title": "",
-              "items": [
-                {
-                  "label": "Sheet Sets + Duvet Covers",
-                  "href": "/collections/sheet-sets-duvet-covers"
-                },
-                {
-                  "label": "Sheet Sets",
-                  "href": "/collections/sheet-sets"
-                },
-                {
-                  "label": "Duvet Cover Sets",
-                  "href": "/collections/duvet-cover-sets"
-                },
-                {
-                  "label": "6pc Bedding Sets",
-                  "href": "/collections/6pc-bedding-sets"
-                },
-                {
-                  "label": "Duvets + Quilts",
-                  "href": "/collections/duvets-quilts"
-                },
-                {
-                  "label": "Bed Essentials",
-                  "href": "/collections/bed-essentials"
-                },
-                {
-                  "label": "Pillows",
-                  "href": "/collections/pillows"
-                },
-                {
-                  "label": "Kids Bedding",
-                  "href": "/collections/kids-bedding"
-                },
-                {
-                  "label": "Bedframes",
-                  "href": "/collections/bedframes"
-                }
-              ]
-            }
-          ],
-          "feature": {
-            "label": "Shop Bedding",
-            "href": "/collections/hubs/bedding",
-            "image": {
-              "src": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/stores/019efeca-7959-715e-9402-a26caf90cde0/media/files/tmp/01a0028b-d96d-76a6-8c20-92d6e0f96488-pill.jpg",
-              "alt": "Bedding"
-            }
-          }
-        },
-        {
           "label": "Bath",
-          "href": "/collections/hubs/bath",
+          "href": "/collections/hubs/bath-linen",
           "type": "mega",
           "sections": [
             {
@@ -177,27 +109,15 @@
                   "href": "/collections/bathrobes"
                 },
                 {
-                  "label": "Bath Mats + Bath Rugs",
-                  "href": "/collections/bath-mats-bath-rugs"
-                },
-                {
-                  "label": "Bathroom Accessories",
-                  "href": "/collections/bathroom-accessories"
-                },
-                {
-                  "label": "Deluxe Collection",
-                  "href": "/collections/deluxe-collection"
-                },
-                {
-                  "label": "Luxe Collection",
-                  "href": "/collections/luxe-collection"
+                  "label": "Bath Mat / Rugs",
+                  "href": "/collections/bath-mat-rugs"
                 }
               ]
             }
           ],
           "feature": {
             "label": "Shop Bath",
-            "href": "/collections/hubs/bath",
+            "href": "/collections/hubs/bath-linen",
             "image": {
               "src": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/stores/019efeca-7959-715e-9402-a26caf90cde0/media/files/tmp/01a0028b-bbfb-743c-ae69-45c3f2d9bb15-towel.webp",
               "alt": "Bath linens"
@@ -205,71 +125,107 @@
           }
         },
         {
-          "label": "Fragrances",
-          "href": "/collections/hubs/fragrances",
+          "label": "Bedding",
+          "href": "/collections/hubs/bed-linen",
           "type": "mega",
           "sections": [
             {
               "title": "",
               "items": [
                 {
-                  "label": "Scented Candles",
-                  "href": "/collections/scented-candles"
+                  "label": "Duvets",
+                  "href": "/collections/duvets"
                 },
                 {
-                  "label": "Reed Diffusers",
-                  "href": "/collections/reed-diffusers"
+                  "label": "Pillows",
+                  "href": "/collections/pillows"
                 },
                 {
-                  "label": "Linen Spray",
-                  "href": "/collections/linen-spray"
+                  "label": "Sheets & Duvet Cover Sets",
+                  "href": "/collections/sheets-duvet-cover-sets"
                 },
                 {
-                  "label": "Body Products and Brushes",
-                  "href": "/collections/body-products-and-brushes"
+                  "label": "Pillowcases",
+                  "href": "/collections/pillowcases"
+                },
+                {
+                  "label": "Comforters, Quilts, Blankets",
+                  "href": "/collections/comforters-quilts-blankets"
+                },
+                {
+                  "label": "Kids Bedding",
+                  "href": "/collections/kids-bedding"
                 }
               ]
             }
           ],
           "feature": {
-            "label": "Shop Fragrances",
-            "href": "/collections/hubs/fragrances",
+            "label": "Shop Bedding",
+            "href": "/collections/hubs/bed-linen",
             "image": {
-              "src": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/stores/019efeca-7959-715e-9402-a26caf90cde0/media/categories/tmp/019ffb54-6812-7e82-8c3f-0c7b0ed8aed3-archipelago-lanai-jar-candle-253214.webp",
-              "alt": "Home fragrances"
+              "src": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/stores/019efeca-7959-715e-9402-a26caf90cde0/media/files/tmp/01a0028b-d96d-76a6-8c20-92d6e0f96488-pill.jpg",
+              "alt": "Bedding"
             }
           }
         },
         {
-          "label": "Decor",
-          "href": "/collections/hubs/decor",
+          "label": "Accessories",
+          "href": "/collections/hubs/accessories",
           "type": "mega",
           "sections": [
             {
               "title": "",
               "items": [
                 {
-                  "label": "Throw Blankets",
-                  "href": "/collections/throw-blankets"
+                  "label": "Bathroom Set",
+                  "href": "/collections/bathroom-set"
                 },
                 {
-                  "label": "Decorative Pillows",
-                  "href": "/collections/decorative-pillows"
+                  "label": "Curtains & Mats",
+                  "href": "/collections/curtains-mats"
                 },
                 {
-                  "label": "Baskets + Bins + Boxes",
-                  "href": "/collections/baskets-bins-boxes"
-                },
-                {
-                  "label": "Table Cover + Table Mats",
-                  "href": "/collections/table-cover-table-mats"
+                  "label": "Hangers & Hooks",
+                  "href": "/collections/hangers-hooks"
                 }
               ]
             }
           ],
           "feature": {
-            "label": "Shop Decor",
-            "href": "/collections/hubs/decor",
+            "label": "Shop Accessories",
+            "href": "/collections/hubs/accessories",
+            "image": {
+              "src": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/stores/019efeca-7959-715e-9402-a26caf90cde0/media/files/tmp/01a0028b-bbfb-743c-ae69-45c3f2d9bb15-towel.webp",
+              "alt": "Bath linens"
+            }
+          }
+        },
+        {
+          "label": "Home",
+          "href": "/collections/hubs/storage-organization",
+          "type": "mega",
+          "sections": [
+            {
+              "title": "",
+              "items": [
+                {
+                  "label": "Baskets",
+                  "href": "/collections/baskets"
+                },
+                {
+                  "label": "Bins",
+                  "href": "/collections/bins"
+                },
+                {
+                  "label": "Throw Blanket",
+                  "href": "/collections/throw-blanket"
+                }
+              ]
+            }
+          ],
+          "feature": {
+            "label": "Shop Home",
+            "href": "/collections/hubs/storage-organization",
             "image": {
               "src": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/stores/019efeca-7959-715e-9402-a26caf90cde0/media/files/tmp/01a0028b-8e82-7ff2-b8a3-a40fac5e3f5e-decor.webp",
               "alt": "Home decor"
@@ -277,9 +233,49 @@
           }
         },
         {
-          "label": "Concierge Service",
-          "href": "/pages/concierge-service",
-          "dividerBefore": true
+          "label": "Fragrance",
+          "href": "/collections/hubs/fragrance",
+          "type": "mega",
+          "sections": [
+            {
+              "title": "",
+              "items": [
+                {
+                  "label": "Scented Candle",
+                  "href": "/collections/scented-candle"
+                },
+                {
+                  "label": "Reed Diffuser",
+                  "href": "/collections/reed-diffuser"
+                },
+                {
+                  "label": "Car Fragrance",
+                  "href": "/collections/car-fragrance"
+                },
+                {
+                  "label": "Aroma Diffuser",
+                  "href": "/collections/aroma-diffuser"
+                },
+                {
+                  "label": "Fragrance Oil",
+                  "href": "/collections/fragrance-oil"
+                }
+              ]
+            }
+          ],
+          "feature": {
+            "label": "Shop Fragrance",
+            "href": "/collections/hubs/fragrance",
+            "image": {
+              "src": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/stores/019efeca-7959-715e-9402-a26caf90cde0/media/categories/tmp/019ffb54-6812-7e82-8c3f-0c7b0ed8aed3-archipelago-lanai-jar-candle-253214.webp",
+              "alt": "Home fragrances"
+            }
+          }
+        },
+        {
+          "label": "Sale",
+          "href": "/shop",
+          "icon": "flame"
         }
       ],
       "icons": {
@@ -301,7 +297,13 @@
             "icon": "wishlist"
           }
         ]
-      }
+      },
+      "specialItems": [
+        {
+          "matchLabel": "Sale",
+          "className": "text-rose-600 hover:text-rose-700"
+        }
+      ]
     }
   },
   "footer": {
