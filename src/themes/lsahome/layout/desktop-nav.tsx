@@ -4,10 +4,18 @@ import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import type { NavItem } from "@/config/types/header-types";
+import { Flame, Tag, Percent, Sparkles } from "lucide-react";
+import type { NavItem, NavIconName } from "@/config/types/header-types";
 import { LSAHOME_SHOP_BY_ROOM } from "@/themes/lsahome/data/shop-by-room";
 
 type MegaNavItem = Extract<NavItem, { type: "mega" }>;
+
+const NAV_ICONS: Record<NavIconName, React.ComponentType<{ className?: string }>> = {
+  flame: Flame,
+  tag: Tag,
+  percent: Percent,
+  sparkles: Sparkles,
+};
 
 function isSamePath(pathname: string, href: string) {
   const strip = (p: string) => p.replace(/\/+$/, "") || "/";
@@ -24,10 +32,23 @@ function isSamePath(pathname: string, href: string) {
  * clicking again, clicking a link, clicking outside, or pressing Escape
  * all close it.
  */
-export function DesktopNav({ items }: { items: NavItem[] }) {
+export function DesktopNav({
+  items,
+  specialItems,
+}: {
+  items: NavItem[];
+  /** Per-item className overrides matched by label — the same mechanism
+   * modave's desktop nav already uses, wired in here too rather than
+   * inventing a second one, so a config like "Sale" -> red text works
+   * the same way regardless of which theme is rendering it. */
+  specialItems?: Array<{ matchLabel: string; className: string }>;
+}) {
   const pathname = usePathname();
   const [openLabel, setOpenLabel] = React.useState<string | null>(null);
   const containerRef = React.useRef<HTMLElement | null>(null);
+
+  const getSpecialClass = (label: string) =>
+    specialItems?.find((s) => s.matchLabel === label)?.className ?? "";
 
   const toggle = (label: string) => {
     setOpenLabel((current) => (current === label ? null : label));
@@ -67,6 +88,7 @@ export function DesktopNav({ items }: { items: NavItem[] }) {
       {items.map((item) => {
         if (item.type !== "mega") {
           const active = isSamePath(pathname, item.href);
+          const Icon = item.icon ? NAV_ICONS[item.icon] : null;
           return (
             <React.Fragment key={item.label}>
               {/* Marks an item that isn't a product department, so it
@@ -78,11 +100,31 @@ export function DesktopNav({ items }: { items: NavItem[] }) {
               <Link
                 href={item.href}
                 onClick={close}
-                className={`text-sm font-medium transition-colors ${
+                // inline-flex + items-center on the link itself, not just
+                // its parent row: a label alone sits on its text baseline,
+                // but adding an icon needs the two centered against each
+                // other, and matching every item to the same box model
+                // (rather than only the ones with an icon) is what keeps
+                // a bolder-weight label like Sale from looking a hair off
+                // vertically next to its font-medium siblings.
+                //
+                // -ml-2 on an icon item only: the row's gap-7 is one fixed
+                // value for every gap, so an icon's own width plus its
+                // gap-1 to the label stacks on top of that and makes the
+                // space before *this* item alone read as wider than every
+                // other gap in the row. A full -ml-4 (the icon's exact
+                // footprint) overcorrected — perceived spacing isn't the
+                // same as the box model's numbers, an icon glyph reads as
+                // "closer" than its bounding box — so this only pulls
+                // back half of it.
+                className={`inline-flex items-center gap-1 text-sm font-medium leading-none transition-colors ${
+                  Icon ? "-ml-2" : ""
+                } ${
                   active ? "text-primary" : "text-foreground hover:text-primary"
-                }`}
+                } ${getSpecialClass(item.label)}`}
                 aria-current={active ? "page" : undefined}
               >
+                {Icon ? <Icon className="size-3 shrink-0" /> : null}
                 {item.label}
               </Link>
             </React.Fragment>
@@ -104,11 +146,11 @@ export function DesktopNav({ items }: { items: NavItem[] }) {
               // siblings are <a href> and get the hand for free — so
               // without it the mega-menu items feel unclickable next to
               // the ones beside them.
-              className={`cursor-pointer text-sm transition-colors ${
+              className={`inline-flex cursor-pointer items-center text-sm leading-none transition-colors ${
                 isOpen
                   ? "font-semibold text-primary"
                   : "font-medium text-foreground hover:text-primary"
-              }`}
+              } ${getSpecialClass(mega.label)}`}
             >
               {mega.label}
             </button>

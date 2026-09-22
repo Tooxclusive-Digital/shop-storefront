@@ -85,7 +85,20 @@ export type NavItem =
        * category (e.g. a service) so it doesn't read as another department.
        */
       dividerBefore?: boolean;
+      /**
+       * Small inline icon before the label, from the fixed set a theme's
+       * desktop nav actually renders (see NAV_ICON_NAME below) — not an
+       * arbitrary icon name, so a typo in config fails at compile time
+       * rather than silently rendering no icon.
+       */
+      icon?: NavIconName;
     };
+
+/** The lucide-react icons a nav item can reference by name. Kept as an
+ * explicit allowlist rather than any lucide export — a nav config typo
+ * ("Flame2" instead of "Flame") should fail to compile, not silently
+ * render nothing. */
+export type NavIconName = "flame" | "tag" | "percent" | "sparkles";
 
 export type NavSectionItem = {
   label: string;

@@ -60,7 +60,7 @@ export function SiteHeader({ config }: Props) {
           )}
         </Link>
 
-        <DesktopNav items={items} />
+        <DesktopNav items={items} specialItems={nav.specialItems} />
 
         {showSearch ? (
           <div className="ml-auto hidden lg:block lg:w-76 xl:w-84">
