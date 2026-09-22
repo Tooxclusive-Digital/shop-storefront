@@ -5,11 +5,10 @@ import { listBestSellerProducts } from "@/features/Products/actions/product-disc
 import { LSAHOME_DEMO_CATALOG } from "@/themes/lsahome/data/demo-catalog";
 
 // lsahome.json's store.id ("lsahome-preview") has no backing store in the
-// database, so a real listBestSellerProducts() call would just return []
-// — skip the network call entirely for this local preset and use the
-// bundled demo catalog instead. Swap this back to always calling
-// listBestSellerProducts() once this theme is attached to a real store.
-const USE_DEMO_PRODUCTS = true;
+// database, so a real listBestSellerProducts() call returns [] outside of
+// production — demo catalog fills that gap for local dev/preview. In
+// production the real store is live, so the real endpoint is called.
+const USE_DEMO_PRODUCTS = process.env.NODE_ENV !== "production";
 
 export default async function BestSellersProductsSection({
   config,
