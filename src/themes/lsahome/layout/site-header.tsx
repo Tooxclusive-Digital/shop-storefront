@@ -40,7 +40,7 @@ export function SiteHeader({ config }: Props) {
   const showCart = nav.icons?.cart ?? false;
 
   return (
-    <div className="mx-auto w-[95%] max-w-[88rem]">
+    <div className="mx-auto w-[95%] max-w-352">
       <div className="flex h-12 md:h-14 items-center gap-4">
         <Link href="/" className="flex shrink-0 items-center gap-2">
           {logoUrl ? (
