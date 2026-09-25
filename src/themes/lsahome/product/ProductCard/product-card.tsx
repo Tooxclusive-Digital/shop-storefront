@@ -293,7 +293,7 @@ export function ProductCard({
               }
               alt={name}
               fill
-              className="object-cover transition-transform duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]"
+              className="object-cover transition-transform duration-900 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]"
             />
             {hoverImageSrc && !activeColorImage ? (
               <Image
@@ -301,7 +301,7 @@ export function ProductCard({
                 alt=""
                 aria-hidden
                 fill
-                className="object-cover opacity-0 transition-[opacity,transform] duration-[900ms] ease-[cubic-bezier(0.45,0,0.55,1)] group-hover:scale-[1.06] group-hover:opacity-100"
+                className="object-cover opacity-0 transition-[opacity,transform] duration-900 ease-[cubic-bezier(0.45,0,0.55,1)] group-hover:scale-[1.06] group-hover:opacity-100"
               />
             ) : null}
           </Link>
