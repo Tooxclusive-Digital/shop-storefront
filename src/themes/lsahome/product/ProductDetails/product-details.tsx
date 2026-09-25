@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
+ 
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
@@ -9,8 +9,6 @@ import type { GuideEntryV1 } from "@/config/types/pages/Guides/guides.types";
 import { Button } from "@/shared/ui/button";
 import { RichText } from "@/shared/ui/rich-text";
 import { Share } from "@/shared/ui/share";
-import { TextReveal } from "@/shared/animations/text-reveal";
-import { RevealGroup, RevealItem } from "@/shared/animations/scroll-reveal";
 import { AddToCartButton } from "@/features/cart/add-to-cart-button";
 import { useMoney } from "@/shared/hooks/use-money";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
@@ -176,28 +174,18 @@ export function ProductDetails({
   ]);
 
   return (
-    // trigger="mount": the buy column is above the fold, so a scroll
-    // trigger would already be satisfied before the page is even visible.
-    // Only the top of the column is staggered — the variant selector and
-    // add-to-cart below stay static, since animating controls the shopper
-    // may already be reaching for makes them feel unresponsive.
-    <RevealGroup className="flex flex-col" trigger="mount" stagger={0.07}>
+    <div className="flex flex-col">
       {categoryLabel ? (
-        <RevealItem>
+        <div>
           <span className="mb-2 block text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
             {categoryLabel}
           </span>
-        </RevealItem>
+        </div>
       ) : null}
 
-      <TextReveal
-        as="h1"
-        trigger="mount"
-        stagger={0.04}
-        className="font-heading text-xl font-semibold leading-tight text-foreground md:text-2xl lg:text-3xl"
-      >
+      <h1 className="font-sans text-lg font-medium leading-tight text-foreground md:text-xl lg:text-2xl">
         {product.name}
-      </TextReveal>
+      </h1>
 
       {/* Rating and price precede the description: "how much" is the
           question a shopper asks straight after "what is this", and it
@@ -206,16 +194,13 @@ export function ProductDetails({
           short_description is empty, so leaving it here put whole
           paragraphs between the title and the price. */}
       {rating > 0 && reviewCount > 0 ? (
-        <RevealItem className="mt-3">
-          {/* Scrolls to the reviews, the same way modave and venam do —
-              react-scroll to the shared "reviews-section" target, with
-              the same 500ms and -100 header offset. Not the shared
-              Rating component: lsahome has its own star treatment, and
-              this keeps the look while adopting the behaviour. */}
+        <div className="mt-3">
+          {/* Jumps straight to the reviews target — no smooth-scroll
+              animation. Not the shared Rating component: lsahome has its
+              own star treatment, and this keeps the look while adopting
+              the behaviour. */}
           <ScrollLink
             to="reviews-section"
-            smooth
-            duration={500}
             offset={-76}
             className="inline-flex cursor-pointer items-center gap-2"
             aria-label={`Rated ${rating.toFixed(1)} out of 5 from ${reviewCount} reviews — read them`}
@@ -226,10 +211,10 @@ export function ProductDetails({
               ({reviewCount} reviews)
             </span>
           </ScrollLink>
-        </RevealItem>
+        </div>
       ) : null}
 
-      <RevealItem className="mt-4 flex items-center gap-3">
+      <div className="mt-4 flex items-center gap-3">
         {onSale && formattedSale && formattedRegular ? (
           <>
             <span className="text-base font-semibold text-foreground md:text-lg">
@@ -254,10 +239,10 @@ export function ProductDetails({
             Price unavailable
           </span>
         )}
-      </RevealItem>
+      </div>
 
       {product.description ? (
-        <RevealItem className="mt-4">
+        <div className="mt-4">
           {/* Clamped to three lines. short_description reads like a
               fallback here but is not one: there is no column for it and
               the mapper hardcodes '', so EVERY product was rendering its
@@ -275,12 +260,12 @@ export function ProductDetails({
           <RichText
             html={product.description}
             size="sm"
-            // prose-p:md:text-sm overrides RichText's size="sm", which
-            // still steps paragraphs up to text-base on desktop — the
-            // same desktop jump the accordion had.
-            className="line-clamp-3 prose-p:font-medium prose-p:md:text-sm prose-li:font-medium prose-li:md:text-sm"
+            // A notch past the plain size="sm" default (text-sm with no
+            // desktop step) — text-sm/md:text-base, still short of
+            // RichText's own size="base" scale.
+            className="line-clamp-3 prose-p:font-normal prose-p:text-sm prose-p:md:text-base prose-li:font-normal prose-li:text-sm prose-li:md:text-base"
           />
-        </RevealItem>
+        </div>
       ) : null}
 
       <div className="mt-5">
@@ -410,6 +395,6 @@ export function ProductDetails({
           image={variantImage ?? product.images?.[0]?.src ?? null}
         />
       </div>
-    </RevealGroup>
+    </div>
   );
 }

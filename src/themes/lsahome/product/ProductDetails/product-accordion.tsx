@@ -5,6 +5,8 @@ import { Plus, Minus } from "lucide-react";
 import { RichText } from "@/shared/ui/rich-text";
 import type { Product } from "@/features/Products/types/products";
 import { buildProductSections } from "@/features/Products/config/build-product-sections";
+import { groupTitle } from "@/features/Products/ui/ProductInfo/product-spec-blocks";
+import { ProductSpecBlocks } from "@/features/Products/ui/ProductInfo/product-spec-blocks";
 
 interface ProductAccordionProps {
   product: Product;
@@ -14,6 +16,16 @@ interface ProductAccordionProps {
    * fight the column's width.
    */
   inline?: boolean;
+  /**
+   * On for the couple of products (currently the two mattresses) that
+   * have their own hand-authored, full-width Specifications section
+   * elsewhere on the page (see ProductSections / product-page-client's
+   * pages.product.bySlug config) — showing the same spec groups again
+   * here would just duplicate that section. Every other product has no
+   * such section, so its specs would otherwise never surface anywhere;
+   * this accordion is where they land instead.
+   */
+  hideSpecs?: boolean;
 }
 
 /** lsahome's own accordion for Description/Care/Returns/etc — content is
@@ -24,17 +36,36 @@ interface ProductAccordionProps {
 export function ProductAccordion({
   product,
   inline = false,
+  hideSpecs = false,
 }: ProductAccordionProps) {
   const sections = buildProductSections(product);
 
-  // Specs are not here: they render as a tabbed Specifications section
-  // further down the page, where a size table has the width it needs.
-  // Listing them in both places meant two "Dimensions" on one page.
-  const rows = sections.map((s) => ({
+  const proseRows = sections.map((s) => ({
     type: "prose" as const,
     key: s.key,
     title: s.title,
   }));
+
+  // One row per spec group — "Dimensions", "Construction", etc. — so
+  // Size sits on its own row and layer/construction detail sits under
+  // another, matching how the dedicated tabbed section on the two
+  // mattresses already separates them. Skipped entirely for those two:
+  // hideSpecs is on there, since they show this same data in that
+  // full-width section instead.
+  const specGroups = hideSpecs
+    ? []
+    : (product.specs ?? []).filter((g) => g.items?.length);
+  const specRows = specGroups.map((g) => ({
+    type: "spec" as const,
+    key: `spec-${g.group ?? "ungrouped"}`,
+    title: groupTitle(g.group),
+    group: g,
+  }));
+
+  // Specs after the prose rows: Why You'll Love It / How It Feels &
+  // Looks / Details read like the product's pitch, and a shopper who
+  // wants the numbers goes looking for them after that, not before.
+  const rows = [...proseRows, ...specRows];
 
   // All closed until asked. Opening the first row by default meant the
   // buy box was pushed down by content nobody had requested, and it
@@ -64,7 +95,7 @@ export function ProductAccordion({
               onClick={() => setOpenKey(isOpen ? null : row.key)}
               className="flex w-full cursor-pointer items-center justify-between py-4 text-left"
             >
-              <span className="font-heading text-sm font-semibold text-foreground md:text-base">
+              <span className="font-sans text-xs font-semibold text-foreground md:text-sm">
                 {row.title}
               </span>
               {isOpen ? (
@@ -79,19 +110,19 @@ export function ProductAccordion({
                 isOpen ? "max-h-200 pb-5" : "max-h-0"
               }`}
             >
-              {section?.kind === "html" ? (
-                // font-medium on the paragraphs only: Plus Jakarta
-                // Sans reads thin at body size, and lsahome's long
-                // green-on-white passages need the extra weight to
-                // hold. Applied here rather than in RichText, which
-                // every theme shares.
+              {row.type === "spec" ? (
+                // showHeadings off: this row's own trigger already
+                // carries the group's name ("Dimensions", "Construction"),
+                // so a second heading inside would just repeat it.
+                <ProductSpecBlocks specs={[row.group]} showHeadings={false} />
+              ) : section?.kind === "html" ? (
                 <RichText
                   html={value}
                   size="sm"
-                  className="prose-p:font-medium prose-p:md:text-sm prose-li:font-medium prose-li:md:text-sm"
+                  className="prose-p:font-normal prose-p:text-sm prose-p:md:text-base prose-li:font-normal prose-li:text-sm prose-li:md:text-base"
                 />
               ) : (
-                <p className="whitespace-pre-line text-sm font-medium leading-relaxed text-muted-foreground">
+                <p className="whitespace-pre-line text-sm font-normal leading-relaxed text-muted-foreground md:text-base">
                   {value}
                 </p>
               )}

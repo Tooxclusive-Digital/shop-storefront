@@ -12,7 +12,6 @@ import { Element } from "react-scroll";
 import { WriteReviewDialog } from "@/features/reviews/ui/write-review-dialog";
 import { useRouter } from "next/navigation";
 import { ProductGallery } from "@/themes/modave/product/ProductGallery/product-gallery";
-import { SectionReveal } from "@/shared/animations/section-reveal";
 import { gaEvent } from "@/features/integrations/config/ga";
 import { StorefrontConfigV1 } from "@/config/types/types";
 import { useAppSelector } from "@/store/hooks";
@@ -147,16 +146,14 @@ export function ProductPageClient({
               config={productUiConfig}
             />
           </div>
-          <SectionReveal>
-            <ProductDetails
-              config={productUiConfig}
-              product={product}
-              selectedColor={selectedColor}
-              setSelectedColor={setSelectedColor}
-              onActiveVariantImageChange={setActiveVariantImage}
-              siteName={siteName}
-            />
-          </SectionReveal>
+          <ProductDetails
+            config={productUiConfig}
+            product={product}
+            selectedColor={selectedColor}
+            setSelectedColor={setSelectedColor}
+            onActiveVariantImageChange={setActiveVariantImage}
+            siteName={siteName}
+          />
         </div>
       </div>
 
