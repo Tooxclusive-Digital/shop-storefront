@@ -82,7 +82,7 @@ export function ProductPageClient({
 
   return (
     <div className="w-full">
-      <div className="mx-auto w-[95%] max-w-[88rem] pt-6">
+      <div className="mx-auto w-[95%] max-w-352 pt-6">
         <Breadcrumb
           items={[
             { label: "Home", href: "/" },
@@ -101,7 +101,7 @@ export function ProductPageClient({
       </div>
 
       <section className="w-full pb-6 pt-1 md:pb-10 md:pt-2">
-        <div className="mx-auto w-[95%] max-w-[88rem]">
+        <div className="mx-auto w-[95%] max-w-352">
           {/* items-start so the sticky child has room to travel — with
               the default stretch both columns match the taller one and
               sticky has nothing to scroll within. */}
