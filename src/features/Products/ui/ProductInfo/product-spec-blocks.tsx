@@ -51,8 +51,10 @@ function SpecTable({ items }: { items: ProductSpecItem[] }) {
           key={item.key}
           className="flex items-baseline justify-between gap-6 py-2.5"
         >
-          <dt className="text-sm text-muted-foreground">{item.label}</dt>
-          <dd className="text-sm font-medium text-foreground text-right">
+          <dt className="text-sm text-muted-foreground md:text-base">
+            {item.label}
+          </dt>
+          <dd className="text-sm font-medium text-foreground text-right md:text-base">
             {formatValue(item)}
           </dd>
         </div>
@@ -74,15 +76,15 @@ function SpecLayers({ items }: { items: ProductSpecItem[] }) {
         <li key={item.key} className="flex gap-3">
           <span
             aria-hidden
-            className="flex size-6 shrink-0 items-center justify-center rounded-full border border-border text-xs font-medium text-muted-foreground"
+            className="flex size-6 shrink-0 items-center justify-center rounded-full border border-border text-sm font-medium text-muted-foreground"
           >
             {index + 1}
           </span>
           <span className="space-y-0.5">
-            <span className="block text-sm font-medium text-foreground">
+            <span className="block text-sm font-medium text-foreground md:text-base">
               {item.label}
             </span>
-            <span className="block text-sm text-muted-foreground">
+            <span className="block text-sm text-muted-foreground md:text-base">
               {formatValue(item)}
             </span>
           </span>

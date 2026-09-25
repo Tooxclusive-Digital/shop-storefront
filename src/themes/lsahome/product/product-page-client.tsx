@@ -69,6 +69,17 @@ export function ProductPageClient({
   const rating = Number(product.average_rating ?? 0);
   const reviewCount = product.rating_count ?? 0;
 
+  // A handful of products (currently the two mattresses) get bespoke,
+  // hand-authored content below the fold — including their own tabbed
+  // Specifications section under "Inside the mattress" (see
+  // ProductSections). Everything else has no such section, so its specs
+  // would otherwise never surface anywhere — ProductAccordion folds them
+  // in as their own rows instead, unless this flag says the product
+  // already has a dedicated section for them.
+  const hasDedicatedSpecsSection = (
+    config?.pages?.product?.bySlug?.[product.slug]?.sections ?? []
+  ).some((s) => s.type === "specs");
+
   return (
     <div className="w-full">
       <div className="mx-auto w-[95%] max-w-[88rem] pt-6">
@@ -129,7 +140,11 @@ export function ProductPageClient({
                   behaves the same on both themes. */}
               {showInfoSections && (
                 <div className="mt-8">
-                  <ProductAccordion product={product} inline />
+                  <ProductAccordion
+                    product={product}
+                    inline
+                    hideSpecs={hasDedicatedSpecsSection}
+                  />
                 </div>
               )}
             </div>
@@ -165,7 +180,10 @@ export function ProductPageClient({
               now comes from the theme, so it follows the brand hue and
               changes with the palette. */}
           <section className="w-full bg-muted py-10 md:py-14">
-            <ProductAccordion product={product} />
+            <ProductAccordion
+              product={product}
+              hideSpecs={hasDedicatedSpecsSection}
+            />
           </section>
         </ScrollReveal>
       )}
