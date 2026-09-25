@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { PRODUCT_IMAGE_PLACEHOLDER } from "@/shared/constants/images";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import { usePriceDisplay } from "@/shared/hooks/use-price-display";
@@ -167,7 +168,7 @@ export function LinkedProducts({
                   {/* Image */}
                   <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-muted">
                     <Image
-                      src={p.image ?? "/placeholder.png"}
+                      src={p.image ?? PRODUCT_IMAGE_PLACEHOLDER}
                       alt={p.name}
                       fill
                       className="object-cover"
@@ -224,7 +225,7 @@ export function LinkedProducts({
           >
             <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-muted">
               <Image
-                src={p.image ?? "/placeholder.png"}
+                src={p.image ?? PRODUCT_IMAGE_PLACEHOLDER}
                 alt={p.name}
                 fill
                 className="object-cover"

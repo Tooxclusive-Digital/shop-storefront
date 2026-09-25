@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { FaArrowLeft, FaArrowRight } from "react-icons/fa6";
 import { useRef, useState } from "react";
+import { PRODUCT_IMAGE_PLACEHOLDER } from "@/shared/constants/images";
 
 export function GalleryLayoutOne({
   images,
@@ -23,10 +24,11 @@ export function GalleryLayoutOne({
   const [showZoom, setShowZoom] = useState(false);
   const [bgPos, setBgPos] = useState("50% 50%");
 
-  const safeImages = images?.length ? images : ["/placeholder.png"];
+  const safeImages = images?.length ? images : [PRODUCT_IMAGE_PLACEHOLDER];
   const hasMultiple = safeImages.length > 1;
 
-  const src = safeImages[activeIndex] || safeImages[0] || "/placeholder.png";
+  const src =
+    safeImages[activeIndex] || safeImages[0] || PRODUCT_IMAGE_PLACEHOLDER;
 
   const onMouseMove = (e: React.MouseEvent) => {
     if (!containerRef.current) return;
@@ -63,10 +65,7 @@ export function GalleryLayoutOne({
                 type="button"
               >
                 <Image
-                  src={
-                    thumbSrc ??
-                    "https://centa-hr.s3.amazonaws.com/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/no-image.jpeg"
-                  }
+                  src={thumbSrc ?? PRODUCT_IMAGE_PLACEHOLDER}
                   alt={alt}
                   fill
                   className="object-cover"
@@ -87,10 +86,7 @@ export function GalleryLayoutOne({
             onTouchStart={() => setShowZoom(false)} // disable zoom on touch
           >
             <Image
-              src={
-                src ??
-                "https://centa-hr.s3.amazonaws.com/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/no-image.jpeg"
-              }
+              src={src ?? PRODUCT_IMAGE_PLACEHOLDER}
               alt={alt}
               fill
               className="object-cover"
@@ -151,10 +147,7 @@ export function GalleryLayoutOne({
                   type="button"
                 >
                   <Image
-                    src={
-                      thumbSrc ??
-                      "https://centa-hr.s3.amazonaws.com/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/no-image.jpeg"
-                    }
+                    src={thumbSrc ?? PRODUCT_IMAGE_PLACEHOLDER}
                     alt={alt}
                     fill
                     className="object-cover"

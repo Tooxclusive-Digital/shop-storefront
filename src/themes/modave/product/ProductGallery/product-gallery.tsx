@@ -10,6 +10,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { PRODUCT_IMAGE_PLACEHOLDER } from "@/shared/constants/images";
 import { GalleryLayoutTwo } from "./variants/gallery-layout-two";
 import { GalleryLayoutThree } from "./variants/gallery-layout-three";
 import { GalleryLayoutOne } from "./variants/gallery-layout-one";
@@ -104,7 +105,7 @@ export function ProductGallery({
     // array for the sync effect below to actually find and select.
     for (const v of variations) pushSrc(v?.image?.src ?? null);
 
-    return out.length ? out : ["/placeholder.png"];
+    return out.length ? out : [PRODUCT_IMAGE_PLACEHOLDER];
   }, [product, hasColor]);
 
   const clampActiveImage = useEffectEvent((len: number) => {

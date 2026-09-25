@@ -4,6 +4,7 @@
 
 import React, { useMemo, useState } from "react";
 import Image from "next/image";
+import { PRODUCT_IMAGE_PLACEHOLDER } from "@/shared/constants/images";
 import { Button } from "@/shared/ui/button";
 import { Progress } from "@/shared/ui/progress";
 import { Badge } from "@/shared/ui/badge";
@@ -304,7 +305,7 @@ export function QuoteSheet() {
                     >
                       <div className="relative md:h-20 md:w-20 h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-muted">
                         <Image
-                          src={it.image ?? "/placeholder.png"}
+                          src={it.image ?? PRODUCT_IMAGE_PLACEHOLDER}
                           alt={it.name}
                           fill
                           className="object-cover"
@@ -455,7 +456,7 @@ export function QuoteSheet() {
                       >
                         <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg">
                           <Image
-                            src={it.image ?? "/placeholder.png"}
+                            src={it.image ?? PRODUCT_IMAGE_PLACEHOLDER}
                             alt={it.name}
                             fill
                             className="object-cover"

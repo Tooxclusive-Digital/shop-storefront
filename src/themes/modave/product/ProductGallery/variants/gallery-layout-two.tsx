@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { FaArrowLeft, FaArrowRight } from "react-icons/fa6";
 import { useRef, useState } from "react";
+import { PRODUCT_IMAGE_PLACEHOLDER } from "@/shared/constants/images";
 
 export function GalleryLayoutTwo({
   images,
@@ -23,7 +24,7 @@ export function GalleryLayoutTwo({
   const [showZoom, setShowZoom] = useState(false);
   const [bgPos, setBgPos] = useState("50% 50%");
 
-  const src = images[activeIndex] || "/placeholder.png";
+  const src = images[activeIndex] || PRODUCT_IMAGE_PLACEHOLDER;
 
   const onMouseMove = (e: React.MouseEvent) => {
     if (!containerRef.current) return;
@@ -101,7 +102,7 @@ export function GalleryLayoutTwo({
                     }`}
                   >
                     <Image
-                      src={thumbSrc || "/placeholder.png"}
+                      src={thumbSrc || PRODUCT_IMAGE_PLACEHOLDER}
                       alt={alt}
                       fill
                       className="object-cover"
@@ -124,7 +125,7 @@ export function GalleryLayoutTwo({
                   }`}
                 >
                   <Image
-                    src={thumbSrc || "/placeholder.png"}
+                    src={thumbSrc || PRODUCT_IMAGE_PLACEHOLDER}
                     alt={alt}
                     fill
                     className="object-cover"

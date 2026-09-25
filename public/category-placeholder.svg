@@ -1,0 +1,13 @@
+<svg width="600" height="600" viewBox="0 0 600 600" xmlns="http://www.w3.org/2000/svg">
+  <rect width="600" height="600" fill="#F4F4F5"/>
+  <rect x="0.5" y="0.5" width="599" height="599" fill="none" stroke="#E4E4E7" stroke-width="1"/>
+  <g transform="translate(300,282)">
+    <g transform="translate(-54,-54)" stroke="#B4B4B8" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="0" y="0" width="48" height="48" rx="8"/>
+      <rect x="60" y="0" width="48" height="48" rx="8"/>
+      <rect x="0" y="60" width="48" height="48" rx="8"/>
+      <rect x="60" y="60" width="48" height="48" rx="8"/>
+    </g>
+  </g>
+  <text x="300" y="372" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="20" fill="#948D7D">Category</text>
+</svg>
