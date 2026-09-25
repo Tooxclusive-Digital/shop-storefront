@@ -23,6 +23,10 @@ export interface AddToCartButtonProps {
   size?: "sm" | "lg" | "default";
   onAddedToCart?: () => void;
   disabled?: boolean;
+  /** Overrides the button's own label — lsahome uses this to say "Sold
+   *  out" once a shopper has picked an out-of-stock variant combination,
+   *  rather than hiding the button behind a separate disabled state. */
+  label?: string;
 }
 
 export function AddToCartButton({
@@ -39,6 +43,7 @@ export function AddToCartButton({
   maxQty,
   attributes,
   description = null,
+  label = "Add to cart",
 }: AddToCartButtonProps) {
   const dispatch = useAppDispatch();
 
@@ -79,7 +84,7 @@ export function AddToCartButton({
       onClick={handleAddToCart}
       disabled={disabled}
     >
-      Add to cart
+      {label}
     </Button>
   );
 }
