@@ -2,7 +2,6 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Check } from "lucide-react";
 import type { Product } from "@/features/Products/types/products";
 import {
   findSwatchHex,
@@ -321,32 +320,36 @@ export function VariantSelector({ product, onChange }: VariantSelectorProps) {
                   type="button"
                   onClick={() => setSelectedColor(opt)}
                   title={displayName(opt)}
-                  aria-label={`Select ${displayName(opt)}`}
-                  // Square, where the size pills below stay round: a square
-                  // shows ~21% more of the colour than a circle of the
-                  // same box, which matters when the difference between
-                  // Stone, Linen and Cream is the whole decision. It also
-                  // reads as a material sample rather than an option
-                  // token — the convention Parachute and Brooklinen use.
-                  // rounded-sm, not a hard corner, which looks cheap at
-                  // this size.
-                  className={`relative h-7 w-7 rounded-sm border-2 transition-all ${
+                  aria-label={
+                    hint === "out"
+                      ? `Select ${displayName(opt)} — out of stock`
+                      : `Select ${displayName(opt)}`
+                  }
+                  // Bigger box than the old h-7, and a plain 1px border
+                  // that only goes to full black on selection — no fill
+                  // ring, no checkmark. A larger swatch reads as its own
+                  // material sample rather than a picked-out token, and
+                  // dropping the check means the border alone has to
+                  // carry the selected state, so it needs full contrast
+                  // instead of the old low-contrast unselected tone.
+                  //
+                  // Sold-out gets the same diagonal hatch as the size
+                  // pills, not just dimming — a solid colour swatch at
+                  // 40% opacity can still read as "just a lighter
+                  // shade" rather than "unavailable", where the hatch
+                  // is unambiguous regardless of the underlying colour.
+                  className={`relative h-9 w-9 rounded-sm border transition-all ${
                     selected
-                      ? "border-foreground scale-110"
-                      : "border-muted-foreground/30 hover:border-foreground/50"
-                  } ${hint === "out" ? "opacity-40" : ""}`}
+                      ? "border-2 border-foreground"
+                      : "border-border hover:border-foreground/50"
+                  }`}
                   style={{ backgroundColor: swatch }}
                 >
-                  {selected ? (
-                    <span className="absolute inset-0 flex items-center justify-center">
-                      <Check
-                        className={`h-3.5 w-3.5 ${
-                          ["White", "Ecru", "Oat", "Cream"].includes(opt)
-                            ? "text-foreground"
-                            : "text-background"
-                        }`}
-                      />
-                    </span>
+                  {hint === "out" ? (
+                    <span
+                      aria-hidden
+                      className="absolute inset-0 rounded-[1px] bg-[repeating-linear-gradient(45deg,rgba(0,0,0,0.35)_0px,rgba(0,0,0,0.35)_1px,transparent_1px,transparent_5px)]"
+                    />
                   ) : null}
                 </button>
               );
@@ -373,28 +376,27 @@ export function VariantSelector({ product, onChange }: VariantSelectorProps) {
                 <button
                   key={opt}
                   type="button"
-                  // Genuinely unavailable, so not selectable — the pill
-                  // used to be clickable and would set a size with no
-                  // buyable variant behind it.
-                  disabled={hint === "out"}
+                  // Selectable even when out of stock — picking it is
+                  // what surfaces the sold-out state on the cart button
+                  // below, rather than hiding the combination from the
+                  // shopper entirely.
                   onClick={() => setSelectedSize(opt)}
                   aria-label={
                     hint === "out"
                       ? `${displayName(opt)} — out of stock`
                       : displayName(opt)
                   }
-                  className={`rounded-full border px-4 py-2 text-sm font-medium transition-all ${
+                  className={`rounded-full border px-8 py-3 text-sm font-medium transition-all ${
                     selected
                       ? "border-foreground bg-foreground text-background"
                       : "border-border bg-background text-foreground hover:border-foreground/50"
                   } ${
-                    hint === "out"
-                      ? // Diagonal hatching, the same treatment the rota
-                        // calendar uses for a day with no shift: reads as
-                        // "nothing here" rather than "crossed off", and
-                        // unlike opacity alone it cannot be mistaken for
-                        // a merely unselected pill.
-                        "cursor-not-allowed border-dashed text-muted-foreground/70 bg-[repeating-linear-gradient(45deg,var(--color-border)_0px,var(--color-border)_1px,transparent_1px,transparent_6px)]"
+                    hint === "out" && !selected
+                      ? // Diagonal hatching still marks it as sold out —
+                        // just no longer paired with `disabled`, so the
+                        // shopper can still tap it to surface the
+                        // sold-out state on the cart button below.
+                        "text-muted-foreground/70 bg-[repeating-linear-gradient(45deg,var(--color-border)_0px,var(--color-border)_1px,transparent_1px,transparent_6px)]"
                       : ""
                   }`}
                 >
@@ -430,19 +432,18 @@ export function VariantSelector({ product, onChange }: VariantSelectorProps) {
                     onClick={() =>
                       setSelectedExtras((p) => ({ ...p, [key]: opt }))
                     }
-                    disabled={hint === "out"}
                     aria-label={
                       hint === "out"
                         ? `${displayName(opt)} — out of stock`
                         : displayName(opt)
                     }
-                    className={`rounded-full border px-4 py-2 text-sm font-medium transition-all ${
+                    className={`rounded-full border px-8 py-3 text-sm font-medium transition-all ${
                       selected
                         ? "border-foreground bg-foreground text-background"
                         : "border-border bg-background text-foreground hover:border-foreground/50"
                     } ${
-                      hint === "out"
-                        ? "cursor-not-allowed border-dashed text-muted-foreground/70 bg-[repeating-linear-gradient(45deg,var(--color-border)_0px,var(--color-border)_1px,transparent_1px,transparent_6px)]"
+                      hint === "out" && !selected
+                        ? "text-muted-foreground/70 bg-[repeating-linear-gradient(45deg,var(--color-border)_0px,var(--color-border)_1px,transparent_1px,transparent_6px)]"
                         : ""
                     }`}
                   >
