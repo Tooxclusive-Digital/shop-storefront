@@ -5,6 +5,7 @@ import {
   findSwatchHex,
   resolveColorSwatch,
 } from "@/shared/constants/product-colors";
+import { useHydrated } from "@/shared/hooks/use-hydrated";
 import { ProductGalleryProps } from "@/features/Products/types/products";
 import { Button } from "../../../../shared/ui/button";
 
@@ -50,6 +51,10 @@ export function VariantSelectors({
 }: VariantSelectorsProps) {
   const firstColor = colorAttributes[0]?.options?.[0] ?? "";
   const firstSize = sizeAttributes[0]?.options?.[0] ?? "";
+  // Gates resolveColorSwatch's CSS-keyword fallback — false during SSR
+  // and the first client render, so the swatch color matches on both
+  // and React doesn't hit a hydration mismatch on the inline style.
+  const hydrated = useHydrated();
 
   const effectiveColor = selectedColor ?? firstColor;
   const effectiveSize = selectedSize ?? firstSize;
@@ -225,6 +230,7 @@ export function VariantSelectors({
               const bg = resolveColorSwatch(
                 opt,
                 findSwatchHex(colorAttributes[0].optionSwatches, opt),
+                hydrated,
               );
 
               return (

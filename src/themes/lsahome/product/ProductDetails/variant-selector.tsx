@@ -8,6 +8,7 @@ import {
   findSwatchHex,
   resolveColorSwatch,
 } from "@/shared/constants/product-colors";
+import { useHydrated } from "@/shared/hooks/use-hydrated";
 
 const norm = (s?: string | null) => (s ?? "").trim().toLowerCase();
 
@@ -67,6 +68,10 @@ export function VariantSelector({ product, onChange }: VariantSelectorProps) {
   const [selectedExtras, setSelectedExtras] = useState<
     Partial<Record<PresetName, string | null>>
   >({});
+  // Gates resolveColorSwatch's CSS-keyword fallback — false during SSR
+  // and the first client render, so the swatch color matches on both
+  // and React doesn't hit a hydration mismatch on the inline style.
+  const hydrated = useHydrated();
 
   const { colorAttributes, sizeAttributes, extraAttributes } = useMemo(() => {
     const attrs = (product?.attributes ?? []) as any[];
@@ -307,6 +312,7 @@ export function VariantSelector({ product, onChange }: VariantSelectorProps) {
               const swatch = resolveColorSwatch(
                 opt,
                 findSwatchHex(colorAttributes[0].optionSwatches, opt),
+                hydrated,
               );
               const hint = getOptionStockHint("Color", opt);
               return (

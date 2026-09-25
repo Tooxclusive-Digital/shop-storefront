@@ -1,9 +1,9 @@
 import type { CategoryBrowserSectionV1 } from "@/config/types/pages/Home/home-sections.types";
 import { listStorefrontCategories } from "@/features/Collections/actions/get-collections";
+import { PRODUCT_IMAGE_PLACEHOLDER } from "@/shared/constants/images";
 import { CategoryBrowserSection } from "./category-browser";
 
-const FALLBACK_IMAGE =
-  "https://centa-hr.s3.amazonaws.com/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/no-image.jpeg";
+const FALLBACK_IMAGE = PRODUCT_IMAGE_PLACEHOLDER;
 
 /**
  * Server wrapper for the real "Shop by Category" section — fetches actual

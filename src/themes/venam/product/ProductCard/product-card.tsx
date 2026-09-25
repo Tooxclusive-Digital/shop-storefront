@@ -6,6 +6,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import Image from "next/image";
 import { Eye } from "lucide-react";
+import { PRODUCT_IMAGE_PLACEHOLDER } from "@/shared/constants/images";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { addRecentlyViewed } from "@/store/recentlyViewedSlice";
 import { usePriceDisplay } from "@/shared/hooks/use-price-display";
@@ -14,6 +15,7 @@ import {
   findSwatchHex,
   resolveColorSwatch,
 } from "@/shared/constants/product-colors";
+import { useHydrated } from "@/shared/hooks/use-hydrated";
 import { cleanPriceHtml } from "@/shared/utils/cleanPriceHtml";
 import { QuickViewDialog } from "../ProductQuickView/quick-view-modal";
 
@@ -117,6 +119,10 @@ export function ProductCard({
 }: ProductCardProps) {
   const href = slug ? `/products/${slug}` : "#";
   const [quickViewOpen, setQuickViewOpen] = useState(false);
+  // Gates resolveColorSwatch's CSS-keyword fallback — false during SSR
+  // and the first client render, so the swatch color matches on both
+  // and React doesn't hit a hydration mismatch on the inline style.
+  const hydrated = useHydrated();
   const dispatch = useAppDispatch();
   const formatPrice = usePriceDisplay();
   const { canSee, rule, isLoggedIn, priceRange } = useCanSeePrice();
@@ -218,10 +224,7 @@ export function ProductCard({
                 the opacity change, so the swap looks finished in the
                 first third of its duration however long that is set. */}
             <Image
-              src={
-                displayedImageSrc ??
-                "https://centa-hr.s3.amazonaws.com/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/no-image.jpeg"
-              }
+              src={displayedImageSrc ?? PRODUCT_IMAGE_PLACEHOLDER}
               alt={name}
               fill
               className="object-cover transition-transform duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]"
@@ -357,6 +360,7 @@ export function ProductCard({
                 const swatch = resolveColorSwatch(
                   c.name,
                   findSwatchHex(colorSwatchSource, c.name),
+                  hydrated,
                 );
                 return (
                   <button

@@ -105,7 +105,16 @@ function stripQualifiers(name: string): string {
 /** True only in a browser context where the CSS engine can tell us
  * whether a string is a real CSS color keyword (covers the full
  * CSS Color Module named-colors list — "tomato", "goldenrod",
- * "cornflowerblue", etc. — for free, no hand-maintained list needed). */
+ * "cornflowerblue", etc. — for free, no hand-maintained list needed).
+ *
+ * This makes resolveColorSwatch's result depend on where it runs: the
+ * server (no window/CSS) always says no, a hydrated client can say yes.
+ * A caller that renders the same swatch during SSR and the first client
+ * pass never hits that split — pass `allowCssKeywords: false` (the
+ * default) until past useHydrated(), then true. Skipping that gate is a
+ * hydration mismatch (React sees a different style attribute server vs.
+ * client and can't patch it up), so every render-time caller must gate
+ * this explicitly rather than relying on a default of "browser only". */
 function cssRecognizesColor(name: string): boolean {
   if (typeof window === "undefined" || typeof CSS === "undefined") {
     return false;
@@ -148,6 +157,15 @@ export function resolveColorSwatch(
    * has mapped to a palette entry yet.
    */
   storedHex?: string | null,
+  /**
+   * Gates the CSS-keyword steps (3 and 4 below) — pass `useHydrated()`
+   * from the caller. Left `false` (the default), those steps never run,
+   * so the result is identical during SSR and the first client render;
+   * flip it to `true` once past hydration to pick up the wider CSS
+   * keyword coverage. A caller that renders this value must pass it —
+   * see the warning on cssRecognizesColor for why.
+   */
+  allowCssKeywords = false,
 ): string {
   if (storedHex && /^#[0-9a-fA-F]{6}$/.test(storedHex)) return storedHex;
   if (!name) return colorSwatchMap.Default;
@@ -160,14 +178,16 @@ export function resolveColorSwatch(
     return colorSwatchMap[stripped];
   }
 
-  if (cssRecognizesColor(name)) return name;
-  if (cssRecognizesColor(stripped)) return stripped;
+  if (allowCssKeywords) {
+    if (cssRecognizesColor(name)) return name;
+    if (cssRecognizesColor(stripped)) return stripped;
+  }
 
   const words = stripped.split(/\s+/);
   const lastWord = words[words.length - 1];
   if (lastWord && lastWord !== stripped) {
     if (colorSwatchMap[lastWord]) return colorSwatchMap[lastWord];
-    if (cssRecognizesColor(lastWord)) return lastWord;
+    if (allowCssKeywords && cssRecognizesColor(lastWord)) return lastWord;
   }
 
   return colorSwatchMap.Default;

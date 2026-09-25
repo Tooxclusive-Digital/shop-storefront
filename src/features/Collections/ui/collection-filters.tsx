@@ -15,6 +15,7 @@ import {
   AccordionTrigger,
 } from "@/shared/ui/accordion";
 import { resolveColorSwatch } from "@/shared/constants/product-colors";
+import { useHydrated } from "@/shared/hooks/use-hydrated";
 import { IoFilterSharp, IoClose } from "react-icons/io5";
 import {
   CollectionFilterMeta,
@@ -34,6 +35,10 @@ export function CollectionFiltersSidebar({
 }: CollectionFiltersProps) {
   const { allColors, allSizes, allTags } = meta;
   const { colors, sizes, tags, availability, minPrice, maxPrice } = filters;
+  // Gates resolveColorSwatch's CSS-keyword fallback — false during SSR
+  // and the first client render, so the swatch color matches on both
+  // and React doesn't hit a hydration mismatch on the inline style.
+  const hydrated = useHydrated();
 
   const update = (patch: Partial<CollectionFiltersState>) => {
     onChange({ ...filters, ...patch });
@@ -245,7 +250,11 @@ export function CollectionFiltersSidebar({
               <div className="flex flex-col gap-2 pt-2">
                 {allColors.map((color) => {
                   const selected = colors.includes(color);
-                  const swatchColor = resolveColorSwatch(color);
+                  const swatchColor = resolveColorSwatch(
+                    color,
+                    undefined,
+                    hydrated,
+                  );
 
                   return (
                     <button

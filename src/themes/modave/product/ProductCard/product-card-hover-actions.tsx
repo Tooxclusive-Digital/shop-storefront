@@ -10,6 +10,7 @@ import { motion, useReducedMotion } from "framer-motion";
 
 import { Button } from "@/shared/ui/button";
 // import { Rating } from "@/features/reviews/ui/rating";
+import { PRODUCT_IMAGE_PLACEHOLDER } from "@/shared/constants/images";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { addRecentlyViewed } from "@/store/recentlyViewedSlice";
 import { QuickViewDialog } from "../ProductQuickView/quick-view-modal";
@@ -193,10 +194,7 @@ export function ProductCardHoverActions({
 
           <Link href={href} onClick={handleMarkRecentlyViewed}>
             <Image
-              src={
-                imageSrc ??
-                "https://centa-hr.s3.amazonaws.com/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/no-image.jpeg"
-              }
+              src={imageSrc ?? PRODUCT_IMAGE_PLACEHOLDER}
               alt={name}
               fill
               className="object-cover transition-transform duration-300 group-hover:scale-105"

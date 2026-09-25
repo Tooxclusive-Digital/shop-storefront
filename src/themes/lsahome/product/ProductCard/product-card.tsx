@@ -19,6 +19,7 @@ import {
   findSwatchHex,
   resolveColorSwatch,
 } from "@/shared/constants/product-colors";
+import { PRODUCT_IMAGE_PLACEHOLDER } from "@/shared/constants/images";
 import { isProductInStock } from "@/shared/utils/product-stock";
 import { useHydrated } from "@/shared/hooks/use-hydrated";
 import { cleanPriceHtml } from "@/shared/utils/cleanPriceHtml";
@@ -287,10 +288,7 @@ export function ProductCard({
                 the opacity change, so the swap looks finished in the
                 first third of its duration however long that is set. */}
             <Image
-              src={
-                displayedImageSrc ??
-                "https://centa-hr.s3.amazonaws.com/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/no-image.jpeg"
-              }
+              src={displayedImageSrc ?? PRODUCT_IMAGE_PLACEHOLDER}
               alt={name}
               fill
               className="object-cover transition-transform duration-900 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]"
@@ -460,6 +458,7 @@ export function ProductCard({
                 const swatch = resolveColorSwatch(
                   c.name,
                   findSwatchHex(colorSwatchSource, c.name),
+                  storeReady,
                 );
                 return (
                   <button
