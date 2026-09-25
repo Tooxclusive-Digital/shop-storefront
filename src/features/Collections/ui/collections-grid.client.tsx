@@ -4,8 +4,9 @@ import Image from "next/image";
 import Link from "next/link";
 import type { StorefrontCategory } from "@/features/Collections/actions/get-collections";
 import { useThemeContainer } from "@/themes/use-theme-container";
+import { CATEGORY_IMAGE_PLACEHOLDER } from "@/shared/constants/images";
 
-const FALLBACK_IMAGE = "https://placehold.co/600x600?text=Category";
+const FALLBACK_IMAGE = CATEGORY_IMAGE_PLACEHOLDER;
 
 export default function CollectionsGridClient({
   categories,

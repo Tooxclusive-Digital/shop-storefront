@@ -9,6 +9,7 @@ import type { ProductGalleryProps } from "@/features/Products/types/products";
 import { motion } from "framer-motion";
 import { EASE } from "@/shared/animations/motion-tokens";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui/tooltip";
+import { PRODUCT_IMAGE_PLACEHOLDER } from "@/shared/constants/images";
 import { ImageLightbox } from "./image-lightbox";
 import { useAppSelector } from "@/store/hooks";
 
@@ -106,7 +107,7 @@ export function ProductGallery({
       push(v?.image?.src);
     }
 
-    return out.length ? out : ["/placeholder.png"];
+    return out.length ? out : [PRODUCT_IMAGE_PLACEHOLDER];
   }, [product, colourImages]);
 
   useEffect(() => {

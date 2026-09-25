@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ProductCategoryGridSectionV1 } from "@/config/types/pages/Home/home-sections.types";
 import type { StorefrontCategory } from "@/features/Collections/actions/get-collections";
+import { CATEGORY_IMAGE_PLACEHOLDER } from "@/shared/constants/images";
 
 const ASPECTS = [
   "md:aspect-[1/1]",
@@ -14,7 +15,7 @@ const ASPECTS = [
   "md:aspect-[1/1]",
 ] as const;
 
-const FALLBACK_IMAGE = "https://placehold.co/900x900?text=Category";
+const FALLBACK_IMAGE = CATEGORY_IMAGE_PLACEHOLDER;
 
 export default function ProductCategoryGridClient({
   config,

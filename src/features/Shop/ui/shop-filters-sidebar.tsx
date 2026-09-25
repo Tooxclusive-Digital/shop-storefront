@@ -17,6 +17,7 @@ import {
 } from "@/shared/ui/accordion";
 import { IoFilterSharp, IoClose } from "react-icons/io5";
 import { resolveColorSwatch } from "@/shared/constants/product-colors";
+import { useHydrated } from "@/shared/hooks/use-hydrated";
 import { useMoney } from "@/shared/hooks/use-money";
 
 export type ShopFiltersState = {
@@ -64,6 +65,10 @@ export function ShopFiltersSidebar({
   const { colors, sizes, tags, minPrice, maxPrice } = filters;
 
   const formatMoney = useMoney();
+  // Gates resolveColorSwatch's CSS-keyword fallback — false during SSR
+  // and the first client render, so the swatch color matches on both
+  // and React doesn't hit a hydration mismatch on the inline style.
+  const hydrated = useHydrated();
 
   // null means "not filtered", so the slider falls back to the catalogue
   // bounds — that way the thumbs sit at the ends rather than at zero.
@@ -254,7 +259,11 @@ export function ShopFiltersSidebar({
               <div className="flex flex-col gap-2 pt-2">
                 {allColors.map((color) => {
                   const selected = colors.includes(color);
-                  const swatchColor = resolveColorSwatch(color);
+                  const swatchColor = resolveColorSwatch(
+                    color,
+                    undefined,
+                    hydrated,
+                  );
 
                   return (
                     <button

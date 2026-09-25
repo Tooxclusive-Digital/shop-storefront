@@ -5,6 +5,7 @@ import { useState, useCallback } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { FaPlus } from "react-icons/fa6";
+import { PRODUCT_IMAGE_PLACEHOLDER } from "@/shared/constants/images";
 import { Button } from "@/shared/ui/button";
 // import { Rating } from "@/features/reviews/ui/rating";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
@@ -200,10 +201,7 @@ export function ProductCard({
             className="relative block aspect-square overflow-hidden"
           >
             <Image
-              src={
-                imageSrc ??
-                "https://centa-hr.s3.amazonaws.com/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/no-image.jpeg"
-              }
+              src={imageSrc ?? PRODUCT_IMAGE_PLACEHOLDER}
               alt={name}
               fill
               className="object-cover transition-transform duration-300 group-hover:scale-105"

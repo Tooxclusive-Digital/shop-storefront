@@ -7,6 +7,7 @@ import Image from "next/image";
 import { FaChevronRight, FaChevronLeft } from "react-icons/fa";
 import type { TopCategoriesSectionV1 } from "@/config/types/pages/Home/home-sections.types";
 import { StorefrontCategory } from "@/features/Collections/actions/get-collections";
+import { CATEGORY_IMAGE_PLACEHOLDER } from "@/shared/constants/images";
 
 type UiCategory = {
   href: string;
@@ -15,7 +16,7 @@ type UiCategory = {
   imageAlt?: string | null;
 };
 
-const FALLBACK_IMAGE = "https://placehold.co/600x600?text=Category";
+const FALLBACK_IMAGE = CATEGORY_IMAGE_PLACEHOLDER;
 
 export default function TopCategoriesClient({
   config,
