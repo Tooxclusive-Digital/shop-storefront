@@ -6,7 +6,6 @@ import { Minus, Plus, Star } from "lucide-react";
 import { Link as ScrollLink } from "react-scroll";
 import type { Product } from "@/features/Products/types/products";
 import type { GuideEntryV1 } from "@/config/types/pages/Guides/guides.types";
-import { Button } from "@/shared/ui/button";
 import { RichText } from "@/shared/ui/rich-text";
 import { Share } from "@/shared/ui/share";
 import { AddToCartButton } from "@/features/cart/add-to-cart-button";
@@ -281,112 +280,115 @@ export function ProductDetails({
         </div>
       ) : null}
 
-      {isInStock ? (
-        <div className="mt-6 flex flex-col gap-4">
-          {/* Stepper and cart button share one row. The "Quantity" label
-              is dropped — the −/+ controls around a number are already
-              unambiguous, and the aria-labels carry the meaning for
-              screen readers. h-11 on both keeps them the same height. */}
-          <div className="flex items-stretch gap-3">
-            <div className="flex shrink-0 items-center">
-              <button
-                type="button"
-                onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                className="flex h-11 w-10 cursor-pointer items-center justify-center border border-border text-foreground transition-colors hover:bg-muted"
-                aria-label="Decrease quantity"
-              >
-                <Minus className="h-4 w-4" />
-              </button>
-              <span className="flex h-11 w-12 items-center justify-center border-y border-border bg-background text-sm font-medium text-foreground">
-                {quantity}
-              </span>
-              <button
-                type="button"
-                onClick={() => setQuantity((q) => Math.min(qtyCap, q + 1))}
-                className="flex h-11 w-10 cursor-pointer items-center justify-center border border-border text-foreground transition-colors hover:bg-muted"
-                aria-label="Increase quantity"
-              >
-                <Plus className="h-4 w-4" />
-              </button>
-            </div>
-
-            <AddToCartButton
-              slug={product.slug}
-              quantity={quantity}
-              variantId={resolved?.activeVariation?.id as unknown as string}
-              name={product.name}
-              image={variantImage}
-              unitPrice={Number(salePrice ?? regularPrice ?? 0)}
-              maxQty={maxQty}
-              description={product.short_description}
-              disabled={quantity > qtyCap}
-              size="lg"
-              className="h-11! w-full max-w-xs rounded-xs! bg-primary text-primary-foreground hover:bg-primary/90"
-              attributes={{
-                ...(resolved?.effectiveColor
-                  ? { Color: resolved.effectiveColor }
-                  : {}),
-              }}
-            />
+      <div className="mt-6 flex flex-col gap-4">
+        {/* Stepper and cart button share one row. The "Quantity" label
+            is dropped — the −/+ controls around a number are already
+            unambiguous, and the aria-labels carry the meaning for
+            screen readers. h-11 on both keeps them the same height.
+            Rendered even when the selected variant is sold out — a
+            shopper can still pick a different, in-stock combination
+            from the selector above without the whole buy box vanishing
+            and reappearing; the cart button itself carries the
+            sold-out state instead. */}
+        <div className="flex items-stretch gap-3">
+          <div className="flex shrink-0 items-center">
+            <button
+              type="button"
+              onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+              disabled={!isInStock}
+              className="flex h-11 w-10 cursor-pointer items-center justify-center border border-border text-foreground transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40"
+              aria-label="Decrease quantity"
+            >
+              <Minus className="h-4 w-4" />
+            </button>
+            <span className="flex h-11 w-12 items-center justify-center border-y border-border bg-background text-sm font-medium text-foreground">
+              {quantity}
+            </span>
+            <button
+              type="button"
+              onClick={() => setQuantity((q) => Math.min(qtyCap, q + 1))}
+              disabled={!isInStock}
+              className="flex h-11 w-10 cursor-pointer items-center justify-center border border-border text-foreground transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40"
+              aria-label="Increase quantity"
+            >
+              <Plus className="h-4 w-4" />
+            </button>
           </div>
 
-          {/* Secondary actions on their own row beneath the cart CTA.
-              Each control wraps its icon and label together so the whole
-              pill is clickable, not just the circle. */}
-          <div className="mt-1 flex flex-wrap items-center gap-4">
-            <WishlistAction
-              item={{
-                id: product.id,
-                slug: product.slug,
-                name: product.name,
-                regularPrice:
-                  regularPrice != null ? String(regularPrice) : null,
-                salePrice: salePrice != null ? String(salePrice) : null,
-                onSale,
-                image: variantImage,
-                rating,
-                reviews: reviewCount,
-              }}
-            />
+          <AddToCartButton
+            slug={product.slug}
+            quantity={quantity}
+            variantId={resolved?.activeVariation?.id as unknown as string}
+            name={product.name}
+            image={variantImage}
+            unitPrice={Number(salePrice ?? regularPrice ?? 0)}
+            maxQty={maxQty}
+            description={product.short_description}
+            disabled={!isInStock || quantity > qtyCap}
+            label={isInStock ? "Add to cart" : "Sold out"}
+            size="lg"
+            className="h-11! w-full max-w-xs rounded-xs! bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-100 disabled:bg-muted disabled:text-muted-foreground"
+            attributes={{
+              ...(resolved?.effectiveColor
+                ? { Color: resolved.effectiveColor }
+                : {}),
+            }}
+          />
+        </div>
 
-            <CompareAction
-              compared={compared}
-              disabled={compareFull}
-              onToggle={handleToggleCompare}
-            />
+        {/* Secondary actions on their own row beneath the cart CTA.
+            Each control wraps its icon and label together so the whole
+            pill is clickable, not just the circle. */}
+        <div className="mt-1 flex flex-wrap items-center gap-4">
+          <WishlistAction
+            item={{
+              id: product.id,
+              slug: product.slug,
+              name: product.name,
+              regularPrice:
+                regularPrice != null ? String(regularPrice) : null,
+              salePrice: salePrice != null ? String(salePrice) : null,
+              onSale,
+              image: variantImage,
+              rating,
+              reviews: reviewCount,
+            }}
+          />
 
-            {/* Opens in a modal so the shopper keeps their place. The
-                guide's own page stays crawlable for the search traffic
-                it carries, and the modal links out to it. */}
-            {productGuide ? (
-              <SizeGuideModal entry={productGuide}>
-                <SizeGuideAction />
-              </SizeGuideModal>
-            ) : null}
-          </div>
+          <CompareAction
+            compared={compared}
+            disabled={compareFull}
+            onToggle={handleToggleCompare}
+          />
 
-          {isVeryLowStock ? (
-            // Accent with a dot rather than red text: urgency without
-            // the page shouting an error at a shopper who has done
-            // nothing wrong.
-            <p className="flex items-center gap-2 text-xs font-medium text-accent">
-              <span aria-hidden className="size-1.5 rounded-full bg-accent" />
-              Only {maxQty} left in stock — order soon
-            </p>
-          ) : isLowStock ? (
-            <p className="text-xs text-muted-foreground">
-              Low stock — {maxQty} remaining
-            </p>
+          {/* Opens in a modal so the shopper keeps their place. The
+              guide's own page stays crawlable for the search traffic
+              it carries, and the modal links out to it. */}
+          {productGuide ? (
+            <SizeGuideModal entry={productGuide}>
+              <SizeGuideAction />
+            </SizeGuideModal>
           ) : null}
         </div>
-      ) : (
-        <Button
-          disabled
-          className="mt-6 w-full rounded-xs! bg-muted text-muted-foreground"
-        >
-          Sold Out
-        </Button>
-      )}
+
+        {!isInStock ? (
+          <p className="text-xs font-medium text-muted-foreground">
+            This combination is currently out of stock.
+          </p>
+        ) : isVeryLowStock ? (
+          // Accent with a dot rather than red text: urgency without
+          // the page shouting an error at a shopper who has done
+          // nothing wrong.
+          <p className="flex items-center gap-2 text-xs font-medium text-accent">
+            <span aria-hidden className="size-1.5 rounded-full bg-accent" />
+            Only {maxQty} left in stock — order soon
+          </p>
+        ) : isLowStock ? (
+          <p className="text-xs text-muted-foreground">
+            Low stock — {maxQty} remaining
+          </p>
+        ) : null}
+      </div>
 
       <div className="mt-8 border-t border-border pt-6">
         <Share
