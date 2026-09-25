@@ -122,7 +122,7 @@ function Intro({ section }: { section: ProductIntroSectionV1 }) {
               copy sits. */}
           <div
             aria-hidden
-            className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent"
+            className="absolute inset-0 bg-linear-to-t from-black/70 via-black/30 to-transparent"
           />
         </div>
 
@@ -520,7 +520,7 @@ function Faq({ section }: { section: ProductFaqSectionV1 }) {
     // Bleeds to the viewport edge on its own side rather than sitting in
     // the page container — the image carries the section and a margin
     // would make it read as just another figure.
-    <div className="relative min-h-72 w-full self-stretch md:min-h-[32rem]">
+    <div className="relative min-h-72 w-full self-stretch md:min-h-128">
       <Image
         src={section.image!.src}
         alt={section.image!.alt ?? ""}
