@@ -376,12 +376,11 @@ export function ProductCard({
               onClick={handleMarkRecentlyViewed}
               className="flex-1"
             >
-              {/* font-bold where the price beside it is only semibold:
-                  the name is Cormorant Garamond and the price is Plus
-                  Jakarta Sans, and Cormorant is a light, high-contrast
-                  serif — matching the numeric weight left the name
-                  looking the lighter of the two. */}
-              <h3 className="font-heading text-lg font-bold text-foreground line-clamp-2 md:text-xl">
+              {/* Same face as the price now: both are Plus Jakarta Sans,
+                  so there's no longer a lighter-serif weight to
+                  compensate for the way font-bold did when this was set
+                  in Cormorant Garamond. */}
+              <h3 className="font-sans text-sm font-medium text-foreground line-clamp-2 md:text-base">
                 {name}
               </h3>
             </Link>
