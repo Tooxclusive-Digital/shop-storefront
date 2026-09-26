@@ -30,16 +30,34 @@ export type ProductIntroSectionV1 = {
   heading?: string;
   /** Paragraphs, rendered in order. */
   body: string[];
+  /**
+   * A numbered breakdown (mattress layers, comfort zones, and similar)
+   * — rendered as short labelled rows instead of `body`'s prose
+   * paragraphs, so the section reads like the labelled callouts on a
+   * diagram rather than an essay next to one. When present, this
+   * replaces `body` in the rendered output; `body` still has to be
+   * supplied (even as `[]`) since the type requires it, but is ignored.
+   */
+  steps?: { label: string; description: string }[];
   image?: { src: string; alt?: string };
   cta?: CtaConfig;
   layout?: {
     /**
-     * "split"   — copy and image side by side (default)
-     * "stacked" — copy centred above a full-width image, for a diagram
-     *             that already carries its own labels
-     * "banner"  — edge-to-edge image with the copy overlaid
+     * "split"          — copy and image side by side (default)
+     * "stacked"        — copy centred above a full-width image, for a
+     *                     diagram that already carries its own labels
+     * "banner"         — edge-to-edge image with the copy overlaid
+     * "mattressLayers" — a carousel (prev/next arrows + dot indicators)
+     *                     through `steps`, one layer's title/description
+     *                     at a time, with the hand-drawn exploded
+     *                     mattress-layer diagram beside it, large. The
+     *                     diagram itself always shows all 6 layers
+     *                     labelled — it has no active/inactive state and
+     *                     ignores `image` — only the copy panel advances.
+     *                     Requires `steps`; falls through to `split`
+     *                     otherwise.
      */
-    variant?: "split" | "stacked" | "banner";
+    variant?: "split" | "stacked" | "banner" | "mattressLayers";
     /** Which side the image sits on in the split variant. Default "right". */
     imageSide?: "left" | "right";
     /**
