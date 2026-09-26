@@ -70,11 +70,11 @@
               "items": [
                 {
                   "label": "Signature Mattress",
-                  "href": "/products/signature-mattress"
+                  "href": "/products/signature-hybrid-mattress"
                 },
                 {
                   "label": "Sublime Mattress",
-                  "href": "/products/sublime-mattress"
+                  "href": "/products/sublime-memory-foam-mattress"
                 },
                 {
                   "label": "Mattress Toppers & Protectors",
@@ -2399,26 +2399,72 @@
     "product": {
       "version": 1,
       "bySlug": {
-        "signature-mattress": {
+        "signature-hybrid-mattress": {
           "sections": [
             {
               "type": "intro",
               "eyebrow": "Inside the mattress",
               "heading": "Every layer has a job",
               "body": [
-                "Pocket springs carry the weight while latex takes pressure off your hips and shoulders. Each spring sits in its own fabric pocket, so it answers to your body and not your partner's."
+                "The Signature Mattress is constructed with layers of different materials, as a single material construction will not provide the support and comfort required for the right spinal alignment and restful sleep."
               ],
-              "image": {
-                "src": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/stores/019efeca-7959-715e-9402-a26caf90cde0/media/files/tmp/01a09733-d257-701a-b5e7-8e514c00b135-WhatsApp_Image_2024-10-09_at_3.40.31_PM_1.webp",
-                "alt": "Cutaway showing each layer and what it does"
-              },
+              "steps": [
+                {
+                  "label": "High Grade Knitted Fabric Cover — soft & resilient",
+                  "description": "Made with tencel, this knitted fabric is breathable, anti-bacterial and hypoallergenic, offering the best protection and comfort while you sleep."
+                },
+                {
+                  "label": "Natural Latex — breathable & pressure relieving",
+                  "description": "The unique open-celled structure of our latex permits great air flow. It also provides body-contouring support that minimises pressure points and helps the spine stay in natural alignment."
+                },
+                {
+                  "label": "High Density Foam — for stability & stillness",
+                  "description": "The foam provides a transition layer to balance the bounce of the pocket springs and provide better stability when you lay on the mattress."
+                },
+                {
+                  "label": "Pocket Springs — resilient & supportive",
+                  "description": "Each spring is wrapped individually inside its own fabric pocket to provide better motion separation than other spring types. Pocket springs are also very durable and provide high-end spine support."
+                }
+              ],
               "layout": {
-                "variant": "split",
-                "imageCardClassName": "bg-muted/40",
-                "imageFit": "contain",
-                "imageAspect": "1/1",
-                "imageSide": "right"
+                "variant": "mattressLayers"
               }
+            },
+            {
+              "type": "intro",
+              "eyebrow": "Designed for the way you sleep",
+              "heading": "Support from head to toe",
+              "body": [
+                "The Signature Mattress contours to the shape of your body, providing you with the most advanced support from head to toe."
+              ],
+              "steps": [
+                {
+                  "label": "Comfort Zone",
+                  "description": "For ample cushioning, and provides a padded barrier between your body and the firmer materials of the mattress. Also offers pressure relief and temperature-neutrality benefits."
+                },
+                {
+                  "label": "Transition Zone",
+                  "description": "To provide a buffer between the pocket springs and latex, which gives better stability and balance to the mattress."
+                },
+                {
+                  "label": "Support Zone",
+                  "description": "To provide reinforcement for the mattress and reduce sagging, indentations and other forms of wear and tear on the sleep surface. Also minimises sinkage along the edges where people normally sit."
+                }
+              ],
+              "layout": {
+                "textAlign": "center"
+              }
+            },
+            {
+              "type": "intro",
+              "eyebrow": "Invest in your sleep",
+              "heading": "Here's why our mattress is what you need",
+              "body": [
+                "Medium Firm Support — with the ideal support level for reducing pressure points and maintaining spinal alignment, our mattress is built to be comfortable for a wide range of sleepers.",
+                "Built to Last — unlike most mattresses that sink after a short period of use, our mattresses are built to withstand heavy use, giving you consistent support without sinking or any indentations. It is generally recommended that a mattress be replaced after 7 years, but you can use ours for at least 10 years and more without worrying about a replacement.",
+                "Designed by LSA — our journey to creating these mattresses came from the need to give people better sleep experiences. We carried out extensive research and testing prior to developing our mattress range, giving consideration to people's sleep needs, international quality standards and our environment, as well as sourcing premium materials, to create a very well-built mattress.",
+                "Convenient Delivery — our mattresses are machine-compressed without compromising the construction, then rolled up into a box, which makes it easier to ship and deliver to your door. You can even toss it in your car trunk."
+              ]
             },
             {
               "type": "specs",
@@ -2433,28 +2479,28 @@
               "heading": "Frequently Asked Questions",
               "items": [
                 {
-                  "question": "How long is the trial period?",
-                  "answer": "You have 100 nights to sleep on it. If it is not right, we will arrange collection and a full refund — no need to keep the packaging."
+                  "question": "How is your mattress different from other Nigerian mattress brands?",
+                  "answer": "The materials used in making our mattresses as well as the construction of the layers makes it very different from the other options available locally. Most of the other mattresses are just a single layer of poly foam or traditional coil springs."
                 },
                 {
-                  "question": "Do I need a new bed frame or foundation?",
-                  "answer": "No. The mattress works on any solid or slatted base, provided the slats are no more than 7cm apart. A box spring is not required."
+                  "question": "What is the difference between your Sublime Mattress and your Signature Mattress?",
+                  "answer": "The Sublime Mattress has a multi foam construction and is firmer while the Signature Mattress is a hybrid mattress with latex and pocket springs and is of a medium feel. They are both designed to give great support and comfort, therefore choices are made based on personal preferences."
                 },
                 {
-                  "question": "How firm is it?",
-                  "answer": "Both mattresses sit in the medium-firm range. The Sublime reads slightly firmer, which is why it is preferred by those who like a firm surface or manage back pain."
+                  "question": "Are your mattresses orthopedic?",
+                  "answer": "An orthopedic mattress is a mattress designed to support the joints, back and overall body. As opposed to general perceptions that an orthopedic mattress is a piece of hard foam, an orthopedic mattress must be able to provide targeted and tailored support. Our mattresses are therefore orthopedic in the right sense and usage of the word."
                 },
                 {
-                  "question": "How long does delivery take?",
-                  "answer": "Two to five working days within Lagos, and five to ten elsewhere in Nigeria. We will call to agree a delivery window before we set out."
+                  "question": "Which of your mattresses would you recommend for people with back pains and elderly people?",
+                  "answer": "We usually recommend the Sublime as it is of a firmer feel and people with back aches or elderly people tend to prefer this."
                 },
                 {
-                  "question": "What is the warranty?",
-                  "answer": "Ten years against manufacturing defects in the foam, springs and stitching. Normal softening with use is not covered."
+                  "question": "Which of your mattresses would you recommend for kids?",
+                  "answer": "A mattress with a gentler medium feel is usually recommended for kids, so our Signature Mattress is preferred by most parents for their kids. And they can also have some fun since the Signature mattress has got a bit of a bounce."
                 },
                 {
-                  "question": "How do I care for it?",
-                  "answer": "Rotate it head to foot every three months for the first year, then twice a year after that. Do not flip it — the comfort layers are built for one side."
+                  "question": "What is the warranty on the mattress?",
+                  "answer": "Our ten-year comprehensive warranty covers any manufacturing or materials defect that causes the mattress to tear, rip, split, crack or otherwise become unusable under conditions of normal use and proper handling."
                 }
               ],
               "layout": {
@@ -2467,26 +2513,72 @@
             }
           ]
         },
-        "sublime-mattress": {
+        "sublime-memory-foam-mattress": {
           "sections": [
             {
               "type": "intro",
               "eyebrow": "Inside the mattress",
               "heading": "Every layer has a job",
               "body": [
-                "Latex at the surface for breathability. Memory foam beneath it, absorbing weight where you press hardest. High-density foam at the base, carrying the load so the top layers stay soft."
+                "The Sublime Mattress is constructed with layers of different foam types, with each layer providing a different function to give the optimal support and comfort required for the right spinal alignment and restful sleep."
               ],
-              "image": {
-                "src": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/stores/019efeca-7959-715e-9402-a26caf90cde0/media/files/tmp/01a09733-d257-701a-b5e7-8e514c00b135-WhatsApp_Image_2024-10-09_at_3.40.31_PM_1.webp",
-                "alt": "Cutaway showing each layer and what it does"
-              },
+              "steps": [
+                {
+                  "label": "High Grade Knitted Fabric Cover — soft & resilient",
+                  "description": "The knitted fabric is breathable, anti-bacterial and hypoallergenic, offering the best protection and comfort while you sleep. The distinctive looped design also enhances the pressure-relieving qualities of the mattress."
+                },
+                {
+                  "label": "Natural Latex — breathable & pressure relieving",
+                  "description": "The unique open-celled structure of our latex permits great air flow. It also provides body-contouring support that minimises pressure points and helps the spine stay in natural alignment."
+                },
+                {
+                  "label": "Memory Foam — body contouring & motion control",
+                  "description": "The composition of memory foam allows it to distribute weight and transfer pressure away from key areas. It also creates a slow-response compression layer between the high-density foam and latex, so you get comfort as you sleep."
+                },
+                {
+                  "label": "High Density Foam — resilient & supportive",
+                  "description": "The high-density foam forms the support core of the mattress, offering decent stability. The material also isolates motion transfer very well and produces no noise when bearing weight."
+                }
+              ],
               "layout": {
-                "variant": "split",
-                "imageCardClassName": "bg-muted/40",
-                "imageFit": "contain",
-                "imageAspect": "1/1",
-                "imageSide": "right"
+                "variant": "mattressLayers"
               }
+            },
+            {
+              "type": "intro",
+              "eyebrow": "Designed for the way you sleep",
+              "heading": "Support from head to toe",
+              "body": [
+                "The Sublime Mattress contours to the shape of your body, providing you with the most advanced support from head to toe."
+              ],
+              "steps": [
+                {
+                  "label": "Comfort Layer",
+                  "description": "For ample cushioning, and provides a padded barrier between your body and the firmer materials of the mattress. Also offers pressure relief and temperature-neutrality benefits."
+                },
+                {
+                  "label": "Transition Layer",
+                  "description": "To provide a buffer between the high-density foam and the latex, which gives better stability and balance to the mattress."
+                },
+                {
+                  "label": "Support Layer",
+                  "description": "To provide reinforcement for the mattress and reduce sagging, indentations and other forms of wear and tear on the sleep surface. Also minimises sinkage along the edges where people normally sit."
+                }
+              ],
+              "layout": {
+                "textAlign": "center"
+              }
+            },
+            {
+              "type": "intro",
+              "eyebrow": "Invest in your sleep",
+              "heading": "Here's why our mattress is what you need",
+              "body": [
+                "Medium Firm Support — with the ideal support level for reducing pressure points and maintaining spinal alignment, our mattress is built to be comfortable for a wide range of sleepers.",
+                "Built to Last — unlike most mattresses that sink after a short period of use, our mattresses are built to withstand heavy use, giving you consistent support without sinking or any indentations. It is generally recommended that a mattress be replaced after 7 years, but you can use ours for at least 10 years and more without worrying about a replacement.",
+                "Designed by LSA — our journey to creating these mattresses came from the need to give people better sleep experiences. We carried out extensive research and testing prior to developing our mattress range, giving consideration to people's sleep needs, international quality standards and our environment, as well as sourcing premium materials, to create a very well-built mattress.",
+                "Convenient Delivery — our mattresses are machine-compressed without compromising the construction, then rolled up into a box, which makes it easier to ship and deliver to your door. You can even toss it in your car trunk."
+              ]
             },
             {
               "type": "specs",
@@ -2501,28 +2593,28 @@
               "heading": "Frequently Asked Questions",
               "items": [
                 {
-                  "question": "How long is the trial period?",
-                  "answer": "You have 100 nights to sleep on it. If it is not right, we will arrange collection and a full refund — no need to keep the packaging."
+                  "question": "How is your mattress different from other Nigerian mattress brands?",
+                  "answer": "The materials used in making our mattresses as well as the construction of the layers makes it very different from the other options available locally. Most of the other mattresses are just a single layer of poly foam or traditional coil springs."
                 },
                 {
-                  "question": "Do I need a new bed frame or foundation?",
-                  "answer": "No. The mattress works on any solid or slatted base, provided the slats are no more than 7cm apart. A box spring is not required."
+                  "question": "What is the difference between your Sublime Mattress and your Signature Mattress?",
+                  "answer": "The Sublime Mattress has a multi foam construction and is firmer while the Signature Mattress is a hybrid mattress with latex and pocket springs and is of a medium feel. They are both designed to give great support and comfort, therefore choices are made based on personal preferences."
                 },
                 {
-                  "question": "How firm is it?",
-                  "answer": "Both mattresses sit in the medium-firm range. The Sublime reads slightly firmer, which is why it is preferred by those who like a firm surface or manage back pain."
+                  "question": "Are your mattresses orthopedic?",
+                  "answer": "An orthopedic mattress is a mattress designed to support the joints, back and overall body. As opposed to general perceptions that an orthopedic mattress is a piece of hard foam, an orthopedic mattress must be able to provide targeted and tailored support. Our mattresses are therefore orthopedic in the right sense and usage of the word."
                 },
                 {
-                  "question": "How long does delivery take?",
-                  "answer": "Two to five working days within Lagos, and five to ten elsewhere in Nigeria. We will call to agree a delivery window before we set out."
+                  "question": "Which of your mattresses would you recommend for people with back pains and elderly people?",
+                  "answer": "We usually recommend the Sublime as it is of a firmer feel and people with back aches or elderly people tend to prefer this."
                 },
                 {
-                  "question": "What is the warranty?",
-                  "answer": "Ten years against manufacturing defects in the foam, springs and stitching. Normal softening with use is not covered."
+                  "question": "Which of your mattresses would you recommend for kids?",
+                  "answer": "A mattress with a gentler medium feel is usually recommended for kids, so our Signature Mattress is preferred by most parents for their kids. And they can also have some fun since the Signature mattress has got a bit of a bounce."
                 },
                 {
-                  "question": "How do I care for it?",
-                  "answer": "Rotate it head to foot every three months for the first year, then twice a year after that. Do not flip it — the comfort layers are built for one side."
+                  "question": "What is the warranty on the mattress?",
+                  "answer": "Our ten-year comprehensive warranty covers any manufacturing or materials defect that causes the mattress to tear, rip, split, crack or otherwise become unusable under conditions of normal use and proper handling."
                 }
               ],
               "layout": {
