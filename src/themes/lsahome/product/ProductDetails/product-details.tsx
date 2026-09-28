@@ -1,14 +1,17 @@
  
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { Minus, Plus, Star } from "lucide-react";
 import { Link as ScrollLink } from "react-scroll";
 import type { Product } from "@/features/Products/types/products";
 import type { GuideEntryV1 } from "@/config/types/pages/Guides/guides.types";
 import { RichText } from "@/shared/ui/rich-text";
 import { Share } from "@/shared/ui/share";
-import { AddToCartButton } from "@/features/cart/add-to-cart-button";
+import {
+  AddToCartButton,
+  type AddToCartButtonProps,
+} from "@/features/cart/add-to-cart-button";
 import { useMoney } from "@/shared/hooks/use-money";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {
@@ -27,6 +30,7 @@ import {
 } from "./pdp-action-buttons";
 import { MonogramPdpPrompt } from "../../monogram/monogram-pdp-prompt";
 import { resolveMonogramKind } from "../../monogram/monogram-eligibility";
+import { StickyAddToCart } from "./sticky-add-to-cart";
 
 function StarRating({ rating }: { rating: number }) {
   return (
@@ -116,6 +120,36 @@ export function ProductDetails({
     () => resolved?.variantOwnImage ?? product.images?.[0]?.src ?? null,
     [resolved, product.images],
   );
+
+  // Shared by the buy box's button and the sticky bar, so both always add
+  // the same variant and quantity and agree on sold out.
+  const cartButton: AddToCartButtonProps = {
+    slug: product.slug,
+    quantity,
+    variantId: resolved?.activeVariation?.id as unknown as string,
+    name: product.name,
+    image: variantImage,
+    unitPrice: Number(salePrice ?? regularPrice ?? 0),
+    maxQty,
+    description: product.short_description,
+    disabled: !isInStock || quantity > qtyCap,
+    label: isInStock ? "Add to cart" : "Sold out",
+    attributes: {
+      ...(resolved?.effectiveColor ? { Color: resolved.effectiveColor } : {}),
+    },
+  };
+
+  // "King · White" — the chosen options, for the sticky bar.
+  const variantLabel = useMemo(
+    () =>
+      ((resolved?.activeVariation?.attributes ?? []) as { option?: string }[])
+        .map((a) => a.option)
+        .filter(Boolean)
+        .join(" · "),
+    [resolved],
+  );
+
+  const cartRowRef = useRef<HTMLDivElement>(null);
 
   const dispatch = useAppDispatch();
   const compareItems = useAppSelector(selectCompareItems);
@@ -290,7 +324,7 @@ export function ProductDetails({
             from the selector above without the whole buy box vanishing
             and reappearing; the cart button itself carries the
             sold-out state instead. */}
-        <div className="flex items-stretch gap-3">
+        <div ref={cartRowRef} className="flex items-stretch gap-3">
           <div className="flex shrink-0 items-center">
             <button
               type="button"
@@ -316,23 +350,9 @@ export function ProductDetails({
           </div>
 
           <AddToCartButton
-            slug={product.slug}
-            quantity={quantity}
-            variantId={resolved?.activeVariation?.id as unknown as string}
-            name={product.name}
-            image={variantImage}
-            unitPrice={Number(salePrice ?? regularPrice ?? 0)}
-            maxQty={maxQty}
-            description={product.short_description}
-            disabled={!isInStock || quantity > qtyCap}
-            label={isInStock ? "Add to cart" : "Sold out"}
+            {...cartButton}
             size="lg"
             className="h-11! w-full max-w-xs rounded-xs! bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-100 disabled:bg-muted disabled:text-muted-foreground"
-            attributes={{
-              ...(resolved?.effectiveColor
-                ? { Color: resolved.effectiveColor }
-                : {}),
-            }}
           />
         </div>
 
@@ -397,6 +417,15 @@ export function ProductDetails({
           image={variantImage ?? product.images?.[0]?.src ?? null}
         />
       </div>
+
+      <StickyAddToCart
+        anchorRef={cartRowRef}
+        image={variantImage}
+        variantLabel={variantLabel}
+        price={onSale && formattedSale ? formattedSale : formattedRegular}
+        compareAtPrice={onSale && formattedSale ? formattedRegular : null}
+        cartButton={cartButton}
+      />
     </div>
   );
 }
