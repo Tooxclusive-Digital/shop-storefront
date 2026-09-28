@@ -125,6 +125,25 @@ export interface PickupLocation {
   state: string;
 }
 
+/** A shipping option quoted for this checkout, as returned by
+ *  /api/checkout/:checkoutId/shipping-options. Money fields come back as
+ *  strings (numeric columns), so keep them `number | string` — typed as a
+ *  number they'd pass straight into toLocaleString and lose the symbol. */
+export interface CheckoutShippingOption {
+  id: string;
+  name: string;
+  states: string[];
+  area?: string;
+  /** What the shopper pays: 0 when free delivery applies. */
+  price: number | string;
+  /** The price before any free-delivery rule — shown struck through. */
+  basePrice?: number | string;
+  isFree?: boolean;
+  freeReason?: "threshold" | "discount_code" | null;
+  /** Order total (after discounts) from which this option is free. */
+  freeShippingThreshold?: number | string | null;
+}
+
 export type CheckoutFormValues = z.infer<typeof checkoutSchema>;
 
 export type DeliveryMethod = CheckoutFormValues["deliveryMethod"];

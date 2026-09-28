@@ -11,6 +11,7 @@ import {
 import { cn } from "@/lib/utils";
 import type {
   CheckoutFormInstance,
+  CheckoutShippingOption,
   PickupLocation,
 } from "@/features/checkout/types/checkout";
 import { useWatch } from "react-hook-form";
@@ -28,16 +29,6 @@ import { Loader2, Store, Truck } from "lucide-react";
 import { CheckoutDeliveryDetails } from "./checkout-delivery-section";
 import { useMoney } from "@/shared/hooks/use-money";
 
-type ShippingOption = {
-  id: string;
-  name: string;
-  states: string[];
-  area?: string;
-  /** The API returns this as a string (stored via String(dto.price)) —
-   *  typing it as a number was a lie that cost the currency symbol. */
-  price: number | string;
-};
-
 interface CheckoutShippingSectionProps {
   form: CheckoutFormInstance;
   pickupLocations: PickupLocation[];
@@ -45,7 +36,7 @@ interface CheckoutShippingSectionProps {
    *  the locations themselves rather than a hardcoded country list. */
   pickupStates: string[];
   isLoadingPickupLocations: boolean;
-  shippingOptions: ShippingOption[];
+  shippingOptions: CheckoutShippingOption[];
   isLoadingShippingOptions: boolean;
   isSettingShipping: boolean;
   isSettingPickup: boolean;
@@ -384,6 +375,8 @@ export function CheckoutShippingSection({
                     {shippingOptions.map((opt) => {
                       const selected = field.value === opt.id;
                       const inputId = `shipping-option-${opt.id}`;
+                      const freeFrom = Number(opt.freeShippingThreshold ?? 0);
+                      const basePrice = Number(opt.basePrice ?? 0);
                       return (
                         <label
                           key={opt.id}
@@ -408,10 +401,26 @@ export function CheckoutShippingSection({
                                 {opt.states[0]} · {opt.area}
                               </span>
                             )}
+                            {!opt.isFree && freeFrom > 0 && (
+                              <span className="mt-0.5 block text-xs text-muted-foreground">
+                                Free on orders from {money(freeFrom)}
+                              </span>
+                            )}
                           </span>
 
-                          <span className="shrink-0 text-sm font-semibold">
-                            {money(opt.price)}
+                          <span className="shrink-0 text-right text-sm font-semibold">
+                            {opt.isFree ? (
+                              <>
+                                <span className="block">Free</span>
+                                {basePrice > 0 && (
+                                  <span className="block text-xs font-normal text-muted-foreground line-through">
+                                    {money(basePrice)}
+                                  </span>
+                                )}
+                              </>
+                            ) : (
+                              money(opt.price)
+                            )}
                           </span>
 
                           {/* Radio last, as in the reference: the row is
