@@ -5,7 +5,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useWatch } from "react-hook-form";
 import { useRouter } from "next/navigation";
 import { useCheckoutForm } from "@/features/checkout/config/checkout-form";
-import type { PickupLocation } from "@/features/checkout/types/checkout";
+import type {
+  CheckoutShippingOption,
+  PickupLocation,
+} from "@/features/checkout/types/checkout";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { refreshCartAndHydrate } from "@/store/cart-refresh-thunk";
@@ -238,26 +241,23 @@ export function useCheckoutController(checkoutId: string) {
   // -----------------------------
   const debouncedState = useDebouncedValue(stateField, 600);
 
+  // Quoted per checkout: weight-priced options depend on what's in the
+  // cart, and free-delivery thresholds on its total after discounts.
   const shippingOptionsQuery = useQuery({
-    queryKey: ["shippingOptions", debouncedState],
-    enabled: deliveryMethod === "shipping" && !!debouncedState?.trim(),
+    queryKey: ["shippingOptions", checkoutId, debouncedState],
+    enabled:
+      !!checkoutId &&
+      deliveryMethod === "shipping" &&
+      !!debouncedState?.trim(),
     queryFn: () =>
       fetchJson(
-        `/api/checkout/shipping-options?state=${encodeURIComponent(debouncedState!)}`,
+        `/api/checkout/${checkoutId}/shipping-options?state=${encodeURIComponent(debouncedState!)}`,
       ),
     staleTime: 60_000,
   });
 
-  const shippingOptions: Array<{
-    id: string;
-    name: string;
-    states: string[];
-    area?: string;
-    // String, not number: the API stores it via String(dto.price). Typed
-    // as a number it passed straight into toLocaleString as a string,
-    // which silently ignores the currency options and drops the symbol.
-    price: number | string;
-  }> = shippingOptionsQuery.data?.data ?? shippingOptionsQuery.data ?? [];
+  const shippingOptions: CheckoutShippingOption[] =
+    shippingOptionsQuery.data?.data ?? shippingOptionsQuery.data ?? [];
 
   // -----------------------------
   // Refresh checkout helper
@@ -326,6 +326,9 @@ export function useCheckoutController(checkoutId: string) {
       method: "POST",
     });
     qc.setQueryData(["checkout", checkoutId], updated);
+    // A new order total can cross an option's free-delivery threshold,
+    // and a free-shipping code makes every option free — re-quote.
+    qc.invalidateQueries({ queryKey: ["shippingOptions", checkoutId] });
   };
 
   const applyDiscountCodeMutation = useMutation({
@@ -469,6 +472,18 @@ export function useCheckoutController(checkoutId: string) {
     form.setValue("shippingOptionId", "");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [debouncedState, deliveryMethod]);
+
+  // A re-quote can drop the picked option (e.g. its weight bands no
+  // longer cover the cart). The backend has already cleared it from the
+  // checkout, so clear the radio too rather than leave a stale pick.
+  useEffect(() => {
+    if (deliveryMethod !== "shipping") return;
+    if (!shippingOptionsQuery.isSuccess) return;
+    if (!shippingOptionId?.trim()) return;
+    if (shippingOptions.some((o) => o.id === shippingOptionId)) return;
+    form.setValue("shippingOptionId", "");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shippingOptionsQuery.isSuccess, shippingOptions, shippingOptionId, deliveryMethod]);
 
   // Fire setShipping when customer picks a shipping option
   useEffect(() => {
@@ -697,9 +712,21 @@ export function useCheckoutController(checkoutId: string) {
   const appliedDiscountCodeId = checkout?.appliedDiscountCodeId ?? null;
 
   const formattedSubtotal = useMemo(() => money(subtotal), [money, subtotal]);
+  // Set by the backend when the option's free-delivery threshold was met
+  // or a free-shipping code applied — "Free" reads better than ₦0.00.
+  const shippingIsFree =
+    deliveryMethod === "shipping" &&
+    shippingTotal === 0 &&
+    !!checkout?.shippingQuote?.rateSnapshot?.freeReason;
+
   const formattedShipping = useMemo(
-    () => (deliveryMethod === "pickup" ? null : money(shippingTotal)),
-    [deliveryMethod, money, shippingTotal],
+    () =>
+      deliveryMethod === "pickup"
+        ? null
+        : shippingIsFree
+          ? "Free"
+          : money(shippingTotal),
+    [deliveryMethod, money, shippingTotal, shippingIsFree],
   );
   const formattedDiscount = useMemo(
     () => (discountTotal > 0 ? money(discountTotal) : null),
