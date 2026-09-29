@@ -14,11 +14,7 @@
     "systemPage": {
       "kind": "maintenance",
       "title": "We’ll be back soon",
-      "description": "Our storefront is currently undergoing maintenance. Please check back shortly.",
-      "image": {
-        "src": "/illustrations/maintenance.svg",
-        "alt": "Maintenance in progress"
-      }
+      "description": "We’re putting the finishing touches to our new store. Please check back shortly."
     },
     "quickView": { "enabled": false, "detailsVariant": "V1" },
     "pricing": { "showPriceInDetails": "always" },
