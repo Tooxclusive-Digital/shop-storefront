@@ -13,12 +13,8 @@
   "ui": {
     "systemPage": {
       "kind": "store-not-found",
-      "title": "Not Found",
-      "description": "We couldn’t find a storefront for this domain.",
-      "image": {
-        "src": "/illustrations/store-not-found.svg",
-        "alt": "Store not found"
-      }
+      "title": "This store doesn’t exist",
+      "description": "We couldn’t find a store at this address. Check the link, or open a store of your own on Salescenta."
     },
     "quickView": { "enabled": false, "detailsVariant": "V1" },
     "pricing": { "showPriceInDetails": "always" },
