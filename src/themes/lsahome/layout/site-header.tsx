@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Menu, X, Heart } from "lucide-react";
+import { Menu, X, Heart, ShoppingBag } from "lucide-react";
 import type { StorefrontConfigV1 } from "@/config/types/types";
 import { CartDrawer } from "@/features/cart/ui/cart-drawer";
 import { useAppSelector } from "@/store/hooks";
@@ -68,29 +68,42 @@ export function SiteHeader({ config }: Props) {
           </div>
         ) : null}
 
-        <div className="ml-auto flex items-center gap-3 md:gap-5 lg:ml-0">
+        {/* No gap: each icon's own hit box (36–40px around a 20–24px
+            glyph) already spaces them ~16px apart. A gap on top made the
+            icons read as three separate controls. */}
+        <div className="ml-auto flex items-center lg:ml-0">
           {showAccount ? <AccountDropdown /> : null}
 
           {showWishlist ? (
             <Link
               href="/wishlist"
               aria-label="Wishlist"
-              className="relative inline-flex text-foreground hover:text-primary"
+              className="relative inline-flex h-9 w-9 items-center justify-center text-foreground hover:text-primary"
             >
               <Heart className="h-5 w-5" />
               {wishlistCount > 0 ? (
-                <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">
+                <span className="absolute right-0 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground">
                   {wishlistCount}
                 </span>
               ) : null}
             </Link>
           ) : null}
 
-          {showCart ? <CartDrawer /> : null}
+          {/* A lucide bag rather than the shared cart glyph, so it matches
+              the account and wishlist icons beside it in style, size and
+              hover. Badge sits on the bag's corner, like the wishlist's. */}
+          {showCart ? (
+            <CartDrawer
+              icon={ShoppingBag}
+              iconClassName="size-5"
+              triggerClassName="h-9 w-9 rounded-none text-foreground hover:bg-transparent hover:text-primary"
+              badgeClassName="right-0 top-0.5"
+            />
+          ) : null}
 
           <button
             type="button"
-            className="inline-flex cursor-pointer text-foreground lg:hidden"
+            className="inline-flex h-9 w-9 cursor-pointer items-center justify-center text-foreground lg:hidden"
             aria-label="Menu"
             onClick={() => setMobileOpen((open) => !open)}
           >

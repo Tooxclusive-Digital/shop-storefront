@@ -28,7 +28,7 @@ export function AccountDropdown() {
         <button
           type="button"
           aria-label="Account"
-          className="inline-flex h-10 w-10 cursor-pointer items-center justify-center text-foreground hover:text-primary"
+          className="inline-flex h-9 w-9 cursor-pointer items-center justify-center text-foreground hover:text-primary"
           onMouseEnter={() => setOpen(true)}
           onMouseLeave={() => setOpen(false)}
         >

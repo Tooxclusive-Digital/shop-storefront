@@ -23,6 +23,13 @@ export function Footer({ config, footer }: Props) {
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const storeName = config?.store?.name ?? "";
+
+  // Store configs write the copyright as "© {year} …"; fill in the
+  // current year so it never goes stale (modave's footer does the same).
+  const year = String(new Date().getFullYear());
+  const copyright =
+    footer?.bottomBar?.leftText?.replace(/\{year\}/g, year) ??
+    `© ${year} ${storeName}`;
   // Above the early return: hooks must run in the same order every render.
   const { subscribe, status, message, honeypotRef } = useSubscribe("footer");
 
@@ -207,7 +214,30 @@ export function Footer({ config, footer }: Props) {
 
       <div className="border-t border-muted">
         <div className="mx-auto flex w-[95%] max-w-[88rem] flex-col items-center justify-between gap-3 py-5 text-xs text-primary sm:flex-row">
-          <p>{footer.bottomBar?.leftText ?? `© ${storeName}`}</p>
+          {/* Copyright and the platform credit read as one group, the
+              same as modave's CopyrightBar. The credit is not store
+              config: it's always shown and always points at us. */}
+          <div className="flex flex-col items-center gap-1.5 sm:flex-row sm:gap-3">
+            <p>{copyright}</p>
+            <div className="flex items-center gap-1.5 text-primary/70">
+              <span>Powered by</span>
+              <a
+                href="https://salescenta.com"
+                target="_blank"
+                rel="noopener"
+                aria-label="Salescenta — visit salescenta.com"
+                className="inline-flex items-center rounded-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+              >
+                <Image
+                  src="/images/logo/salescenta-logo.png"
+                  alt="Salescenta"
+                  width={90}
+                  height={20}
+                  className="h-4 w-auto object-contain opacity-80 transition hover:opacity-100"
+                />
+              </a>
+            </div>
+          </div>
           {footer.bottomBar?.links?.length ? (
             <div className="flex items-center gap-4">
               {footer.bottomBar.links.map((link) => (
