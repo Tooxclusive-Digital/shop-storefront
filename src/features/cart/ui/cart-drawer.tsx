@@ -1,7 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, type ComponentType } from "react";
+import { cn } from "@/lib/utils";
 import {
   Sheet,
   SheetContent,
@@ -33,7 +34,23 @@ import { useMoney } from "@/shared/hooks/use-money";
 const clamp = (n: number, min: number, max: number) =>
   Math.min(max, Math.max(min, n));
 
-export function CartDrawer() {
+interface CartDrawerProps {
+  /** The cart glyph, for the trigger and the empty state alike — a theme
+   *  passes its own so the cart matches the icons beside it. */
+  icon?: ComponentType<{ className?: string }>;
+  /** Sizes the glyph inside the trigger. */
+  iconClassName?: string;
+  triggerClassName?: string;
+  /** Positions the count badge — a smaller glyph wants it closer in. */
+  badgeClassName?: string;
+}
+
+export function CartDrawer({
+  icon: CartIcon = BsCart3,
+  iconClassName,
+  triggerClassName,
+  badgeClassName,
+}: CartDrawerProps = {}) {
   const dispatch = useAppDispatch();
   const router = useRouter();
   const pathname = usePathname();
@@ -93,7 +110,10 @@ export function CartDrawer() {
       <Button
         type="button"
         variant={"ghost"}
-        className="relative flex h-10 w-10 items-center justify-center rounded-md hover:bg-muted"
+        className={cn(
+          "relative flex h-10 w-10 items-center justify-center rounded-md hover:bg-muted",
+          triggerClassName,
+        )}
         aria-label="Cart"
         onClick={() => {
           if (suppressDrawer) return;
@@ -101,14 +121,13 @@ export function CartDrawer() {
           dispatch(refreshCartAndHydrate());
         }}
       >
-        <BsCart3 className="size-6" />
+        <CartIcon className={cn("size-6", iconClassName)} />
         {cartCount > 0 && (
           <span
-            className="
-              absolute -right-1 -top-1
-              inline-flex min-h-4 min-w-4 items-center justify-center
-              rounded-full bg-primary text-[10px] font-semibold text-primary-foreground
-            "
+            className={cn(
+              "absolute -right-1 -top-1 inline-flex min-h-4 min-w-4 items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground",
+              badgeClassName,
+            )}
           >
             {cartCount}
           </span>
@@ -132,7 +151,7 @@ export function CartDrawer() {
               <span className="flex size-16 items-center justify-center rounded-full border border-border text-muted-foreground">
                 {/* Same icon as the cart trigger, so the empty state
                     reads as the same object rather than a new one. */}
-                <BsCart3 className="size-7" aria-hidden />
+                <CartIcon className="size-7" aria-hidden />
               </span>
 
               <h3 className="mt-6 font-heading text-2xl font-semibold text-foreground">

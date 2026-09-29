@@ -16,7 +16,7 @@ import { RadioGroup, RadioGroupItem } from "@/shared/ui/radio-group";
 import { FaCreditCard, FaWhatsapp } from "react-icons/fa";
 import { FiCopy, FiCheck, FiLock } from "react-icons/fi";
 import { RiBankFill } from "react-icons/ri";
-import { useWatch } from "react-hook-form";
+import { useFormState, useWatch } from "react-hook-form";
 import {
   getCountryCallingCode,
   isValidPhoneNumber,
@@ -31,6 +31,7 @@ import type {
   ApiWhatsApp,
 } from "../types/payment-methods.type";
 import Image from "next/image";
+import Link from "next/link";
 import { IoCashOutline } from "react-icons/io5";
 
 interface CheckoutPaymentSectionProps {
@@ -200,6 +201,12 @@ export function CheckoutPaymentSection({
   canProceedToPayment = true,
 }: CheckoutPaymentSectionProps) {
   const { data, isLoading, isError } = usePaymentMethods();
+
+  // The "choose delivery first" warning is for a shopper who tried to pay
+  // too soon — shown on arrival it read as an error before they'd done
+  // anything. Every pay attempt goes through handleSubmit, which counts.
+  const { submitCount } = useFormState({ control: form.control });
+  const showDeliveryWarning = !canProceedToPayment && submitCount > 0;
 
   // The shopper's own country drives phone validation. Previously
   // hardcoded to "NG", which told a customer of a Panamanian store to
@@ -613,20 +620,44 @@ export function CheckoutPaymentSection({
         />
       )}
 
-      {!canProceedToPayment && (
+      {showDeliveryWarning && (
         <p className="text-xs font-medium text-destructive">
           Select a shipping option or pickup point above to continue.
         </p>
       )}
 
-      {/* Placed under the methods rather than in the heading: it reassures
-          at the moment of choosing, which is where the hesitation is. */}
-      {!isLoading && !isError && methods.length > 0 ? (
-        <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-          <FiLock className="size-3.5 shrink-0" />
-          Your payment information is encrypted and never stored by this store.
+      {/* The reassurance and the consent line read as one small note, so
+          they sit together under the methods rather than the consent
+          being its own form section a divider and 64px away. */}
+      <div className="space-y-1.5">
+        {/* Placed under the methods rather than in the heading: it
+            reassures at the moment of choosing, which is where the
+            hesitation is. */}
+        {!isLoading && !isError && methods.length > 0 ? (
+          <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <FiLock className="size-3.5 shrink-0" />
+            Your payment information is encrypted and never stored by this
+            store.
+          </p>
+        ) : null}
+
+        {/* Kept unconditional: a consent line is a legal requirement at
+            checkout, not decoration, so it must not disappear for a store
+            that has not configured its policy pages. Those pages 404 for
+            such a store, which is a content gap to close per store rather
+            than a reason to drop the consent notice. */}
+        <p className="text-xs text-muted-foreground">
+          By continuing, you agree to our{" "}
+          <Link href="/policies/terms-of-service" className="underline">
+            Terms of Service
+          </Link>{" "}
+          and{" "}
+          <Link href="/policies/privacy-policy" className="underline">
+            Privacy Policy
+          </Link>
+          .
         </p>
-      ) : null}
+      </div>
     </section>
   );
 }
