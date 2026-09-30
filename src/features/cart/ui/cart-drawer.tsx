@@ -14,6 +14,7 @@ import { BsCart3 } from "react-icons/bs";
 import { Minus, Plus, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { BundleSelectionsList } from "./bundle-selections-list";
 import { usePathname, useRouter } from "next/navigation";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {
@@ -324,29 +325,12 @@ export function CartDrawer({
                               </div>
                             )}
 
-                            {item.bundleSelections &&
-                              item.bundleSelections.length > 0 && (
-                                <ul className="mt-2 flex flex-col gap-1 border-l pl-3 text-xs text-muted-foreground">
-                                  {item.bundleSelections.map((sel: any) => (
-                                    <li key={sel.componentProductId}>
-                                      <span className="font-medium text-foreground">
-                                        {sel.componentName ?? "Item"}
-                                      </span>
-                                      {sel.attributes &&
-                                        Object.values(sel.attributes).some(
-                                          Boolean,
-                                        ) && (
-                                          <span>
-                                            {" — "}
-                                            {Object.values(sel.attributes)
-                                              .filter(Boolean)
-                                              .join(" / ")}
-                                          </span>
-                                        )}
-                                    </li>
-                                  ))}
-                                </ul>
-                              )}
+                            {item.bundleSelections && (
+                              <BundleSelectionsList
+                                selections={item.bundleSelections}
+                                onNavigate={() => dispatch(closeCart())}
+                              />
+                            )}
 
                             <div className="mt-2 text-sm font-semibold">
                               <span>{money(lineTotal)}</span>
