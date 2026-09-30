@@ -101,10 +101,13 @@ export function CollectionPageClient({
         </div>
       ) : (
         <div>
+          {/* No sidebar: the grid has the full width, so 4 across rather
+              than 3 oversized cards. */}
           <ProductRail
             products={filteredProducts}
             sectionClassName="w-full"
             layout="wrap"
+            wrapColumns={4}
           />
         </div>
       )}

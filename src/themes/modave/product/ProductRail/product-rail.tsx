@@ -16,6 +16,9 @@ interface ProductRailProps {
   sectionClassName?: string;
   collections?: string;
   layout?: "rail" | "wrap"; // ✅ NEW
+  /** Desktop columns in "wrap" layout — 3 beside a filters sidebar, 4
+   * when the grid has the full width to itself. */
+  wrapColumns?: 3 | 4;
 }
 
 export function ProductRail({
@@ -25,6 +28,7 @@ export function ProductRail({
   sectionClassName = "w-full py-8",
   collections,
   layout = "rail",
+  wrapColumns = 3,
 }: ProductRailProps) {
   const trackRef = useRef<HTMLDivElement | null>(null);
 
@@ -105,7 +109,11 @@ export function ProductRail({
               return (
                 <div
                   key={createStableKey("product", product.id, "wrap", idx)}
-                  className="w-[calc(50%-0.4rem)] sm:w-[calc(50%-0.625rem)] md:w-[calc(33.333%-1rem)]"
+                  className={
+                    wrapColumns === 4
+                      ? "w-[calc(50%-0.4rem)] sm:w-[calc(50%-0.625rem)] md:w-[calc(33.333%-1rem)] lg:w-[calc(25%-1.125rem)]"
+                      : "w-[calc(50%-0.4rem)] sm:w-[calc(50%-0.625rem)] md:w-[calc(33.333%-1rem)]"
+                  }
                 >
                   <ProductCardSwitch
                     id={product.id}
