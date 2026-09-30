@@ -102,8 +102,46 @@ export default async function ProductPage({
     const bundle = await getBundleDetailBySlug(slug);
     if (!bundle) return notFound();
 
+    const bundleBaseUrl = await getRequestBaseUrl();
+    const bundleLogoUrl = config.theme?.assets?.logoUrl ?? "";
+    const bundleStoreName = config.store?.name ?? "Store";
+
+    // The bundle's own product row carries no price or stock of its own —
+    // both come from its items — so search engines get the lowest bundle
+    // price, and "in stock" only when every item has something to sell.
+    const bundleInStock = bundle.components.every((c) =>
+      c.variations.some((v) => v.stock_status !== "outofstock"),
+    );
+    const bundleForSeo = {
+      ...product,
+      price: String(bundle.priceRange.min),
+      regular_price: String(bundle.priceRange.min),
+      stock_status: bundleInStock ? "instock" : "outofstock",
+      images: product.images?.length
+        ? product.images
+        : bundle.components
+            .filter((c) => c.image?.src)
+            .map((c) => ({ ...c.image!, alt: c.image!.alt ?? c.name })),
+    } as typeof product;
+
     return (
       <>
+        {bundleLogoUrl ? (
+          <HydrationLoading
+            logoUrl={bundleLogoUrl}
+            storeName={bundleStoreName}
+          />
+        ) : null}
+
+        <ProductJsonLd
+          product={bundleForSeo}
+          reviews={reviews}
+          brandName={bundleStoreName}
+          baseUrl={
+            bundleBaseUrl && bundleBaseUrl.trim() ? bundleBaseUrl : null
+          }
+        />
+
         <BreadcrumbJsonLd
           items={[
             { name: "Home", url: (await getRequestBaseUrl()) || "/" },

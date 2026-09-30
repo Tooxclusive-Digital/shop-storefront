@@ -4,6 +4,7 @@
 import { useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { BundleSelectionsList } from "./bundle-selections-list";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
@@ -207,29 +208,11 @@ export function CartPageClient({
                           </div>
                         )}
 
-                        {item.bundleSelections &&
-                          item.bundleSelections.length > 0 && (
-                            <ul className="mt-2 flex flex-col gap-1 border-l pl-3 text-xs text-muted-foreground">
-                              {item.bundleSelections.map((sel) => (
-                                <li key={sel.componentProductId}>
-                                  <span className="font-medium text-foreground">
-                                    {sel.componentName ?? "Item"}
-                                  </span>
-                                  {sel.attributes &&
-                                    Object.values(sel.attributes).some(
-                                      Boolean,
-                                    ) && (
-                                      <span>
-                                        {" — "}
-                                        {Object.values(sel.attributes)
-                                          .filter(Boolean)
-                                          .join(" / ")}
-                                      </span>
-                                    )}
-                                </li>
-                              ))}
-                            </ul>
-                          )}
+                        {item.bundleSelections && (
+                          <BundleSelectionsList
+                            selections={item.bundleSelections}
+                          />
+                        )}
 
                         {isOutOfStock ? (
                           <p className="mt-2 text-xs text-destructive">
