@@ -1,48 +1,74 @@
 "use client";
 
-import Image from "next/image";
-
-interface BundleGalleryItem {
-  id: string;
-  src: string | null;
-  alt: string;
-}
+import { useEffect, useEffectEvent, useState } from "react";
+import type { StorefrontConfigV1 } from "@/config/types/types";
+import { PRODUCT_IMAGE_PLACEHOLDER } from "@/shared/constants/images";
+import { GalleryLayoutOne } from "../../../ProductGallery/variants/gallery-layout-one";
+import { GalleryLayoutTwo } from "../../../ProductGallery/variants/gallery-layout-two";
+import { GalleryLayoutThree } from "../../../ProductGallery/variants/gallery-layout-three";
 
 interface BundleGalleryProps {
-  items: BundleGalleryItem[];
+  images: string[];
+  alt: string;
+  /** The picture to bring forward — the item the shopper last picked for. */
+  focusImage?: string | null;
+  config?: NonNullable<NonNullable<StorefrontConfigV1["ui"]>["product"]>;
 }
 
-// A bundle's own product row often has no dedicated image, so instead of a
-// single static hero, show every component's image in a scrollable 2-column
-// grid — nothing to swap per selection since each component keeps its own
-// tile regardless of which variant the customer picks.
-export function BundleGallery({ items }: BundleGalleryProps) {
-  if (items.length === 0) {
-    return (
-      <div className="flex aspect-square w-full items-center justify-center rounded-lg bg-muted text-sm text-muted-foreground">
-        No image
-      </div>
-    );
-  }
+// The store's own product gallery layout (whichever the merchant chose for
+// products), so a bundle looks like every other product page — rather than
+// a grid of equal tiles in a box with its own scrollbar.
+export function BundleGallery({
+  images,
+  alt,
+  focusImage,
+  config,
+}: BundleGalleryProps) {
+  const list = images.length ? images : [PRODUCT_IMAGE_PLACEHOLDER];
+  const [activeImage, setActiveImage] = useState(0);
+  const safeActive = Math.min(activeImage, list.length - 1);
 
-  return (
-    <div className="grid max-h-[36rem] grid-cols-2 gap-3 overflow-y-auto md:max-h-[calc(100vh-8rem)]">
-      {items.map((item) => (
-        <div
-          key={item.id}
-          className="relative aspect-square w-full overflow-hidden rounded-lg bg-muted"
-        >
-          {item.src ? (
-            <Image
-              src={item.src}
-              alt={item.alt}
-              fill
-              sizes="(max-width: 768px) 50vw, 27vw"
-              className="object-cover"
-            />
-          ) : null}
-        </div>
-      ))}
-    </div>
-  );
+  const showFocusImage = useEffectEvent((src?: string | null) => {
+    if (!src) return;
+    const idx = list.indexOf(src);
+    if (idx !== -1) setActiveImage(idx);
+  });
+
+  useEffect(() => {
+    showFocusImage(focusImage);
+  }, [focusImage]);
+
+  const goPrev = () =>
+    setActiveImage((i) => (i === 0 ? list.length - 1 : i - 1));
+  const goNext = () =>
+    setActiveImage((i) => (i >= list.length - 1 ? 0 : i + 1));
+
+  switch (config?.galleryVariant ?? "V1") {
+    case "V2":
+      return (
+        <GalleryLayoutTwo
+          images={list}
+          activeIndex={safeActive}
+          onSelect={setActiveImage}
+          onPrev={goPrev}
+          onNext={goNext}
+          alt={alt}
+        />
+      );
+    case "V3":
+      return (
+        <GalleryLayoutThree images={list} activeIndex={safeActive} alt={alt} />
+      );
+    default:
+      return (
+        <GalleryLayoutOne
+          images={list}
+          activeIndex={safeActive}
+          onSelect={setActiveImage}
+          onPrev={goPrev}
+          onNext={goNext}
+          alt={alt}
+        />
+      );
+  }
 }

@@ -28,6 +28,9 @@ interface ProductRailProps {
    * mobile. "wrap": a flat responsive grid at all sizes, no scroll —
    * used on collection listing pages alongside a filters sidebar. */
   layout?: "rail" | "wrap";
+  /** Desktop columns in "wrap" layout — 3 beside a filters sidebar, 4
+   * when the grid has the full width to itself. */
+  wrapColumns?: 3 | 4;
   /** Overrides each card's image aspect ratio — default "aspect-[4/5]".
    * Pass "aspect-[16/9]" to match Shop by Room's tiles. */
   imageAspectClassName?: string;
@@ -52,6 +55,7 @@ export function ProductRail({
   filters,
   showItemCount,
   layout = "rail",
+  wrapColumns = 3,
   imageAspectClassName,
   cardsPerRow = 4,
 }: ProductRailProps) {
@@ -193,7 +197,11 @@ export function ProductRail({
       {isWrap ? (
         /* Wrap: flat responsive grid, no scroll — used on collection
            listing pages alongside a filters sidebar. */
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:gap-6">
+        <div
+          className={`grid grid-cols-2 gap-4 sm:grid-cols-3 md:gap-6 ${
+            wrapColumns === 4 ? "lg:grid-cols-4" : ""
+          }`}
+        >
           {filteredProducts.map((product, index) => (
             <ScrollReveal
               key={createStableKey("product", product.id, "wrap", index)}
@@ -206,7 +214,7 @@ export function ProductRail({
               // The delay is keyed to the column so a row lights up left to
               // right, and is capped by the modulo so a card in row 10
               // never waits longer than one row's worth.
-              delay={(index % 3) * 0.07}
+              delay={(index % wrapColumns) * 0.07}
               distance={18}
               duration={0.55}
             >
