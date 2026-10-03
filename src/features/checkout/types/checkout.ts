@@ -154,3 +154,10 @@ export type CheckoutFormInstance = UseFormReturn<
   any,
   CheckoutFormValues
 >;
+
+/** A card payment as the backend sees it. The order exists only once it's "paid". */
+export type CardPaymentStatus =
+  | { state: "paid"; orderId: string }
+  | { state: "received" }
+  | { state: "pending" }
+  | { state: "failed"; message: string | null };

@@ -1,11 +1,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useWatch } from "react-hook-form";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useCheckoutForm } from "@/features/checkout/config/checkout-form";
 import type {
+  CardPaymentStatus,
   CheckoutShippingOption,
   PickupLocation,
 } from "@/features/checkout/types/checkout";
@@ -13,7 +14,10 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { refreshCartAndHydrate } from "@/store/cart-refresh-thunk";
 import { toast } from "sonner";
-import { usePaystackCheckout } from "@/features/checkout/hooks/use-paystack-checkout";
+import {
+  usePaystackCheckout,
+  waitForPayment,
+} from "@/features/checkout/hooks/use-paystack-checkout";
 import { useMoney } from "@/shared/hooks/use-money";
 
 /**
@@ -124,13 +128,50 @@ export function useCheckoutController(checkoutId: string) {
   const money = useMoney();
   const storeCurrency = useAppSelector((s) => s.runtimeConfig.currency.code);
 
-  const { resumeCheckout } = usePaystackCheckout(async (reference: string) => {
-    const res = await fetchJson(`/api/paystack/verify/${reference}`);
-    if (!res?.verified) {
-      throw new Error("Payment not verified yet");
-    }
-    return res;
-  });
+  // The checkout a card payment was started on; a refresh while paying can renew it.
+  const payingCheckoutIdRef = useRef(checkoutId);
+  const [isConfirmingPayment, setIsConfirmingPayment] = useState(false);
+
+  const checkCardPayment = useCallback(
+    (reference: string): Promise<CardPaymentStatus> =>
+      fetchJson(
+        `/api/checkout/${payingCheckoutIdRef.current}/paystack/status?reference=${encodeURIComponent(reference)}`,
+      ),
+    [],
+  );
+
+  const { resumeCheckout } = usePaystackCheckout(checkCardPayment);
+
+  // The order only exists once Paystack has the money; until then this is still a checkout.
+  const settleCardPayment = useCallback(
+    (result: CardPaymentStatus) => {
+      setIsConfirmingPayment(false);
+
+      if (result.state === "paid") {
+        dispatch(refreshCartAndHydrate());
+        router.push(`/order/${result.orderId}`);
+        return;
+      }
+      if (result.state === "received") {
+        toast.success(
+          "We've received your payment. The store will confirm your order and email you shortly.",
+        );
+        return;
+      }
+      if (result.state === "failed") {
+        toast.error(
+          result.message
+            ? `Your payment didn't go through: ${result.message}`
+            : "Your payment didn't go through. You can try again.",
+        );
+        return;
+      }
+      toast.info(
+        "We're still confirming your payment. You'll get an email as soon as your order is placed.",
+      );
+    },
+    [dispatch, router],
+  );
 
   // ✅ stop auto-mutations while refreshing checkout
   const [isRefreshingCheckout, setIsRefreshingCheckout] = useState(false);
@@ -569,66 +610,6 @@ export function useCheckoutController(checkoutId: string) {
         return;
       }
 
-      // Paystack gateway
-      if (normalized.paymentProvider === "paystack") {
-        try {
-          const paystack = await fetchJson("/api/paystack/initialize", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              email,
-              amount: Number(order.total ?? order.totalAmount ?? 0),
-              currency: order.currency ?? storeCurrency,
-              reference: order.reference ?? order.orderNumber ?? order.id,
-              callbackUrl: `${window.location.origin}/order/${order.id}`,
-              metadata: {
-                orderId: order.id,
-                orderNumber: order.orderNumber ?? null,
-              },
-            }),
-          });
-
-          const accessCode =
-            paystack?.data?.accessCode ?? paystack?.data?.data?.accessCode;
-          const reference =
-            paystack?.data?.reference ??
-            paystack?.data?.data?.reference ??
-            order.reference ??
-            order.orderNumber ??
-            order.id;
-
-          if (!accessCode) {
-            toast.error("Unable to start Paystack payment.");
-            router.push(`/order/${order.id}`);
-            return;
-          }
-
-          await resumeCheckout(accessCode, reference, {
-            onSuccess: () => {
-              dispatch(refreshCartAndHydrate());
-              router.push(`/order/${order.id}`);
-            },
-            onPendingConfirmation: () => {
-              toast.info(
-                "Still confirming your payment — this can take a few minutes for bank transfers.",
-              );
-            },
-            onCancel: () => {
-              router.push(`/order/${order.id}`);
-            },
-            onError: (message) => {
-              toast.error(message);
-              router.push(`/order/${order.id}`);
-            },
-          });
-          return;
-        } catch (err: any) {
-          toast.error(getErrMsg(err) || "Unable to start Paystack payment.");
-          router.push(`/order/${order.id}`);
-          return;
-        }
-      }
-
       // Stripe gateway — hosted Checkout Session redirect. Chosen over the
       // embedded Payment Element because Stripe's own checkout page carries
       // more trust weight for a real-money surface than a custom form,
@@ -694,7 +675,68 @@ export function useCheckoutController(checkoutId: string) {
     },
   });
 
-  const isSubmitting = completeMutation.isPending;
+  const cardPaymentMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const started = await fetchJson(`/api/checkout/${id}/paystack/start`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: form.getValues("email") }),
+      });
+
+      if (!started?.accessCode || !started?.reference) {
+        throw new Error("Unable to start Paystack payment.");
+      }
+      payingCheckoutIdRef.current = started.checkoutId ?? id;
+
+      await resumeCheckout(started.accessCode, started.reference, {
+        onSettled: settleCardPayment,
+        onConfirming: () => setIsConfirmingPayment(true),
+        onCancel: () => {
+          setIsConfirmingPayment(false);
+          toast.info("Payment not completed. You can try again when you're ready.");
+        },
+        onError: (message) => {
+          setIsConfirmingPayment(false);
+          toast.error(message);
+        },
+      });
+    },
+
+    onError: async (err: any) => {
+      if (isExpiredCheckout(err)) {
+        await refreshCheckout(checkoutId);
+        return;
+      }
+      if (isStoreNotAcceptingOrders(err)) {
+        setStoreNotAcceptingOrders(true);
+        return;
+      }
+      toast.error(getErrMsg(err) || "Unable to start Paystack payment.");
+    },
+  });
+
+  // Paystack sends the shopper back here with ?reference= when its popup can't finish inline.
+  const searchParams = useSearchParams();
+  const returnedReference =
+    searchParams.get("reference") ?? searchParams.get("trxref");
+  const handledReturnRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!returnedReference || handledReturnRef.current === returnedReference) {
+      return;
+    }
+    handledReturnRef.current = returnedReference;
+    payingCheckoutIdRef.current = checkoutId;
+    setIsConfirmingPayment(true);
+    void waitForPayment(() => checkCardPayment(returnedReference)).then(
+      settleCardPayment,
+    );
+  }, [returnedReference, checkoutId, checkCardPayment, settleCardPayment]);
+
+  const isSubmitting =
+    completeMutation.isPending ||
+    cardPaymentMutation.isPending ||
+    isConfirmingPayment;
 
   // -----------------------------
   // Derived values
@@ -791,6 +833,14 @@ export function useCheckoutController(checkoutId: string) {
         form.setError("phone" as any, { message: "Required" });
         return;
       }
+    }
+
+    if (
+      normalized.paymentMethodType === "gateway" &&
+      normalized.paymentProvider === "paystack"
+    ) {
+      await cardPaymentMutation.mutateAsync(checkout.id).catch(() => undefined);
+      return;
     }
 
     await completeMutation.mutateAsync({
