@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { Button } from "@/shared/ui/button";
@@ -231,15 +231,18 @@ export function PaymentLinkClient({ link, token, config }: Props) {
   // popup's onSuccess callback returns Paystack's own internal reference,
   // not ours — verify against the reference we already know from
   // initialize() instead of whatever the popup hands back.
-  const { resumeCheckout } = usePaystackCheckout(async (reference: string) => {
-    const res = await fetchJson(
-      `/api/pay/${token}/verify?reference=${encodeURIComponent(reference)}`,
-    );
-    if (!res?.verified) {
-      throw new Error("Payment not verified yet");
-    }
-    return res;
-  });
+  const checkLinkPayment = useCallback(
+    async (reference: string) => {
+      const res = await fetchJson(
+        `/api/pay/${token}/verify?reference=${encodeURIComponent(reference)}`,
+      );
+      return {
+        state: res?.verified ? ("paid" as const) : ("pending" as const),
+      };
+    },
+    [token],
+  );
+  const { resumeCheckout } = usePaystackCheckout(checkLinkPayment);
 
   const handlePay = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -274,15 +277,17 @@ export function PaymentLinkClient({ link, token, config }: Props) {
       }
 
       await resumeCheckout(accessCode, reference, {
-        onSuccess: () => {
+        // The success page confirms the payment again before showing it as paid.
+        onSettled: () => {
           router.push(
             `/pay/${token}/success?reference=${encodeURIComponent(reference)}`,
           );
         },
-        onPendingConfirmation: () => {
+        onConfirming: () => {
           setPendingConfirmation(true);
         },
         onCancel: () => {
+          setPendingConfirmation(false);
           setLoading(false);
         },
         onError: (message) => {

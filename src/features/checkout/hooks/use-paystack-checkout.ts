@@ -21,6 +21,11 @@ declare global {
   }
 }
 
+/** What the backend says about a card payment; "pending" means ask again shortly. */
+export type PaymentCheck = {
+  state: "paid" | "received" | "pending" | "failed";
+};
+
 let scriptPromise: Promise<void> | null = null;
 
 function loadPaystackScript(): Promise<void> {
@@ -42,32 +47,51 @@ function loadPaystackScript(): Promise<void> {
   return scriptPromise;
 }
 
-type CheckoutCallbacks = {
-  onSuccess?: () => void;
+type CheckoutCallbacks<T extends PaymentCheck> = {
+  /** The payment reached an answer: paid, received for the store to sort out, failed, or still pending after waiting. */
+  onSettled: (result: T | { state: "pending" }) => void;
+  /** The shopper closed the popup and no payment turned up. */
   onCancel?: () => void;
   onError?: (message: string) => void;
-  /** Called once, right when we start background-polling for a slow
-   * confirmation (e.g. bank transfer) after the popup closes without a
-   * clear success/failure — lets the caller show a "still confirming"
-   * state instead of treating the closed popup as a cancellation. */
-  onPendingConfirmation?: () => void;
+  /** Checking with the backend after the popup closed; lets the caller show a spinner. */
+  onConfirming?: () => void;
 };
 
-const POLL_INTERVAL_MS = 5000;
-const POLL_TIMEOUT_MS = 3 * 60 * 1000; // bank transfer can take a few minutes
+const POLL_INTERVAL_MS = 3000;
+// A shopper who closed the popup mid-transfer gets the order by email once
+// the webhook or the background check finds the money; no need to hold them here.
+const POLL_TIMEOUT_MS = 30 * 1000;
 
 function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-/** @param verify async function that confirms payment for a given reference
- * and throws/rejects if not yet confirmed — e.g. verifyStorefrontPaystack. */
-export function usePaystackCheckout(verify: (reference: string) => Promise<unknown>) {
+/** Asks until the payment has an answer other than "pending", or time runs out. */
+export async function waitForPayment<T extends PaymentCheck>(
+  check: () => Promise<T>,
+): Promise<T | { state: "pending" }> {
+  const deadline = Date.now() + POLL_TIMEOUT_MS;
+  while (Date.now() < deadline) {
+    try {
+      const result = await check();
+      if (result.state !== "pending") return result;
+    } catch {
+      // a blip, not an answer — ask again
+    }
+    await sleep(POLL_INTERVAL_MS);
+  }
+  return { state: "pending" };
+}
+
+/** @param check asks the backend about a payment by reference; it confirms with Paystack and creates the order once paid. */
+export function usePaystackCheckout<T extends PaymentCheck>(
+  check: (reference: string) => Promise<T>,
+) {
   const resumeCheckout = useCallback(
     async (
       accessCode: string,
       reference: string,
-      callbacks: CheckoutCallbacks = {},
+      callbacks: CheckoutCallbacks<T>,
     ) => {
       try {
         await loadPaystackScript();
@@ -91,45 +115,25 @@ export function usePaystackCheckout(verify: (reference: string) => Promise<unkno
         onSuccess: async () => {
           // Paystack's inline.js success payload (trxref/reference) has
           // proven inconsistent — it returns Paystack's own internal
-          // reference here, not the one we generated and initialized the
-          // transaction with, which makes our own /transaction/verify call
-          // fail with "Transaction reference not found." Use the reference
-          // we already know from initialize() instead — it never changes.
-          try {
-            await verify(reference);
-            callbacks.onSuccess?.();
-          } catch (err) {
-            callbacks.onError?.(
-              "Payment received but we couldn't confirm it yet — refresh in a moment." +
-                (err instanceof Error ? ` (${err.message})` : ""),
-            );
-          }
+          // reference here, not the one we initialized the transaction
+          // with. Use the reference we already know; it never changes.
+          callbacks.onSettled(await waitForPayment(() => check(reference)));
         },
         onCancel: async () => {
-          // The popup closes without telling us whether the payment is
-          // still pending (e.g. bank transfer confirmation can take
-          // minutes and the user closed the "waiting to confirm" screen)
-          // or genuinely cancelled. A webhook confirms the order
-          // server-side regardless of this popup, so poll for a bit
-          // before treating this as a real cancellation.
-          callbacks.onPendingConfirmation?.();
-          const deadline = Date.now() + POLL_TIMEOUT_MS;
-          while (Date.now() < deadline) {
-            try {
-              await verify(reference);
-              callbacks.onSuccess?.();
-              return;
-            } catch {
-              // not confirmed yet — wait and try again
-            }
-            await sleep(POLL_INTERVAL_MS);
+          // Closing the popup doesn't say whether a transfer is still on its
+          // way, so check briefly before calling it a cancellation.
+          callbacks.onConfirming?.();
+          const result = await waitForPayment(() => check(reference));
+          if (result.state === "paid" || result.state === "received") {
+            callbacks.onSettled(result);
+          } else {
+            callbacks.onCancel?.();
           }
-          callbacks.onCancel?.();
         },
         onError: (err) => callbacks.onError?.(err.message),
       });
     },
-    [verify],
+    [check],
   );
 
   return { resumeCheckout };
