@@ -21,5 +21,11 @@ export default async function OrderPage({
   params: Promise<{ orderId: string }>;
 }) {
   const { orderId } = await params;
-  return <OrderDetails orderId={orderId} />;
+  const config = await getStorefrontConfig();
+  const whatsapp = config.footer?.whatsapp;
+  const whatsappPhone = whatsapp?.enabled
+    ? (whatsapp.agents?.[0]?.phone ?? null)
+    : null;
+
+  return <OrderDetails orderId={orderId} whatsappPhone={whatsappPhone} />;
 }
