@@ -1,45 +1,35 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/shared/ui/button";
-import { Card, CardContent } from "@/shared/ui/card";
-import { FiCopy, FiCheck } from "react-icons/fi";
-import { FaUniversity } from "react-icons/fa";
-import { cn } from "@/lib/utils";
+import { Check, Copy } from "lucide-react";
 
-function CopyRow({ label, value }: { label: string; value: string }) {
+function CopyButton({ value, label }: { value: string; label: string }) {
   const [copied, setCopied] = useState(false);
 
   const onCopy = async () => {
     try {
       await navigator.clipboard.writeText(value);
       setCopied(true);
-      setTimeout(() => setCopied(false), 1200);
+      setTimeout(() => setCopied(false), 1500);
     } catch {
       // clipboard can fail in some contexts
     }
   };
 
   return (
-    <div className="flex items-center justify-between gap-3 rounded-md border bg-muted/30 px-3 py-2">
-      <div className="min-w-0">
-        <p className="text-[11px] text-muted-foreground">{label}</p>
-        <p className="truncate text-sm font-medium">{value}</p>
-      </div>
-
-      <button
-        type="button"
-        onClick={onCopy}
-        className="inline-flex items-center gap-2 rounded-md border bg-background px-2.5 py-1.5 text-xs transition hover:bg-muted"
-      >
-        {copied ? (
-          <FiCheck className="h-4 w-4" />
-        ) : (
-          <FiCopy className="h-4 w-4" />
-        )}
-        {copied ? "Copied" : "Copy"}
-      </button>
-    </div>
+    <button
+      type="button"
+      onClick={onCopy}
+      aria-label={copied ? `${label} copied` : `Copy ${label.toLowerCase()}`}
+      className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md border border-border bg-background px-3 text-xs font-medium transition-colors hover:bg-muted"
+    >
+      {copied ? (
+        <Check className="size-3.5" aria-hidden />
+      ) : (
+        <Copy className="size-3.5" aria-hidden />
+      )}
+      {copied ? "Copied" : "Copy"}
+    </button>
   );
 }
 
@@ -50,56 +40,68 @@ export type BankDetails = {
   note?: string;
 };
 
+/** The amount to send and where to send it — the one thing a customer who
+ * chose bank transfer has left to do, so it leads the page. */
 export function BankTransferCard({
   details,
-  title = "Bank transfer",
-  onConfirmTransfer,
-  className,
+  amount,
+  amountValue,
+  children,
 }: {
   details: BankDetails;
-  title?: string;
-  onConfirmTransfer?: () => void;
-  className?: string;
+  /** Formatted for display, e.g. "₦1,500.00". */
+  amount: string;
+  /** Plain number to copy into a banking app, e.g. "1500". */
+  amountValue: string;
+  /** The proof-of-payment step, under the details. */
+  children?: React.ReactNode;
 }) {
+  const rows = [
+    { label: "Bank", value: details.bankName },
+    { label: "Account name", value: details.accountName },
+    { label: "Account number", value: details.accountNumber, copy: true },
+  ];
+
   return (
-    <Card className={cn("border-primary/30", className)}>
-      <CardContent className="space-y-3 p-4">
-        <div className="flex items-start gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-md border border-primary/30 bg-primary/10">
-            <FaUniversity className="h-4 w-4" />
+    <section className="rounded-xl border border-border p-5 md:p-6">
+      <h2 className="text-sm text-muted-foreground">Transfer</h2>
+      <div className="mt-1 flex items-center justify-between gap-3">
+        <p className="font-heading text-2xl font-semibold tabular-nums">
+          {amount}
+        </p>
+        <CopyButton value={amountValue} label="Amount" />
+      </div>
+
+      <dl className="mt-5 divide-y divide-border rounded-lg border border-border">
+        {rows.map((row) => (
+          <div
+            key={row.label}
+            className="flex min-h-14 items-center justify-between gap-3 px-4 py-2.5"
+          >
+            <div className="min-w-0">
+              <dt className="text-xs text-muted-foreground">{row.label}</dt>
+              <dd
+                className={
+                  row.copy
+                    ? "truncate text-base font-semibold tracking-wide tabular-nums"
+                    : "truncate text-sm font-medium"
+                }
+              >
+                {row.value}
+              </dd>
+            </div>
+            {row.copy ? (
+              <CopyButton value={row.value} label={row.label} />
+            ) : null}
           </div>
+        ))}
+      </dl>
 
-          <div className="min-w-0">
-            <p className="text-sm font-semibold">{title}</p>
-            <p className="text-xs text-muted-foreground">
-              Transfer directly to our bank account
-            </p>
-          </div>
-        </div>
+      {details.note ? (
+        <p className="mt-3 text-sm text-muted-foreground">{details.note}</p>
+      ) : null}
 
-        <p className="text-sm font-semibold">Bank account details</p>
-
-        <CopyRow label="Bank" value={details.bankName} />
-        <CopyRow label="Account name" value={details.accountName} />
-        <CopyRow label="Account number" value={details.accountNumber} />
-
-        {details.note ? (
-          <p className="text-xs text-muted-foreground">{details.note}</p>
-        ) : null}
-
-        {onConfirmTransfer ? (
-          <div className="flex gap-2">
-            <Button
-              type="button"
-              variant="secondary"
-              className="h-10"
-              onClick={onConfirmTransfer}
-            >
-              I’ve sent the transfer
-            </Button>
-          </div>
-        ) : null}
-      </CardContent>
-    </Card>
+      {children ? <div className="mt-5">{children}</div> : null}
+    </section>
   );
 }
