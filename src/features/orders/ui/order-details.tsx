@@ -2,37 +2,60 @@
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useEffect, useMemo } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import Image from "next/image";
-import { HiLockClosed, HiCheckCircle, HiClock } from "react-icons/hi";
-import { cn } from "@/lib/utils";
-import { usePriceDisplay } from "@/shared/hooks/use-price-display";
-import {
-  getOrderStatusClasses,
-  orderStatusLabel,
-} from "@/shared/utils/order-status";
-import { Badge } from "@/shared/ui/badge";
-import { BankDetails, BankTransferCard } from "./bank-transfer-card";
-import { usePaymentMethods } from "@/features/checkout/hooks/use-payment-methods";
-import { BankTransferEvidenceSection } from "./BankTransferEvidenceSection";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
+import { Button } from "@/shared/ui/button";
+import { Skeleton } from "@/shared/ui/skeleton";
+import { useMoney } from "@/shared/hooks/use-money";
+import { usePaymentMethods } from "@/features/checkout/hooks/use-payment-methods";
 import { useStorefrontOrder } from "../hooks/use-order";
-import { LoadingProgress } from "@/shared/ui/loading/loading-progress";
+import type { StorefrontOrder } from "../types/storefront-order";
+import { describeOrder, isOrderPaid } from "../helper/describe-order";
+import { formatOrderDate, formatOrderTime } from "../helper/format";
+import { BankDetails, BankTransferCard } from "./bank-transfer-card";
+import { BankTransferEvidenceSection } from "./BankTransferEvidenceSection";
+import { OrderProgress } from "./order-progress";
+import { OrderSummary } from "./order-summary";
+import { OrderFulfilment } from "./order-fulfilment";
 
 type Props = {
   orderId: string;
+  /** The store's WhatsApp number, for "Need help?" — from the footer's
+   * WhatsApp widget config. */
+  whatsappPhone?: string | null;
 };
 
-const PAID_STATUSES = ["paid", "completed"];
+const ENDED = ["cancelled", "canceled", "refunded", "partially_refunded"];
 
-export function OrderDetails({ orderId }: Props) {
+const PROVIDER_LABEL: Record<string, string> = {
+  paystack: "Paystack",
+  stripe: "Stripe",
+};
+
+function paymentLabel(order: StorefrontOrder) {
+  const isPickup = order.deliveryMethodType === "pickup";
+  switch (order.paymentMethodType) {
+    case "gateway":
+      return (
+        PROVIDER_LABEL[order.paymentProvider ?? ""] ?? "Card or bank payment"
+      );
+    case "bank_transfer":
+      return "Bank transfer";
+    case "cash":
+      return isPickup ? "Cash on pickup" : "Cash on delivery";
+    default:
+      return null;
+  }
+}
+
+export function OrderDetails({ orderId, whatsappPhone }: Props) {
   const qc = useQueryClient();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const formatPriceDisplay = usePriceDisplay();
+  const money = useMoney();
 
-  // Fetch available payment methods (includes bank details)
   const {
     data: paymentMethods,
     isLoading: paymentMethodsLoading,
@@ -43,7 +66,6 @@ export function OrderDetails({ orderId }: Props) {
     data: order,
     isLoading,
     isError,
-    error,
     refetch,
   } = useStorefrontOrder(orderId);
 
@@ -63,32 +85,12 @@ export function OrderDetails({ orderId }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [orderId]);
 
-  const items = useMemo(() => order?.items ?? [], [order]);
-
-  const status = String(order?.status ?? "").toLowerCase();
-  const isPaid = PAID_STATUSES.includes(status);
-
-  // Determine if this order is bank transfer
-  const paymentMethodType = String(
-    order?.paymentMethodType ?? "",
-  ).toLowerCase();
-  const isBankTransfer = paymentMethodType === "bank_transfer";
-  const isCash = paymentMethodType === "cash";
-  const isGateway = paymentMethodType === "gateway";
-
-  const methods = paymentMethods?.methods ?? [];
-  const cashMethod = methods.find((m: any) => m?.method === "cash");
-  const cashNote = cashMethod?.note ?? "Pay with cash on delivery/pickup.";
-
-  // Build bank details from payment methods response (NOT hardcoded)
   const bankDetails: BankDetails | null = useMemo(() => {
-    if (!isBankTransfer) return null;
+    if (order?.paymentMethodType !== "bank_transfer") return null;
 
-    const bankTransferMethod = paymentMethods?.methods?.find(
+    const details = paymentMethods?.methods?.find(
       (m: any) => m?.method === "bank_transfer",
-    );
-
-    const details = bankTransferMethod?.bankDetails;
+    )?.bankDetails;
     if (!details) return null;
 
     return {
@@ -97,252 +99,193 @@ export function OrderDetails({ orderId }: Props) {
       accountNumber: details.accountNumber ?? "—",
       note:
         details.instructions ??
-        `Use order ${
-          order?.orderNumber ? `#${order.orderNumber}` : order?.id
-        } as payment reference.`,
+        `Use ${order.orderNumber} as the payment reference.`,
     };
-  }, [isBankTransfer, paymentMethods, order]);
+  }, [order, paymentMethods]);
 
-  if (isLoading && !order) {
+  // A failed background check (the card-confirmation poll, say) keeps the
+  // order already on screen; only a first load that fails shows this.
+  if (!order) {
+    if (isLoading || !isError) return <OrderDetailsSkeleton />;
     return (
-      <div className="mx-auto max-w-6xl px-4 py-10">
-        <div className="animate-pulse space-y-4">
-          <div className="h-7 w-1/2 rounded bg-muted" />
-          <div className="h-24 w-full rounded-xl bg-muted" />
-          <div className="h-48 w-full rounded-xl bg-muted" />
-        </div>
-      </div>
-    );
-  }
-
-  if (isError) {
-    return (
-      <div className="mx-auto max-w-3xl px-4 py-10">
-        <div className="rounded-xl border bg-card p-5 shadow-sm">
-          <h1 className="text-xl font-semibold">Order</h1>
-          <p className="mt-2 text-sm text-destructive">{String(error)}</p>
-          <p className="mt-2 text-xs text-muted-foreground">
-            Order ID: {orderId}
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  if (!order) return null;
-  if (paymentMethodsLoading && isBankTransfer) return <LoadingProgress />;
-  if (paymentMethodsIsError && isBankTransfer)
-    return (
-      <div>
-        <p className="text-sm text-destructive">
-          Error loading payment methods.
+      <div className="mx-auto max-w-xl px-4 py-16 text-center md:py-24">
+        <h1 className="font-heading text-2xl font-semibold tracking-tight">
+          We couldn&apos;t find this order
+        </h1>
+        <p className="mt-3 text-muted-foreground">
+          Check the link in your order confirmation email. If it still
+          doesn&apos;t open, get in touch and we&apos;ll look it up for you.
         </p>
+        <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <Button asChild size="lg" className="h-11">
+            <Link href="/shop">Continue shopping</Link>
+          </Button>
+          <Button asChild variant="clean" size="lg" className="h-11">
+            <Link href="/contact">Contact us</Link>
+          </Button>
+        </div>
       </div>
     );
+  }
+
+  const paid = isOrderPaid(order);
+  const ended = ENDED.includes(order.status);
+  const { title, message, steps } = describeOrder(order, money);
+  const owesTransfer =
+    order.paymentMethodType === "bank_transfer" && !paid && !ended;
+  const method = paymentLabel(order);
+
+  const helpHref = whatsappPhone
+    ? `https://wa.me/${whatsappPhone.replace(/\D/g, "")}?text=${encodeURIComponent(
+        `Hi, I have a question about my order ${order.orderNumber}`,
+      )}`
+    : null;
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 md:py-14">
-      {/* ── Header ── */}
-      <div className="flex flex-col gap-4 border-b border-border pb-8 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground">
-            {isPaid ? "Order confirmation" : "Order details"}
+      <header className="max-w-2xl">
+        <p className="text-sm text-muted-foreground">
+          Order {order.orderNumber}
+          {order.createdAt ? ` · ${formatOrderDate(order.createdAt)}` : null}
+        </p>
+        <h1 className="mt-2 font-heading text-3xl font-semibold tracking-tight text-balance md:text-4xl">
+          {title}
+        </h1>
+        {message ? (
+          <p className="mt-2 text-base text-muted-foreground">{message}</p>
+        ) : null}
+        {paid && !ended && order.contact?.email ? (
+          <p className="mt-1 text-sm text-muted-foreground">
+            We&apos;ve emailed you a confirmation.
           </p>
-          <h1 className="mt-2 text-balance font-heading text-3xl font-semibold tracking-tight md:text-4xl">
-            {order?.orderNumber ? `Order #${order.orderNumber}` : "Your order"}
-          </h1>
-          <p className="mt-1.5 text-sm text-muted-foreground">
-            Placed{" "}
-            {order?.createdAt
-              ? new Date(order.createdAt).toLocaleDateString(undefined, {
-                  dateStyle: "long",
-                })
-              : "—"}
-          </p>
-        </div>
+        ) : null}
+      </header>
 
-        <Badge
-          variant="outline"
-          className={cn(
-            "w-fit shrink-0 rounded-full px-3 py-1 text-xs font-medium capitalize",
-            getOrderStatusClasses(status),
-          )}
-        >
-          {orderStatusLabel(status)}
-        </Badge>
-      </div>
-
-      <div className="mt-8 grid gap-6 lg:grid-cols-12">
-        {/* LEFT: Order info */}
-        <div className="space-y-6 lg:col-span-8">
-          {/* Items — receipt style */}
-          <div className="rounded-xl border border-border bg-card shadow-sm">
-            <div className="flex items-baseline justify-between border-b border-border p-5 md:p-6">
-              <h2 className="font-heading text-base font-semibold">Items</h2>
-              <p className="text-sm text-muted-foreground">
-                {items.length} item{items.length === 1 ? "" : "s"}
-              </p>
+      {/* On phones the summary sits after the next step, before the
+          details; from lg it's a sticky column beside everything. The left
+          column is display:contents below lg so its children can be
+          ordered around the summary. */}
+      <div className="mt-10 flex flex-col gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start lg:gap-14">
+        <div className="contents lg:flex lg:flex-col lg:gap-8">
+          {steps ? (
+            <div className="order-1 lg:order-none">
+              <OrderProgress steps={steps} />
             </div>
+          ) : null}
 
-            <div className="divide-y divide-border">
-              {items.map((it: any) => {
-                const name = it?.name ?? "Item";
-                const qty = Number(it?.quantity ?? 0);
-                const lineTotal = it?.lineTotal ?? it?.line_total ?? null;
-                const imageUrl = it?.imageUrl ?? it?.image_url ?? null;
-
-                return (
-                  <div
-                    key={it?.id ?? `${name}-${qty}`}
-                    className="flex gap-4 p-5 md:p-6"
+          {!ended ? (
+            <div className="order-2 flex flex-col gap-4 lg:order-none">
+              {owesTransfer ? (
+                paymentMethodsLoading ? (
+                  <Skeleton className="h-72 w-full rounded-xl" />
+                ) : bankDetails ? (
+                  <BankTransferCard
+                    details={bankDetails}
+                    amount={money(order.amountDueNowMinor / 100)}
+                    amountValue={String(order.amountDueNowMinor / 100)}
                   >
-                    <div className="relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-muted">
-                      {imageUrl ? (
-                        <Image
-                          src={imageUrl}
-                          alt={name}
-                          className="h-full w-full object-cover"
-                          fill
-                        />
-                      ) : (
-                        <span className="text-[10px] text-muted-foreground">
-                          No image
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-start justify-between gap-3">
-                        <p className="line-clamp-2 font-medium">{name}</p>
-                        <p className="whitespace-nowrap font-semibold tabular-nums">
-                          {lineTotal != null
-                            ? formatPriceDisplay(String(lineTotal))
-                            : "—"}
-                        </p>
-                      </div>
-
-                      <div className="mt-1 text-sm text-muted-foreground">
-                        Qty {qty}
-                        {it?.sku ? (
-                          <span className="ml-3">SKU {it.sku}</span>
-                        ) : null}
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            {/* Totals — right-aligned, receipt-style summation */}
-            <div className="space-y-2 border-t border-border p-5 md:p-6">
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-muted-foreground">Subtotal</span>
-                <span className="tabular-nums">
-                  {order?.subtotal != null
-                    ? formatPriceDisplay(String(order.subtotal))
-                    : "—"}
-                </span>
-              </div>
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-muted-foreground">Shipping</span>
-                <span className="tabular-nums">
-                  {order?.shippingTotal != null
-                    ? formatPriceDisplay(String(order.shippingTotal))
-                    : "—"}
-                </span>
-              </div>
-              <div className="flex items-center justify-between border-t border-border pt-3 text-base font-semibold">
-                <span>Total</span>
-                <span className="tabular-nums">
-                  {order?.total != null
-                    ? formatPriceDisplay(String(order.total))
-                    : "—"}
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* RIGHT: Payment */}
-        <div className="space-y-4 lg:col-span-4">
-          {isBankTransfer ? (
-            <>
-              <div className="rounded-xl border border-border bg-card p-5 shadow-sm md:p-6">
-                <p className="font-heading text-base font-semibold">Payment</p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Transfer to the bank account below.
-                </p>
-              </div>
-
-              {bankDetails ? <BankTransferCard details={bankDetails} /> : null}
-
-              {order?.payment?.status === "pending" ? (
-                <BankTransferEvidenceSection
-                  payment={order?.payment ?? null}
-                  onUploaded={async () => {
-                    toast.success(
-                      "Proof of payment submitted. We’ll verify it shortly.",
-                    );
-                    qc.invalidateQueries({
-                      queryKey: ["storefront-order", orderId],
-                    });
-                    qc.invalidateQueries({ queryKey: ["payment-methods"] });
-                  }}
-                />
+                    {order.payment?.status === "pending" ? (
+                      <BankTransferEvidenceSection
+                        payment={order.payment}
+                        onUploaded={async () => {
+                          toast.success(
+                            "Proof of payment sent. We'll check it shortly.",
+                          );
+                          qc.invalidateQueries({
+                            queryKey: ["storefront-order", orderId],
+                          });
+                        }}
+                      />
+                    ) : null}
+                  </BankTransferCard>
+                ) : (
+                  <p className="rounded-xl border border-border p-5 text-sm text-muted-foreground">
+                    {paymentMethodsIsError
+                      ? "We couldn't load the bank details. Refresh the page, or contact us for them."
+                      : "Contact us for the bank details to complete your payment."}
+                  </p>
+                )
               ) : null}
-            </>
-          ) : isCash ? (
-            <div className="rounded-xl border border-border bg-card p-5 shadow-sm md:p-6">
-              <p className="font-heading text-base font-semibold">Payment</p>
-              <div className="mt-3 rounded-lg bg-muted/60 p-3">
-                <p className="text-sm">{cashNote}</p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Please have the exact amount ready at pickup/delivery.
-                </p>
-              </div>
-            </div>
-          ) : isGateway ? (
-            <div className="rounded-xl border border-border bg-card p-5 shadow-sm md:p-6">
-              <div className="flex items-start gap-3">
-                <div
-                  className={cn(
-                    "flex h-9 w-9 shrink-0 items-center justify-center rounded-full",
-                    isPaid
-                      ? "bg-emerald-100 text-emerald-700"
-                      : "bg-amber-100 text-amber-700",
-                  )}
-                >
-                  {isPaid ? (
-                    <HiCheckCircle className="h-5 w-5" />
-                  ) : (
-                    <HiClock className="h-5 w-5" />
-                  )}
-                </div>
-                <div className="min-w-0">
-                  <p className="font-heading text-base font-semibold">
-                    Payment
-                  </p>
-                  <p className="mt-0.5 text-sm text-muted-foreground">
-                    {isPaid
-                      ? "Your payment was successful."
-                      : "We're confirming your payment — this can take a moment."}
-                  </p>
-                </div>
-              </div>
-            </div>
-          ) : (
-            <div className="rounded-xl border border-border bg-card p-5 shadow-sm md:p-6">
-              <p className="text-sm">
-                Payment method: {String(order?.paymentMethodType ?? "—")}
-              </p>
-            </div>
-          )}
 
-          <div className="flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
-            <HiLockClosed className="h-3.5 w-3.5" />
-            <span>Secure order</span>
+              <OrderFulfilment order={order} />
+            </div>
+          ) : null}
+
+          <dl className="order-4 grid gap-x-10 gap-y-5 border-t border-border pt-8 text-sm sm:grid-cols-2 lg:order-none">
+            {order.contact?.email ? (
+              <div className="min-w-0">
+                <dt className="text-muted-foreground">Contact</dt>
+                <dd className="mt-1 truncate">{order.contact?.email}</dd>
+              </div>
+            ) : null}
+            {method ? (
+              <div>
+                <dt className="text-muted-foreground">Payment</dt>
+                <dd className="mt-1">
+                  {method}
+                  <span className="block text-muted-foreground">
+                    {order.status === "refunded"
+                      ? "Refunded"
+                      : paid && order.paidAt
+                        ? `Paid ${formatOrderTime(order.paidAt)}`
+                        : paid
+                          ? "Paid"
+                          : ended
+                            ? "Not paid"
+                            : "Not paid yet"}
+                  </span>
+                </dd>
+              </div>
+            ) : null}
+          </dl>
+
+          <div className="order-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between lg:order-none">
+            <Button asChild size="lg" className="h-11 sm:w-auto">
+              <Link href="/shop">Continue shopping</Link>
+            </Button>
+            <p className="text-sm text-muted-foreground">
+              Need help?{" "}
+              {helpHref ? (
+                <a
+                  href={helpHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-foreground underline underline-offset-4"
+                >
+                  Message us on WhatsApp
+                </a>
+              ) : (
+                <Link
+                  href="/contact"
+                  className="font-medium text-foreground underline underline-offset-4"
+                >
+                  Contact us
+                </Link>
+              )}
+            </p>
           </div>
         </div>
+
+        <aside className="order-3 rounded-2xl bg-muted/60 p-5 md:p-6 lg:sticky lg:top-24 lg:order-none">
+          <OrderSummary order={order} />
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+function OrderDetailsSkeleton() {
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-10 md:py-14" aria-busy>
+      <Skeleton className="h-4 w-56" />
+      <Skeleton className="mt-4 h-9 w-80 max-w-full" />
+      <Skeleton className="mt-3 h-5 w-96 max-w-full" />
+      <div className="mt-10 flex flex-col gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-14">
+        <div className="space-y-8">
+          <Skeleton className="h-14 w-full" />
+          <Skeleton className="h-40 w-full rounded-xl" />
+        </div>
+        <Skeleton className="h-80 w-full rounded-2xl" />
       </div>
     </div>
   );
