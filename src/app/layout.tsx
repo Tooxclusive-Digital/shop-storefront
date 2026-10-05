@@ -7,6 +7,7 @@ import { AppProviders } from "@/shared/providers/app-providers";
 import { AuthProvider } from "@/shared/providers/auth-provider";
 import { QueryProvider } from "@/shared/providers/query-provider";
 import { Suspense } from "react";
+import { cookies } from "next/headers";
 import ScrollToTop from "@/shared/ui/scroll-to-top";
 import { AnalyticsTagLoader } from "@/shared/analytics/analytics-tag-loader";
 import { getStorefrontConfig } from "@/config/runtime/get-storefront-config";
@@ -19,6 +20,7 @@ import { RuntimeConfigHydrator } from "@/config/runtime/RuntimeConfigHydrator";
 import { getStorefrontAnalyticsIntegrations } from "@/features/integrations/actions/get-analytics-integrations";
 import AnalyticsScripts from "@/features/integrations/ui/analytics-scripts";
 import { SystemPageClient } from "@/features/not-found/store-not-found-client";
+import { DISPLAY_CURRENCY_COOKIE } from "@/features/display-currency/display-currency";
 
 const montserrat = Montserrat({
   subsets: ["latin"],
@@ -39,6 +41,8 @@ export default async function RootLayout({
 }) {
   const config = await getStorefrontConfig();
   const integrations = await getStorefrontAnalyticsIntegrations();
+  const displayCurrency =
+    (await cookies()).get(DISPLAY_CURRENCY_COOKIE)?.value ?? null;
 
   const isSystemPage = !!config.ui?.systemPage;
   const { SiteHeaderSwitch, SiteFooterSwitch } = getTheme(config);
@@ -54,7 +58,7 @@ export default async function RootLayout({
         <ThemeProvider theme={config.theme} />
 
         <AuthProvider>
-          <AppProviders config={config}>
+          <AppProviders config={config} displayCurrency={displayCurrency}>
             <QueryProvider>
               {!isSystemPage && (
                 <Suspense fallback={null}>

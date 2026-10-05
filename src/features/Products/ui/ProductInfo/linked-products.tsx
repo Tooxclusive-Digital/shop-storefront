@@ -6,7 +6,7 @@ import Link from "next/link";
 import { PRODUCT_IMAGE_PLACEHOLDER } from "@/shared/constants/images";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
-import { usePriceDisplay } from "@/shared/hooks/use-price-display";
+import { useDisplayPriceDisplay } from "@/features/display-currency/hooks/use-display-money";
 
 export type LinkedProduct = {
   id: string;
@@ -35,7 +35,7 @@ export function LinkedProducts({
   subtitle,
   onItemClick,
 }: Props) {
-  const formatPrice = usePriceDisplay();
+  const formatPrice = useDisplayPriceDisplay();
   const scrollerRef = useRef<HTMLDivElement | null>(null);
 
   const [canScrollLeft, setCanScrollLeft] = useState(false);

@@ -6,6 +6,7 @@ import Image from "next/image";
 import { Menu, X, Heart } from "lucide-react";
 import type { StorefrontConfigV1 } from "@/config/types/types";
 import { CartDrawer } from "@/features/cart/ui/cart-drawer";
+import { DisplayCurrencySelector } from "@/features/display-currency/ui/display-currency-selector";
 import { useAppSelector } from "@/store/hooks";
 import { selectWishlistCount } from "@/store/wishlistSlice";
 import { filterNavItems } from "@/shared/utils/header-menu";
@@ -25,8 +26,8 @@ type Props = { config: StorefrontConfigV1 };
  *
  * All components under venam/ are its own — nothing is imported from
  * another theme, so changing venam can never alter modave or lsahome.
- * The only shared import is CartDrawer, which carries real checkout
- * logic rather than theme UI.
+ * The shared imports are CartDrawer, which carries real checkout logic
+ * rather than theme UI, and DisplayCurrencySelector, for the same reason.
  */
 export function SiteHeader({ config }: Props) {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -79,6 +80,10 @@ export function SiteHeader({ config }: Props) {
             above (TopBarAccount) rather than behind a dropdown, so there
             is one place to sign in, not two. */}
         <div className="ml-auto flex items-center gap-3 md:gap-5 lg:ml-0">
+          {/* Renders nothing unless the store offers display currencies.
+              Styled like venam's other header links: no hover fill. */}
+          <DisplayCurrencySelector className="h-auto px-0 hover:bg-transparent hover:text-primary" />
+
           {showWishlist ? (
             <Link
               href="/wishlist"

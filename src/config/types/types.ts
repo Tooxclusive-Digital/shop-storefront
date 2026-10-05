@@ -34,6 +34,11 @@ export type StorefrontConfigV1 = {
       locale: string;
       fractionDigits: number;
     };
+    /** Currencies shoppers can view prices in, each with its rate from
+     * the store's currency (margin included). Absent when the store
+     * offers none. Display only — see features/display-currency. */
+    displayCurrencies?: Array<{ code: string; rate: number }>;
+    ratesUpdatedAt?: string;
   };
 
   /* ---------------------------------- */
