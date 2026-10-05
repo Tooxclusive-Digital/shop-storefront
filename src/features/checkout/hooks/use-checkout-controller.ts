@@ -20,9 +20,11 @@ import {
   waitForPayment,
 } from "@/features/checkout/hooks/use-paystack-checkout";
 import { useMoney } from "@/shared/hooks/use-money";
-import { formatMoney } from "@/shared/utils/format-money";
 import { useDisplayCurrency } from "@/features/display-currency/hooks/use-display-currency";
-import { useDisplayMoney } from "@/features/display-currency/hooks/use-display-money";
+import {
+  formatMinor,
+  presentCheckout,
+} from "@/features/display-currency/display-currency";
 
 /**
  * ✅ IMPORTANT:
@@ -773,16 +775,24 @@ export function useCheckoutController(checkoutId: string) {
   const appliedDiscountCodeId = checkout?.appliedDiscountCodeId ?? null;
 
   // In the shopper's currency when they aren't paying in the store's: the
-  // server's quote once it's in, the storefront rate until then (the same
-  // rate, so at most a penny off a part, never the total).
-  const displayMoney = useDisplayMoney();
-  const fmt = payingIn ? displayMoney : money;
-  const fromQuote = (minor: number) =>
-    formatMoney(minor / 100, quote!.currency, 2);
+  // server's quote once it's in; until then the same sums done here, at the
+  // same rate (.99 prices per line, shipping to .99, discount rounded down).
+  const presented = payingIn
+    ? (quote ??
+      presentCheckout(
+        { subtotal, shippingTotal, discountTotal, taxTotal, total },
+        items.map((it: any) => ({
+          unitPrice: it.unitPrice ?? 0,
+          quantity: Number(it.quantity ?? 0),
+        })),
+        payingIn,
+      ))
+    : null;
+  const shown = (minor: number) => formatMinor(minor, payingIn!.code);
 
-  const formattedSubtotal = quote
-    ? fromQuote(quote.subtotalMinor)
-    : fmt(subtotal);
+  const formattedSubtotal = presented
+    ? shown(presented.subtotalMinor)
+    : money(subtotal);
   // Set by the backend when the option's free-delivery threshold was met
   // or a free-shipping code applied — "Free" reads better than ₦0.00.
   const shippingIsFree =
@@ -795,20 +805,26 @@ export function useCheckoutController(checkoutId: string) {
       ? null
       : shippingIsFree
         ? "Free"
-        : quote
-          ? fromQuote(quote.shippingMinor)
-          : fmt(shippingTotal);
+        : presented
+          ? shown(presented.shippingMinor)
+          : money(shippingTotal);
   const formattedDiscount =
     discountTotal > 0
-      ? quote
-        ? fromQuote(quote.discountMinor)
-        : fmt(discountTotal)
+      ? presented
+        ? shown(presented.discountMinor)
+        : money(discountTotal)
       : null;
   // Null when there is no tax, so the summary can omit the row entirely
   // rather than show a "₦0.00" line to every store that charges none.
   const formattedTax =
-    taxTotal > 0 ? (quote ? fromQuote(quote.taxMinor) : fmt(taxTotal)) : null;
-  const formattedTotal = quote ? fromQuote(quote.totalMinor) : fmt(total);
+    taxTotal > 0
+      ? presented
+        ? shown(presented.taxMinor)
+        : money(taxTotal)
+      : null;
+  const formattedTotal = presented
+    ? shown(presented.totalMinor)
+    : money(total);
 
   const onSubmit = async () => {
     if (!checkout?.id) return;
