@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useMoney } from "@/shared/hooks/use-money";
+import { useDisplayLineMoney } from "@/features/display-currency/hooks/use-display-money";
 
 interface CartItem {
   id: number | string;
@@ -17,7 +17,7 @@ interface CartItemRowProps {
 }
 
 export function CartItemRow({ item }: CartItemRowProps) {
-  const money = useMoney();
+  const lineMoney = useDisplayLineMoney();
 
   return (
     <div
@@ -71,7 +71,7 @@ export function CartItemRow({ item }: CartItemRowProps) {
 
           <div className="flex items-center justify-end text-md font-medium px-3">
             <span className="font-semibold">
-              {money(item.unitPrice * item.quantity)}
+              {lineMoney(item.unitPrice, item.quantity)}
             </span>
           </div>
         </div>

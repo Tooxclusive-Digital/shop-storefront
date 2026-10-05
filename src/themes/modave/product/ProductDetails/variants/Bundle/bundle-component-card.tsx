@@ -18,7 +18,7 @@ import {
   resolveColorSwatch,
 } from "@/shared/constants/product-colors";
 import { useHydrated } from "@/shared/hooks/use-hydrated";
-import { useDisplayMoney } from "@/features/display-currency/hooks/use-display-money";
+import { useDisplayLineMoney } from "@/features/display-currency/hooks/use-display-money";
 import { cn } from "@/lib/utils";
 
 /** What one component contributes to the bundle, reported to the page. */
@@ -54,7 +54,7 @@ export function BundleComponentCard({
   step: number;
   onChange: (resolution: ComponentResolution) => void;
 }) {
-  const formatMoney = useDisplayMoney();
+  const lineMoney = useDisplayLineMoney();
   const hydrated = useHydrated();
   const {
     pickers,
@@ -178,9 +178,9 @@ export function BundleComponentCard({
 
           <span className="shrink-0 text-sm font-medium tabular-nums sm:text-right">
             {resolution.unitPrice != null
-              ? formatMoney(resolution.unitPrice * component.quantity)
+              ? lineMoney(resolution.unitPrice, component.quantity)
               : fromPrice != null
-                ? `From ${formatMoney(fromPrice * component.quantity)}`
+                ? `From ${lineMoney(fromPrice, component.quantity)}`
                 : null}
           </span>
         </div>

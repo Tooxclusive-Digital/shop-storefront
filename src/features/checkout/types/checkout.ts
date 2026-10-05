@@ -161,3 +161,19 @@ export type CardPaymentStatus =
   | { state: "received" }
   | { state: "pending" }
   | { state: "failed"; message: string | null };
+
+/** The checkout in the shopper's currency, at the rate Stripe charges
+ *  (backend checkout-card-payment quote). Minor units of `currency`. The
+ *  total is the one charged; the parts are for display. */
+export type CheckoutQuote = {
+  currency: string;
+  fxRate: number;
+  subtotalMinor: number;
+  shippingMinor: number;
+  discountMinor: number;
+  taxMinor: number;
+  totalMinor: number;
+  storeCurrency: string;
+  storeTotalMinor: number;
+  ratesUpdatedAt: string;
+};

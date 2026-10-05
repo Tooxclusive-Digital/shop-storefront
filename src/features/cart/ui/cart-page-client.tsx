@@ -8,7 +8,7 @@ import { BundleSelectionsList } from "./bundle-selections-list";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import { selectCartItems, selectCartTotal } from "@/store/cartSlice";
+import { selectCartItems } from "@/store/cartSlice";
 import { removeItemAndSync, setQtyAndSync } from "@/store/cart-sync-thunk";
 import { refreshCartAndHydrate } from "@/store/cart-refresh-thunk";
 import { prepareForCheckout } from "@/store/cart-commands";
@@ -19,8 +19,10 @@ import { HiLockClosed } from "react-icons/hi";
 import { FiMinus, FiPlus, FiX } from "react-icons/fi";
 import { CartUpsellRail } from "@/features/cart/ui/cart-upsell-rail";
 import type { Product } from "@/features/Products/types/products";
-import { useDisplayMoney } from "@/features/display-currency/hooks/use-display-money";
-import { ChargeNote } from "@/features/display-currency/ui/charge-note";
+import {
+  useDisplayLineMoney,
+  useDisplayLinesTotal,
+} from "@/features/display-currency/hooks/use-display-money";
 
 const clamp = (n: number, min: number, max: number) =>
   Math.min(max, Math.max(min, n));
@@ -37,14 +39,16 @@ export function CartPageClient({
   const isAuthenticated = status === "authenticated";
 
   const items = useAppSelector(selectCartItems);
-  const subtotal = useAppSelector(selectCartTotal);
 
   useEffect(() => {
     dispatch(refreshCartAndHydrate());
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const money = useDisplayMoney();
+  // Lines and subtotal add up the items' shown prices, so in another
+  // currency they match the .99 prices on the product pages.
+  const lineMoney = useDisplayLineMoney();
+  const linesTotal = useDisplayLinesTotal();
 
   async function updateQty(item: (typeof items)[number], nextQty: number) {
     const rawMax = typeof item.maxQty === "number" ? Number(item.maxQty) : null;
@@ -145,9 +149,6 @@ export function CartPageClient({
         <section className="flex-1">
           <ul className="divide-y">
             {items.map((item) => {
-              const lineTotal =
-                Number(item.unitPrice ?? 0) * Number(item.quantity ?? 0);
-
               const rawMax =
                 typeof item.maxQty === "number" ? Number(item.maxQty) : null;
               const isUnknownStock = rawMax == null;
@@ -265,7 +266,7 @@ export function CartPageClient({
                       </div>
 
                       <span className="text-base font-semibold">
-                        {money(lineTotal)}
+                        {lineMoney(item.unitPrice ?? 0, Number(item.quantity ?? 0))}
                       </span>
                     </div>
                   </div>
@@ -284,14 +285,9 @@ export function CartPageClient({
               <div className="flex items-center justify-between">
                 <span className="text-muted-foreground">Subtotal</span>
                 <span className="text-xl font-semibold">
-                  {money(subtotal)}
+                  {linesTotal(items)}
                 </span>
               </div>
-              <ChargeNote
-                amount={subtotal}
-                at="cart"
-                className="-mt-1 text-right text-xs text-muted-foreground"
-              />
 
               <div className="flex items-center justify-between">
                 <span className="text-muted-foreground">Shipping</span>

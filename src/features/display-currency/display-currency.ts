@@ -1,12 +1,12 @@
-// Showing prices in a shopper's currency — display only. The shopper sees
-// "£97", but carts, checkout, orders and payments all stay in the store's
-// currency, so nothing here may feed a total that gets charged. Converted
-// prices carry no "≈" (it read as an uncertain price); the selector's
-// note and the cart and checkout lines say what is actually charged.
+// Showing prices in a shopper's currency, which is also the currency they
+// pay in: a shopper who picks GBP sees "£100.37" everywhere and is charged
+// exactly that on Stripe, with SalesCenta as the seller
+// (docs/sell-abroad/plan.md). Naira shoppers pay the store through Paystack.
+// The store still prices, and the order still records, in its own currency.
 //
 // Rates come from the storefront config (store.displayCurrencies), which
-// the backend refreshes daily and already pads by a small margin, so the
-// figure shown lands at or a little above what the shopper's bank charges.
+// the backend refreshes daily and pads with each currency's margin. The
+// checkout's exact amounts come from the backend's quote, not from here.
 
 import { formatMoney, localeForCurrency } from "@/shared/utils/format-money";
 
@@ -59,21 +59,136 @@ export function currencyForTimeZone(
 }
 
 /**
- * Formats a store-currency amount in the shopper's currency, rounded up so
- * the estimate is never under what they'll pay: to the cent below 100, to
- * whole units from 100. (A lower cut-off splits common naira price bands,
- * giving ranges like "$7.74 – $12".)
+ * The least a shown price sits above its converted amount, in minor units,
+ * before it rounds up to end in .99 — so every item carries enough to cover
+ * Stripe's fixed fee on a small order. Must match the backend's
+ * DISPLAY_MIN_MARKUP_MINOR (domains/fx/fx-rates.ts).
  */
+const MIN_MARKUP_MINOR: Record<string, number> = {
+  GBP: 30,
+  EUR: 35,
+  USD: 40,
+  CAD: 55,
+};
+
+// A hair of float noise above a whole penny mustn't round it up a penny.
+const EPSILON = 1e-6;
+
+function convertUpMinor(value: number, rate: number): number {
+  const minor = value * rate * 100;
+  return Number.isFinite(minor) && minor > 0 ? Math.ceil(minor - EPSILON) : 0;
+}
+
+function convertDownMinor(value: number, rate: number): number {
+  const minor = value * rate * 100;
+  return Number.isFinite(minor) && minor > 0 ? Math.floor(minor + EPSILON) : 0;
+}
+
+/**
+ * The next price ending in .99 that's at least `minMarkup` above `minor`:
+ * 982 with 35 → 1099. The backend's priceEnding99, kept identical.
+ */
+function priceEnding99(minor: number, minMarkup = 0): number {
+  if (!(minor > 0)) return 0;
+  return Math.max(99, Math.ceil((minor + minMarkup - 99) / 100) * 100 + 99);
+}
+
+/**
+ * An item's price in the shopper's currency, in minor units: converted,
+ * at least the currency's minimum markup higher, and rounded up to end in
+ * .99 (₦14,000 at €9.82 shows €10.99). The same rule the backend charges
+ * by, so a product's price, the cart and the Stripe charge all agree.
+ */
+export function presentedPriceMinor(
+  value: number,
+  option: DisplayCurrencyOption,
+): number {
+  return priceEnding99(
+    convertUpMinor(value, option.rate),
+    MIN_MARKUP_MINOR[option.code] ?? 0,
+  );
+}
+
+export function formatMinor(minor: number, code: string): string {
+  return formatMoney(minor / 100, code, 2);
+}
+
+/** Formats an item's store-currency price in the shopper's currency. */
 export function formatConverted(
   value: number,
   option: DisplayCurrencyOption,
 ): string {
-  const amount = value * option.rate;
-  if (!Number.isFinite(amount)) return "";
+  if (!Number.isFinite(value)) return "";
+  return formatMinor(presentedPriceMinor(value, option), option.code);
+}
 
-  const whole = amount >= 100;
-  const rounded = whole ? Math.ceil(amount) : Math.ceil(amount * 100) / 100;
-  return formatMoney(rounded, option.code, whole ? 0 : 2);
+export type PresentedLine = { unitPrice: number | string; quantity: number };
+
+/** Lines as the shopper sees them: each item's shown price times quantity. */
+export function presentedLinesMinor(
+  lines: PresentedLine[],
+  option: DisplayCurrencyOption,
+): number {
+  return lines.reduce(
+    (sum, l) =>
+      sum + presentedPriceMinor(Number(l.unitPrice ?? 0), option) * l.quantity,
+    0,
+  );
+}
+
+export type PresentedCheckout = {
+  subtotalMinor: number;
+  shippingMinor: number;
+  discountMinor: number;
+  taxMinor: number;
+  totalMinor: number;
+};
+
+/**
+ * A checkout in the shopper's currency, worked out the way the backend's
+ * quote is (checkout presentment helper): lines at their shown prices,
+ * shipping rounded up to .99, the discount rounded down, and tax added only
+ * when it sits on top of the prices. For showing until the quote arrives.
+ */
+export function presentCheckout(
+  totals: {
+    subtotal: number;
+    shippingTotal: number;
+    discountTotal: number;
+    taxTotal: number;
+    total: number;
+  },
+  lines: PresentedLine[],
+  option: DisplayCurrencyOption,
+): PresentedCheckout {
+  const linesTotal = lines.reduce(
+    (sum, l) => sum + Number(l.unitPrice ?? 0) * l.quantity,
+    0,
+  );
+  const subtotalMinor =
+    lines.length > 0 && Math.abs(linesTotal - totals.subtotal) < 0.005
+      ? presentedLinesMinor(lines, option)
+      : presentedPriceMinor(totals.subtotal, option);
+  const shippingMinor = priceEnding99(
+    convertUpMinor(totals.shippingTotal, option.rate),
+  );
+  const discountMinor = Math.min(
+    convertDownMinor(totals.discountTotal, option.rate),
+    subtotalMinor + shippingMinor,
+  );
+  const taxOnTop =
+    totals.total -
+    (totals.subtotal + totals.shippingTotal - totals.discountTotal);
+  const taxOnTopMinor =
+    taxOnTop >= 0.005 ? convertUpMinor(taxOnTop, option.rate) : 0;
+
+  return {
+    subtotalMinor,
+    shippingMinor,
+    discountMinor,
+    taxMinor: convertUpMinor(totals.taxTotal, option.rate),
+    totalMinor: subtotalMinor + shippingMinor - discountMinor + taxOnTopMinor,
+  };
 }
 
 /**

@@ -23,6 +23,7 @@ import {
   type CountryCode,
 } from "libphonenumber-js";
 import { usePaymentMethods } from "../hooks/use-payment-methods";
+import { useDisplayCurrency } from "@/features/display-currency/hooks/use-display-currency";
 import type {
   ApiBankTransfer,
   ApiCash,
@@ -200,7 +201,18 @@ export function CheckoutPaymentSection({
   form,
   canProceedToPayment = true,
 }: CheckoutPaymentSectionProps) {
-  const { data, isLoading, isError } = usePaymentMethods();
+  const {
+    data,
+    isLoading: methodsLoading,
+    isError: methodsError,
+  } = usePaymentMethods();
+
+  // Paying in another currency than the store's means paying SalesCenta by
+  // card on Stripe — the store's own methods (Paystack, bank transfer,
+  // cash, WhatsApp) all take naira, so they don't apply.
+  const { active: payingIn } = useDisplayCurrency();
+  const isLoading = !payingIn && methodsLoading;
+  const isError = !payingIn && methodsError;
 
   // The "choose delivery first" warning is for a shopper who tried to pay
   // too soon — shown on arrival it read as an error before they'd done
@@ -223,9 +235,12 @@ export function CheckoutPaymentSection({
       : `e.g. +${getCountryCallingCode(storeCountry)} …`;
 
   const methods: ApiPaymentMethod[] = useMemo(() => {
+    if (payingIn) {
+      return [{ method: "gateway", provider: "stripe" } as ApiGateway];
+    }
     const raw = (data as any)?.methods ?? (data as any)?.data?.methods ?? [];
     return Array.isArray(raw) ? (raw as ApiPaymentMethod[]) : [];
-  }, [data]);
+  }, [data, payingIn]);
 
   const gateways = methods.filter(
     (m): m is ApiGateway => m.method === "gateway",
@@ -271,7 +286,15 @@ export function CheckoutPaymentSection({
     if (!methods.length) return;
 
     const current = form.getValues("paymentMethod") as unknown;
-    if (isValidPaymentValue(current)) return;
+    // Switching currency swaps the list, so a pick from the other list
+    // (Paystack, or the international card) no longer counts.
+    const available = new Set<string>([
+      ...gateways.map((g) => `gateway:${g.provider}`),
+      ...(bankTransfer ? ["bank"] : []),
+      ...(cash ? ["cash"] : []),
+      ...(whatsapp ? ["whatsapp"] : []),
+    ]);
+    if (isValidPaymentValue(current) && available.has(String(current))) return;
 
     const next = gateways[0]?.provider
       ? (`gateway:${gateways[0].provider}` as const)
@@ -288,7 +311,14 @@ export function CheckoutPaymentSection({
         shouldValidate: true,
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [methods.length, gateways.length, !!bankTransfer, !!cash, !!whatsapp]);
+  }, [
+    methods.length,
+    gateways.length,
+    !!bankTransfer,
+    !!cash,
+    !!whatsapp,
+    payingIn?.code,
+  ]);
 
   return (
     // Card chrome matching Contact and Delivery info details — three
@@ -390,9 +420,12 @@ export function CheckoutPaymentSection({
                           const value = `gateway:${g.provider}`;
                           const selected = val === value;
 
-                          const title = TitleCase(g.provider);
-                          const description =
-                            g.provider === "paystack"
+                          const title = payingIn
+                            ? "Card"
+                            : TitleCase(g.provider);
+                          const description = payingIn
+                            ? `Pay ${payingIn.code} by card, securely through Stripe`
+                            : g.provider === "paystack"
                               ? "Card, bank transfer, or USSD"
                               : "Card and supported options";
 
