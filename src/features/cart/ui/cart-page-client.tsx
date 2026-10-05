@@ -20,7 +20,6 @@ import { FiMinus, FiPlus, FiX } from "react-icons/fi";
 import { CartUpsellRail } from "@/features/cart/ui/cart-upsell-rail";
 import type { Product } from "@/features/Products/types/products";
 import { useDisplayMoney } from "@/features/display-currency/hooks/use-display-money";
-import { ChargeNote } from "@/features/display-currency/ui/charge-note";
 
 const clamp = (n: number, min: number, max: number) =>
   Math.min(max, Math.max(min, n));
@@ -287,11 +286,6 @@ export function CartPageClient({
                   {money(subtotal)}
                 </span>
               </div>
-              <ChargeNote
-                amount={subtotal}
-                at="cart"
-                className="-mt-1 text-right text-xs text-muted-foreground"
-              />
 
               <div className="flex items-center justify-between">
                 <span className="text-muted-foreground">Shipping</span>
