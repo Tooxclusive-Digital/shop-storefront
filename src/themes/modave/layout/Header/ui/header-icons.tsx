@@ -10,6 +10,7 @@ import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { selectWishlistCount } from "@/store/wishlistSlice";
 import { CartDrawer } from "@/features/cart/ui/cart-drawer";
 import { AccountDropdown } from "./account-dropdown";
+import { DisplayCurrencySelector } from "@/features/display-currency/ui/display-currency-selector";
 
 import { openQuote, selectQuoteCount } from "@/store/quoteSlice";
 
@@ -20,6 +21,7 @@ type Props = {
     wishlist?: boolean;
     cart?: boolean;
     quote?: boolean;
+    currency?: boolean;
   };
   onSearchClick?: () => void; // ✅ add
 };
@@ -38,6 +40,10 @@ export function HeaderIcons({ icons, onSearchClick }: Props) {
 
   return (
     <div className="flex items-center gap-1">
+      {/* Renders nothing unless the store offers display currencies;
+          icons.currency === false is folded into that upstream. */}
+      <DisplayCurrencySelector />
+
       {showSearch && (
         <Button
           variant="ghost"

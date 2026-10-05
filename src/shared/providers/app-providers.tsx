@@ -146,9 +146,13 @@ function ReduxPersistence({ children }: { children: ReactNode }) {
 export function AppProviders({
   children,
   config,
+  displayCurrency,
 }: {
   children: ReactNode;
   config?: StorefrontConfigV1;
+  /** From the display_currency cookie, read on the server so the first
+   *  render already shows prices in the shopper's chosen currency. */
+  displayCurrency?: string | null;
 }) {
   // useRef (not useState) so this never gets recreated across re-renders,
   // and — critically — each request gets a fresh instance on the server
@@ -162,6 +166,10 @@ export function AppProviders({
               runtimeConfigInitialState,
               buildRuntimeConfigPayload(config),
             ),
+            displayCurrency: {
+              initial: displayCurrency ?? null,
+              selected: displayCurrency ?? null,
+            },
           }
         : undefined,
     );

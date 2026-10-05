@@ -7,7 +7,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { searchProductsQuickAction } from "@/features/Products/actions/search-products";
-import { usePriceDisplay } from "@/shared/hooks/use-price-display";
+import { useDisplayPriceDisplay } from "@/features/display-currency/hooks/use-display-money";
 import { useCanSeePrice } from "@/shared/hooks/use-can-see-price";
 import { FaMagnifyingGlass } from "react-icons/fa6";
 
@@ -44,7 +44,7 @@ export function ProductSearchPanel({
 
   // pricing visibility + formatter (same as HeaderSearch)
   const { canSee, rule, isLoggedIn, priceRange } = useCanSeePrice();
-  const formatPrice = usePriceDisplay();
+  const formatPrice = useDisplayPriceDisplay();
 
   const inferredSlug = pathname?.includes("/products/")
     ? pathname.split("/products/")[1]

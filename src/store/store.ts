@@ -5,6 +5,7 @@ import compareReducer from "./compareSlice";
 import cartReducer from "./cartSlice";
 import quoteReducer from "./quoteSlice";
 import runtimeConfigReducer from "./runtimeConfigSlice";
+import displayCurrencyReducer from "./displayCurrencySlice";
 
 const rootReducer = combineReducers({
   wishlist: wishlistReducer,
@@ -13,6 +14,7 @@ const rootReducer = combineReducers({
   cart: cartReducer,
   quote: quoteReducer,
   runtimeConfig: runtimeConfigReducer,
+  displayCurrency: displayCurrencyReducer,
 });
 
 export type RootState = ReturnType<typeof rootReducer>;

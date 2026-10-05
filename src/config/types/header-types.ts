@@ -34,6 +34,10 @@ export type HeaderConfigV1 = {
       wishlist?: boolean;
       cart?: boolean;
       quote?: boolean;
+      /** The currency selector. On unless set to false, and only shown
+       * when the store offers display currencies and the theme has a
+       * slot for it (modave, venam, andrea). */
+      currency?: boolean;
     };
 
     /**

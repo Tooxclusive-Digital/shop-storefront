@@ -14,13 +14,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/shared/ui/select";
-import { usePriceDisplay } from "@/shared/hooks/use-price-display";
+import { useDisplayPriceDisplay } from "@/features/display-currency/hooks/use-display-money";
 import { Button } from "@/shared/ui/button";
 import { cn } from "@/lib/utils";
 
 function UpsellCard({ product }: { product: Product }) {
   const [quickViewOpen, setQuickViewOpen] = useState(false);
-  const formatPrice = usePriceDisplay();
+  const formatPrice = useDisplayPriceDisplay();
   const href = `/products/${product.slug}`;
 
   const variationAttrs = useMemo(

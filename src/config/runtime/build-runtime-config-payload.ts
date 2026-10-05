@@ -1,5 +1,7 @@
 import type { RuntimeConfigState } from "@/store/runtimeConfigSlice";
 import { StorefrontConfigV1 } from "../types/types";
+import { DISPLAY_CURRENCY_THEMES } from "@/features/display-currency/display-currency";
+import { DEFAULT_THEME_KEY } from "@/themes/theme-keys";
 
 // Shared by the server-side store preload (AppProviders) and the client
 // hydrator effect so both compute the exact same shape from the same
@@ -16,6 +18,7 @@ export function buildRuntimeConfigPayload(
       locale: config?.store.currency?.locale ?? "en-NG",
       fractionDigits: config?.store.currency?.fractionDigits ?? 2,
     },
+    displayCurrency: buildDisplayCurrency(config),
     features: {
       quickViewEnabled: config?.ui?.quickView?.enabled !== false,
       quickViewVariant: config?.ui?.quickView?.detailsVariant ?? "V1",
@@ -52,5 +55,27 @@ export function buildRuntimeConfigPayload(
     meta: {
       themeKey: config.meta?.themeKey ?? null,
     },
+  };
+}
+
+// Off unless the theme has a slot for the selector, the merchant hasn't
+// switched it off in the customiser, and the store offers at least one
+// currency with a rate. Without the selector there's no conversion at
+// all — converting with no way to switch back would only confuse.
+function buildDisplayCurrency(
+  config: StorefrontConfigV1,
+): RuntimeConfigState["displayCurrency"] {
+  const storeCode = config?.store.currency?.code ?? "NGN";
+  const options = (config?.store.displayCurrencies ?? []).filter(
+    (o) => o.code !== storeCode && Number.isFinite(o.rate) && o.rate > 0,
+  );
+  const themeKey = config.meta?.themeKey ?? DEFAULT_THEME_KEY;
+
+  return {
+    enabled:
+      options.length > 0 &&
+      DISPLAY_CURRENCY_THEMES.has(themeKey) &&
+      config?.header?.nav?.icons?.currency !== false,
+    options,
   };
 }

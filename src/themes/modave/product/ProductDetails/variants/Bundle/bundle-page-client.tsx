@@ -17,7 +17,10 @@ import {
 import { BundleGallery } from "./bundle-gallery";
 import { Button } from "@/shared/ui/button";
 import { Share } from "@/shared/ui/share";
-import { useMoney } from "@/shared/hooks/use-money";
+import {
+  useDisplayMoney,
+  useDisplayPriceDifference,
+} from "@/features/display-currency/hooks/use-display-money";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { addBundleToCartAndSync } from "@/store/cart-sync-thunk";
 import { gaEvent } from "@/features/integrations/config/ga";
@@ -52,7 +55,10 @@ export function BundlePageClient({
   config,
   user,
 }: BundlePageClientProps) {
-  const formatMoney = useMoney();
+  const formatMoney = useDisplayMoney();
+  // The gap between the two prices as shown, not the saving converted on
+  // its own (which would round up to .99 and overstate it).
+  const priceGap = useDisplayPriceDifference();
   const dispatch = useAppDispatch();
   const router = useRouter();
   const storeCurrency = useAppSelector((s) => s.runtimeConfig.currency.code);
@@ -295,7 +301,7 @@ export function BundlePageClient({
                 {bundle.discountPercent > 0 && (
                   <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
                     {pricing && pricing.saving > 0
-                      ? `Save ${formatMoney(pricing.saving)}`
+                      ? `Save ${priceGap(pricing.separately, pricing.total)}`
                       : `Save ${bundle.discountPercent}%`}
                   </span>
                 )}

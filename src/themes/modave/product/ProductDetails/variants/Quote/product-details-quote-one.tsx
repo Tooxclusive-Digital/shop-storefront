@@ -13,7 +13,7 @@ import { Button } from "@/shared/ui/button";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { addToQuote } from "@/store/quoteSlice";
 import { useCanSeePrice } from "@/shared/hooks/use-can-see-price";
-import { useMoney } from "@/shared/hooks/use-money";
+import { useDisplayMoney } from "@/features/display-currency/hooks/use-display-money";
 import { ProductInfoSections } from "@/features/Products/ui/ProductInfo/product-info-sections";
 import { useLinkedProductsQuery } from "@/features/Products/hooks/use-upsell-products";
 import { LINK_COPY } from "@/shared/constants/link-copy";
@@ -57,7 +57,7 @@ export function ProductDetailsQuoteOne({
 }: ProductDetailsTwoProps) {
   const dispatch = useAppDispatch();
   const { canSee, rule, isLoggedIn, priceRange } = useCanSeePrice();
-  const formatMoney = useMoney();
+  const formatMoney = useDisplayMoney();
   const showWishListButton = useAppSelector(
     (s) => s.runtimeConfig.ui.product.showWishlistButton,
   );
