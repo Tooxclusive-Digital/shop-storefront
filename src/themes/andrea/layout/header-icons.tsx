@@ -8,6 +8,7 @@ import { useAppSelector } from "@/store/hooks";
 import { selectWishlistCount } from "@/store/wishlistSlice";
 import { CartDrawer } from "@/features/cart/ui/cart-drawer";
 import { AccountDropdown } from "@/themes/modave/layout/Header/ui/account-dropdown";
+import { DisplayCurrencySelector } from "@/features/display-currency/ui/display-currency-selector";
 
 // andrea's own header icons — solid wishlist icon instead of outline.
 // Account and cart are reused as-is (AccountDropdown/CartDrawer are
@@ -31,6 +32,9 @@ export function HeaderIcons({ icons }: Props) {
 
   return (
     <div className="flex items-center gap-1">
+      {/* Renders nothing unless the store offers display currencies. */}
+      <DisplayCurrencySelector />
+
       {showAccount && <AccountDropdown />}
 
       {showWishlist && (

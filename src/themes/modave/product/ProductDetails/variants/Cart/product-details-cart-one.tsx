@@ -11,7 +11,7 @@ import { AddToCartButton } from "@/features/cart/add-to-cart-button";
 import { Share } from "@/shared/ui/share";
 import type { Product } from "@/features/Products/types/products";
 import { ProductInfoSections } from "@/features/Products/ui/ProductInfo/product-info-sections";
-import { useMoney } from "@/shared/hooks/use-money";
+import { useDisplayMoney } from "@/features/display-currency/hooks/use-display-money";
 import { LinkedProducts } from "@/features/Products/ui/ProductInfo/linked-products";
 import { useLinkedProductsQuery } from "@/features/Products/hooks/use-upsell-products";
 import { LINK_COPY } from "@/shared/constants/link-copy";
@@ -65,7 +65,7 @@ export function ProductDetailsCartOne({
     Partial<Record<PresetName, string | null>>
   >({});
 
-  const formatMoney = useMoney();
+  const formatMoney = useDisplayMoney();
 
   /** Only Serene gets the hybrid pre-order/quote flow */
   const isSerene = norm(siteName) === "serene";

@@ -17,7 +17,7 @@ import {
 import { BundleGallery } from "./bundle-gallery";
 import { Button } from "@/shared/ui/button";
 import { Share } from "@/shared/ui/share";
-import { useMoney } from "@/shared/hooks/use-money";
+import { useDisplayMoney } from "@/features/display-currency/hooks/use-display-money";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { addBundleToCartAndSync } from "@/store/cart-sync-thunk";
 import { gaEvent } from "@/features/integrations/config/ga";
@@ -52,7 +52,7 @@ export function BundlePageClient({
   config,
   user,
 }: BundlePageClientProps) {
-  const formatMoney = useMoney();
+  const formatMoney = useDisplayMoney();
   const dispatch = useAppDispatch();
   const router = useRouter();
   const storeCurrency = useAppSelector((s) => s.runtimeConfig.currency.code);

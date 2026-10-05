@@ -38,6 +38,7 @@ export function CheckoutClient({
     formattedDiscount,
     formattedTax,
     formattedTotal,
+    total,
     onSubmit,
     isLoading,
     pickupLocations,
@@ -167,6 +168,7 @@ export function CheckoutClient({
               formattedDiscount={formattedDiscount}
               formattedTax={formattedTax}
               formattedTotal={formattedTotal}
+              total={total}
               canCalculateShipping={canCalculateShipping}
               isPickup={deliveryMethod === "pickup"}
               relatedProducts={relatedProducts}

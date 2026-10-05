@@ -876,6 +876,8 @@ export function useCheckoutController(checkoutId: string) {
     formattedDiscount,
     formattedTax,
     formattedTotal,
+    // raw, for the display-currency estimate under the total
+    total,
 
     // discount code
     appliedDiscountCodeId,

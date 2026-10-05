@@ -18,7 +18,7 @@ import {
   resolveColorSwatch,
 } from "@/shared/constants/product-colors";
 import { useHydrated } from "@/shared/hooks/use-hydrated";
-import { useMoney } from "@/shared/hooks/use-money";
+import { useDisplayMoney } from "@/features/display-currency/hooks/use-display-money";
 import { cn } from "@/lib/utils";
 
 /** What one component contributes to the bundle, reported to the page. */
@@ -54,7 +54,7 @@ export function BundleComponentCard({
   step: number;
   onChange: (resolution: ComponentResolution) => void;
 }) {
-  const formatMoney = useMoney();
+  const formatMoney = useDisplayMoney();
   const hydrated = useHydrated();
   const {
     pickers,

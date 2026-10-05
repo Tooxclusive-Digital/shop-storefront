@@ -8,7 +8,10 @@ import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { HiOutlineXMark } from "react-icons/hi2";
 import { searchProductsQuickAction } from "@/features/Products/actions/search-products";
-import { usePriceDisplay } from "@/shared/hooks/use-price-display";
+import {
+  useDisplayPriceDisplay,
+  useDisplayPriceHtml,
+} from "@/features/display-currency/hooks/use-display-money";
 import { useCanSeePrice } from "@/shared/hooks/use-can-see-price";
 import { cleanPriceHtml } from "@/shared/utils/cleanPriceHtml";
 
@@ -40,7 +43,8 @@ export function HeaderSearch({
 
   // ✅ pricing visibility + formatter
   const { canSee, rule, isLoggedIn, priceRange } = useCanSeePrice();
-  const formatPrice = usePriceDisplay();
+  const formatPrice = useDisplayPriceDisplay();
+  const displayPriceHtml = useDisplayPriceHtml();
 
   const [q, setQ] = React.useState("");
   const inputRef = React.useRef<HTMLInputElement | null>(null);
@@ -164,7 +168,7 @@ export function HeaderSearch({
     // priceHtml is a WooCommerce-style HTML string (can contain <del>/<ins>
     // for a struck-through original price) — it must be injected as HTML,
     // not rendered as JSX text, or the raw tags show up literally.
-    const priceHtmlFormatted = cleanPriceHtml(priceHtml);
+    const priceHtmlFormatted = displayPriceHtml(cleanPriceHtml(priceHtml));
     const regularFormatted = formatPrice(regularPrice);
     const saleFormatted = formatPrice(salePrice);
 

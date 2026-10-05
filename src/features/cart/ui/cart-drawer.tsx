@@ -30,7 +30,8 @@ import { prepareForCheckout } from "@/store/cart-commands";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
 import { toast } from "sonner";
-import { useMoney } from "@/shared/hooks/use-money";
+import { useDisplayMoney } from "@/features/display-currency/hooks/use-display-money";
+import { ChargeNote } from "@/features/display-currency/ui/charge-note";
 
 const clamp = (n: number, min: number, max: number) =>
   Math.min(max, Math.max(min, n));
@@ -68,7 +69,7 @@ export function CartDrawer({
     );
   }, [items]);
 
-  const money = useMoney();
+  const money = useDisplayMoney();
 
   const checkoutId = useMemo(() => {
     const m = pathname?.match(/^\/checkout\/([^/]+)$/);
@@ -416,6 +417,11 @@ export function CartDrawer({
               <span className="text-muted-foreground">Subtotal</span>
               <span className="text-base font-semibold">{money(subtotal)}</span>
             </div>
+            <ChargeNote
+              amount={subtotal}
+              at="cart"
+              className="-mt-2 text-right text-xs text-muted-foreground"
+            />
 
             <Button className="w-full h-12" size="lg" asChild>
               <Link

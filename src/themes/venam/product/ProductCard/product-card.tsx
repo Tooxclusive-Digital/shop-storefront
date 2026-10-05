@@ -9,7 +9,10 @@ import { Eye } from "lucide-react";
 import { PRODUCT_IMAGE_PLACEHOLDER } from "@/shared/constants/images";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { addRecentlyViewed } from "@/store/recentlyViewedSlice";
-import { usePriceDisplay } from "@/shared/hooks/use-price-display";
+import {
+  useDisplayPriceDisplay,
+  useDisplayPriceHtml,
+} from "@/features/display-currency/hooks/use-display-money";
 import { useCanSeePrice } from "@/shared/hooks/use-can-see-price";
 import {
   findSwatchHex,
@@ -124,7 +127,8 @@ export function ProductCard({
   // and React doesn't hit a hydration mismatch on the inline style.
   const hydrated = useHydrated();
   const dispatch = useAppDispatch();
-  const formatPrice = usePriceDisplay();
+  const formatPrice = useDisplayPriceDisplay();
+  const displayPriceHtml = useDisplayPriceHtml();
   const { canSee, rule, isLoggedIn, priceRange } = useCanSeePrice();
   const hasQuickView = Boolean(quickViewProduct);
   const showWishlistButton = useAppSelector(
@@ -152,7 +156,7 @@ export function ProductCard({
   // priceHtml is a WooCommerce-style HTML string (can contain <del>/<ins>
   // for a struck-through original price) — it must be injected as HTML,
   // not rendered as JSX text, or the raw tags show up literally.
-  const priceHtmlFormatted = cleanPriceHtml(priceHtml);
+  const priceHtmlFormatted = displayPriceHtml(cleanPriceHtml(priceHtml));
   const regularFormatted = formatPrice(regularPrice);
   const saleFormatted = formatPrice(salePrice);
   const pricePrefix = priceRange ? "From " : "";
