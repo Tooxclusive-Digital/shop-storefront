@@ -2,7 +2,14 @@
 
 import { useMoney } from "@/shared/hooks/use-money";
 import { formatPriceDisplayWith } from "@/shared/utils/format-naira";
-import { convertPriceHtml, formatConverted } from "../display-currency";
+import {
+  convertPriceHtml,
+  formatConverted,
+  formatMinor,
+  presentedLinesMinor,
+  presentedPriceMinor,
+  type PresentedLine,
+} from "../display-currency";
 import { useDisplayCurrency } from "./use-display-currency";
 
 // For browsing surfaces only — product cards and pages, search, the cart.
@@ -19,6 +26,55 @@ export function useDisplayMoney() {
     const numeric = typeof value === "number" ? value : Number(value);
     if (!Number.isFinite(numeric)) return "";
     return formatConverted(numeric, active);
+  };
+}
+
+/**
+ * A cart line's amount: the item's shown price times the quantity. Not the
+ * line's store total converted, which wouldn't match the item's .99 price.
+ */
+export function useDisplayLineMoney() {
+  const money = useMoney();
+  const { active } = useDisplayCurrency();
+
+  return (unitPrice: number | string, quantity: number) => {
+    const unit = Number(unitPrice ?? 0);
+    if (!active) return money(unit * quantity);
+    return formatMinor(
+      presentedLinesMinor([{ unitPrice: unit, quantity }], active),
+      active.code,
+    );
+  };
+}
+
+/** The sum of cart lines as the shopper sees them (a cart subtotal). */
+export function useDisplayLinesTotal() {
+  const money = useMoney();
+  const { active } = useDisplayCurrency();
+
+  return (lines: PresentedLine[]) => {
+    if (!active) {
+      return money(
+        lines.reduce(
+          (sum, l) => sum + Number(l.unitPrice ?? 0) * l.quantity,
+          0,
+        ),
+      );
+    }
+    return formatMinor(presentedLinesMinor(lines, active), active.code);
+  };
+}
+
+/** The gap between two shown prices, such as a bundle's saving. */
+export function useDisplayPriceDifference() {
+  const money = useMoney();
+  const { active } = useDisplayCurrency();
+
+  return (higher: number, lower: number) => {
+    if (!active) return money(higher - lower);
+    const gap =
+      presentedPriceMinor(higher, active) - presentedPriceMinor(lower, active);
+    return formatMinor(Math.max(0, gap), active.code);
   };
 }
 

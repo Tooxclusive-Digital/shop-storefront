@@ -4,7 +4,7 @@
 
 import { useMemo, useState } from "react";
 import { cn } from "@/lib/utils";
-import { ChargeNote } from "@/features/display-currency/ui/charge-note";
+import { useDisplayCurrency } from "@/features/display-currency/hooks/use-display-currency";
 import { CartItemRow } from "./cart-item-row";
 import { CartUpsellRail } from "@/features/cart/ui/cart-upsell-rail";
 import type { Product } from "@/features/Products/types/products";
@@ -35,9 +35,6 @@ interface CheckoutOrderSummaryProps {
    *  rather than shown as a zero. */
   formattedTax?: string | null;
   formattedTotal: string;
-  /** Raw total, for the estimate shown to a shopper viewing another
-   *  currency. The charge itself is always formattedTotal. */
-  total?: number;
   canCalculateShipping: boolean;
   isPickup: boolean; // 👈 NEW
   relatedProducts?: Product[];
@@ -57,7 +54,6 @@ export function CheckoutOrderSummary({
   formattedDiscount,
   formattedTax,
   formattedTotal,
-  total,
   canCalculateShipping,
   isPickup,
   relatedProducts = [],
@@ -87,8 +83,12 @@ export function CheckoutOrderSummary({
 
   // Mirrors the wording of the cards in the payment section so the two
   // read as the same choice, not two different vocabularies.
+  // Paying in another currency is by card to SalesCenta, labelled "Card" in
+  // the payment section too.
+  const { active: payingIn } = useDisplayCurrency();
   const selectedMethodLabel = useMemo(() => {
     const v = String(selectedValue ?? "");
+    if (payingIn && v === "gateway:stripe") return "Card";
     if (v === "bank") return "Bank transfer";
     if (v === "cash") return "Cash";
     if (v === "whatsapp") return "WhatsApp";
@@ -98,7 +98,7 @@ export function CheckoutOrderSummary({
       return provider.charAt(0).toUpperCase() + provider.slice(1);
     }
     return null;
-  }, [selectedValue]);
+  }, [selectedValue, payingIn]);
 
   const submitLabel = isWhatsAppSelected
     ? "Continue on WhatsApp"
@@ -287,13 +287,6 @@ export function CheckoutOrderSummary({
             </span>
             <span>{formattedTotal}</span>
           </div>
-          {total != null ? (
-            <ChargeNote
-              amount={total}
-              at="checkout"
-              className="text-right text-xs text-muted-foreground"
-            />
-          ) : null}
         </div>
 
         {/* The controls live with the rest of the form on the left —

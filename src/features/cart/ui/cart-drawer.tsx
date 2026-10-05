@@ -30,8 +30,10 @@ import { prepareForCheckout } from "@/store/cart-commands";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
 import { toast } from "sonner";
-import { useDisplayMoney } from "@/features/display-currency/hooks/use-display-money";
-import { ChargeNote } from "@/features/display-currency/ui/charge-note";
+import {
+  useDisplayLineMoney,
+  useDisplayLinesTotal,
+} from "@/features/display-currency/hooks/use-display-money";
 
 const clamp = (n: number, min: number, max: number) =>
   Math.min(max, Math.max(min, n));
@@ -61,15 +63,10 @@ export function CartDrawer({
   const cartCount = useAppSelector(selectCartCount);
   const queryClient = useQueryClient();
 
-  const subtotal = useMemo(() => {
-    return items.reduce(
-      (sum: number, it: any) =>
-        sum + Number(it.unitPrice ?? 0) * Number(it.quantity ?? 0),
-      0,
-    );
-  }, [items]);
-
-  const money = useDisplayMoney();
+  // Lines and subtotal add up the items' shown prices, so in another
+  // currency they match the .99 prices on the product pages.
+  const lineMoney = useDisplayLineMoney();
+  const linesTotal = useDisplayLinesTotal();
 
   const checkoutId = useMemo(() => {
     const m = pathname?.match(/^\/checkout\/([^/]+)$/);
@@ -184,9 +181,6 @@ export function CartDrawer({
             <>
               <ul className="space-y-4">
                 {items.map((item: any) => {
-                  const lineTotal =
-                    Number(item.unitPrice ?? 0) * Number(item.quantity ?? 0);
-
                   // ✅ NO FALLBACKS: stock must exist to allow changing qty
                   const rawMax =
                     typeof item.maxQty === "number"
@@ -334,7 +328,9 @@ export function CartDrawer({
                             )}
 
                             <div className="mt-2 text-sm font-semibold">
-                              <span>{money(lineTotal)}</span>
+                              <span>
+                                {lineMoney(item.unitPrice ?? 0, Number(item.quantity ?? 0))}
+                              </span>
                             </div>
 
                             {isOutOfStock ? (
@@ -415,13 +411,15 @@ export function CartDrawer({
                 to scroll out of view with the items. */}
             <div className="flex items-center justify-between text-xs">
               <span className="text-muted-foreground">Subtotal</span>
-              <span className="text-base font-semibold">{money(subtotal)}</span>
+              <span className="text-base font-semibold">
+                {linesTotal(
+                  items.map((it: any) => ({
+                    unitPrice: it.unitPrice ?? 0,
+                    quantity: Number(it.quantity ?? 0),
+                  })),
+                )}
+              </span>
             </div>
-            <ChargeNote
-              amount={subtotal}
-              at="cart"
-              className="-mt-2 text-right text-xs text-muted-foreground"
-            />
 
             <Button className="w-full h-12" size="lg" asChild>
               <Link
