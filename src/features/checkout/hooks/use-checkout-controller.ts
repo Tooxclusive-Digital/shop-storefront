@@ -7,11 +7,12 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useCheckoutForm } from "@/features/checkout/config/checkout-form";
 import type {
   CardPaymentStatus,
+  CheckoutQuote,
   CheckoutShippingOption,
   PickupLocation,
 } from "@/features/checkout/types/checkout";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { useAppDispatch } from "@/store/hooks";
 import { refreshCartAndHydrate } from "@/store/cart-refresh-thunk";
 import { toast } from "sonner";
 import {
@@ -19,6 +20,9 @@ import {
   waitForPayment,
 } from "@/features/checkout/hooks/use-paystack-checkout";
 import { useMoney } from "@/shared/hooks/use-money";
+import { formatMoney } from "@/shared/utils/format-money";
+import { useDisplayCurrency } from "@/features/display-currency/hooks/use-display-currency";
+import { useDisplayMoney } from "@/features/display-currency/hooks/use-display-money";
 
 /**
  * ✅ IMPORTANT:
@@ -126,7 +130,6 @@ export function useCheckoutController(checkoutId: string) {
   const qc = useQueryClient();
   const dispatch = useAppDispatch();
   const money = useMoney();
-  const storeCurrency = useAppSelector((s) => s.runtimeConfig.currency.code);
 
   // The checkout a card payment was started on; a refresh while paying can renew it.
   const payingCheckoutIdRef = useRef(checkoutId);
@@ -237,6 +240,34 @@ export function useCheckoutController(checkoutId: string) {
 
   const checkout = checkoutQuery.data;
   const isLoading = checkoutQuery.isLoading;
+
+  // -----------------------------
+  // Query: the checkout in the shopper's currency
+  // -----------------------------
+  // Paying in another currency than the store's goes to SalesCenta on
+  // Stripe. These are the amounts it charges, from the server, so the page
+  // shows exactly what the card will be charged.
+  const { active: payingIn } = useDisplayCurrency();
+  const quoteQuery = useQuery<CheckoutQuote>({
+    queryKey: [
+      "checkout-quote",
+      checkout?.id,
+      payingIn?.code,
+      checkout?.total,
+      checkout?.subtotal,
+      checkout?.shippingTotal,
+      checkout?.discountTotal,
+      checkout?.taxTotal,
+    ],
+    enabled: !!checkout?.id && !!payingIn,
+    queryFn: () =>
+      fetchJson(
+        `/api/checkout/${checkout.id}/stripe/quote?currency=${encodeURIComponent(payingIn!.code)}`,
+      ),
+    staleTime: 60_000,
+    retry: false,
+  });
+  const quote = payingIn ? quoteQuery.data : undefined;
 
   // -----------------------------
   // Query: pickup locations
@@ -610,50 +641,6 @@ export function useCheckoutController(checkoutId: string) {
         return;
       }
 
-      // Stripe gateway — hosted Checkout Session redirect. Chosen over the
-      // embedded Payment Element because Stripe's own checkout page carries
-      // more trust weight for a real-money surface than a custom form,
-      // even though it means leaving the site (Stripe Checkout has no
-      // popup mode, unlike Paystack's inline.js).
-      if (normalized.paymentProvider === "stripe") {
-        try {
-          const stripe = await fetchJson("/api/stripe/initialize", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              amount: Number(order.total ?? order.totalAmount ?? 0),
-              currency: order.currency ?? storeCurrency,
-              reference: order.reference ?? order.orderNumber ?? order.id,
-              customerEmail: email,
-              successUrl: `${window.location.origin}/order/${order.id}?stripeSession={CHECKOUT_SESSION_ID}`,
-              cancelUrl: `${window.location.origin}/order/${order.id}`,
-              productName: order.orderNumber
-                ? `Order ${order.orderNumber}`
-                : "Order payment",
-              metadata: {
-                orderId: order.id,
-                orderNumber: order.orderNumber ?? null,
-              },
-            }),
-          });
-
-          const checkoutUrl = stripe?.data?.checkoutUrl ?? stripe?.checkoutUrl;
-
-          if (!checkoutUrl) {
-            toast.error("Unable to start Stripe payment.");
-            router.push(`/order/${order.id}`);
-            return;
-          }
-
-          window.location.href = checkoutUrl;
-          return;
-        } catch (err: any) {
-          toast.error(getErrMsg(err) || "Unable to start Stripe payment.");
-          router.push(`/order/${order.id}`);
-          return;
-        }
-      }
-
       // Unknown gateway fallback
       router.push(`/order/${order.id}`);
     },
@@ -715,7 +702,38 @@ export function useCheckoutController(checkoutId: string) {
     },
   });
 
+  // Paying SalesCenta in the shopper's currency: off to Stripe's own
+  // checkout page. Stripe brings them back here with ?reference=, where the
+  // return handler below confirms the payment and creates the order.
+  const stripePaymentMutation = useMutation({
+    mutationFn: async ({ id, currency }: { id: string; currency: string }) => {
+      const started = await fetchJson(`/api/checkout/${id}/stripe/start`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: form.getValues("email"), currency }),
+      });
+
+      if (!started?.url) {
+        throw new Error("Unable to start the card payment.");
+      }
+      window.location.href = started.url;
+    },
+
+    onError: async (err: any) => {
+      if (isExpiredCheckout(err)) {
+        await refreshCheckout(checkoutId);
+        return;
+      }
+      if (isStoreNotAcceptingOrders(err)) {
+        setStoreNotAcceptingOrders(true);
+        return;
+      }
+      toast.error(getErrMsg(err) || "Unable to start the card payment.");
+    },
+  });
+
   // Paystack sends the shopper back here with ?reference= when its popup can't finish inline.
+  // Stripe always does, once paid; the status check asks whichever provider the payment used.
   const searchParams = useSearchParams();
   const returnedReference =
     searchParams.get("reference") ?? searchParams.get("trxref");
@@ -736,6 +754,7 @@ export function useCheckoutController(checkoutId: string) {
   const isSubmitting =
     completeMutation.isPending ||
     cardPaymentMutation.isPending ||
+    stripePaymentMutation.isPending ||
     isConfirmingPayment;
 
   // -----------------------------
@@ -753,7 +772,17 @@ export function useCheckoutController(checkoutId: string) {
   );
   const appliedDiscountCodeId = checkout?.appliedDiscountCodeId ?? null;
 
-  const formattedSubtotal = useMemo(() => money(subtotal), [money, subtotal]);
+  // In the shopper's currency when they aren't paying in the store's: the
+  // server's quote once it's in, the storefront rate until then (the same
+  // rate, so at most a penny off a part, never the total).
+  const displayMoney = useDisplayMoney();
+  const fmt = payingIn ? displayMoney : money;
+  const fromQuote = (minor: number) =>
+    formatMoney(minor / 100, quote!.currency, 2);
+
+  const formattedSubtotal = quote
+    ? fromQuote(quote.subtotalMinor)
+    : fmt(subtotal);
   // Set by the backend when the option's free-delivery threshold was met
   // or a free-shipping code applied — "Free" reads better than ₦0.00.
   const shippingIsFree =
@@ -761,26 +790,25 @@ export function useCheckoutController(checkoutId: string) {
     shippingTotal === 0 &&
     !!checkout?.shippingQuote?.rateSnapshot?.freeReason;
 
-  const formattedShipping = useMemo(
-    () =>
-      deliveryMethod === "pickup"
-        ? null
-        : shippingIsFree
-          ? "Free"
-          : money(shippingTotal),
-    [deliveryMethod, money, shippingTotal, shippingIsFree],
-  );
-  const formattedDiscount = useMemo(
-    () => (discountTotal > 0 ? money(discountTotal) : null),
-    [discountTotal, money],
-  );
+  const formattedShipping =
+    deliveryMethod === "pickup"
+      ? null
+      : shippingIsFree
+        ? "Free"
+        : quote
+          ? fromQuote(quote.shippingMinor)
+          : fmt(shippingTotal);
+  const formattedDiscount =
+    discountTotal > 0
+      ? quote
+        ? fromQuote(quote.discountMinor)
+        : fmt(discountTotal)
+      : null;
   // Null when there is no tax, so the summary can omit the row entirely
   // rather than show a "₦0.00" line to every store that charges none.
-  const formattedTax = useMemo(
-    () => (taxTotal > 0 ? money(taxTotal) : null),
-    [taxTotal, money],
-  );
-  const formattedTotal = useMemo(() => money(total), [money, total]);
+  const formattedTax =
+    taxTotal > 0 ? (quote ? fromQuote(quote.taxMinor) : fmt(taxTotal)) : null;
+  const formattedTotal = quote ? fromQuote(quote.totalMinor) : fmt(total);
 
   const onSubmit = async () => {
     if (!checkout?.id) return;
@@ -835,6 +863,14 @@ export function useCheckoutController(checkoutId: string) {
       }
     }
 
+    // Not paying in the store's currency: by card to SalesCenta on Stripe.
+    if (payingIn) {
+      await stripePaymentMutation
+        .mutateAsync({ id: checkout.id, currency: payingIn.code })
+        .catch(() => undefined);
+      return;
+    }
+
     if (
       normalized.paymentMethodType === "gateway" &&
       normalized.paymentProvider === "paystack"
@@ -876,8 +912,6 @@ export function useCheckoutController(checkoutId: string) {
     formattedDiscount,
     formattedTax,
     formattedTotal,
-    // raw, for the display-currency estimate under the total
-    total,
 
     // discount code
     appliedDiscountCodeId,

@@ -100,7 +100,7 @@ export function DisplayCurrencySelector({ className }: { className?: string }) {
         </DropdownMenuRadioGroup>
         <DropdownMenuSeparator />
         <p className="px-2 py-1.5 text-xs text-muted-foreground">
-          Other currencies are estimates. You&apos;ll pay in {storeCode}.
+          You&apos;ll pay in the currency you choose.
         </p>
       </DropdownMenuContent>
     </DropdownMenu>

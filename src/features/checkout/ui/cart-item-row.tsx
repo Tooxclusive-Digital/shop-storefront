@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useMoney } from "@/shared/hooks/use-money";
+import { useDisplayMoney } from "@/features/display-currency/hooks/use-display-money";
 
 interface CartItem {
   id: number | string;
@@ -17,7 +17,7 @@ interface CartItemRowProps {
 }
 
 export function CartItemRow({ item }: CartItemRowProps) {
-  const money = useMoney();
+  const money = useDisplayMoney();
 
   return (
     <div

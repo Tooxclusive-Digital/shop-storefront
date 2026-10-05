@@ -1,12 +1,12 @@
-// Showing prices in a shopper's currency — display only. The shopper sees
-// "£97", but carts, checkout, orders and payments all stay in the store's
-// currency, so nothing here may feed a total that gets charged. Converted
-// prices carry no "≈" (it read as an uncertain price); the selector's
-// note and the cart and checkout lines say what is actually charged.
+// Showing prices in a shopper's currency, which is also the currency they
+// pay in: a shopper who picks GBP sees "£100.37" everywhere and is charged
+// exactly that on Stripe, with SalesCenta as the seller
+// (docs/sell-abroad/plan.md). Naira shoppers pay the store through Paystack.
+// The store still prices, and the order still records, in its own currency.
 //
 // Rates come from the storefront config (store.displayCurrencies), which
-// the backend refreshes daily and already pads by a small margin, so the
-// figure shown lands at or a little above what the shopper's bank charges.
+// the backend refreshes daily and pads with each currency's margin. The
+// checkout's exact amounts come from the backend's quote, not from here.
 
 import { formatMoney, localeForCurrency } from "@/shared/utils/format-money";
 
@@ -59,21 +59,20 @@ export function currencyForTimeZone(
 }
 
 /**
- * Formats a store-currency amount in the shopper's currency, rounded up so
- * the estimate is never under what they'll pay: to the cent below 100, to
- * whole units from 100. (A lower cut-off splits common naira price bands,
- * giving ranges like "$7.74 – $12".)
+ * Formats a store-currency amount in the shopper's currency, rounded up to
+ * the penny so it's never under the conversion. The same rule the backend
+ * charges by (checkout presentment helper), so a product's price, the cart
+ * and the Stripe charge all agree.
  */
 export function formatConverted(
   value: number,
   option: DisplayCurrencyOption,
 ): string {
-  const amount = value * option.rate;
-  if (!Number.isFinite(amount)) return "";
-
-  const whole = amount >= 100;
-  const rounded = whole ? Math.ceil(amount) : Math.ceil(amount * 100) / 100;
-  return formatMoney(rounded, option.code, whole ? 0 : 2);
+  const minor = value * option.rate * 100;
+  if (!Number.isFinite(minor)) return "";
+  // A hair of float noise above a whole penny mustn't round it up a penny.
+  const rounded = minor > 0 ? Math.ceil(minor - 1e-6) / 100 : 0;
+  return formatMoney(rounded, option.code, 2);
 }
 
 /**
