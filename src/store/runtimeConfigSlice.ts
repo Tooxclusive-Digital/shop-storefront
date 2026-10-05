@@ -2,6 +2,7 @@
 // src/store/runtimeConfigSlice.ts
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import type { RootState } from "./store";
+import type { DisplayCurrencyOption } from "@/features/display-currency/display-currency";
 
 export type QuickViewVariant = "V1" | "V2";
 
@@ -19,6 +20,13 @@ export type RuntimeConfigState = {
 
   locale: string;
   currency: CurrencyConfig;
+
+  /** Showing prices in a shopper's currency. `enabled` already accounts
+   * for the theme, the customiser switch and whether any rates exist. */
+  displayCurrency: {
+    enabled: boolean;
+    options: DisplayCurrencyOption[];
+  };
 
   features: {
     quickViewEnabled: boolean;
@@ -58,6 +66,7 @@ export const runtimeConfigInitialState: RuntimeConfigState = {
   store: undefined,
   locale: "en-NG",
   currency: { code: "NGN", locale: "en-NG", fractionDigits: 2 },
+  displayCurrency: { enabled: false, options: [] },
   features: {
     quickViewEnabled: true,
     quickViewVariant: "V1",
