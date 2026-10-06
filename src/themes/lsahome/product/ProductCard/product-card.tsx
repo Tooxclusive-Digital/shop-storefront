@@ -25,6 +25,7 @@ import { useHydrated } from "@/shared/hooks/use-hydrated";
 import { cleanPriceHtml } from "@/shared/utils/cleanPriceHtml";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui/tooltip";
 import { QuickViewDialog } from "../ProductQuickView/quick-view-modal";
+import { isColourOption } from "@/features/Products/lib/variant-options";
 
 const WishlistButton = dynamic(
   () =>
@@ -49,7 +50,7 @@ function getColorOptions(
   const byColor = new Map<string, string | null | undefined>();
   for (const v of variations) {
     const colorAttr = (v.attributes ?? []).find((a: any) =>
-      a.name?.toLowerCase?.().includes("color"),
+      isColourOption(a.name ?? ""),
     );
     const color = colorAttr?.option;
     if (!color || byColor.has(color)) continue;
@@ -149,7 +150,7 @@ export function ProductCard({
   const colorSwatchSource = useMemo(
     () =>
       (quickViewProduct?.attributes ?? []).find((a: any) =>
-        a.name?.toLowerCase?.().includes("color"),
+        isColourOption(a.name ?? ""),
       )?.optionSwatches,
     [quickViewProduct],
   );

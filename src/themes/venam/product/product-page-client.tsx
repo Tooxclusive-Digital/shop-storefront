@@ -18,6 +18,7 @@ import { useAppSelector } from "@/store/hooks";
 import ProductDetails from "@/themes/modave/product/ProductDetails/product-details";
 import { ProductRecommendations } from "./ProductRecommendations/product-recommendation";
 import { ProductDetailsUnderArea } from "@/themes/modave/product/ProductDetails/product-details-under-area";
+import { isColourOption } from "@/features/Products/lib/variant-options";
 
 interface ProductPageClientProps {
   product: Product;
@@ -31,9 +32,7 @@ interface ProductPageClientProps {
 }
 
 function getFirstColor(product: Product): string | null {
-  const colorAttr = product.attributes?.find((a) =>
-    a.name.toLowerCase().includes("color"),
-  );
+  const colorAttr = product.attributes?.find((a) => isColourOption(a.name));
   return colorAttr?.options?.[0] ?? null;
 }
 
