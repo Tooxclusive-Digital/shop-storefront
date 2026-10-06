@@ -144,13 +144,13 @@ export function OrderDetails({ orderId, whatsappPhone }: Props) {
       <div className="mt-10 flex flex-col gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start lg:gap-14">
         <div className="contents lg:flex lg:flex-col lg:gap-8">
           {steps ? (
-            <div className="order-1 lg:order-none">
+            <div className="order-1 lg:order-0">
               <OrderProgress steps={steps} />
             </div>
           ) : null}
 
           {!ended ? (
-            <div className="order-2 flex flex-col gap-4 lg:order-none">
+            <div className="order-2 flex flex-col gap-4 lg:order-0">
               {owesTransfer ? (
                 paymentMethodsLoading ? (
                   <Skeleton className="h-72 w-full rounded-xl" />
@@ -187,7 +187,7 @@ export function OrderDetails({ orderId, whatsappPhone }: Props) {
             </div>
           ) : null}
 
-          <dl className="order-4 grid gap-x-10 gap-y-5 border-t border-border pt-8 text-sm sm:grid-cols-2 lg:order-none">
+          <dl className="order-4 grid gap-x-10 gap-y-5 border-t border-border pt-8 text-sm sm:grid-cols-2 lg:order-0">
             {order.contact?.email ? (
               <div className="min-w-0">
                 <dt className="text-muted-foreground">Contact</dt>
@@ -215,7 +215,7 @@ export function OrderDetails({ orderId, whatsappPhone }: Props) {
             ) : null}
           </dl>
 
-          <div className="order-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between lg:order-none">
+          <div className="order-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between lg:order-0">
             <Button asChild size="lg" className="h-11 sm:w-auto">
               <Link href="/shop">Continue shopping</Link>
             </Button>
@@ -242,7 +242,7 @@ export function OrderDetails({ orderId, whatsappPhone }: Props) {
           </div>
         </div>
 
-        <aside className="order-3 rounded-2xl bg-muted/60 p-5 md:p-6 lg:sticky lg:top-24 lg:order-none">
+        <aside className="order-3 rounded-2xl bg-muted/60 p-5 md:p-6 lg:sticky lg:top-24 lg:order-0">
           <OrderSummary order={order} />
         </aside>
       </div>
