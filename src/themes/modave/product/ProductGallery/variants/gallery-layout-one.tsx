@@ -12,6 +12,7 @@ export function GalleryLayoutOne({
   onPrev,
   onNext,
   alt,
+  portrait = false,
 }: {
   images: string[];
   activeIndex: number;
@@ -19,6 +20,8 @@ export function GalleryLayoutOne({
   onPrev: () => void;
   onNext: () => void;
   alt: string;
+  /** Size the main image by the column at 6:7 instead of a fixed height. */
+  portrait?: boolean;
 }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [showZoom, setShowZoom] = useState(false);
@@ -46,7 +49,9 @@ export function GalleryLayoutOne({
   };
 
   return (
-    <div className="relative border-b md:border-b-0 md:h-162.5">
+    <div
+      className={`relative border-b md:border-b-0 ${portrait ? "" : "md:h-162.5"}`}
+    >
       {/* mobile: column (thumbs under) | desktop: row (thumbs left) */}
       <div className="flex h-full flex-col md:flex-row">
         {/* ✅ Desktop thumbs (left) */}
@@ -79,7 +84,7 @@ export function GalleryLayoutOne({
         <div className="relative flex-1 flex items-center justify-center p-2">
           <div
             ref={containerRef}
-            className="relative w-full h-100 md:h-162.5 overflow-hidden cursor-zoom-in"
+            className={`relative w-full ${portrait ? "aspect-6/7" : "h-100 md:h-162.5"} overflow-hidden cursor-zoom-in`}
             onMouseEnter={() => setShowZoom(true)}
             onMouseLeave={() => setShowZoom(false)}
             onMouseMove={onMouseMove}

@@ -1,8 +1,7 @@
 "use client";
 
 import { HeroOneConfigV1 } from "@/config/types/pages/Hero/hero.types";
-import { Button } from "@/shared/ui/button";
-import Link from "next/link";
+import { HeroCta, heroHeadingClass, heroTextClass } from "./hero-style";
 
 export function HeroOne({ config }: { config: HeroOneConfigV1 }) {
   const heightClass = config.layout?.heightClass ?? "h-[70vh] md:h-[85vh]";
@@ -48,21 +47,28 @@ export function HeroOne({ config }: { config: HeroOneConfigV1 }) {
             }
           >
             {config.content.heading ? (
-              <h1 className="text-4xl md:text-5xl font-bold text-white drop-shadow-xl">
+              <h1
+                className={`${heroHeadingClass(config.layout?.headingSize, "text-4xl md:text-5xl")} font-bold text-white drop-shadow-xl`}
+              >
                 {config.content.heading}
               </h1>
             ) : null}
 
             {config.content.description ? (
-              <p className="mt-4 max-w-lg text-xl md:text-4xl text-white/90 drop-shadow">
+              <p
+                className={`mt-4 max-w-lg ${heroTextClass(config.layout?.textSize, "text-xl md:text-4xl")} text-white/90 drop-shadow`}
+              >
                 {config.content.description}
               </p>
             ) : null}
 
             {config.content.cta?.label ? (
-              <Link href={config.content.cta.href} className="mt-6 transition">
-                <Button>{config.content.cta.label}</Button>
-              </Link>
+              <div className="mt-6 transition">
+                <HeroCta
+                  cta={config.content.cta}
+                  style={config.layout?.ctaStyle}
+                />
+              </div>
             ) : null}
           </div>
         );

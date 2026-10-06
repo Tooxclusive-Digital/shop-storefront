@@ -10,7 +10,14 @@ export function TestimonialsSection({
 }) {
   if (config.enabled === false) return null;
 
-  const columns = config.layout?.columns ?? 2;
+  // Only quotes with words in them: the customiser adds an empty one to
+  // fill in, and a blank card shouldn't reach the storefront.
+  const items = (config.items ?? []).filter((item) => item.quote?.trim());
+  if (!items.length) return null;
+
+  // No more columns than quotes: two quotes in a three-column grid left
+  // an empty column and the pair sat off to one side.
+  const columns = Math.min(config.layout?.columns ?? 2, items.length);
 
   return (
     <section className="w-full bg-background py-16 md:py-24">
@@ -37,7 +44,7 @@ export function TestimonialsSection({
               : "grid-cols-1 md:grid-cols-2"
           }`}
         >
-          {config.items.map((item, idx) => (
+          {items.map((item, idx) => (
             <figure
               key={idx}
               className="rounded-2xl border bg-muted p-6 md:p-8 flex flex-col justify-between"

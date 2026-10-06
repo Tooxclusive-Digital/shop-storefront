@@ -3,7 +3,6 @@
 
 import { useId } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Autoplay, Navigation, Pagination } from "swiper/modules";
 
@@ -13,7 +12,7 @@ import "swiper/css/pagination";
 
 import type { HeroThreeConfigV1 } from "@/config/types/pages/Hero/hero.types";
 import { Stagger, StaggerItem } from "@/shared/animations/stagger";
-import { Button } from "@/shared/ui/button";
+import { HeroCta, heroHeadingClass, heroTextClass } from "./hero-style";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
 export function HeroThree({ config }: { config: HeroThreeConfigV1 }) {
@@ -115,14 +114,18 @@ export function HeroThree({ config }: { config: HeroThreeConfigV1 }) {
                     )}
 
                     <StaggerItem y={14}>
-                      <h1 className="text-3xl md:text-6xl font-bold text-white drop-shadow-xl capitalize">
+                      <h1
+                        className={`${heroHeadingClass(config.layout?.headingSize, "text-3xl md:text-6xl")} font-bold text-white drop-shadow-xl capitalize`}
+                      >
                         {content.heading}
                       </h1>
                     </StaggerItem>
 
                     {content.description && (
                       <StaggerItem y={12}>
-                        <p className="mt-6 text-base md:text-xl text-white/90 drop-shadow font-medium">
+                        <p
+                          className={`mt-6 ${heroTextClass(config.layout?.textSize, "text-base md:text-xl")} text-white/90 drop-shadow font-medium`}
+                        >
                           {content.description}
                         </p>
                       </StaggerItem>
@@ -131,9 +134,10 @@ export function HeroThree({ config }: { config: HeroThreeConfigV1 }) {
                     {content.cta?.label && (
                       <StaggerItem y={10}>
                         <div className="mt-6">
-                          <Link href={content.cta.href}>
-                            <Button>{content.cta.label}</Button>
-                          </Link>
+                          <HeroCta
+                            cta={content.cta}
+                            style={config.layout?.ctaStyle}
+                          />
                         </div>
                       </StaggerItem>
                     )}

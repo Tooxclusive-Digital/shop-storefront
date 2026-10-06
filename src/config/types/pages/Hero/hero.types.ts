@@ -1,3 +1,17 @@
+/** Hero heading size, set in the customiser. Unset keeps the hero's own. */
+export type HeroHeadingSize = "sm" | "md" | "lg" | "xl";
+/** Hero description size, set in the customiser. Unset keeps the hero's own. */
+export type HeroTextSize = "sm" | "md" | "lg";
+/** Hero button: solid (default), solid with an arrow, or outline with no fill. */
+export type HeroCtaStyle = "solid" | "arrow" | "outline";
+
+/** Text sizes and button style, stored under hero.layout. */
+type HeroAppearance = {
+  headingSize?: HeroHeadingSize;
+  textSize?: HeroTextSize;
+  ctaStyle?: HeroCtaStyle;
+};
+
 type HeroBaseConfigV1 = {
   /**
    * Enables/disables the entire hero section.
@@ -28,7 +42,7 @@ export type HeroOneConfigV1 = {
     description?: string;
     cta?: { label: string; href: string };
   };
-  layout?: {
+  layout?: HeroAppearance & {
     heightClass?: string; // default "h-[70vh] md:h-[85vh]"
     contentClassName?: string; // optional override
   };
@@ -57,7 +71,7 @@ export type HeroTwoConfigV1 = {
     text: string;
     className?: string; // default "bg-primary text-primary-foreground"
   };
-  layout?: {
+  layout?: HeroAppearance & {
     heightClass?: string; // default "h-[70vh] md:h-[85vh]"
     align?: "center" | "left"; // default "left"
   };
@@ -105,7 +119,7 @@ export type HeroThreeConfigV1 = {
     className?: string;
   };
 
-  layout?: {
+  layout?: HeroAppearance & {
     heightClass?: string;
     align?: "center" | "left";
     showArrows?: boolean;

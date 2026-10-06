@@ -19,6 +19,9 @@ import { IoFilterSharp, IoClose } from "react-icons/io5";
 import { resolveColorSwatch } from "@/shared/constants/product-colors";
 import { useHydrated } from "@/shared/hooks/use-hydrated";
 import { useMoney } from "@/shared/hooks/use-money";
+import { formatMoney as formatAmount } from "@/shared/utils/format-money";
+import { useDisplayCurrency } from "@/features/display-currency/hooks/use-display-currency";
+import { DisplayCurrencySelector } from "@/features/display-currency/ui/display-currency-selector";
 
 export type ShopFiltersState = {
   colors: string[];
@@ -65,6 +68,20 @@ export function ShopFiltersSidebar({
   const { colors, sizes, tags, minPrice, maxPrice } = filters;
 
   const formatMoney = useMoney();
+  const { enabled: currencyEnabled, active: displayCurrency } =
+    useDisplayCurrency();
+  // The range in the shopper's currency when they've picked one: a plain
+  // conversion, rounded, since it labels a range rather than a price
+  // (product prices get the .99 ending; 0 would read as 0.99 here).
+  // Filtering itself stays in the store's own prices.
+  const priceLabel = (value: number) =>
+    displayCurrency
+      ? formatAmount(
+          Math.round(value * displayCurrency.rate),
+          displayCurrency.code,
+          0,
+        )
+      : formatMoney(value);
   // Gates resolveColorSwatch's CSS-keyword fallback — false during SSR
   // and the first client render, so the swatch color matches on both
   // and React doesn't hit a hydration mismatch on the inline style.
@@ -108,10 +125,10 @@ export function ShopFiltersSidebar({
     ...sizes.map((s) => ({ type: "Size" as const, value: s })),
     ...tags.map((t) => ({ type: "Style" as const, value: t })),
     ...(minPrice != null
-      ? [{ type: "Price" as const, value: `Min: ${minPrice}` }]
+      ? [{ type: "Price" as const, value: `Min: ${priceLabel(minPrice)}` }]
       : []),
     ...(maxPrice != null
-      ? [{ type: "Price" as const, value: `Max: ${maxPrice}` }]
+      ? [{ type: "Price" as const, value: `Max: ${priceLabel(maxPrice)}` }]
       : []),
   ];
 
@@ -197,6 +214,17 @@ export function ShopFiltersSidebar({
           </AccordionTrigger>
           <AccordionContent>
             <div className="space-y-4 pt-2">
+              {/* Where shoppers look at prices, so where they change the
+                  currency too. Hidden unless the store offers others. */}
+              {currencyEnabled ? (
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-muted-foreground">
+                    Currency
+                  </span>
+                  <DisplayCurrencySelector className="h-auto px-0 hover:bg-transparent hover:text-primary" />
+                </div>
+              ) : null}
+
               {/* Two overlaid range inputs rather than number boxes: the
                   range is the useful information, and dragging is faster
                   than typing two figures. The thumbs are clamped against
@@ -243,7 +271,8 @@ export function ShopFiltersSidebar({
 
               <p className="text-sm text-foreground">
                 <span className="text-muted-foreground">Price: </span>
-                {formatMoney(effectiveMin)} — {formatMoney(effectiveMax)}
+                {displayCurrency ? "≈ " : ""}
+                {priceLabel(effectiveMin)} — {priceLabel(effectiveMax)}
               </p>
             </div>
           </AccordionContent>

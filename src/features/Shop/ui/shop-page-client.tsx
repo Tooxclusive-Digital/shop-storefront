@@ -295,20 +295,23 @@ export function ShopPageClient({
   );
 
   // Tailwind needs static class names => map
+  // Rows sit further apart than columns: each card carries its name,
+  // price and swatches under the photo, so an equal gap put the next
+  // row's photo right against the previous row's price.
   // With the sidebar hidden there is room for one more column at each
   // density, which is the point of collapsing it — otherwise the grid
   // just gets more whitespace.
   const gridClass = !filtersOpen
     ? gridCols === 2
-      ? "grid grid-cols-2 gap-4 md:gap-8 md:grid-cols-3"
+      ? "grid grid-cols-2 gap-x-4 gap-y-8 md:gap-x-8 md:gap-y-14 md:grid-cols-3"
       : gridCols === 3
-        ? "grid grid-cols-2 gap-4 md:gap-6 md:grid-cols-4"
-        : "grid grid-cols-2 gap-4 md:gap-6 md:grid-cols-5"
+        ? "grid grid-cols-2 gap-x-4 gap-y-8 md:gap-x-6 md:gap-y-12 md:grid-cols-4"
+        : "grid grid-cols-2 gap-x-4 gap-y-8 md:gap-x-6 md:gap-y-12 md:grid-cols-5"
     : gridCols === 2
-      ? "grid grid-cols-2 gap-4 md:gap-8 md:grid-cols-2"
+      ? "grid grid-cols-2 gap-x-4 gap-y-8 md:gap-x-8 md:gap-y-14 md:grid-cols-2"
       : gridCols === 3
-        ? "grid grid-cols-2 gap-4 md:gap-6 md:grid-cols-3"
-        : "grid grid-cols-2 gap-4 md:gap-6 md:grid-cols-4";
+        ? "grid grid-cols-2 gap-x-4 gap-y-8 md:gap-x-6 md:gap-y-12 md:grid-cols-3"
+        : "grid grid-cols-2 gap-x-4 gap-y-8 md:gap-x-6 md:gap-y-12 md:grid-cols-4";
 
   const cardSize: ProductCardSize =
     gridCols === 4 ? "compact" : gridCols === 2 ? "large" : "default";

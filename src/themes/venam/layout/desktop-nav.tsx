@@ -26,7 +26,9 @@ export function DesktopNav({ items }: { items: NavItem[] }) {
   const pathname = usePathname();
 
   return (
-    <nav className="hidden lg:flex items-center gap-7">
+    // Clear of the logo: a long wordmark fills its box, and the links
+    // started right after it.
+    <nav className="hidden lg:flex items-center gap-7 lg:ml-6 xl:ml-12">
       {items.map((item) => {
         const active = isSamePath(pathname, item.href);
         // dividerBefore only exists on the non-mega arm of the NavItem

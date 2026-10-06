@@ -51,3 +51,20 @@ export function formatMoneyFromMinor(
 ): string {
   return formatMoney(minor / 100, currency, fractionDigits);
 }
+
+/** The sign as the currency's home locale writes it: £, ₦, $, €, Ksh.
+ *  Shown as "GBP (£)". */
+export function currencySign(code: string) {
+  try {
+    return (
+      new Intl.NumberFormat(localeForCurrency(code), {
+        style: "currency",
+        currency: code,
+      })
+        .formatToParts(0)
+        .find((p) => p.type === "currency")?.value ?? code
+    );
+  } catch {
+    return code;
+  }
+}

@@ -1,4 +1,3 @@
- 
 import React, { useMemo } from "react";
 import { ProductDetailsQuoteOne } from "./variants/Quote/product-details-quote-one";
 import { ProductDetailsCartOne } from "./variants/Cart/product-details-cart-one";
@@ -19,6 +18,8 @@ interface ProductDetailsProps {
   isModal?: boolean;
   onAddedToCart?: () => void;
   onActiveVariantImageChange?: (src: string | null) => void;
+  /** Non-colour options as buttons (default) or dropdowns (venam). */
+  optionsAs?: "buttons" | "dropdown";
 }
 
 const norm = (s?: string | null) => (s ?? "").trim().toLowerCase();
@@ -32,6 +33,7 @@ const ProductDetails = ({
   isModal,
   onAddedToCart,
   onActiveVariantImageChange,
+  optionsAs,
 }: ProductDetailsProps) => {
   const configContext = config?.productDetails?.context ?? "CART";
   const showInfoSections = config?.productDetails?.showInfoSections ?? true;
@@ -57,6 +59,7 @@ const ProductDetails = ({
           onAddedToCart={onAddedToCart}
           showInfoSections={showInfoSections}
           onActiveVariantImageChange={onActiveVariantImageChange}
+          optionsAs={optionsAs}
         />
       );
     }
@@ -73,6 +76,7 @@ const ProductDetails = ({
           showInfoSections={showInfoSections}
           siteName={siteName}
           onActiveVariantImageChange={onActiveVariantImageChange}
+          optionsAs={optionsAs}
         />
       );
     }

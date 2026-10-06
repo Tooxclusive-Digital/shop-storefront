@@ -38,6 +38,33 @@ export type AboutHeroSectionV1 = {
   };
 };
 
+/** Icon keys for about-page features; the storefront and admin share them. */
+export type AboutFeatureIcon =
+  | "leaf"
+  | "sparkles"
+  | "handHeart"
+  | "brush"
+  | "droplets"
+  | "shield"
+  | "gem"
+  | "sun"
+  | "flower"
+  | "heart"
+  | "star"
+  | "award"
+  | "users"
+  | "truck"
+  | "badge"
+  | "smile";
+
+/** One feature: an icon from the set, or the merchant's own image, over a line of text. */
+export type AboutFeatureV1 = {
+  icon?: AboutFeatureIcon;
+  /** An uploaded icon, used instead of `icon` when set. */
+  iconSrc?: string;
+  text: string;
+};
+
 /** 2) Simple split section: text left, image right (or swapped) */
 export type AboutSplitSectionV1 = {
   type: "aboutSplit";
@@ -54,9 +81,16 @@ export type AboutSplitSectionV1 = {
     paragraphs?: string[];
     bullets?: string[];
     cta?: CtaConfig;
+    /** "features" style: a line shown over the image. */
+    caption?: string;
+    /** "features" style: the icon-and-text items beside the image. */
+    features?: AboutFeatureV1[];
   };
 
   layout?: {
+    /** "text" (default): title and paragraphs. "features": a taller image
+     *  with an optional caption, and icon-and-text features beside it. */
+    variant?: "text" | "features";
     imagePosition?: "left" | "right"; // default right (as you requested)
     align?: "left" | "center"; // default left
     heightClass?: string; // optional

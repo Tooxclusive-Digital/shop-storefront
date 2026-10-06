@@ -245,6 +245,29 @@ export function ProductCard({
             ) : null}
           </Link>
 
+          {/* Wishlist on the image, shown on hover (and keyboard focus),
+              so it stays out of the way of the name and price. */}
+          {showWishlistButton && (
+            <div className="absolute right-3 top-3 z-10 opacity-0 transition-opacity duration-300 group-hover:opacity-100 focus-within:opacity-100">
+              <WishlistButton
+                size="size-9"
+                className="bg-background/95 shadow-md hover:bg-background"
+                item={{
+                  id,
+                  slug,
+                  name,
+                  regularPrice,
+                  salePrice,
+                  onSale,
+                  priceHtml,
+                  image: imageSrc ?? null,
+                  rating: averageRating,
+                  reviews: ratingCount,
+                }}
+              />
+            </div>
+          )}
+
           {/* No compare control here on purpose — product comparison is a
               premium capability, so venam (a free theme) doesn't carry
               it. Nothing else in the card depends on it. */}
@@ -283,36 +306,13 @@ export function ProductCard({
               {categoryLabel}
             </span>
           ) : null}
-          <div className="flex items-start justify-between gap-2">
-            <Link
-              href={href}
-              onClick={handleMarkRecentlyViewed}
-              className="flex-1"
-            >
-              <h3 className="font-heading text-sm font-semibold text-foreground line-clamp-2 md:text-base">
-                {name}
-              </h3>
-            </Link>
-
-            {showWishlistButton && (
-              <WishlistButton
-                size="size-8"
-                className="bg-transparent hover:bg-transparent"
-                item={{
-                  id,
-                  slug,
-                  name,
-                  regularPrice,
-                  salePrice,
-                  onSale,
-                  priceHtml,
-                  image: imageSrc ?? null,
-                  rating: averageRating,
-                  reviews: ratingCount,
-                }}
-              />
-            )}
-          </div>
+          {/* The name alone on its row: with the wishlist button beside
+              it, a one-line name left a button-high gap above the price. */}
+          <Link href={href} onClick={handleMarkRecentlyViewed}>
+            <h3 className="font-heading text-sm font-semibold text-foreground line-clamp-2 md:text-base">
+              {name}
+            </h3>
+          </Link>
 
           {canSee ? (
             priceHtmlFormatted ? (

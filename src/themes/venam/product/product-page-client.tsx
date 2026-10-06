@@ -143,6 +143,7 @@ export function ProductPageClient({
               selectedColor={selectedColor}
               activeVariantImage={activeVariantImage}
               config={productUiConfig}
+              portrait
             />
           </div>
           <ProductDetails
@@ -152,6 +153,7 @@ export function ProductPageClient({
             setSelectedColor={setSelectedColor}
             onActiveVariantImageChange={setActiveVariantImage}
             siteName={siteName}
+            optionsAs="dropdown"
           />
         </div>
       </div>

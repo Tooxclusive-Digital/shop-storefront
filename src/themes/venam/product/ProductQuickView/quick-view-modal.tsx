@@ -90,6 +90,7 @@ export function QuickViewDialog({
             setSelectedColor={setSelectedColor}
             isModal
             onAddedToCart={() => onOpenChange(false)}
+            optionsAs="dropdown"
           />
         </div>
 
