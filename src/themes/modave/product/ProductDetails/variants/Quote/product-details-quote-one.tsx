@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/set-state-in-effect */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
@@ -19,18 +18,14 @@ import { useLinkedProductsQuery } from "@/features/Products/hooks/use-upsell-pro
 import { LINK_COPY } from "@/shared/constants/link-copy";
 import { LinkedProducts } from "@/features/Products/ui/ProductInfo/linked-products";
 import { gaEvent } from "@/features/integrations/config/ga";
+import { useOptionPicks } from "@/features/Products/hooks/use-option-picks";
+import {
+  findVariation,
+  pickedAttributes,
+  variantLabel,
+} from "@/features/Products/lib/variant-options";
 
 const norm = (s?: string | null) => (s ?? "").trim().toLowerCase();
-
-const OPTION_PRESETS = [
-  { value: "Color", label: "Color" },
-  { value: "Size", label: "Size" },
-  { value: "Material", label: "Material" },
-  { value: "Style", label: "Style" },
-  { value: "Type", label: "Type" },
-] as const;
-
-type PresetName = (typeof OPTION_PRESETS)[number]["value"];
 
 export interface ProductDetailsTwoProps {
   product: Product;
@@ -66,104 +61,23 @@ export function ProductDetailsQuoteOne({
   const pricePrefix = priceRange ? "From " : "";
   const [quantity, setQuantity] = useState<string>("1");
 
-  const [selectedSize, setSelectedSize] = useState<string | null>(null);
-  const [selectedExtras, setSelectedExtras] = useState<
-    Partial<Record<PresetName, string | null>>
-  >({});
-
-  const { colorAttributes, sizeAttributes, presetExtrasAttributes } =
-    useMemo(() => {
-      const attrs = product?.attributes ?? [];
-      const byPreset = new Map<PresetName, any[]>();
-      for (const p of OPTION_PRESETS) byPreset.set(p.value, []);
-
-      for (const a of attrs as any[]) {
-        const name = String(a?.name ?? "");
-        const hit = OPTION_PRESETS.find(
-          (p) =>
-            norm(p.value) === norm(name) || norm(name).includes(norm(p.value)),
-        );
-        if (hit) byPreset.get(hit.value)!.push(a);
-      }
-
-      const color = byPreset.get("Color") ?? [];
-      const size = byPreset.get("Size") ?? [];
-
-      const extras: Partial<Record<PresetName, any>> = {};
-      for (const p of OPTION_PRESETS) {
-        if (p.value === "Color" || p.value === "Size") continue;
-        const list = byPreset.get(p.value) ?? [];
-        if (list.length) extras[p.value] = list[0];
-      }
-
-      return {
-        colorAttributes: color,
-        sizeAttributes: size,
-        presetExtrasAttributes: extras,
-      };
-    }, [product]);
+  // Options by whatever the merchant called them (Size, Shade, Length…);
+  // the colour is held by the page so the gallery can follow it.
+  const { options, colourOption, others, picks, pick, pickedColour } =
+    useOptionPicks(product.attributes, {
+      value: selectedColor,
+      onChange: onSelectColor,
+    });
+  const effectiveColor = pickedColour;
 
   const rating = Number(product.average_rating ?? 0);
   const reviews = product.rating_count ?? 0;
 
-  const firstSize = sizeAttributes[0]?.options?.[0] ?? null;
-  const firstColor = colorAttributes[0]?.options?.[0] ?? null;
-
-  const effectiveSize = selectedSize ?? firstSize;
-  const effectiveColor = selectedColor ?? firstColor ?? null;
-
-  // Default extras to first option
-  useEffect(() => {
-    setSelectedExtras((prev) => {
-      const next = { ...prev };
-      (["Material", "Style", "Type"] as PresetName[]).forEach((k) => {
-        const attr = presetExtrasAttributes[k] as any | undefined;
-        const first = attr?.options?.[0] ?? null;
-        if (attr && next[k] == null) next[k] = first;
-      });
-      return next;
-    });
-  }, [presetExtrasAttributes]);
-
-  const selectionKey = useMemo(() => {
-    const parts: string[] = [];
-    for (const p of OPTION_PRESETS) {
-      if (p.value === "Color") {
-        parts.push(norm(effectiveColor));
-        continue;
-      }
-      if (p.value === "Size") {
-        parts.push(norm(effectiveSize));
-        continue;
-      }
-      parts.push(norm(selectedExtras[p.value] ?? null));
-    }
-    return parts.join("|");
-  }, [effectiveColor, effectiveSize, selectedExtras]);
-
-  const variationIndex = useMemo(() => {
-    const vars = (product.variations ?? []) as any[];
-    const map = new Map<string, any>();
-    for (const v of vars) {
-      const attrs: any[] = v?.attributes ?? [];
-      const getOpt = (preset: PresetName) => {
-        const found = attrs.find((a) => {
-          const n = norm(a?.name);
-          return n === norm(preset) || n.includes(norm(preset));
-        });
-        return norm(found?.option ?? null);
-      };
-      map.set(OPTION_PRESETS.map((p) => getOpt(p.value)).join("|"), v);
-    }
-    return map;
-  }, [product.variations]);
-
+  // Null when the picks match no variant: the quote then records the
+  // picks themselves rather than some other variant's.
   const activeVariation = useMemo(
-    () =>
-      variationIndex.get(selectionKey) ??
-      (product.variations?.[0] as any) ??
-      null,
-    [variationIndex, selectionKey, product.variations],
+    () => findVariation(product.variations as any[], picks),
+    [product.variations, picks],
   );
 
   // ─── Stock state of the active variation ─────────────────────────────────
@@ -224,14 +138,10 @@ export function ProductDetailsQuoteOne({
   }, [activeVariantOwnImage]);
 
   const buildAttributes = (): Record<string, string | null> => {
-    const out: Record<string, string | null> = {};
-    if (effectiveSize) out["Size"] = effectiveSize;
-    if (effectiveColor) out["Color"] = effectiveColor;
-    for (const p of OPTION_PRESETS) {
-      if (p.value === "Color" || p.value === "Size") continue;
-      const v = selectedExtras[p.value];
-      if (v) out[p.value] = v;
-    }
+    const out: Record<string, string | null> = pickedAttributes(
+      options,
+      picks,
+    );
     const attrs = (activeVariation as any)?.attributes ?? [];
     for (const a of attrs) {
       const key = a?.name ? String(a.name) : null;
@@ -241,17 +151,7 @@ export function ProductDetailsQuoteOne({
     return out;
   };
 
-  const buildVariantLabel = () => {
-    const parts: string[] = [];
-    if (effectiveSize) parts.push(`Size: ${effectiveSize}`);
-    if (effectiveColor) parts.push(`Color: ${effectiveColor}`);
-    for (const p of OPTION_PRESETS) {
-      if (p.value === "Color" || p.value === "Size") continue;
-      const v = selectedExtras[p.value];
-      if (v) parts.push(`${p.value}: ${v}`);
-    }
-    return parts.length ? parts.join(" · ") : undefined;
-  };
+  const buildVariantLabel = () => variantLabel(options, picks);
 
   const { regularPrice, salePrice, onSale } = useMemo(() => {
     const vAny = activeVariation as any | null;
@@ -451,17 +351,10 @@ export function ProductDetailsQuoteOne({
         )}
 
         <VariantSelectors
-          colorAttributes={colorAttributes}
-          sizeAttributes={sizeAttributes}
-          extraAttributes={presetExtrasAttributes}
-          selectedColor={effectiveColor}
-          selectedSize={effectiveSize}
-          selectedExtras={selectedExtras}
-          onSelectExtra={(name, opt) =>
-            setSelectedExtras((p) => ({ ...p, [name]: opt }))
-          }
-          onSelectColor={(c) => onSelectColor?.(c)}
-          onSelectSize={setSelectedSize}
+          colourOption={colourOption}
+          others={others}
+          picks={picks}
+          onPick={pick}
           variations={product.variations}
         />
 
