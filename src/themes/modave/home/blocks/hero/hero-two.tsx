@@ -2,9 +2,8 @@
 
 import { HeroTwoConfigV1 } from "@/config/types/pages/Hero/hero.types";
 import { Stagger, StaggerItem } from "@/shared/animations/stagger";
-import { Button } from "@/shared/ui/button";
-import Link from "next/link";
 import Image from "next/image";
+import { HeroCta, heroHeadingClass, heroTextClass } from "./hero-style";
 
 export function HeroTwo({ config }: { config: HeroTwoConfigV1 }) {
   const heightClass = config.layout?.heightClass ?? "h-[70vh] md:h-[85vh]";
@@ -79,7 +78,9 @@ export function HeroTwo({ config }: { config: HeroTwoConfigV1 }) {
 
             {config.content.heading ? (
               <StaggerItem y={14}>
-                <h1 className="text-3xl md:text-6xl font-bold text-white drop-shadow-xl capitalize">
+                <h1
+                  className={`${heroHeadingClass(config.layout?.headingSize, "text-3xl md:text-6xl")} font-bold text-white drop-shadow-xl capitalize`}
+                >
                   {config.content.heading}
                 </h1>
               </StaggerItem>
@@ -87,7 +88,9 @@ export function HeroTwo({ config }: { config: HeroTwoConfigV1 }) {
 
             {config.content.description ? (
               <StaggerItem y={12}>
-                <p className="mt-6 text-base md:text-xl text-white/90 drop-shadow font-medium">
+                <p
+                  className={`mt-6 ${heroTextClass(config.layout?.textSize, "text-base md:text-xl")} text-white/90 drop-shadow font-medium`}
+                >
                   {config.content.description}
                 </p>
               </StaggerItem>
@@ -96,9 +99,10 @@ export function HeroTwo({ config }: { config: HeroTwoConfigV1 }) {
             {config.content.cta?.label ? (
               <StaggerItem y={10}>
                 <div className="mt-6 transition">
-                  <Link href={config.content.cta.href}>
-                    <Button>{config.content.cta.label}</Button>
-                  </Link>
+                  <HeroCta
+                    cta={config.content.cta}
+                    style={config.layout?.ctaStyle}
+                  />
                 </div>
               </StaggerItem>
             ) : null}

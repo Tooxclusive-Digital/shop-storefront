@@ -36,6 +36,8 @@ export interface ProductDetailsPanelProps {
    * before — lets the gallery swap on ANY attribute change, not just
    * color, whenever that specific variant actually has its own photo. */
   onActiveVariantImageChange?: (src: string | null) => void;
+  /** Non-colour options as buttons (default) or dropdowns (venam). */
+  optionsAs?: "buttons" | "dropdown";
 }
 
 const norm = (s?: string | null) => (s ?? "").trim().toLowerCase();
@@ -49,6 +51,7 @@ export function ProductDetailsCartOne({
   showInfoSections = true,
   siteName,
   onActiveVariantImageChange,
+  optionsAs,
 }: ProductDetailsPanelProps) {
   const [quantity, setQuantity] = useState<string>("1");
 
@@ -121,7 +124,11 @@ export function ProductDetailsCartOne({
     if (!activeVariation) return null;
     const av: any = activeVariation;
     return (
-      av.image?.src ?? av.image?.url ?? av.images?.[0]?.src ?? av.images?.[0]?.url ?? null
+      av.image?.src ??
+      av.image?.url ??
+      av.images?.[0]?.src ??
+      av.images?.[0]?.url ??
+      null
     );
   }, [activeVariation]);
 
@@ -201,6 +208,7 @@ export function ProductDetailsCartOne({
           picks={picks}
           onPick={pick}
           variations={product.variations}
+          optionsAs={optionsAs}
         />
 
         <div className="flex items-center justify-between gap-3">

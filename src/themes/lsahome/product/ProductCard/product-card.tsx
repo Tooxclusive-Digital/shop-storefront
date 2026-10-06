@@ -384,10 +384,13 @@ export function ProductCard({
               </h3>
             </Link>
 
+            {/* Pulled into the line's height: at full size the button made
+                the row taller than a one-line name, which left a gap
+                above the price. */}
             {showWishlistButton && (
               <WishlistButton
                 size="size-8"
-                className="bg-transparent hover:bg-transparent"
+                className="-my-1.5 shrink-0 bg-transparent hover:bg-transparent"
                 item={{
                   id,
                   slug,
