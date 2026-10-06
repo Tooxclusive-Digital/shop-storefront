@@ -8,10 +8,13 @@ export function GalleryLayoutThree({
   images,
   activeIndex,
   alt,
+  portrait = false,
 }: {
   images: string[];
   activeIndex: number;
   alt: string;
+  /** Size the main image by the column at 6:7 instead of a fixed height. */
+  portrait?: boolean;
 }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [showZoom, setShowZoom] = useState(false);
@@ -30,10 +33,12 @@ export function GalleryLayoutThree({
   };
 
   return (
-    <div className="relative border-b md:border-b-0 md:h-162.5">
+    <div
+      className={`relative border-b md:border-b-0 ${portrait ? "" : "md:h-162.5"}`}
+    >
       <div
         ref={containerRef}
-        className="relative w-full h-100 md:h-162.5 overflow-hidden cursor-zoom-in"
+        className={`relative w-full ${portrait ? "aspect-6/7" : "h-100 md:h-162.5"} overflow-hidden cursor-zoom-in`}
         onMouseEnter={() => setShowZoom(true)}
         onMouseLeave={() => setShowZoom(false)}
         onMouseMove={onMouseMove}

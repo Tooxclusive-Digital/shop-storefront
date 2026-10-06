@@ -7,8 +7,7 @@ import { buildMetadata } from "@/shared/seo/build-metadata";
 import { getRequestBaseUrl } from "@/shared/seo/get-request-base-url";
 import { listCollectionProducts } from "@/features/Collections/actions/get-collections";
 import { CollectionPageClient } from "@/features/Collections/ui/collection-page-client";
-import { CollectionPageSkeleton } from "@/features/skeletons/collection-page.skeleton";
-import { CollectionPageSkeleton as LsaHomeCollectionPageSkeleton } from "@/themes/lsahome/collections/collection-page.skeleton";
+import { collectionPageSkeletonFor } from "@/features/skeletons/collection-skeleton-for";
 import { CollectionJsonLd } from "@/shared/seo/collection-json-ld";
 
 type PageProps = {
@@ -131,12 +130,7 @@ export default async function CollectionPage({ params }: PageProps) {
   const config = await getStorefrontConfig();
   const themeKey = config.meta?.themeKey;
 
-  const fallback =
-    themeKey === "lsahome" ? (
-      <LsaHomeCollectionPageSkeleton />
-    ) : (
-      <CollectionPageSkeleton showSidebar={false} />
-    );
+  const fallback = collectionPageSkeletonFor(themeKey);
 
   return (
     <Suspense fallback={fallback}>

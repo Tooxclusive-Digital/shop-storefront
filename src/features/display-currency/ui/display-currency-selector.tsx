@@ -12,30 +12,13 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/shared/ui/dropdown-menu";
-import { localeForCurrency } from "@/shared/utils/format-money";
+import { currencySign } from "@/shared/utils/format-money";
 import { currencyForTimeZone } from "../display-currency";
 import {
   hasDisplayCurrencyCookie,
   useDisplayCurrency,
   writeDisplayCurrencyCookie,
 } from "../hooks/use-display-currency";
-
-/** The sign as the currency's home locale writes it: £, ₦, $, €, Ksh.
- *  Shown as "GBP (£)". */
-function currencySign(code: string) {
-  try {
-    return (
-      new Intl.NumberFormat(localeForCurrency(code), {
-        style: "currency",
-        currency: code,
-      })
-        .formatToParts(0)
-        .find((p) => p.type === "currency")?.value ?? code
-    );
-  } catch {
-    return code;
-  }
-}
 
 /**
  * The header's currency picker. Renders nothing unless display currencies

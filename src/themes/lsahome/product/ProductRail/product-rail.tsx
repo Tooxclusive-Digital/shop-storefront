@@ -217,7 +217,7 @@ export function ProductRail({
            with another card rather than stretching the ones it has.
            listing pages alongside a filters sidebar. */
         <div
-          className={`grid grid-cols-2 gap-4 sm:grid-cols-3 md:gap-6 ${
+          className={`grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 md:gap-x-6 md:gap-y-12 ${
             cardsPerRow === 4 ? "xl:grid-cols-4" : ""
           }`}
         >

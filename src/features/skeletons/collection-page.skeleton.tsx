@@ -1,4 +1,5 @@
 import { Skeleton } from "@/shared/ui/skeleton";
+import { ProductCardSkeleton } from "@/features/Products/ui/ProductCard/product-card-skeleton";
 
 export function CollectionPageSkeleton({
   showSidebar = true,
@@ -60,7 +61,7 @@ export function CollectionPageSkeleton({
         {/* Products area (matches your ProductRail wrap layout) */}
         <div>
           <div
-            className={`grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-5 md:gap-6 py-8 ${
+            className={`grid grid-cols-2 gap-x-4 gap-y-8 py-8 sm:grid-cols-3 md:gap-x-6 md:gap-y-12 ${
               showSidebar ? "" : "lg:grid-cols-4"
             }`}
           >
@@ -81,19 +82,5 @@ export function CollectionPageSkeleton({
         </div>
       ) : null}
     </section>
-  );
-}
-
-function ProductCardSkeleton() {
-  return (
-    <div className="mt-10">
-      <div className="relative w-full aspect-square overflow-hidden">
-        <Skeleton className="absolute inset-0 rounded-md" />
-      </div>
-      <div className="p-1 mt-4 space-y-2">
-        <Skeleton className="h-4 w-[85%]" />
-        <Skeleton className="h-4 w-[55%]" />
-      </div>
-    </div>
   );
 }
