@@ -16,6 +16,11 @@ import { LinkedProducts } from "@/features/Products/ui/ProductInfo/linked-produc
 import { useLinkedProductsQuery } from "@/features/Products/hooks/use-upsell-products";
 import { LINK_COPY } from "@/shared/constants/link-copy";
 import { SereneAddToCartSection } from "../../serene-add-to-cart-section";
+import { useOptionPicks } from "@/features/Products/hooks/use-option-picks";
+import {
+  findVariation,
+  pickedAttributes,
+} from "@/features/Products/lib/variant-options";
 
 export interface ProductDetailsPanelProps {
   product: Product;
@@ -35,19 +40,6 @@ export interface ProductDetailsPanelProps {
 
 const norm = (s?: string | null) => (s ?? "").trim().toLowerCase();
 
-/**
- * ✅ Preset list (admin-defined "known" option names)
- */
-const OPTION_PRESETS = [
-  { value: "Color", label: "Color" },
-  { value: "Size", label: "Size" },
-  { value: "Material", label: "Material" },
-  { value: "Style", label: "Style" },
-  { value: "Type", label: "Type" },
-] as const;
-
-type PresetName = (typeof OPTION_PRESETS)[number]["value"];
-
 export function ProductDetailsCartOne({
   product,
   selectedColor,
@@ -59,112 +51,33 @@ export function ProductDetailsCartOne({
   onActiveVariantImageChange,
 }: ProductDetailsPanelProps) {
   const [quantity, setQuantity] = useState<string>("1");
-  const [selectedSize, setSelectedSize] = useState<string | null>(null);
-
-  const [selectedExtras, setSelectedExtras] = useState<
-    Partial<Record<PresetName, string | null>>
-  >({});
 
   const formatMoney = useDisplayMoney();
 
   /** Only Serene gets the hybrid pre-order/quote flow */
   const isSerene = norm(siteName) === "serene";
 
-  const { colorAttributes, sizeAttributes, presetExtrasAttributes } =
-    useMemo(() => {
-      const attrs = (product?.attributes ?? []) as any[];
-
-      const byPreset = new Map<PresetName, any[]>();
-      for (const p of OPTION_PRESETS) byPreset.set(p.value, []);
-
-      for (const a of attrs) {
-        const name = String(a?.name ?? "");
-        const hit = OPTION_PRESETS.find(
-          (p) =>
-            norm(p.value) === norm(name) || norm(name).includes(norm(p.value)),
-        );
-        if (hit) byPreset.get(hit.value)!.push(a);
-      }
-
-      const color = byPreset.get("Color") ?? [];
-      const size = byPreset.get("Size") ?? [];
-
-      const extras: Partial<Record<PresetName, any>> = {};
-      for (const p of OPTION_PRESETS) {
-        if (p.value === "Color" || p.value === "Size") continue;
-        const list = byPreset.get(p.value) ?? [];
-        if (list.length) extras[p.value] = list[0];
-      }
-
-      return {
-        colorAttributes: color,
-        sizeAttributes: size,
-        presetExtrasAttributes: extras,
-      };
-    }, [product]);
+  // Options by whatever the merchant called them (Size, Shade, Length…);
+  // the colour is held by the page so the gallery can follow it.
+  const { options, colourOption, others, picks, pick, pickedColour } =
+    useOptionPicks(product.attributes, {
+      value: selectedColor,
+      onChange: onSelectColor,
+    });
+  const effectiveColor = pickedColour;
 
   const rating = Number(product.average_rating ?? 0);
   const reviews = product.rating_count ?? 0;
 
-  const firstSize = sizeAttributes[0]?.options?.[0] ?? null;
-  const firstColor = colorAttributes[0]?.options?.[0] ?? null;
-
-  const effectiveSize = selectedSize ?? firstSize;
-  const effectiveColor = selectedColor ?? firstColor ?? null;
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setSelectedExtras((prev) => {
-      const next = { ...prev };
-      (["Material", "Style", "Type"] as PresetName[]).forEach((k) => {
-        const attr = presetExtrasAttributes[k] as any | undefined;
-        const first = attr?.options?.[0] ?? null;
-        if (attr && next[k] == null) next[k] = first;
-      });
-      return next;
-    });
-  }, [presetExtrasAttributes]);
-
-  const selectionKey = useMemo(() => {
-    const parts: string[] = [];
-    for (const p of OPTION_PRESETS) {
-      if (p.value === "Color") {
-        parts.push(norm(effectiveColor));
-        continue;
-      }
-      if (p.value === "Size") {
-        parts.push(norm(effectiveSize));
-        continue;
-      }
-      parts.push(norm(selectedExtras[p.value] ?? null));
-    }
-    return parts.join("|");
-  }, [effectiveColor, effectiveSize, selectedExtras]);
-
-  const variationIndex = useMemo(() => {
-    const vars = (product.variations ?? []) as any[];
-    const map = new Map<string, any>();
-
-    for (const v of vars) {
-      const attrs: any[] = v?.attributes ?? [];
-      const getOpt = (preset: PresetName) => {
-        const found = attrs.find((a) => {
-          const n = norm(a?.name);
-          return n === norm(preset) || n.includes(norm(preset));
-        });
-        return norm(found?.option ?? null);
-      };
-      map.set(OPTION_PRESETS.map((p) => getOpt(p.value)).join("|"), v);
-    }
-
-    return map;
-  }, [product.variations]);
-
-  const activeVariation = useMemo(() => {
-    const variations = product.variations ?? [];
-    if (variations.length === 0) return null;
-    return variationIndex.get(selectionKey) ?? variations[0] ?? null;
-  }, [variationIndex, selectionKey, product.variations]);
+  const activeVariation = useMemo(
+    () => findVariation(product.variations as any[], picks),
+    [product.variations, picks],
+  );
+  // Picks no variant matches: never fall back to another variant, or the
+  // shopper pays for one shade and gets another.
+  const isUnavailable =
+    (product.variations?.length ?? 0) > 0 && !activeVariation;
+  const selectedAttributes = pickedAttributes(options, picks);
 
   const maxQty = useMemo(() => {
     const vAny = activeVariation as any | null;
@@ -189,7 +102,6 @@ export function ProductDetailsCartOne({
     if (isSerene) return; // Serene manages its own qty — no clamping
     const cap = Math.min(10, Math.max(1, maxQty || 0));
     if (!isInStock || cap <= 0) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setQuantity("1");
       return;
     }
@@ -197,7 +109,9 @@ export function ProductDetailsCartOne({
   }, [maxQty, isInStock, activeVariation?.id, isSerene]);
 
   const canAddToCart =
-    isInStock && Number(quantity) <= Math.min(10, Math.max(1, maxQty || 0));
+    !isUnavailable &&
+    isInStock &&
+    Number(quantity) <= Math.min(10, Math.max(1, maxQty || 0));
 
   // The active variant's OWN image, no hero fallback — used to decide
   // whether to swap the gallery at all. A variant with no distinct photo
@@ -250,8 +164,6 @@ export function ProductDetailsCartOne({
   const formattedSale =
     salePrice != null ? formatMoney(Number(salePrice)) : null;
 
-  const handleSelectColor = (c: string) => onSelectColor?.(c);
-
   const { data: crossSells = [], isLoading: crossSellsLoading } =
     useLinkedProductsQuery(product.id, "cross_sell", true);
   const copy = LINK_COPY["cross_sell"];
@@ -284,17 +196,10 @@ export function ProductDetailsCartOne({
         <Rating rating={rating} reviews={reviews} />
 
         <VariantSelectors
-          colorAttributes={colorAttributes}
-          sizeAttributes={sizeAttributes}
-          extraAttributes={presetExtrasAttributes}
-          selectedColor={effectiveColor}
-          selectedSize={effectiveSize}
-          selectedExtras={selectedExtras}
-          onSelectExtra={(name, opt) =>
-            setSelectedExtras((p) => ({ ...p, [name]: opt }))
-          }
-          onSelectColor={handleSelectColor}
-          onSelectSize={setSelectedSize}
+          colourOption={colourOption}
+          others={others}
+          picks={picks}
+          onPick={pick}
           variations={product.variations}
         />
 
@@ -335,8 +240,8 @@ export function ProductDetailsCartOne({
             onSale={onSale}
             variationImageSrc={variationImageSrc}
             effectiveColor={effectiveColor}
-            effectiveSize={effectiveSize}
-            selectedExtras={selectedExtras}
+            selectedAttributes={selectedAttributes}
+            isUnavailable={isUnavailable}
             onAddedToCart={onAddedToCart}
           />
         ) : (
@@ -391,11 +296,7 @@ export function ProductDetailsCartOne({
                 description={product.short_description}
                 size="lg"
                 className="h-11! w-full max-w-xs rounded-xs! bg-primary text-primary-foreground hover:bg-primary/90"
-                attributes={{
-                  ...(effectiveColor ? { Color: effectiveColor } : {}),
-                  ...(effectiveSize ? { Size: effectiveSize } : {}),
-                  ...selectedExtras,
-                }}
+                attributes={selectedAttributes}
               />
 
               <WishlistButton
@@ -411,7 +312,11 @@ export function ProductDetailsCartOne({
               />
             </div>
 
-            {!isInStock ? (
+            {isUnavailable ? (
+              <p className="text-xs text-destructive mt-1">
+                This combination isn&apos;t available. Try another option.
+              </p>
+            ) : !isInStock ? (
               <p className="text-xs text-destructive mt-1">
                 This variant is currently out of stock.
               </p>

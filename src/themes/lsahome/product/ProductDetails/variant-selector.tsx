@@ -1,15 +1,21 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 import type { Product } from "@/features/Products/types/products";
 import {
   findSwatchHex,
   resolveColorSwatch,
 } from "@/shared/constants/product-colors";
 import { useHydrated } from "@/shared/hooks/use-hydrated";
-
-const norm = (s?: string | null) => (s ?? "").trim().toLowerCase();
+import { useOptionPicks } from "@/features/Products/hooks/use-option-picks";
+import {
+  findVariation,
+  normOption as norm,
+  optionLabel,
+  optionStock,
+  pickedAttributes,
+} from "@/features/Products/lib/variant-options";
 
 /** Variant option values (e.g. colors, sizes) always render capitalized
  * in the UI, regardless of how they're cased in the backend data. */
@@ -21,19 +27,6 @@ const displayName = (s?: string | null) => {
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(" ");
 };
-
-/** Admin-defined "known" option names — same preset list modave's
- * variant-matching uses, so category-based attribute data (Color, Size,
- * Material, Style, Type) resolves the same way across themes. */
-const OPTION_PRESETS = [
-  { value: "Color", label: "Colour" },
-  { value: "Size", label: "Size" },
-  { value: "Material", label: "Material" },
-  { value: "Style", label: "Style" },
-  { value: "Type", label: "Type" },
-] as const;
-
-type PresetName = (typeof OPTION_PRESETS)[number]["value"];
 
 export interface ResolvedVariant {
   activeVariation: any | null;
@@ -47,6 +40,10 @@ export interface ResolvedVariant {
    * itself as-is instead of snapping back to the hero image. */
   variantOwnImage: string | null;
   effectiveColor: string | null;
+  /** Each picked option under its own name, for the cart line. */
+  selectedAttributes: Record<string, string>;
+  /** The picks match no variant, so nothing can be added. */
+  isUnavailable: boolean;
 }
 
 interface VariantSelectorProps {
@@ -55,113 +52,31 @@ interface VariantSelectorProps {
 }
 
 /** lsahome's own variant selector — color swatches + pill buttons for
- * size/material/style/type, no visual inheritance from modave's
- * VariantSelectors. The variant-matching algorithm (selectionKey /
- * variationIndex / activeVariation / price / stock derivation) is
- * ported from modave's ProductDetailsCartOne since that's real business
- * logic, not UI — reimplemented here rather than imported so this stays
- * a single self-contained lsahome component. */
+ * every other option, whatever it's called, no visual inheritance from
+ * modave's VariantSelectors. Picking and variant matching come from the
+ * shared variant-options rules every theme uses; price and stock
+ * derivation stay here. */
 export function VariantSelector({ product, onChange }: VariantSelectorProps) {
-  const [selectedColor, setSelectedColor] = useState<string | null>(null);
-  const [selectedSize, setSelectedSize] = useState<string | null>(null);
-  const [selectedExtras, setSelectedExtras] = useState<
-    Partial<Record<PresetName, string | null>>
-  >({});
+  const { options, colourOption, others, picks, pick, pickedColour } =
+    useOptionPicks(product?.attributes);
+  const effectiveColor = pickedColour;
   // Gates resolveColorSwatch's CSS-keyword fallback — false during SSR
   // and the first client render, so the swatch color matches on both
   // and React doesn't hit a hydration mismatch on the inline style.
   const hydrated = useHydrated();
 
-  const { colorAttributes, sizeAttributes, extraAttributes } = useMemo(() => {
-    const attrs = (product?.attributes ?? []) as any[];
-    const byPreset = new Map<PresetName, any[]>();
-    for (const p of OPTION_PRESETS) byPreset.set(p.value, []);
-
-    for (const a of attrs) {
-      const name = String(a?.name ?? "");
-      const hit = OPTION_PRESETS.find(
-        (p) =>
-          norm(p.value) === norm(name) || norm(name).includes(norm(p.value)),
-      );
-      if (hit) byPreset.get(hit.value)!.push(a);
-    }
-
-    const extras: Partial<Record<PresetName, any>> = {};
-    for (const p of OPTION_PRESETS) {
-      if (p.value === "Color" || p.value === "Size") continue;
-      const list = byPreset.get(p.value) ?? [];
-      if (list.length) extras[p.value] = list[0];
-    }
-
-    return {
-      colorAttributes: byPreset.get("Color") ?? [],
-      sizeAttributes: byPreset.get("Size") ?? [],
-      extraAttributes: extras,
-    };
-  }, [product]);
-
-  const firstColor = colorAttributes[0]?.options?.[0] ?? null;
-  const firstSize = sizeAttributes[0]?.options?.[0] ?? null;
-
-  const effectiveColor = selectedColor ?? firstColor;
-  const effectiveSize = selectedSize ?? firstSize;
-
-  useEffect(() => {
-    setSelectedExtras((prev) => {
-      const next = { ...prev };
-      let changed = false;
-      (["Material", "Style", "Type"] as PresetName[]).forEach((k) => {
-        const attr = extraAttributes[k] as any | undefined;
-        const first = attr?.options?.[0] ?? null;
-        if (attr && next[k] == null) {
-          next[k] = first;
-          changed = true;
-        }
-      });
-      return changed ? next : prev;
-    });
-  }, [extraAttributes]);
-
-  const selectionKey = useMemo(() => {
-    const parts: string[] = [];
-    for (const p of OPTION_PRESETS) {
-      if (p.value === "Color") {
-        parts.push(norm(effectiveColor));
-        continue;
-      }
-      if (p.value === "Size") {
-        parts.push(norm(effectiveSize));
-        continue;
-      }
-      parts.push(norm(selectedExtras[p.value] ?? null));
-    }
-    return parts.join("|");
-  }, [effectiveColor, effectiveSize, selectedExtras]);
-
-  const variationIndex = useMemo(() => {
-    const vars = (product.variations ?? []) as any[];
-    const map = new Map<string, any>();
-
-    for (const v of vars) {
-      const attrs: any[] = v?.attributes ?? [];
-      const getOpt = (preset: PresetName) => {
-        const found = attrs.find((a) => {
-          const n = norm(a?.name);
-          return n === norm(preset) || n.includes(norm(preset));
-        });
-        return norm(found?.option ?? null);
-      };
-      map.set(OPTION_PRESETS.map((p) => getOpt(p.value)).join("|"), v);
-    }
-
-    return map;
-  }, [product.variations]);
-
-  const activeVariation = useMemo(() => {
-    const variations = product.variations ?? [];
-    if (variations.length === 0) return null;
-    return variationIndex.get(selectionKey) ?? variations[0] ?? null;
-  }, [variationIndex, selectionKey, product.variations]);
+  // Null when the picks match no variant — never some other variant, or
+  // the shopper pays for one option and gets another.
+  const activeVariation = useMemo(
+    () => findVariation((product.variations ?? []) as any[], picks),
+    [product.variations, picks],
+  );
+  const isUnavailable =
+    (product.variations?.length ?? 0) > 0 && !activeVariation;
+  const selectedAttributes = useMemo(
+    () => pickedAttributes(options, picks),
+    [options, picks],
+  );
 
   const isInStock = useMemo(() => {
     const vAny = activeVariation as any | null;
@@ -233,6 +148,8 @@ export function VariantSelector({ product, onChange }: VariantSelectorProps) {
       maxQty,
       variantOwnImage,
       effectiveColor,
+      selectedAttributes,
+      isUnavailable,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
@@ -244,81 +161,44 @@ export function VariantSelector({ product, onChange }: VariantSelectorProps) {
     maxQty,
     variantOwnImage,
     effectiveColor,
+    selectedAttributes,
+    isUnavailable,
   ]);
 
-  const getOptionStockHint = (
-    presetName: PresetName,
-    optionValue: string,
-  ): "out" | "in" => {
-    const vars = (product.variations ?? []) as any[];
-    if (vars.length === 0) return "in";
+  // lsahome marks sold-out only; nearly gone reads as in stock here.
+  const getOptionStockHint = (name: string, optionValue: string) =>
+    optionStock(product.variations as any[], picks, name, optionValue) === "out"
+      ? "out"
+      : "in";
 
-    const context: Record<string, string> = {};
-    if (effectiveColor) context.color = norm(effectiveColor);
-    if (effectiveSize) context.size = norm(effectiveSize);
-    for (const key of ["Material", "Style", "Type"] as PresetName[]) {
-      const v = selectedExtras[key];
-      if (v) context[norm(key)] = norm(v);
-    }
-    context[norm(presetName)] = norm(optionValue);
-
-    const matching = vars.filter((v) => {
-      const attrs: any[] = v.attributes ?? [];
-      return Object.entries(context).every(([k, desired]) => {
-        const found = attrs.find((a) => {
-          const n = norm(a?.name);
-          return n === k || n.includes(k);
-        });
-        return norm(found?.option ?? null) === desired;
-      });
-    });
-
-    if (matching.length === 0) return "in";
-
-    const allOut = matching.every((v) => {
-      if (typeof v.stock_status === "string")
-        return v.stock_status === "outofstock";
-      if (v.manage_stock) return Number(v.stock_quantity ?? 0) <= 0;
-      return false;
-    });
-
-    return allOut ? "out" : "in";
-  };
-
-  const hasColor = colorAttributes.length > 0;
-  const hasSize = sizeAttributes.length > 0;
-  const extraKeys = (["Material", "Style", "Type"] as PresetName[]).filter(
-    (k) => extraAttributes[k],
-  );
-
-  if (!hasColor && !hasSize && extraKeys.length === 0) return null;
+  if (!colourOption && others.length === 0) return null;
 
   return (
     <div className="flex flex-col gap-5">
-      {hasColor ? (
+      {colourOption ? (
         <div className="space-y-3">
           <div className="flex items-center gap-2">
             <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Colour:
+              {optionLabel(colourOption.name)}:
             </span>
             <span className="text-sm font-medium text-foreground">
               {displayName(effectiveColor)}
             </span>
           </div>
           <div className="flex flex-wrap gap-3">
-            {colorAttributes[0].options?.map((opt: string) => {
+            {colourOption.options?.map((opt: string) => {
               const selected = norm(effectiveColor) === norm(opt);
               const swatch = resolveColorSwatch(
                 opt,
-                findSwatchHex(colorAttributes[0].optionSwatches, opt),
+                findSwatchHex(colourOption.optionSwatches, opt),
                 hydrated,
               );
-              const hint = getOptionStockHint("Color", opt);
+              const hint = getOptionStockHint(colourOption.name, opt);
               return (
                 <button
                   key={opt}
                   type="button"
-                  onClick={() => setSelectedColor(opt)}
+                  onClick={() => pick(colourOption.name, opt)}
                   title={displayName(opt)}
                   aria-label={
                     hint === "out"
@@ -358,64 +238,13 @@ export function VariantSelector({ product, onChange }: VariantSelectorProps) {
         </div>
       ) : null}
 
-      {hasSize ? (
-        <div className="space-y-3">
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Size:
-            </span>
-            <span className="text-sm font-medium text-foreground">
-              {displayName(effectiveSize)}
-            </span>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {sizeAttributes[0].options?.map((opt: string) => {
-              const selected = norm(effectiveSize) === norm(opt);
-              const hint = getOptionStockHint("Size", opt);
-              return (
-                <button
-                  key={opt}
-                  type="button"
-                  // Selectable even when out of stock — picking it is
-                  // what surfaces the sold-out state on the cart button
-                  // below, rather than hiding the combination from the
-                  // shopper entirely.
-                  onClick={() => setSelectedSize(opt)}
-                  aria-label={
-                    hint === "out"
-                      ? `${displayName(opt)} — out of stock`
-                      : displayName(opt)
-                  }
-                  className={`rounded-full border px-8 py-3 text-sm font-medium transition-all ${
-                    selected
-                      ? "border-foreground bg-foreground text-background"
-                      : "border-border bg-background text-foreground hover:border-foreground/50"
-                  } ${
-                    hint === "out" && !selected
-                      ? // Diagonal hatching still marks it as sold out —
-                        // just no longer paired with `disabled`, so the
-                        // shopper can still tap it to surface the
-                        // sold-out state on the cart button below.
-                        "text-muted-foreground/70 bg-[repeating-linear-gradient(45deg,var(--color-border)_0px,var(--color-border)_1px,transparent_1px,transparent_6px)]"
-                      : ""
-                  }`}
-                >
-                  {displayName(opt)}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      ) : null}
-
-      {extraKeys.map((key) => {
-        const attr = extraAttributes[key];
-        const effective = selectedExtras[key] ?? attr.options[0] ?? "";
+      {others.map((attr) => {
+        const effective = picks[attr.name] ?? "";
         return (
-          <div key={key} className="space-y-3">
+          <div key={attr.name} className="space-y-3">
             <div className="flex items-center gap-2">
               <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                {key}:
+                {optionLabel(attr.name)}:
               </span>
               <span className="text-sm font-medium text-foreground">
                 {displayName(effective)}
@@ -424,29 +253,43 @@ export function VariantSelector({ product, onChange }: VariantSelectorProps) {
             <div className="flex flex-wrap gap-2">
               {attr.options?.map((opt: string) => {
                 const selected = norm(effective) === norm(opt);
-                const hint = getOptionStockHint(key, opt);
+                const hint = getOptionStockHint(attr.name, opt);
+                // A shade with a colour set shows a dot of it.
+                const dot = findSwatchHex(attr.optionSwatches, opt);
                 return (
                   <button
                     key={opt}
                     type="button"
-                    onClick={() =>
-                      setSelectedExtras((p) => ({ ...p, [key]: opt }))
-                    }
+                    // Selectable even when out of stock — picking it is
+                    // what surfaces the sold-out state on the cart button
+                    // below, rather than hiding the combination from the
+                    // shopper entirely.
+                    onClick={() => pick(attr.name, opt)}
                     aria-label={
                       hint === "out"
                         ? `${displayName(opt)} — out of stock`
                         : displayName(opt)
                     }
-                    className={`rounded-full border px-8 py-3 text-sm font-medium transition-all ${
+                    className={`inline-flex items-center rounded-full border px-8 py-3 text-sm font-medium transition-all ${
                       selected
                         ? "border-foreground bg-foreground text-background"
                         : "border-border bg-background text-foreground hover:border-foreground/50"
                     } ${
                       hint === "out" && !selected
-                        ? "text-muted-foreground/70 bg-[repeating-linear-gradient(45deg,var(--color-border)_0px,var(--color-border)_1px,transparent_1px,transparent_6px)]"
+                        ? // Diagonal hatching marks it as sold out, without
+                          // `disabled`, so the shopper can still tap it to
+                          // surface the sold-out state on the cart button.
+                          "text-muted-foreground/70 bg-[repeating-linear-gradient(45deg,var(--color-border)_0px,var(--color-border)_1px,transparent_1px,transparent_6px)]"
                         : ""
                     }`}
                   >
+                    {dot ? (
+                      <span
+                        aria-hidden
+                        className="mr-2 inline-block h-3.5 w-3.5 shrink-0 rounded-full border border-black/10"
+                        style={{ backgroundColor: dot }}
+                      />
+                    ) : null}
                     {displayName(opt)}
                   </button>
                 );

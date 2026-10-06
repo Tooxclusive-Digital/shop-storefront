@@ -23,8 +23,10 @@ interface SereneAddToCartSectionProps {
   onSale: boolean;
   variationImageSrc: string | null;
   effectiveColor: string | null;
-  effectiveSize: string | null;
-  selectedExtras: Partial<Record<string, string | null>>;
+  /** Each picked option under its own name: { Shade: "320", Size: "30ml" }. */
+  selectedAttributes: Record<string, string>;
+  /** The picks match no variant, so nothing can be ordered. */
+  isUnavailable?: boolean;
   onAddedToCart?: () => void;
 }
 
@@ -41,8 +43,8 @@ export function SereneAddToCartSection({
   salePrice,
   variationImageSrc,
   effectiveColor,
-  effectiveSize,
-  selectedExtras,
+  selectedAttributes,
+  isUnavailable = false,
   onAddedToCart,
 }: SereneAddToCartSectionProps) {
   const dispatch = useAppDispatch();
@@ -88,13 +90,7 @@ export function SereneAddToCartSection({
   }, [isInStock, hasStockTracking, qtyNum, maxQty]);
 
   const buildAttributes = (): Record<string, string | null> => {
-    const out: Record<string, string | null> = {};
-    if (effectiveSize) out["Size"] = effectiveSize;
-    if (effectiveColor) out["Color"] = effectiveColor;
-
-    for (const [key, val] of Object.entries(selectedExtras)) {
-      if (val) out[key] = val;
-    }
+    const out: Record<string, string | null> = { ...selectedAttributes };
 
     const attrs = (activeVariation as any)?.attributes ?? [];
     for (const a of attrs) {
@@ -107,12 +103,9 @@ export function SereneAddToCartSection({
   };
 
   const buildVariantLabel = () => {
-    const parts: string[] = [];
-    if (effectiveSize) parts.push(`Size: ${effectiveSize}`);
-    if (effectiveColor) parts.push(`Color: ${effectiveColor}`);
-    for (const [key, val] of Object.entries(selectedExtras)) {
-      if (val) parts.push(`${key}: ${val}`);
-    }
+    const parts = Object.entries(selectedAttributes).map(
+      ([key, val]) => `${key}: ${val}`,
+    );
     return parts.length ? parts.join(" · ") : undefined;
   };
 
@@ -151,8 +144,14 @@ export function SereneAddToCartSection({
 
   return (
     <div className="flex flex-col gap-3">
+      {isUnavailable ? (
+        <p className="text-xs text-destructive">
+          This combination isn&apos;t available. Try another option.
+        </p>
+      ) : null}
+
       {/* Preorder banner — only when variant is fully out of stock */}
-      {!isInStock && (
+      {!isInStock && !isUnavailable && (
         <div className="flex items-center gap-3 rounded-lg border border-primary/20 bg-primary/5 px-3 py-2">
           <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 shrink-0">
             <span className="h-2.5 w-2.5 rounded-full bg-primary" />
@@ -168,7 +167,12 @@ export function SereneAddToCartSection({
 
       <div className="flex items-center gap-2">
         {isPreOrder ? (
-          <Button onClick={handleRequestQuote} className="flex-1" type="button">
+          <Button
+            onClick={handleRequestQuote}
+            className="flex-1"
+            type="button"
+            disabled={isUnavailable}
+          >
             {!isInStock ? "Preorder" : "Pre-order / Request Quote"}
           </Button>
         ) : (
@@ -176,7 +180,7 @@ export function SereneAddToCartSection({
             slug={product.slug}
             quantity={qtyNum}
             onAddedToCart={onAddedToCart}
-            disabled={!canAddToCart}
+            disabled={!canAddToCart || isUnavailable}
             variantId={activeVariation?.id as unknown as string}
             name={product.name}
             image={variationImageSrc}

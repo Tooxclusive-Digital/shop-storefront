@@ -31,6 +31,7 @@ import {
 import { MonogramPdpPrompt } from "../../monogram/monogram-pdp-prompt";
 import { resolveMonogramKind } from "../../monogram/monogram-eligibility";
 import { StickyAddToCart } from "./sticky-add-to-cart";
+import { isColourOption } from "@/features/Products/lib/variant-options";
 
 function StarRating({ rating }: { rating: number }) {
   return (
@@ -132,11 +133,13 @@ export function ProductDetails({
     unitPrice: Number(salePrice ?? regularPrice ?? 0),
     maxQty,
     description: product.short_description,
-    disabled: !isInStock || quantity > qtyCap,
-    label: isInStock ? "Add to cart" : "Sold out",
-    attributes: {
-      ...(resolved?.effectiveColor ? { Color: resolved.effectiveColor } : {}),
-    },
+    disabled: !!resolved?.isUnavailable || !isInStock || quantity > qtyCap,
+    label: resolved?.isUnavailable
+      ? "Unavailable"
+      : isInStock
+        ? "Add to cart"
+        : "Sold out",
+    attributes: resolved?.selectedAttributes ?? {},
   };
 
   // "King · White" — the chosen options, for the sticky bar.
@@ -186,7 +189,7 @@ export function ProductDetails({
               .map(
                 (v) =>
                   v.attributes?.find((a) =>
-                    a.name?.toLowerCase?.().includes("color"),
+                    isColourOption(a.name ?? ""),
                   )?.option,
               )
               .filter((c): c is string => !!c),
