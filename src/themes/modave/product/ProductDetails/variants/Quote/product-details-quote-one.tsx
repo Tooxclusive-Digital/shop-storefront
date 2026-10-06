@@ -39,6 +39,8 @@ export interface ProductDetailsTwoProps {
    * before — lets the gallery swap on ANY attribute change, not just
    * color, whenever that specific variant actually has its own photo. */
   onActiveVariantImageChange?: (src: string | null) => void;
+  /** Non-colour options as buttons (default) or dropdowns (venam). */
+  optionsAs?: "buttons" | "dropdown";
 }
 
 export function ProductDetailsQuoteOne({
@@ -49,6 +51,7 @@ export function ProductDetailsQuoteOne({
   onAddedToCart,
   showInfoSections,
   onActiveVariantImageChange,
+  optionsAs,
 }: ProductDetailsTwoProps) {
   const dispatch = useAppDispatch();
   const { canSee, rule, isLoggedIn, priceRange } = useCanSeePrice();
@@ -119,7 +122,11 @@ export function ProductDetailsQuoteOne({
     if (!activeVariation) return null;
     const av: any = activeVariation;
     return (
-      av.image?.src ?? av.image?.url ?? av.images?.[0]?.src ?? av.images?.[0]?.url ?? null
+      av.image?.src ??
+      av.image?.url ??
+      av.images?.[0]?.src ??
+      av.images?.[0]?.url ??
+      null
     );
   }, [activeVariation]);
 
@@ -138,10 +145,7 @@ export function ProductDetailsQuoteOne({
   }, [activeVariantOwnImage]);
 
   const buildAttributes = (): Record<string, string | null> => {
-    const out: Record<string, string | null> = pickedAttributes(
-      options,
-      picks,
-    );
+    const out: Record<string, string | null> = pickedAttributes(options, picks);
     const attrs = (activeVariation as any)?.attributes ?? [];
     for (const a of attrs) {
       const key = a?.name ? String(a.name) : null;
@@ -356,6 +360,7 @@ export function ProductDetailsQuoteOne({
           picks={picks}
           onPick={pick}
           variations={product.variations}
+          optionsAs={optionsAs}
         />
 
         <div className="flex flex-col gap-3">

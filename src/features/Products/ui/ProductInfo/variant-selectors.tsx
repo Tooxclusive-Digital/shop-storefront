@@ -14,6 +14,13 @@ import {
   type Picks,
 } from "@/features/Products/lib/variant-options";
 import { Button } from "../../../../shared/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/shared/ui/select";
 
 type WCProduct = ProductGalleryProps["product"];
 type WCAttribute = NonNullable<WCProduct["attributes"]>[number];
@@ -30,6 +37,12 @@ interface VariantSelectorsProps {
   picks: Picks;
   onPick: (name: string, value: string) => void;
   variations?: WCProduct["variations"];
+  /**
+   * How the non-colour options show: a row of buttons (the default), or
+   * a dropdown each, which keeps a long list of shades or lengths to one
+   * line. Colour stays as swatches either way.
+   */
+  optionsAs?: "buttons" | "dropdown";
 }
 
 export function VariantSelectors({
@@ -38,6 +51,7 @@ export function VariantSelectors({
   picks,
   onPick,
   variations,
+  optionsAs = "buttons",
 }: VariantSelectorsProps) {
   // Gates resolveColorSwatch's CSS-keyword fallback — false during SSR
   // and the first client render, so the swatch color matches on both
@@ -163,30 +177,88 @@ export function VariantSelectors({
         </div>
       )}
 
-      {/* Every other option — Size, Shade, Length, whatever it's called */}
-      {others.map((attr) => (
-        <div key={attr.name} className="space-y-3">
-          <div className="flex items-center gap-2">
-            <span className="text-sm font-medium uppercase tracking-wide text-primary">
+      {/* Every other option as a dropdown: label above, one line each */}
+      {optionsAs === "dropdown" &&
+        others.map((attr) => (
+          <div key={attr.name} className="space-y-2">
+            <label
+              htmlFor={`option-${attr.name}`}
+              className="block text-sm font-medium uppercase tracking-wide text-primary"
+            >
               {optionLabel(attr.name)}
-            </span>
-            <span className="text-sm font-semibold">{picks[attr.name]}</span>
+            </label>
+            <Select
+              value={picks[attr.name] ?? undefined}
+              onValueChange={(v) => onPick(attr.name, v)}
+            >
+              <SelectTrigger
+                id={`option-${attr.name}`}
+                className="h-11! w-full max-w-xs rounded-xs bg-background"
+              >
+                {/* The picked value alone: the list's "sold out" notes
+                    belong to the list, not the closed field. */}
+                <SelectValue placeholder={`Choose ${optionLabel(attr.name)}`}>
+                  {picks[attr.name]}
+                </SelectValue>
+              </SelectTrigger>
+              <SelectContent>
+                {attr.options?.map((opt) => {
+                  const hint = hintFor(attr.name, opt);
+                  const dot = findSwatchHex(attr.optionSwatches, opt);
+                  return (
+                    <SelectItem key={opt} value={opt}>
+                      {dot ? (
+                        <span
+                          aria-hidden
+                          className="inline-block h-3.5 w-3.5 shrink-0 rounded-full border border-black/10"
+                          style={{ backgroundColor: dot }}
+                        />
+                      ) : null}
+                      <span
+                        className={
+                          hint === "out" ? "text-muted-foreground" : ""
+                        }
+                      >
+                        {opt}
+                        {hint === "out"
+                          ? " — sold out"
+                          : hint === "low"
+                            ? " — few left"
+                            : ""}
+                      </span>
+                    </SelectItem>
+                  );
+                })}
+              </SelectContent>
+            </Select>
           </div>
+        ))}
 
-          <div className="flex flex-wrap gap-2 items-end">
-            {attr.options?.map((opt) => (
-              <OptionButton
-                key={opt}
-                opt={opt}
-                selected={isPicked(attr.name, opt)}
-                hint={hintFor(attr.name, opt)}
-                swatch={findSwatchHex(attr.optionSwatches, opt)}
-                onClick={() => onPick(attr.name, opt)}
-              />
-            ))}
+      {/* Every other option as buttons — Size, Shade, Length, whatever it's called */}
+      {optionsAs === "buttons" &&
+        others.map((attr) => (
+          <div key={attr.name} className="space-y-3">
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-medium uppercase tracking-wide text-primary">
+                {optionLabel(attr.name)}
+              </span>
+              <span className="text-sm font-semibold">{picks[attr.name]}</span>
+            </div>
+
+            <div className="flex flex-wrap gap-2 items-end">
+              {attr.options?.map((opt) => (
+                <OptionButton
+                  key={opt}
+                  opt={opt}
+                  selected={isPicked(attr.name, opt)}
+                  hint={hintFor(attr.name, opt)}
+                  swatch={findSwatchHex(attr.optionSwatches, opt)}
+                  onClick={() => onPick(attr.name, opt)}
+                />
+              ))}
+            </div>
           </div>
-        </div>
-      ))}
+        ))}
     </div>
   );
 }

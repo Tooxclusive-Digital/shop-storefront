@@ -25,6 +25,12 @@ interface GalleryProps extends ProductGalleryProps {
   config?: NonNullable<
     NonNullable<NonNullable<StorefrontConfigV1["ui"]>["product"]>
   >;
+  /**
+   * Size the main image by the column's width at 6:7, the way lsahome
+   * does, instead of a fixed 650px. Taller on wide screens, and the
+   * same proportion at every width. Venam's product page turns it on.
+   */
+  portrait?: boolean;
 }
 
 const norm = (s?: string | null) =>
@@ -47,7 +53,7 @@ function productHasAnyColor(product: any) {
 
   const vars: any[] = product?.variations ?? [];
   return vars.some((v) =>
-    (v?.attributes ?? []).some((a: any) => isColorAttrName(a?.name))
+    (v?.attributes ?? []).some((a: any) => isColorAttrName(a?.name)),
   );
 }
 
@@ -56,6 +62,7 @@ export function ProductGallery({
   selectedColor,
   activeVariantImage,
   config,
+  portrait = false,
 }: GalleryProps) {
   const [activeImage, setActiveImage] = useState(0);
   const lastColorRef = useRef<string | null>(null);
@@ -161,13 +168,13 @@ export function ProductGallery({
 
   const goPrev = () => {
     setActiveImage((prev) =>
-      prev === 0 ? galleryImages.length - 1 : prev - 1
+      prev === 0 ? galleryImages.length - 1 : prev - 1,
     );
   };
 
   const goNext = () => {
     setActiveImage((prev) =>
-      prev === galleryImages.length - 1 ? 0 : prev + 1
+      prev === galleryImages.length - 1 ? 0 : prev + 1,
     );
   };
 
@@ -183,6 +190,7 @@ export function ProductGallery({
           onPrev={goPrev}
           onNext={goNext}
           alt={product.name}
+          portrait={portrait}
         />
       );
     case "V3":
@@ -191,6 +199,7 @@ export function ProductGallery({
           images={galleryImages}
           activeIndex={safeActive}
           alt={product.name}
+          portrait={portrait}
         />
       );
     default:
@@ -202,6 +211,7 @@ export function ProductGallery({
           onPrev={goPrev}
           onNext={goNext}
           alt={product.name}
+          portrait={portrait}
         />
       );
   }
