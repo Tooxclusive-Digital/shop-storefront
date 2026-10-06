@@ -6,26 +6,17 @@ import type {
   WooVariation,
 } from "@/features/Products/types/products";
 
-const norm = (s?: string | null) => (s ?? "").trim().toLowerCase();
+import {
+  isColourOption,
+  normOption as norm,
+  optionOf,
+  variationMatches as matches,
+  type Picks,
+} from "@/features/Products/lib/variant-options";
 
-export const isColourOption = (name: string) => {
-  const n = norm(name);
-  return n.includes("color") || n.includes("colour");
-};
+export { isColourOption };
 
 export type OptionState = "in" | "out" | "unavailable";
-
-type Picks = Record<string, string | null>;
-
-const optionOf = (v: WooVariation, name: string) =>
-  norm(v.attributes?.find((a) => norm(a.name) === norm(name))?.option);
-
-// Unpicked options (null) match anything.
-const matches = (v: WooVariation, picks: Picks) =>
-  Object.entries(picks).every(([name, value]) => {
-    if (!value) return true;
-    return optionOf(v, name) === norm(value);
-  });
 
 const isOut = (v: WooVariation) => v.stock_status === "outofstock";
 

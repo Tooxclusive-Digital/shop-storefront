@@ -7,136 +7,63 @@ import {
 } from "@/shared/constants/product-colors";
 import { useHydrated } from "@/shared/hooks/use-hydrated";
 import { ProductGalleryProps } from "@/features/Products/types/products";
+import {
+  normOption,
+  optionLabel,
+  optionStock,
+  type Picks,
+} from "@/features/Products/lib/variant-options";
 import { Button } from "../../../../shared/ui/button";
 
 type WCProduct = ProductGalleryProps["product"];
 type WCAttribute = NonNullable<WCProduct["attributes"]>[number];
 
-const norm = (s?: string | null) => (s ?? "").trim().toLowerCase();
-
-const OPTION_PRESETS = [
-  { value: "Color", label: "Color" },
-  { value: "Size", label: "Size" },
-  { value: "Material", label: "Material" },
-  { value: "Style", label: "Style" },
-  { value: "Type", label: "Type" },
-] as const;
-
-type PresetName = (typeof OPTION_PRESETS)[number]["value"];
-
 interface VariantSelectorsProps {
-  colorAttributes: WCAttribute[];
-  sizeAttributes: WCAttribute[];
-  extraAttributes?: Partial<Record<PresetName, WCAttribute>>;
-  selectedColor: string | null;
-  selectedSize: string | null;
-  selectedExtras?: Partial<Record<PresetName, string | null>>;
-  onSelectExtra?: (name: PresetName, option: string) => void;
-  onSelectColor?: (color: string) => void;
-  onSelectSize?: (size: string) => void;
+  /** Shown as swatches. */
+  colourOption: WCAttribute | null;
+  /**
+   * Shown as buttons, each under its own name: Size, Shade, Length…
+   * A value with a colour set (a foundation shade) gets a dot of it
+   * beside its name.
+   */
+  others: WCAttribute[];
+  picks: Picks;
+  onPick: (name: string, value: string) => void;
   variations?: WCProduct["variations"];
 }
 
 export function VariantSelectors({
-  colorAttributes,
-  sizeAttributes,
-  extraAttributes,
-  selectedColor,
-  selectedSize,
-  selectedExtras,
-  onSelectExtra,
-  onSelectColor,
-  onSelectSize,
+  colourOption,
+  others,
+  picks,
+  onPick,
   variations,
 }: VariantSelectorsProps) {
-  const firstColor = colorAttributes[0]?.options?.[0] ?? "";
-  const firstSize = sizeAttributes[0]?.options?.[0] ?? "";
   // Gates resolveColorSwatch's CSS-keyword fallback — false during SSR
   // and the first client render, so the swatch color matches on both
   // and React doesn't hit a hydration mismatch on the inline style.
   const hydrated = useHydrated();
 
-  const effectiveColor = selectedColor ?? firstColor;
-  const effectiveSize = selectedSize ?? firstSize;
+  const isPicked = (name: string, opt: string) =>
+    normOption(picks[name]) === normOption(opt);
 
-  const isColorSelected = (opt: string) =>
-    effectiveColor && norm(effectiveColor) === norm(opt);
-
-  const isSizeSelected = (opt: string) =>
-    effectiveSize && norm(effectiveSize) === norm(opt);
-
-  // ─── Stock hint (never disables, just signals state) ──────────────────────
-  const getOptionStockHint = (
-    attrName: string,
-    optionValue: string,
-  ): "out" | "low" | "in" => {
-    const vars = (variations as any[]) ?? [];
-
-    if (
-      !Array.isArray(vars) ||
-      vars.length === 0 ||
-      typeof vars[0] !== "object"
-    ) {
-      return "in";
-    }
-
-    const targetAttr = norm(attrName);
-    const targetOpt = norm(optionValue);
-
-    // Build context from current selections
-    const context: Record<string, string> = {};
-    if (effectiveColor) context["color"] = norm(effectiveColor);
-    if (effectiveSize) context["size"] = norm(effectiveSize);
-
-    const extras = selectedExtras ?? {};
-    for (const key of ["Material", "Style", "Type"] as PresetName[]) {
-      const v = extras[key];
-      if (v) context[norm(key)] = norm(v);
-    }
-
-    // Override with the candidate option we are testing
-    context[targetAttr] = targetOpt;
-
-    const matching = vars.filter((v) => {
-      const attrs: any[] = v.attributes ?? [];
-      return Object.entries(context).every(([k, desired]) => {
-        const found = attrs.find((a) => {
-          const n = norm(a?.name);
-          return n === k || n.includes(k);
-        });
-        return norm(found?.option ?? null) === desired;
-      });
-    });
-
-    if (matching.length === 0) return "in";
-
-    const allOut = matching.every((v) => {
-      if (typeof v.stock_status === "string")
-        return v.stock_status.toLowerCase() === "outofstock";
-      if (typeof v.in_stock === "boolean") return v.in_stock === false;
-      return false;
-    });
-
-    if (allOut) return "out";
-
-    const anyLow = matching.some((v) => {
-      const qty = Number(v.stock_quantity ?? 0);
-      return v.manage_stock && qty > 0 && qty <= 3;
-    });
-
-    return anyLow ? "low" : "in";
-  };
+  // Stock hint (never disables, just signals state)
+  const hintFor = (name: string, opt: string) =>
+    optionStock(variations as any[], picks, name, opt);
 
   // ─── Shared option button ─────────────────────────────────────────────────
   const OptionButton = ({
     opt,
     selected,
     hint,
+    swatch,
     onClick,
   }: {
     opt: string;
     selected: boolean;
     hint: "in" | "low" | "out";
+    /** The value's own colour, for a shade: drawn as a dot before its name. */
+    swatch?: string | null;
     onClick: () => void;
   }) => (
     <div className="flex flex-col items-center gap-1">
@@ -156,6 +83,13 @@ export function VariantSelectors({
           hint === "low" && !selected ? "border-amber-400" : "",
         ].join(" ")}
       >
+        {swatch ? (
+          <span
+            aria-hidden
+            className="mr-1.5 inline-block h-3.5 w-3.5 shrink-0 rounded-full border border-black/10"
+            style={{ backgroundColor: swatch }}
+          />
+        ) : null}
         {opt}
         {/* Out of stock reads as a diagonal strike through the whole
             pill, top-left to bottom-right — the convention shoppers
@@ -173,63 +107,32 @@ export function VariantSelectors({
         )}
         {hint === "low" && <span className="sr-only">(low stock)</span>}
       </Button>
-      {/* ✅ labels removed */}
     </div>
   );
-
-  // ─── Extra selector (Material / Style / Type) ─────────────────────────────
-  const renderExtraSelector = (name: PresetName) => {
-    const attr = extraAttributes?.[name];
-    if (!attr?.options?.length) return null;
-
-    const effective = selectedExtras?.[name] ?? attr.options[0] ?? "";
-    const isSelected = (opt: string) => norm(opt) === norm(effective);
-
-    return (
-      <div key={name} className="space-y-3">
-        <div className="flex items-center gap-2">
-          <span className="text-sm font-medium uppercase tracking-wide text-primary">
-            {name}
-          </span>
-          <span className="text-sm font-semibold">{effective}</span>
-        </div>
-
-        <div className="flex flex-wrap gap-2 items-end">
-          {attr.options.map((opt) => (
-            <OptionButton
-              key={opt}
-              opt={opt}
-              selected={isSelected(opt)}
-              hint={getOptionStockHint(name, opt)}
-              onClick={() => onSelectExtra?.(name, opt)}
-            />
-          ))}
-        </div>
-      </div>
-    );
-  };
 
   return (
     <div className="flex flex-col space-y-5 my-3">
       {/* Colour selector */}
-      {colorAttributes.length > 0 && (
+      {colourOption && (
         <div className="space-y-3">
           <div className="flex items-center gap-2">
             <span className="text-sm font-medium uppercase tracking-wide text-muted-foreground">
-              Colour
+              {optionLabel(colourOption.name)}
             </span>
-            <span className="text-sm font-bold">{effectiveColor}</span>
+            <span className="text-sm font-bold">
+              {picks[colourOption.name]}
+            </span>
           </div>
 
           <div className="flex flex-wrap gap-2 items-end">
-            {colorAttributes[0].options?.map((opt) => {
-              const selected = isColorSelected(opt);
-              const hint = getOptionStockHint("Color", opt);
+            {colourOption.options?.map((opt) => {
+              const selected = isPicked(colourOption.name, opt);
+              const hint = hintFor(colourOption.name, opt);
               // The merchant's own hex when they have mapped this value
               // to their palette; the name-matching guess otherwise.
               const bg = resolveColorSwatch(
                 opt,
-                findSwatchHex(colorAttributes[0].optionSwatches, opt),
+                findSwatchHex(colourOption.optionSwatches, opt),
                 hydrated,
               );
 
@@ -237,7 +140,7 @@ export function VariantSelectors({
                 <div key={opt} className="flex flex-col items-center gap-1">
                   <button
                     type="button"
-                    onClick={() => onSelectColor?.(opt)}
+                    onClick={() => onPick(colourOption.name, opt)}
                     className={[
                       "h-9 w-9 rounded-xs border flex items-center justify-center transition",
                       "hover:scale-105 hover:border-primary",
@@ -260,34 +163,30 @@ export function VariantSelectors({
         </div>
       )}
 
-      {/* Size selector */}
-      {sizeAttributes.length > 0 && (
-        <div className="space-y-3">
+      {/* Every other option — Size, Shade, Length, whatever it's called */}
+      {others.map((attr) => (
+        <div key={attr.name} className="space-y-3">
           <div className="flex items-center gap-2">
             <span className="text-sm font-medium uppercase tracking-wide text-primary">
-              Size
+              {optionLabel(attr.name)}
             </span>
-            <span className="text-sm font-semibold">{effectiveSize}</span>
+            <span className="text-sm font-semibold">{picks[attr.name]}</span>
           </div>
 
           <div className="flex flex-wrap gap-2 items-end">
-            {sizeAttributes[0].options?.map((opt) => (
+            {attr.options?.map((opt) => (
               <OptionButton
                 key={opt}
                 opt={opt}
-                selected={Boolean(isSizeSelected(opt))}
-                hint={getOptionStockHint("Size", opt)}
-                onClick={() => onSelectSize?.(opt)}
+                selected={isPicked(attr.name, opt)}
+                hint={hintFor(attr.name, opt)}
+                swatch={findSwatchHex(attr.optionSwatches, opt)}
+                onClick={() => onPick(attr.name, opt)}
               />
             ))}
           </div>
         </div>
-      )}
-
-      {/* Extra preset selectors */}
-      {renderExtraSelector("Material")}
-      {renderExtraSelector("Style")}
-      {renderExtraSelector("Type")}
+      ))}
     </div>
   );
 }
