@@ -21,6 +21,10 @@ import {
   CollectionFilterMeta,
   CollectionFiltersState,
 } from "../actions/filters";
+import { useAppSelector } from "@/store/hooks";
+import { currencySign } from "@/shared/utils/format-money";
+import { useDisplayCurrency } from "@/features/display-currency/hooks/use-display-currency";
+import { DisplayCurrencySelector } from "@/features/display-currency/ui/display-currency-selector";
 
 interface CollectionFiltersProps {
   meta: CollectionFilterMeta;
@@ -35,6 +39,12 @@ export function CollectionFiltersSidebar({
 }: CollectionFiltersProps) {
   const { allColors, allSizes, allTags } = meta;
   const { colors, sizes, tags, availability, minPrice, maxPrice } = filters;
+  // Price boxes take the store's own amounts (what the products are
+  // filtered on), so they carry the store's sign, not a hardcoded naira.
+  const storeCurrency = useAppSelector((s) => s.runtimeConfig.currency.code);
+  const sign = currencySign(storeCurrency);
+  const { enabled: currencyEnabled, active: displayCurrency } =
+    useDisplayCurrency();
   // Gates resolveColorSwatch's CSS-keyword fallback — false during SSR
   // and the first client render, so the swatch color matches on both
   // and React doesn't hit a hydration mismatch on the inline style.
@@ -87,7 +97,7 @@ export function CollectionFiltersSidebar({
       ? [
           {
             type: "Price" as const,
-            value: `₦${minPrice || "0"} – ₦${maxPrice || "Max"}`,
+            value: `${sign}${minPrice || "0"} – ${sign}${maxPrice || "Max"}`,
           },
         ]
       : []),
@@ -210,9 +220,17 @@ export function CollectionFiltersSidebar({
             Price
           </AccordionTrigger>
           <AccordionContent>
+            {/* Where shoppers look at prices, so where they change the
+                currency too. Hidden unless the store offers others. */}
+            {currencyEnabled ? (
+              <div className="flex items-center justify-between pt-2">
+                <span className="text-sm text-muted-foreground">Currency</span>
+                <DisplayCurrencySelector className="h-auto px-0 hover:bg-transparent hover:text-primary" />
+              </div>
+            ) : null}
             <div className="flex items-center gap-2 pt-2">
               <div className="flex flex-1 items-center gap-1 border border-gray-300 px-2 py-1.5">
-                <span className="text-sm text-gray-500">₦</span>
+                <span className="text-sm text-gray-500">{sign}</span>
                 <input
                   type="number"
                   min={0}
@@ -225,7 +243,7 @@ export function CollectionFiltersSidebar({
               </div>
               <span className="text-gray-400">–</span>
               <div className="flex flex-1 items-center gap-1 border border-gray-300 px-2 py-1.5">
-                <span className="text-sm text-gray-500">₦</span>
+                <span className="text-sm text-gray-500">{sign}</span>
                 <input
                   type="number"
                   min={0}
@@ -237,6 +255,11 @@ export function CollectionFiltersSidebar({
                 />
               </div>
             </div>
+            {displayCurrency ? (
+              <p className="pt-2 text-xs text-muted-foreground">
+                Price filter is in {storeCurrency}, the store&apos;s currency.
+              </p>
+            ) : null}
           </AccordionContent>
         </AccordionItem>
 
