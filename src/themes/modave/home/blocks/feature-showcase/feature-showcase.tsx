@@ -43,7 +43,9 @@ export function FeatureShowcaseSection({
   return (
     <section
       // clip is more reliable than hidden for transformed children on mobile
-      className={`w-full overflow-x-clip ${imageRight ? "" : "bg-muted"}`}
+      // Plain, on the page's own background: the grey panel behind
+      // image-left blocks read as a separate card on a white page.
+      className="w-full overflow-x-clip"
     >
       <div className="w-full max-w-full">
         <div className="grid grid-cols-1 md:grid-cols-2 md:items-stretch gap-10 w-full max-w-full">
