@@ -4,6 +4,7 @@ import { listProducts } from "@/features/Products/actions/products";
 import { ShopPageClient } from "@/features/Shop/ui/shop-page-client";
 import { getStorefrontConfig } from "@/config/runtime/get-storefront-config";
 import { buildMetadata } from "@/shared/seo/build-metadata";
+import { ShopPageSkeleton } from "@/features/skeletons/shop-page.skeleton";
 import { getRequestBaseUrl } from "@/shared/seo/get-request-base-url";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -34,7 +35,7 @@ export default async function ShopPage() {
   // Suspense boundary that opts the whole route out of static rendering,
   // discarding the server-fetched first page.
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={<ShopPageSkeleton />}>
       <ShopPageClient initialProducts={initialProducts} pageSize={limit} />
     </Suspense>
   );
