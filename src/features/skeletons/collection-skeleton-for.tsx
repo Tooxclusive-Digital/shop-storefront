@@ -1,0 +1,25 @@
+import { CollectionPageSkeleton } from "./collection-page.skeleton";
+import { CollectionsHubSkeleton } from "./collections-hub.skeleton";
+import { CollectionPageSkeleton as LsaHomeCollectionPageSkeleton } from "@/themes/lsahome/collections/collection-page.skeleton";
+
+/**
+ * The collection page's loading state for a theme. Shared by the route's
+ * loading.tsx and the page's own Suspense fallback, so the shopper sees
+ * one skeleton rather than a logo screen and then a skeleton.
+ */
+export function collectionPageSkeletonFor(themeKey: string | null | undefined) {
+  return themeKey === "lsahome" ? (
+    <LsaHomeCollectionPageSkeleton />
+  ) : (
+    <CollectionPageSkeleton showSidebar={false} />
+  );
+}
+
+/** The hub's loading state: lsahome's hub has its sidebar-and-grid frame. */
+export function collectionsHubSkeletonFor(themeKey: string | null | undefined) {
+  return themeKey === "lsahome" ? (
+    <LsaHomeCollectionPageSkeleton />
+  ) : (
+    <CollectionsHubSkeleton />
+  );
+}
