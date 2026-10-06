@@ -75,24 +75,30 @@ export default function TopCategoriesClient({
 
         {/* Wraps rather than scrolls — with no arrows, off-screen items
             would have no affordance at all on a pointer device. Capped at
-            six, this is one row on a laptop and 3x2 on a phone. */}
-        <ul className="flex flex-wrap items-start justify-center gap-x-6 gap-y-8 sm:gap-x-10">
+            six, this is one row on a laptop and 3x2 on a phone: on a phone
+            each item takes a third of the row and the circle fills it
+            (fixed 144px circles only fitted two across, three rows deep).
+            Rows stay centred, so five shows as three and two. */}
+        <ul className="flex flex-wrap items-start justify-center gap-x-4 gap-y-6 sm:gap-x-10 sm:gap-y-8">
           {items.map((cat, idx) => (
-            <li key={`${cat.href}-${idx}`}>
+            <li
+              key={`${cat.href}-${idx}`}
+              className="w-[calc((100%-2rem)/3)] sm:w-auto"
+            >
               <Link href={cat.href} className="group block text-center">
-                <div className="relative mx-auto h-36 w-36 overflow-hidden rounded-full bg-muted sm:h-40 sm:w-40 lg:h-44 lg:w-44">
+                <div className="relative mx-auto aspect-square w-full max-w-28 overflow-hidden rounded-full bg-muted sm:h-40 sm:w-40 sm:max-w-none lg:h-44 lg:w-44">
                   <Image
                     src={cat.src}
                     alt={cat.imageAlt ?? ""}
                     fill
-                    sizes="(max-width: 640px) 144px, (max-width: 1024px) 160px, 176px"
+                    sizes="(max-width: 640px) 112px, (max-width: 1024px) 160px, 176px"
                     className="object-cover transition-transform duration-300 group-hover:scale-105"
                     priority={idx === 0}
                   />
                 </div>
 
                 {cat.name ? (
-                  <p className="mt-3 max-w-36 text-sm font-medium capitalize text-foreground transition-colors group-hover:text-primary sm:max-w-44">
+                  <p className="mt-2 line-clamp-2 text-xs font-medium capitalize text-foreground transition-colors group-hover:text-primary sm:mx-auto sm:mt-3 sm:max-w-44 sm:text-sm">
                     {cat.name}
                   </p>
                 ) : null}
