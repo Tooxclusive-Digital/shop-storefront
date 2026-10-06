@@ -23,6 +23,10 @@ export function FeatureShowcaseSection({
 }: {
   config: FeatureShowcaseSectionV1;
 }) {
+  // Merchants build these in the customiser now; one saved before its
+  // image was chosen would otherwise crash the page in next/image.
+  if (!config.image?.src) return null;
+
   const align = config.layout?.align ?? "left";
   const overlayClass = config.overlay?.className ?? "bg-black/20";
   const imageRight = config.layout?.imagePosition === "right";
