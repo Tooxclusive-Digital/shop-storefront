@@ -48,7 +48,9 @@ export default function AboutSplitSection({
         <div className="grid grid-cols-1 md:grid-cols-2 md:items-stretch gap-10">
           {/* Image column */}
           <div className={`relative ${imageColOrder}`}>
-            <div className="relative w-full h-full min-h-80 overflow-hidden rounded-2xl">
+            {/* Taller than the text beside it: at the text's own height
+                (about 456px on a laptop) the photo read as an afterthought. */}
+            <div className="relative w-full h-full min-h-96 overflow-hidden rounded-2xl md:min-h-[35rem]">
               <Image
                 src={config.image.src}
                 alt={config.image.alt ?? "Section image"}
