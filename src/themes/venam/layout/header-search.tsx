@@ -4,10 +4,14 @@ import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { Search } from "lucide-react";
+import { LayoutGrid, Search } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { searchProductsQuickAction } from "@/features/Products/actions/search-products";
+import {
+  listSearchCategoriesAction,
+  type SearchCategory,
+} from "@/features/Collections/actions/search-categories";
 import {
   useDisplayPriceDisplay,
   useDisplayPriceHtml,
@@ -19,7 +23,6 @@ const HISTORY_KEY = "venam:search-history";
 const HISTORY_LIMIT = 8;
 
 // Shown in place of history for first-time visitors with nothing saved yet.
-const SUGGESTED_TERMS = ["Bath", "Bathrobe", "Mattress", "Towel"];
 
 function readHistory(): string[] {
   if (typeof window === "undefined") return [];
@@ -79,11 +82,27 @@ export function HeaderSearch({
   const [loading, setLoading] = React.useState(false);
   const [results, setResults] = React.useState<QuickProduct[]>([]);
   const [history, setHistory] = React.useState<string[]>([]);
+  // The store's own categories for the empty state. This list used to be
+  // four fixed "popular searches" (Bath, Bathrobe, Mattress, Towel) carried
+  // over from lsahome, so every venam store suggested bedding.
+  const [categories, setCategories] = React.useState<SearchCategory[]>([]);
   const lastReqId = React.useRef(0);
   const rootRef = React.useRef<HTMLDivElement | null>(null);
 
   React.useEffect(() => {
     setHistory(readHistory());
+  }, []);
+
+  React.useEffect(() => {
+    let live = true;
+    listSearchCategoriesAction()
+      .then((list) => {
+        if (live) setCategories(list);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
   }, []);
 
   const addToHistory = React.useCallback((query: string) => {
@@ -295,28 +314,35 @@ export function HeaderSearch({
                   ))}
                 </ul>
               </div>
-            ) : (
+            ) : categories.length ? (
               <div className="p-2">
                 <p className="px-1 pb-2 text-sm text-muted-foreground">
-                  Popular searches
+                  Shop by category
                 </p>
                 <ul>
-                  {SUGGESTED_TERMS.map((term) => (
-                    <li key={term}>
-                      <button
-                        type="button"
-                        onClick={() => applyHistoryTerm(term)}
+                  {categories.map((cat) => (
+                    <li key={cat.href}>
+                      <Link
+                        href={cat.href}
+                        onClick={() => {
+                          setOpen(false);
+                          onClose?.();
+                        }}
                         className="flex w-full items-center gap-3 rounded px-2 py-2 text-left hover:bg-muted"
                       >
-                        <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
+                        <LayoutGrid className="h-4 w-4 shrink-0 text-muted-foreground" />
                         <span className="truncate text-sm font-medium text-foreground">
-                          {term}
+                          {cat.name}
                         </span>
-                      </button>
+                      </Link>
                     </li>
                   ))}
                 </ul>
               </div>
+            ) : (
+              <p className="p-3 text-sm text-muted-foreground">
+                Type to search products.
+              </p>
             )
           ) : loading ? (
             <div className="p-3 text-sm text-muted-foreground">Searching…</div>
