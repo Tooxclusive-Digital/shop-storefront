@@ -3,14 +3,18 @@
 import Image from "next/image";
 import { useRef, useState } from "react";
 import { PRODUCT_IMAGE_PLACEHOLDER } from "@/shared/constants/images";
+import {
+  GalleryVideo,
+  type GallerySlide,
+} from "@/features/Products/ui/ProductGallery/gallery-media";
 
 export function GalleryLayoutThree({
-  images,
+  slides,
   activeIndex,
   alt,
   portrait = false,
 }: {
-  images: string[];
+  slides: GallerySlide[];
   activeIndex: number;
   alt: string;
   /** Size the main image by the column at 6:7 instead of a fixed height. */
@@ -20,7 +24,11 @@ export function GalleryLayoutThree({
   const [showZoom, setShowZoom] = useState(false);
   const [bgPos, setBgPos] = useState("50% 50%");
 
-  const src = images[activeIndex] || PRODUCT_IMAGE_PLACEHOLDER;
+  // Single image: the active photo (a product with only a video shows it).
+  const current: GallerySlide = slides[activeIndex] ?? {
+    src: PRODUCT_IMAGE_PLACEHOLDER,
+  };
+  const src = current.src || PRODUCT_IMAGE_PLACEHOLDER;
 
   const onMouseMove = (e: React.MouseEvent) => {
     if (!containerRef.current) return;
@@ -38,16 +46,20 @@ export function GalleryLayoutThree({
     >
       <div
         ref={containerRef}
-        className={`relative w-full ${portrait ? "aspect-6/7" : "h-100 md:h-162.5"} overflow-hidden cursor-zoom-in`}
-        onMouseEnter={() => setShowZoom(true)}
+        className={`relative w-full ${portrait ? "aspect-6/7" : "h-100 md:h-162.5"} overflow-hidden ${current.video ? "" : "cursor-zoom-in"}`}
+        onMouseEnter={() => setShowZoom(!current.video)}
         onMouseLeave={() => setShowZoom(false)}
         onMouseMove={onMouseMove}
         onTouchStart={() => setShowZoom(false)} // ✅ disable on touch
       >
-        <Image src={src} alt={alt} fill className="object-cover" priority />
+        {current.video ? (
+          <GalleryVideo src={src} label={`${alt} video`} />
+        ) : (
+          <Image src={src} alt={alt} fill className="object-cover" priority />
+        )}
 
         {/* Zoom overlay */}
-        {showZoom && (
+        {showZoom && !current.video && (
           <div
             className="absolute inset-0 pointer-events-none"
             style={{

@@ -4,9 +4,15 @@ import Image from "next/image";
 import { FaArrowLeft, FaArrowRight } from "react-icons/fa6";
 import { useRef, useState } from "react";
 import { PRODUCT_IMAGE_PLACEHOLDER } from "@/shared/constants/images";
+import {
+  GalleryVideo,
+  VideoThumb,
+  thumbIndexes,
+  type GallerySlide,
+} from "@/features/Products/ui/ProductGallery/gallery-media";
 
 export function GalleryLayoutOne({
-  images,
+  slides,
   activeIndex,
   onSelect,
   onPrev,
@@ -14,7 +20,7 @@ export function GalleryLayoutOne({
   alt,
   portrait = false,
 }: {
-  images: string[];
+  slides: GallerySlide[];
   activeIndex: number;
   onSelect: (i: number) => void;
   onPrev: () => void;
@@ -27,11 +33,14 @@ export function GalleryLayoutOne({
   const [showZoom, setShowZoom] = useState(false);
   const [bgPos, setBgPos] = useState("50% 50%");
 
-  const safeImages = images?.length ? images : [PRODUCT_IMAGE_PLACEHOLDER];
-  const hasMultiple = safeImages.length > 1;
+  const safeSlides: GallerySlide[] = slides?.length
+    ? slides
+    : [{ src: PRODUCT_IMAGE_PLACEHOLDER }];
+  const hasMultiple = safeSlides.length > 1;
 
-  const src =
-    safeImages[activeIndex] || safeImages[0] || PRODUCT_IMAGE_PLACEHOLDER;
+  const current = safeSlides[activeIndex] ?? safeSlides[0];
+  const src = current.src || PRODUCT_IMAGE_PLACEHOLDER;
+  const thumbs = thumbIndexes(safeSlides, 9);
 
   const onMouseMove = (e: React.MouseEvent) => {
     if (!containerRef.current) return;
@@ -57,24 +66,32 @@ export function GalleryLayoutOne({
         {/* ✅ Desktop thumbs (left) */}
         {hasMultiple && (
           <aside className="hidden md:flex flex-col gap-3 p-2 w-18 shrink-0 overflow-y-auto">
-            {safeImages.slice(0, 9).map((thumbSrc, index) => (
+            {thumbs.map((index) => (
               <button
-                key={`${thumbSrc}-${index}`}
+                key={`${safeSlides[index].src}-${index}`}
                 onClick={() => onSelect(index)}
                 className={`relative w-full aspect-square overflow-hidden ${
                   index === activeIndex
                     ? "ring-2 ring-foreground"
                     : "opacity-70 hover:opacity-100"
                 }`}
-                aria-label={`Select image ${index + 1}`}
+                aria-label={
+                  safeSlides[index].video
+                    ? "Play video"
+                    : `Select image ${index + 1}`
+                }
                 type="button"
               >
-                <Image
-                  src={thumbSrc ?? PRODUCT_IMAGE_PLACEHOLDER}
-                  alt={alt}
-                  fill
-                  className="object-cover"
-                />
+                {safeSlides[index].video ? (
+                  <VideoThumb src={safeSlides[index].src} />
+                ) : (
+                  <Image
+                    src={safeSlides[index].src || PRODUCT_IMAGE_PLACEHOLDER}
+                    alt={alt}
+                    fill
+                    className="object-cover"
+                  />
+                )}
               </button>
             ))}
           </aside>
@@ -84,21 +101,20 @@ export function GalleryLayoutOne({
         <div className="relative flex-1 flex items-center justify-center p-2">
           <div
             ref={containerRef}
-            className={`relative w-full ${portrait ? "aspect-6/7" : "h-100 md:h-162.5"} overflow-hidden cursor-zoom-in`}
-            onMouseEnter={() => setShowZoom(true)}
+            className={`relative w-full ${portrait ? "aspect-6/7" : "h-100 md:h-162.5"} overflow-hidden ${current.video ? "" : "cursor-zoom-in"}`}
+            onMouseEnter={() => setShowZoom(!current.video)}
             onMouseLeave={() => setShowZoom(false)}
             onMouseMove={onMouseMove}
             onTouchStart={() => setShowZoom(false)} // disable zoom on touch
           >
-            <Image
-              src={src ?? PRODUCT_IMAGE_PLACEHOLDER}
-              alt={alt}
-              fill
-              className="object-cover"
-            />
+            {current.video ? (
+              <GalleryVideo src={src} label={`${alt} video`} />
+            ) : (
+              <Image src={src} alt={alt} fill className="object-cover" />
+            )}
 
             {/* Zoom overlay */}
-            {showZoom && (
+            {showZoom && !current.video && (
               <div
                 className="absolute inset-0 pointer-events-none"
                 style={{
@@ -141,22 +157,30 @@ export function GalleryLayoutOne({
               style={{ scrollbarWidth: "none" }}
               className="flex gap-3 overflow-x-auto [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
             >
-              {safeImages.slice(0, 9).map((thumbSrc, index) => (
+              {thumbs.map((index) => (
                 <button
-                  key={`${thumbSrc}-${index}`}
+                  key={`${safeSlides[index].src}-${index}`}
                   onClick={() => onSelect(index)}
                   className={`relative h-16 w-16 shrink-0 overflow-hidden rounded-md ${
                     index === activeIndex ? "" : "opacity-70 hover:opacity-100"
                   }`}
-                  aria-label={`Select image ${index + 1}`}
+                  aria-label={
+                    safeSlides[index].video
+                      ? "Play video"
+                      : `Select image ${index + 1}`
+                  }
                   type="button"
                 >
-                  <Image
-                    src={thumbSrc ?? PRODUCT_IMAGE_PLACEHOLDER}
-                    alt={alt}
-                    fill
-                    className="object-cover"
-                  />
+                  {safeSlides[index].video ? (
+                    <VideoThumb src={safeSlides[index].src} />
+                  ) : (
+                    <Image
+                      src={safeSlides[index].src || PRODUCT_IMAGE_PLACEHOLDER}
+                      alt={alt}
+                      fill
+                      className="object-cover"
+                    />
+                  )}
                 </button>
               ))}
             </div>

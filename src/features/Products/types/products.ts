@@ -101,6 +101,9 @@ export type WooProductApi = {
 
   images: { id: number; src: string; alt: string }[];
   image: string;
+  /** The product's one video: never in `images`, always the gallery's
+   * last slide. */
+  video?: { id: string; src: string; mimeType: string } | null;
 
   tags: { id: number; name: string; slug: string }[];
 
