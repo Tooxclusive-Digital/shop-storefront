@@ -144,6 +144,7 @@ export function ProductPageClient({
               activeVariantImage={activeVariantImage}
               config={productUiConfig}
               portrait
+              mobileDots
             />
           </div>
           <ProductDetails
