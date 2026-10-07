@@ -84,6 +84,9 @@ export type HeroThreeConfigV1 = {
     image: {
       src: string;
       alt?: string;
+      /** Optional — shown instead of src on small screens. */
+      mobileSrc?: string;
+      mobileAlt?: string;
     };
 
     content?: {
