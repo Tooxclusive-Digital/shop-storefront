@@ -11,6 +11,11 @@ import { EASE } from "@/shared/animations/motion-tokens";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui/tooltip";
 import { PRODUCT_IMAGE_PLACEHOLDER } from "@/shared/constants/images";
 import { ImageLightbox } from "./image-lightbox";
+import {
+  GalleryVideo,
+  VideoThumb,
+  buildSlides,
+} from "@/features/Products/ui/ProductGallery/gallery-media";
 import { useAppSelector } from "@/store/hooks";
 
 interface LsaHomeGalleryProps extends ProductGalleryProps {
@@ -107,12 +112,23 @@ export function ProductGallery({
       push(v?.image?.src);
     }
 
-    return out.length ? out : [PRODUCT_IMAGE_PLACEHOLDER];
+    return out;
   }, [product, colourImages]);
 
+  // The photos, then the video as the last slide (after a colour's own
+  // photos too). The lightbox is for photos only.
+  const video = product?.video;
+  const slides = useMemo(
+    () => buildSlides(galleryImages, video),
+    [galleryImages, video],
+  );
+  const lightboxImages = galleryImages.length
+    ? galleryImages
+    : [PRODUCT_IMAGE_PLACEHOLDER];
+
   useEffect(() => {
-    setActiveIndex((i) => Math.max(0, Math.min(i, galleryImages.length - 1)));
-  }, [galleryImages.length]);
+    setActiveIndex((i) => Math.max(0, Math.min(i, slides.length - 1)));
+  }, [slides.length]);
 
   useLayoutEffect(() => {
     if (!activeVariantImage) return;
@@ -123,15 +139,16 @@ export function ProductGallery({
     if (idx !== -1) setActiveIndex(idx);
   }, [activeVariantImage, galleryImages]);
 
-  const safeIndex = Math.min(activeIndex, galleryImages.length - 1);
+  const safeIndex = Math.min(activeIndex, slides.length - 1);
+  const current = slides[safeIndex];
 
   const goPrev = () => {
     setZoomed(false);
-    setActiveIndex((i) => (i === 0 ? galleryImages.length - 1 : i - 1));
+    setActiveIndex((i) => (i === 0 ? slides.length - 1 : i - 1));
   };
   const goNext = () => {
     setZoomed(false);
-    setActiveIndex((i) => (i === galleryImages.length - 1 ? 0 : i + 1));
+    setActiveIndex((i) => (i === slides.length - 1 ? 0 : i + 1));
   };
 
   // Opens on whatever the gallery is showing; from there the two are
@@ -157,9 +174,9 @@ export function ProductGallery({
   };
 
   const lightboxPrev = () =>
-    setLightboxIndex((i) => (i === 0 ? galleryImages.length - 1 : i - 1));
+    setLightboxIndex((i) => (i === 0 ? lightboxImages.length - 1 : i - 1));
   const lightboxNext = () =>
-    setLightboxIndex((i) => (i === galleryImages.length - 1 ? 0 : i + 1));
+    setLightboxIndex((i) => (i === lightboxImages.length - 1 ? 0 : i + 1));
 
   return (
     <>
@@ -174,7 +191,7 @@ export function ProductGallery({
         {/* V3 is "Single image" — no strip at all. V1/V2 differ only in
             which side it sits on, which the existing order- classes
             already express. */}
-        {galleryImages.length > 1 && galleryVariant !== "V3" ? (
+        {slides.length > 1 && galleryVariant !== "V3" ? (
           <div
             style={{ scrollbarWidth: "none" }}
             // min-h-0 is what stops the stretch becoming a push: a
@@ -188,24 +205,29 @@ export function ProductGallery({
               galleryVariant === "V2" ? "lg:order-2" : "lg:order-1"
             }`}
           >
-            {galleryImages.map((src, idx) => (
+            {slides.map((slide, idx) => (
               <button
-                key={src}
+                key={slide.src}
                 type="button"
                 onClick={() => showImage(idx)}
+                aria-label={slide.video ? "Play video" : undefined}
                 className={`relative h-16 w-14 shrink-0 overflow-hidden border-2 transition-all lg:h-16 lg:w-16 ${
                   safeIndex === idx
                     ? "border-foreground opacity-100"
                     : "border-transparent opacity-60 hover:opacity-90"
                 }`}
               >
-                <Image
-                  src={src}
-                  alt={`${product.name} view ${idx + 1}`}
-                  fill
-                  className="object-cover"
-                  sizes="64px"
-                />
+                {slide.video ? (
+                  <VideoThumb src={slide.src} />
+                ) : (
+                  <Image
+                    src={slide.src}
+                    alt={`${product.name} view ${idx + 1}`}
+                    fill
+                    className="object-cover"
+                    sizes="64px"
+                  />
+                )}
               </button>
             ))}
           </div>
@@ -225,9 +247,11 @@ export function ProductGallery({
           // ratio at all. The ratio is the constraint; the column width
           // decides the size.
           className={`group relative order-1 aspect-6/7 flex-1 overflow-hidden bg-muted ${
-            zoomed ? "cursor-zoom-out" : "cursor-zoom-in"
+            current.video ? "" : zoomed ? "cursor-zoom-out" : "cursor-zoom-in"
           } ${galleryVariant === "V2" ? "lg:order-1" : "lg:order-2"}`}
           onClick={(e) => {
+            // The video plays as it is; zoom is for photos.
+            if (current.video) return;
             if (!zoomed) trackOrigin(e);
             setZoomed((z) => !z);
           }}
@@ -241,25 +265,29 @@ export function ProductGallery({
               new shot arrives with a little depth. group-hover zoom
               signals the click-to-zoom affordance. */}
           <motion.div
-            key={galleryImages[safeIndex]}
+            key={current.src}
             className="absolute inset-0"
             initial={{ opacity: 0, scale: 1.04 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.55, ease: EASE.out }}
           >
-            <Image
-              src={galleryImages[safeIndex]}
-              alt={product.name}
-              fill
-              // transform-origin follows the pointer, so zooming in on
-              // a corner shows that corner rather than the middle.
-              style={{ transformOrigin: `${origin.x}% ${origin.y}%` }}
-              className={`object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                zoomed ? "scale-200" : "scale-100"
-              }`}
-              sizes="(min-width: 1024px) 55vw, 100vw"
-              priority
-            />
+            {current.video ? (
+              <GalleryVideo src={current.src} label={`${product.name} video`} />
+            ) : (
+              <Image
+                src={current.src}
+                alt={product.name}
+                fill
+                // transform-origin follows the pointer, so zooming in on
+                // a corner shows that corner rather than the middle.
+                style={{ transformOrigin: `${origin.x}% ${origin.y}%` }}
+                className={`object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  zoomed ? "scale-200" : "scale-100"
+                }`}
+                sizes="(min-width: 1024px) 55vw, 100vw"
+                priority
+              />
+            )}
           </motion.div>
 
           {/* Top-right expand affordance with a tooltip on hover. The
@@ -273,7 +301,9 @@ export function ProductGallery({
           {/* Uses the shared shadcn Tooltip, same as the product card's
               compare and quick-view controls — one tooltip behaviour
               across the theme rather than a hand-rolled variant here. */}
-          <div className="absolute right-4 top-4 z-10">
+          <div
+            className={`absolute right-4 top-4 z-10 ${current.video ? "hidden" : ""}`}
+          >
             <Tooltip>
               <TooltipTrigger asChild>
                 <button
@@ -294,7 +324,7 @@ export function ProductGallery({
             </Tooltip>
           </div>
 
-          {galleryImages.length > 1 ? (
+          {slides.length > 1 ? (
             <>
               <button
                 type="button"
@@ -325,8 +355,8 @@ export function ProductGallery({
       </div>
 
       <ImageLightbox
-        images={galleryImages}
-        currentIndex={Math.min(lightboxIndex, galleryImages.length - 1)}
+        images={lightboxImages}
+        currentIndex={Math.min(lightboxIndex, lightboxImages.length - 1)}
         isOpen={lightboxOpen}
         onClose={() => setLightboxOpen(false)}
         onPrev={lightboxPrev}

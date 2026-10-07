@@ -25,6 +25,7 @@ export function BundleGallery({
   config,
 }: BundleGalleryProps) {
   const list = images.length ? images : [PRODUCT_IMAGE_PLACEHOLDER];
+  const slides = list.map((src) => ({ src }));
   const [activeImage, setActiveImage] = useState(0);
   const safeActive = Math.min(activeImage, list.length - 1);
 
@@ -47,7 +48,7 @@ export function BundleGallery({
     case "V2":
       return (
         <GalleryLayoutTwo
-          images={list}
+          slides={slides}
           activeIndex={safeActive}
           onSelect={setActiveImage}
           onPrev={goPrev}
@@ -57,12 +58,16 @@ export function BundleGallery({
       );
     case "V3":
       return (
-        <GalleryLayoutThree images={list} activeIndex={safeActive} alt={alt} />
+        <GalleryLayoutThree
+          slides={slides}
+          activeIndex={safeActive}
+          alt={alt}
+        />
       );
     default:
       return (
         <GalleryLayoutOne
-          images={list}
+          slides={slides}
           activeIndex={safeActive}
           onSelect={setActiveImage}
           onPrev={goPrev}
