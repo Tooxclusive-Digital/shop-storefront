@@ -8,8 +8,10 @@ import {
   GalleryVideo,
   VideoThumb,
   thumbIndexes,
+  useSwipe,
   type GallerySlide,
 } from "@/features/Products/ui/ProductGallery/gallery-media";
+import { CarouselControls } from "@/shared/ui/carousel-controls";
 
 export function GalleryLayoutOne({
   slides,
@@ -19,6 +21,7 @@ export function GalleryLayoutOne({
   onNext,
   alt,
   portrait = false,
+  mobileDots = false,
 }: {
   slides: GallerySlide[];
   activeIndex: number;
@@ -28,6 +31,12 @@ export function GalleryLayoutOne({
   alt: string;
   /** Size the main image by the column at 6:7 instead of a fixed height. */
   portrait?: boolean;
+  /**
+   * On a phone, no thumbnail strip: the photo takes the width, with
+   * arrows in its bottom corners and a dot per image between them, and
+   * a swipe steps through. Venam's product page turns it on.
+   */
+  mobileDots?: boolean;
 }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [showZoom, setShowZoom] = useState(false);
@@ -41,6 +50,7 @@ export function GalleryLayoutOne({
   const current = safeSlides[activeIndex] ?? safeSlides[0];
   const src = current.src || PRODUCT_IMAGE_PLACEHOLDER;
   const thumbs = thumbIndexes(safeSlides, 9);
+  const swipe = useSwipe(onPrev, onNext);
 
   const onMouseMove = (e: React.MouseEvent) => {
     if (!containerRef.current) return;
@@ -105,7 +115,11 @@ export function GalleryLayoutOne({
             onMouseEnter={() => setShowZoom(!current.video)}
             onMouseLeave={() => setShowZoom(false)}
             onMouseMove={onMouseMove}
-            onTouchStart={() => setShowZoom(false)} // disable zoom on touch
+            onTouchStart={(e) => {
+              setShowZoom(false); // disable zoom on touch
+              if (mobileDots) swipe.onTouchStart(e);
+            }}
+            onTouchEnd={mobileDots ? swipe.onTouchEnd : undefined}
           >
             {current.video ? (
               <GalleryVideo src={src} label={`${alt} video`} />
@@ -125,6 +139,18 @@ export function GalleryLayoutOne({
                 }}
               />
             )}
+
+            {mobileDots && hasMultiple ? (
+              <CarouselControls
+                count={safeSlides.length}
+                active={activeIndex}
+                onPrev={onPrev}
+                onNext={onNext}
+                onSelect={onSelect}
+                tone="dark"
+                className="px-3 pb-3 md:hidden"
+              />
+            ) : null}
           </div>
 
           {/* Arrows (only if multiple images) */}
@@ -133,7 +159,7 @@ export function GalleryLayoutOne({
               <button
                 onClick={onPrev}
                 aria-label="Previous image"
-                className="absolute left-6 top-1/2 -translate-y-1/2 rounded-full bg-background/90 p-2 shadow"
+                className={`absolute left-6 top-1/2 -translate-y-1/2 rounded-full bg-background/90 p-2 shadow ${mobileDots ? "hidden md:block" : ""}`}
                 type="button"
               >
                 <FaArrowLeft className="h-5 w-5" />
@@ -141,7 +167,7 @@ export function GalleryLayoutOne({
               <button
                 onClick={onNext}
                 aria-label="Next image"
-                className="absolute right-6 top-1/2 -translate-y-1/2 rounded-full bg-background/90 p-2 shadow"
+                className={`absolute right-6 top-1/2 -translate-y-1/2 rounded-full bg-background/90 p-2 shadow ${mobileDots ? "hidden md:block" : ""}`}
                 type="button"
               >
                 <FaArrowRight className="h-5 w-5" />
@@ -150,8 +176,8 @@ export function GalleryLayoutOne({
           )}
         </div>
 
-        {/* ✅ Mobile thumbs (under main) */}
-        {hasMultiple && (
+        {/* ✅ Mobile thumbs (under main), unless the photo carries dots */}
+        {hasMultiple && !mobileDots && (
           <div className="md:hidden px-2 pb-3">
             <div
               style={{ scrollbarWidth: "none" }}

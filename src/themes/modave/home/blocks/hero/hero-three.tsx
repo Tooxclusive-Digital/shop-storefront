@@ -1,29 +1,28 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import { useId } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import { Swiper, SwiperSlide } from "swiper/react";
-import { Autoplay, Navigation, Pagination } from "swiper/modules";
+import type { Swiper as SwiperInstance } from "swiper";
+import { Autoplay } from "swiper/modules";
 
 import "swiper/css";
-import "swiper/css/navigation";
-import "swiper/css/pagination";
 
 import type { HeroThreeConfigV1 } from "@/config/types/pages/Hero/hero.types";
 import { Stagger, StaggerItem } from "@/shared/animations/stagger";
-import { HeroCta, heroHeadingClass, heroTextClass } from "./hero-style";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import {
+  HeroCta,
+  heroAlignClasses,
+  heroHeadingClass,
+  heroTextClass,
+} from "./hero-style";
+import { CarouselControls } from "@/shared/ui/carousel-controls";
 
 export function HeroThree({ config }: { config: HeroThreeConfigV1 }) {
-  const heightClass = config.layout?.heightClass ?? "h-[70vh] md:h-[85vh]";
+  // Taller on a phone than it was (70vh): a portrait screen has the
+  // height to spare, and the photo reads better near full-screen.
+  const heightClass = config.layout?.heightClass ?? "h-[80svh] md:h-[85vh]";
   const overlayClass = config.overlay?.className ?? "bg-black/40";
-  const align = config.layout?.align ?? "left";
-
-  const contentAlignClass =
-    align === "center" ? "items-center text-center" : "items-start text-left";
-  const containerAlignClass =
-    align === "center" ? "justify-center" : "justify-start";
 
   const showArrows = config.layout?.showArrows ?? true;
   const showDots = config.layout?.showDots ?? true;
@@ -33,12 +32,11 @@ export function HeroThree({ config }: { config: HeroThreeConfigV1 }) {
 
   const slides = config.slides ?? [];
 
-  const navId = useId();
+  const [swiper, setSwiper] = useState<SwiperInstance | null>(null);
+  const [active, setActive] = useState(0);
   const count = slides.length;
   // One slide is a still hero: nothing to loop, rotate or step through.
   const rotates = count > 1;
-  const prevClass = `hero-prev-${navId}`;
-  const nextClass = `hero-next-${navId}`;
 
   if (!slides.length) return null;
 
@@ -46,32 +44,16 @@ export function HeroThree({ config }: { config: HeroThreeConfigV1 }) {
     <section className="w-full">
       <div className={`relative w-full ${heightClass} overflow-hidden`}>
         <Swiper
-          modules={[Autoplay, Navigation, Pagination]}
+          modules={[Autoplay]}
           loop={rotates}
           autoplay={
             autoplayEnabled && rotates
               ? { delay: autoplayMs, disableOnInteraction: false }
               : false
           }
-          navigation={{
-            prevEl: `.${prevClass}`,
-            nextEl: `.${nextClass}`,
-          }}
-          pagination={showDots && rotates ? { clickable: true } : false}
+          onSwiper={setSwiper}
+          onSlideChange={(sw) => setActive(sw.realIndex)}
           className="absolute inset-0 h-full hero-swiper"
-          style={
-            {
-              // Swiper CSS variables
-              ["--swiper-theme-color" as any]: "var(--primary)",
-              ["--swiper-pagination-color" as any]: "var(--primary)",
-              ["--swiper-navigation-color" as any]: "var(--primary)",
-              ["--swiper-pagination-bullet-inactive-color" as any]:
-                "rgba(255,255,255,0.55)",
-              ["--swiper-pagination-bullet-inactive-opacity" as any]: 1,
-              ["--swiper-pagination-bullet-size" as any]: "15px",
-              ["--swiper-navigation-size" as any]: "32px",
-            } as React.CSSProperties
-          }
         >
           {slides.map((slide, i) => {
             const content = {
@@ -90,12 +72,10 @@ export function HeroThree({ config }: { config: HeroThreeConfigV1 }) {
               !content.heading &&
               !content.description &&
               !!content.cta?.label;
-            const slideContentAlign = buttonOnly
-              ? "items-center text-center"
-              : contentAlignClass;
-            const slideContainerAlign = buttonOnly
-              ? "flex-col items-center justify-end pb-12 md:pb-16"
-              : containerAlignClass;
+            const {
+              content: slideContentAlign,
+              container: slideContainerAlign,
+            } = heroAlignClasses(config.layout?.align, buttonOnly, rotates);
 
             const alt = slide.image.alt ?? `Hero image ${i + 1}`;
             // One h1 per page: later slides use h2.
@@ -178,27 +158,18 @@ export function HeroThree({ config }: { config: HeroThreeConfigV1 }) {
           })}
         </Swiper>
 
-        {/* Inside the hero's own box, so they centre on the photo rather
-            than on whatever positioned element is further up the page. */}
-        {showArrows && rotates && (
-          <>
-            <button
-              type="button"
-              className={`${prevClass} absolute left-4 top-1/2 z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white text-black shadow-md transition-all duration-200 hover:bg-black hover:text-white md:flex`}
-              aria-label="Previous slide"
-            >
-              <ChevronLeft className="h-5 w-5" />
-            </button>
-
-            <button
-              type="button"
-              className={`${nextClass} absolute right-4 top-1/2 z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white text-black shadow-md transition-all duration-200 hover:bg-black hover:text-white md:flex`}
-              aria-label="Next slide"
-            >
-              <ChevronRight className="h-5 w-5" />
-            </button>
-          </>
-        )}
+        {rotates ? (
+          <CarouselControls
+            count={count}
+            active={active}
+            onPrev={() => swiper?.slidePrev()}
+            onNext={() => swiper?.slideNext()}
+            onSelect={(i) => swiper?.slideToLoop(i)}
+            showArrows={showArrows}
+            showDots={showDots}
+            className="px-4 pb-4 md:px-6 md:pb-6"
+          />
+        ) : null}
       </div>
 
       {config.bottomStrip?.enabled !== false && (

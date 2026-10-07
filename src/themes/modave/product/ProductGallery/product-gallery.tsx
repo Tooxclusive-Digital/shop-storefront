@@ -31,6 +31,9 @@ interface GalleryProps extends ProductGalleryProps {
    * same proportion at every width. Venam's product page turns it on.
    */
   portrait?: boolean;
+  /** On a phone, arrows and dots on the photo instead of a thumbnail
+   * strip (V1/V2). Venam's product page turns it on. */
+  mobileDots?: boolean;
 }
 
 const norm = (s?: string | null) =>
@@ -63,6 +66,7 @@ export function ProductGallery({
   activeVariantImage,
   config,
   portrait = false,
+  mobileDots = false,
 }: GalleryProps) {
   const [activeImage, setActiveImage] = useState(0);
   const lastColorRef = useRef<string | null>(null);
@@ -195,6 +199,7 @@ export function ProductGallery({
           onNext={goNext}
           alt={product.name}
           portrait={portrait}
+          mobileDots={mobileDots}
         />
       );
     case "V3":
@@ -216,6 +221,7 @@ export function ProductGallery({
           onNext={goNext}
           alt={product.name}
           portrait={portrait}
+          mobileDots={mobileDots}
         />
       );
   }
