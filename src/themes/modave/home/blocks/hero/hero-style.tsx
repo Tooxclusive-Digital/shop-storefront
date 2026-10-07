@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import type {
+  HeroAlign,
   HeroCtaStyle,
   HeroHeadingSize,
   HeroTextSize,
@@ -35,6 +36,35 @@ export const heroTextClass = (
   size: HeroTextSize | undefined,
   fallback: string,
 ) => (size && TEXT_SIZE[size]) || fallback;
+
+/**
+ * Where the hero's text sits: left, centre or right, as the merchant
+ * picks. A hero whose only content is a button (the photo carries the
+ * wording) always puts it bottom-centre, clear of what's in the photo.
+ */
+export function heroAlignClasses(
+  align: HeroAlign | undefined,
+  buttonOnly: boolean,
+  /** A slideshow's arrows and dots run along the bottom; the button
+   * sits above them. */
+  clearControls = false,
+) {
+  if (buttonOnly) {
+    return {
+      container: clearControls
+        ? "flex-col items-center justify-end pb-20 md:pb-24"
+        : "flex-col items-center justify-end pb-12 md:pb-16",
+      content: "items-center text-center",
+    };
+  }
+  if (align === "center") {
+    return { container: "justify-center", content: "items-center text-center" };
+  }
+  if (align === "right") {
+    return { container: "justify-end", content: "items-end text-right" };
+  }
+  return { container: "justify-start", content: "items-start text-left" };
+}
 
 /**
  * The hero's button: solid (the default), solid with an arrow, or an
