@@ -67,7 +67,9 @@ export function WhatsAppButton({
   const showAttention = !open && !dismissed;
 
   return (
-    <div className={`fixed bottom-6 ${positionClass} z-50`}>
+    // Raised clear of a full-screen hero's arrows and dots, which run
+    // along its bottom edge (was bottom-6).
+    <div className={`fixed bottom-20 ${positionClass} z-50`}>
       {/* Halo — sits behind the button and never intercepts clicks. Rendered
           only while closed, so an open panel isn't framed by a pulse. */}
       {showAttention ? (
