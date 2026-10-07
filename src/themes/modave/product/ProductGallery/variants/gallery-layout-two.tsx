@@ -8,8 +8,10 @@ import {
   GalleryVideo,
   VideoThumb,
   thumbIndexes,
+  useSwipe,
   type GallerySlide,
 } from "@/features/Products/ui/ProductGallery/gallery-media";
+import { CarouselControls } from "@/shared/ui/carousel-controls";
 
 export function GalleryLayoutTwo({
   slides,
@@ -19,6 +21,7 @@ export function GalleryLayoutTwo({
   onNext,
   alt,
   portrait = false,
+  mobileDots = false,
 }: {
   slides: GallerySlide[];
   activeIndex: number;
@@ -28,6 +31,8 @@ export function GalleryLayoutTwo({
   alt: string;
   /** Size the main image by the column at 6:7 instead of a fixed height. */
   portrait?: boolean;
+  /** On a phone, arrows and dots on the photo instead of thumbnails. */
+  mobileDots?: boolean;
 }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const [showZoom, setShowZoom] = useState(false);
@@ -38,6 +43,7 @@ export function GalleryLayoutTwo({
   };
   const src = current.src || PRODUCT_IMAGE_PLACEHOLDER;
   const thumbs = thumbIndexes(slides, 9);
+  const swipe = useSwipe(onPrev, onNext);
 
   const onMouseMove = (e: React.MouseEvent) => {
     if (!containerRef.current) return;
@@ -63,7 +69,11 @@ export function GalleryLayoutTwo({
             onMouseEnter={() => setShowZoom(!current.video)}
             onMouseLeave={() => setShowZoom(false)}
             onMouseMove={onMouseMove}
-            onTouchStart={() => setShowZoom(false)}
+            onTouchStart={(e) => {
+              setShowZoom(false);
+              if (mobileDots) swipe.onTouchStart(e);
+            }}
+            onTouchEnd={mobileDots ? swipe.onTouchEnd : undefined}
           >
             {current.video ? (
               <GalleryVideo src={src} label={`${alt} video`} />
@@ -88,6 +98,18 @@ export function GalleryLayoutTwo({
                 }}
               />
             )}
+
+            {mobileDots && slides.length > 1 ? (
+              <CarouselControls
+                count={slides.length}
+                active={activeIndex}
+                onPrev={onPrev}
+                onNext={onNext}
+                onSelect={onSelect}
+                tone="dark"
+                className="px-3 pb-3 md:hidden"
+              />
+            ) : null}
           </div>
 
           {slides.length > 1 && (
@@ -95,14 +117,14 @@ export function GalleryLayoutTwo({
               <button
                 onClick={onPrev}
                 aria-label="Previous image"
-                className="absolute left-6 top-1/2 -translate-y-1/2 rounded-full bg-background/90 p-2 shadow"
+                className={`absolute left-6 top-1/2 -translate-y-1/2 rounded-full bg-background/90 p-2 shadow ${mobileDots ? "hidden md:block" : ""}`}
               >
                 <FaArrowLeft className="h-5 w-5" />
               </button>
               <button
                 onClick={onNext}
                 aria-label="Next image"
-                className="absolute right-6 top-1/2 -translate-y-1/2 rounded-full bg-background/90 p-2 shadow"
+                className={`absolute right-6 top-1/2 -translate-y-1/2 rounded-full bg-background/90 p-2 shadow ${mobileDots ? "hidden md:block" : ""}`}
               >
                 <FaArrowRight className="h-5 w-5" />
               </button>
@@ -113,8 +135,10 @@ export function GalleryLayoutTwo({
         {/* Thumbs */}
         {slides.length > 1 && (
           <>
-            {/* ✅ Mobile thumbs (under main) */}
-            <div className="md:hidden px-2 pb-3">
+            {/* ✅ Mobile thumbs (under main), unless the photo carries dots */}
+            <div
+              className={`md:hidden px-2 pb-3 ${mobileDots ? "hidden" : ""}`}
+            >
               <div className="flex gap-3 overflow-x-auto">
                 {thumbs.map((index) => (
                   <button

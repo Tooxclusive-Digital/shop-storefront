@@ -108,3 +108,29 @@ export function VideoThumb({ src }: { src: string }) {
     </>
   );
 }
+
+/**
+ * Swipe left or right across a gallery to step through it, on touch
+ * screens. Short or mostly vertical moves are left alone, so the page
+ * still scrolls.
+ */
+export function useSwipe(onPrev: () => void, onNext: () => void) {
+  const start = useRef<{ x: number; y: number } | null>(null);
+  return {
+    onTouchStart: (e: React.TouchEvent) => {
+      const t = e.touches[0];
+      start.current = t ? { x: t.clientX, y: t.clientY } : null;
+    },
+    onTouchEnd: (e: React.TouchEvent) => {
+      const from = start.current;
+      const t = e.changedTouches[0];
+      start.current = null;
+      if (!from || !t) return;
+      const dx = t.clientX - from.x;
+      const dy = t.clientY - from.y;
+      if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return;
+      if (dx < 0) onNext();
+      else onPrev();
+    },
+  };
+}

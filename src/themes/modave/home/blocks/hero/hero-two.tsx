@@ -3,12 +3,18 @@
 import { HeroTwoConfigV1 } from "@/config/types/pages/Hero/hero.types";
 import { Stagger, StaggerItem } from "@/shared/animations/stagger";
 import Image from "next/image";
-import { HeroCta, heroHeadingClass, heroTextClass } from "./hero-style";
+import {
+  HeroCta,
+  heroAlignClasses,
+  heroHeadingClass,
+  heroTextClass,
+} from "./hero-style";
 
 export function HeroTwo({ config }: { config: HeroTwoConfigV1 }) {
-  const heightClass = config.layout?.heightClass ?? "h-[70vh] md:h-[85vh]";
+  // Taller on a phone than it was (70vh): a portrait screen has the
+  // height to spare, and the photo reads better near full-screen.
+  const heightClass = config.layout?.heightClass ?? "h-[80svh] md:h-[85vh]";
   const overlayClass = config.overlay?.className ?? "bg-black/40";
-  const align = config.layout?.align ?? "left";
 
   // When a merchant's own hero image already carries their branding (logo,
   // tagline baked into the photo — common with uploaded brand imagery), a
@@ -22,16 +28,8 @@ export function HeroTwo({ config }: { config: HeroTwoConfigV1 }) {
     !config.content.description &&
     !!config.content.cta?.label;
 
-  const contentAlignClass =
-    buttonOnly || align === "center"
-      ? "items-center text-center"
-      : "items-start text-left";
-
-  const containerAlignClass = buttonOnly
-    ? "flex-col items-center justify-end pb-12 md:pb-16"
-    : align === "center"
-      ? "justify-center"
-      : "justify-start";
+  const { content: contentAlignClass, container: containerAlignClass } =
+    heroAlignClasses(config.layout?.align, buttonOnly);
 
   const stripEnabled = config.bottomStrip?.enabled ?? true;
   const stripClass =

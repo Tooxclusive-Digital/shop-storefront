@@ -4,6 +4,8 @@ export type HeroHeadingSize = "sm" | "md" | "lg" | "xl";
 export type HeroTextSize = "sm" | "md" | "lg";
 /** Hero button: solid (default), solid with an arrow, or outline with no fill. */
 export type HeroCtaStyle = "solid" | "arrow" | "outline";
+/** Where the hero's text sits over the photo, set in the customiser. */
+export type HeroAlign = "left" | "center" | "right";
 
 /** Text sizes and button style, stored under hero.layout. */
 type HeroAppearance = {
@@ -73,7 +75,7 @@ export type HeroTwoConfigV1 = {
   };
   layout?: HeroAppearance & {
     heightClass?: string; // default "h-[70vh] md:h-[85vh]"
-    align?: "center" | "left"; // default "left"
+    align?: HeroAlign; // default "left"
   };
 };
 
@@ -124,7 +126,7 @@ export type HeroThreeConfigV1 = {
 
   layout?: HeroAppearance & {
     heightClass?: string;
-    align?: "center" | "left";
+    align?: HeroAlign;
     showArrows?: boolean;
     showDots?: boolean;
   };
