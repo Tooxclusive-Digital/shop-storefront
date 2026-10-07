@@ -10,7 +10,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { PRODUCT_IMAGE_PLACEHOLDER } from "@/shared/constants/images";
+import { buildSlides } from "@/features/Products/ui/ProductGallery/gallery-media";
 import { GalleryLayoutTwo } from "./variants/gallery-layout-two";
 import { GalleryLayoutThree } from "./variants/gallery-layout-three";
 import { GalleryLayoutOne } from "./variants/gallery-layout-one";
@@ -112,16 +112,24 @@ export function ProductGallery({
     // array for the sync effect below to actually find and select.
     for (const v of variations) pushSrc(v?.image?.src ?? null);
 
-    return out.length ? out : [PRODUCT_IMAGE_PLACEHOLDER];
+    return out;
   }, [product, hasColor]);
+
+  // Photos first (their indexes are the ones synced below), then the
+  // video as the last slide.
+  const video = product?.video;
+  const slides = useMemo(
+    () => buildSlides(galleryImages, video),
+    [galleryImages, video],
+  );
 
   const clampActiveImage = useEffectEvent((len: number) => {
     setActiveImage((i) => Math.max(0, Math.min(i, len - 1)));
   });
 
   useEffect(() => {
-    clampActiveImage(galleryImages.length);
-  }, [galleryImages.length]);
+    clampActiveImage(slides.length);
+  }, [slides.length]);
 
   // ✅ Only sync by selectedColor when product actually has color
   const syncSelectedColor = useEffectEvent((color?: string | null) => {
@@ -164,18 +172,14 @@ export function ProductGallery({
     syncActiveVariantImage(activeVariantImage);
   }, [activeVariantImage]);
 
-  const safeActive = Math.min(activeImage, galleryImages.length - 1);
+  const safeActive = Math.min(activeImage, slides.length - 1);
 
   const goPrev = () => {
-    setActiveImage((prev) =>
-      prev === 0 ? galleryImages.length - 1 : prev - 1,
-    );
+    setActiveImage((prev) => (prev === 0 ? slides.length - 1 : prev - 1));
   };
 
   const goNext = () => {
-    setActiveImage((prev) =>
-      prev === galleryImages.length - 1 ? 0 : prev + 1,
-    );
+    setActiveImage((prev) => (prev === slides.length - 1 ? 0 : prev + 1));
   };
 
   const variant = config?.galleryVariant ?? "V1";
@@ -184,7 +188,7 @@ export function ProductGallery({
     case "V2":
       return (
         <GalleryLayoutTwo
-          images={galleryImages}
+          slides={slides}
           activeIndex={safeActive}
           onSelect={setActiveImage}
           onPrev={goPrev}
@@ -196,7 +200,7 @@ export function ProductGallery({
     case "V3":
       return (
         <GalleryLayoutThree
-          images={galleryImages}
+          slides={slides}
           activeIndex={safeActive}
           alt={product.name}
           portrait={portrait}
@@ -205,7 +209,7 @@ export function ProductGallery({
     default:
       return (
         <GalleryLayoutOne
-          images={galleryImages}
+          slides={slides}
           activeIndex={safeActive}
           onSelect={setActiveImage}
           onPrev={goPrev}
