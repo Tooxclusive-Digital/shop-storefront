@@ -75,33 +75,57 @@ const CONFIG_ICON: Record<NavIconName, LucideIcon> = {
   sparkles: Sparkles,
 };
 
+/** A tile's soft background and the deeper shade of the same colour
+ * for its icon. Written out in full so Tailwind keeps every class. */
+const TONE = {
+  red: "bg-red-100 text-red-600",
+  pink: "bg-pink-100 text-pink-600",
+  violet: "bg-violet-100 text-violet-600",
+  indigo: "bg-indigo-100 text-indigo-600",
+  sky: "bg-sky-100 text-sky-700",
+  teal: "bg-teal-100 text-teal-700",
+  emerald: "bg-emerald-100 text-emerald-700",
+  amber: "bg-amber-100 text-amber-700",
+  orange: "bg-orange-100 text-orange-600",
+  slate: "bg-slate-100 text-slate-600",
+} as const;
+
+type Tone = keyof typeof TONE;
+type TileArt = { icon: LucideIcon; tone: Tone };
+
 /**
- * An icon for a department or room, picked from its name: the menu shows
- * icons rather than photos (Smyths-style), and the nav data carries no
- * icon of its own. Matching on words keeps a renamed or new department
- * iconned ("Bath & Towels" still finds the bath), with a neutral grid
- * for anything unrecognised.
+ * An icon and colour for a department or room, picked from its name: the
+ * menu shows icons rather than photos (Smyths-style), and the nav data
+ * carries no icon of its own. Matching on words keeps a renamed or new
+ * department iconned ("Bath & Towels" still finds the bath), and gives a
+ * department the same colour wherever it appears (Bath and Bathroom are
+ * both teal), with a grey grid for anything unrecognised.
  */
-const ICON_BY_WORD: Array<[RegExp, LucideIcon]> = [
-  [/mattress/i, BedDouble],
-  [/bedding|bed|duvet|sheet|pillow|bedroom/i, Bed],
-  [/bath|towel|bathroom/i, Bath],
-  [/kitchen|cook/i, CookingPot],
-  [/dining|tableware/i, UtensilsCrossed],
-  [/living|sofa|home|decor|furniture/i, Sofa],
-  [/accessor|lamp|light/i, Lamp],
-  [/fragrance|scent|candle|diffuser/i, Flower2],
-  [/outdoor|garden/i, Trees],
-  [/gift/i, Gift],
-  [/sale|offer|deal/i, Tag],
-  [/concierge|service/i, ConciergeBell],
-  [/room/i, DoorOpen],
-  [/shop/i, ShoppingBag],
+const ART_BY_WORD: Array<[RegExp, TileArt]> = [
+  [/mattress/i, { icon: BedDouble, tone: "violet" }],
+  [/bedding|bed|duvet|sheet|pillow|bedroom/i, { icon: Bed, tone: "sky" }],
+  [/bath|towel|bathroom/i, { icon: Bath, tone: "teal" }],
+  [/kitchen|cook/i, { icon: CookingPot, tone: "orange" }],
+  [/dining|tableware/i, { icon: UtensilsCrossed, tone: "amber" }],
+  [/living|sofa|home|decor|furniture/i, { icon: Sofa, tone: "emerald" }],
+  [/accessor|lamp|light/i, { icon: Lamp, tone: "amber" }],
+  [/fragrance|scent|candle|diffuser/i, { icon: Flower2, tone: "pink" }],
+  [/outdoor|garden/i, { icon: Trees, tone: "emerald" }],
+  [/gift/i, { icon: Gift, tone: "pink" }],
+  [/sale|offer|deal/i, { icon: Tag, tone: "red" }],
+  [/concierge|service/i, { icon: ConciergeBell, tone: "indigo" }],
+  [/room/i, { icon: DoorOpen, tone: "indigo" }],
+  [/shop/i, { icon: ShoppingBag, tone: "orange" }],
 ];
 
-function iconFor(name: string, configured?: NavIconName): LucideIcon {
-  if (configured) return CONFIG_ICON[configured];
-  return ICON_BY_WORD.find(([re]) => re.test(name))?.[1] ?? LayoutGrid;
+function artFor(name: string, configured?: NavIconName): TileArt {
+  const match = ART_BY_WORD.find(([re]) => re.test(name))?.[1] ?? {
+    icon: LayoutGrid,
+    tone: "slate" as const,
+  };
+  // A nav item's own icon (Sale's flame) wins; the colour still comes
+  // from its name.
+  return configured ? { ...match, icon: CONFIG_ICON[configured] } : match;
 }
 
 /** Stack-based state — each level replaces the panel content rather than
@@ -123,16 +147,15 @@ function isMega(item: NavItem): item is MegaNavItem {
   return item.type === "mega";
 }
 
-/** The round icon tile beside a top-level row: a soft tint of the
- * theme's colour, one tint for every row so the menu stays calm. */
-function IconTile({ icon: Icon, sale }: { icon: LucideIcon; sale?: boolean }) {
+/** The round icon tile beside a top-level row, in its department's
+ * colour. */
+function IconTile({ art }: { art: TileArt }) {
+  const Icon = art.icon;
   return (
     <span
       className={cn(
         "flex size-11 shrink-0 items-center justify-center rounded-full",
-        sale
-          ? "bg-destructive/10 text-destructive"
-          : "bg-primary/8 text-primary",
+        TONE[art.tone],
       )}
     >
       <Icon className="size-5" strokeWidth={1.75} aria-hidden />
@@ -144,19 +167,19 @@ const rowClass =
   "flex w-full cursor-pointer items-center gap-4 px-4 py-2.5 text-left";
 
 function TopRow({
-  icon,
+  art,
   label,
   drills,
   sale,
 }: {
-  icon: LucideIcon;
+  art: TileArt;
   label: string;
   drills: boolean;
   sale?: boolean;
 }) {
   return (
     <>
-      <IconTile icon={icon} sale={sale} />
+      <IconTile art={art} />
       <span
         className={cn(
           "flex-1 text-base font-medium",
@@ -335,7 +358,7 @@ export function MobileNavDrawer({
                         className={rowClass}
                       >
                         <TopRow
-                          icon={iconFor(item.label)}
+                          art={artFor(item.label)}
                           label={item.label}
                           drills
                         />
@@ -348,7 +371,7 @@ export function MobileNavDrawer({
                         className={rowClass}
                       >
                         <TopRow
-                          icon={iconFor(item.label, item.icon)}
+                          art={artFor(item.label, item.icon)}
                           label={item.label}
                           drills={false}
                           sale={/sale/i.test(item.label)}
@@ -368,7 +391,11 @@ export function MobileNavDrawer({
                     onClick={() => push({ level: "room" })}
                     className={rowClass}
                   >
-                    <TopRow icon={DoorOpen} label={roomsTitle} drills />
+                    <TopRow
+                      art={{ icon: DoorOpen, tone: "indigo" }}
+                      label={roomsTitle}
+                      drills
+                    />
                   </button>
                 </div>
 
@@ -471,7 +498,7 @@ export function MobileNavDrawer({
                       className={rowClass}
                     >
                       <TopRow
-                        icon={iconFor(room.name)}
+                        art={artFor(room.name)}
                         label={room.name}
                         drills={false}
                       />
