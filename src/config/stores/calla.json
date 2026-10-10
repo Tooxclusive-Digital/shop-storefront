@@ -379,6 +379,102 @@
       "bookingTerms": {
         "html": "<h2>1. About these terms</h2>\n<p>These terms apply when you book an appointment with {{storeName}}. By confirming a booking you agree to the points set out below. Please read them before your appointment.</p>\n<p><mark>Placeholder terms — to be reviewed and replaced with the merchant's actual booking policy.</mark></p>\n\n<h2>2. Making a booking</h2>\n<p>When you select an available time and submit your details, your appointment is confirmed for that slot and the time is reserved for you. You will receive a confirmation email containing your appointment details.</p>\n<p>Availability shown online reflects genuinely open times. If a slot is no longer available, you will be asked to choose another.</p>\n\n<h2>3. Payment and deposits</h2>\n<p>Payment is arranged <strong>directly with {{storeName}}</strong> — no payment is taken online at the time of booking.</p>\n<p>Where a service requires a deposit, the amount is shown in your confirmation email. The remaining balance is settled on the day of your appointment unless agreed otherwise.</p>\n<p><mark>Confirm accepted payment methods, when the deposit is due, and whether it is refundable.</mark></p>\n\n<h2>4. Changes and cancellations</h2>\n<p>If you need to change or cancel your appointment, please let us know as far in advance as possible so the time can be offered to someone else.</p>\n<p>We ask for at least <mark>[X] hours'</mark> notice to change or cancel a booking.</p>\n<p><mark>Confirm the notice period and whether a late cancellation affects the deposit.</mark></p>\n\n<h2>5. Late arrival</h2>\n<p>Appointments run to a schedule. If you arrive late, we will do our best to accommodate you, but the appointment may need to be shortened or rescheduled so that later bookings are not affected.</p>\n<p>Arriving more than <mark>[X] minutes</mark> late may be treated as a missed appointment.</p>\n\n<h2>6. Missed appointments</h2>\n<p>If you do not attend your appointment and have not told us in advance, it is treated as a missed appointment.</p>\n<p><mark>Confirm the consequence of a no-show — e.g. deposit retained, or a fee before rebooking.</mark></p>\n\n<h2>7. Changes by us</h2>\n<p>Occasionally we may need to change or cancel an appointment — for example because of illness or circumstances outside our control. If that happens we will contact you as soon as possible to rearrange at a time that suits you.</p>\n\n<h2>8. Your details</h2>\n<p>We collect your name, email address and (optionally) phone number in order to manage your booking and contact you about it. We do not use these details for marketing unless you have separately agreed to it.</p>\n\n<h2>9. Contact</h2>\n<p>If you have any questions about your booking or these terms, please get in touch with {{storeName}} using the contact details on our website.</p>"
       }
+    },
+    "account": {
+      "version": 1,
+      "pages": {
+        "login": {
+          "version": 1,
+          "seo": {
+            "title": "Sign in",
+            "description": "Sign in to manage your details and orders."
+          },
+          "ui": {
+            "variant": "V2",
+            "content": {
+              "header": {
+                "eyebrow": "Welcome back",
+                "heading": "Sign in to your account",
+                "description": "Manage your details and orders, and check out faster."
+              },
+              "marketing": {
+                "media": {
+                  "image": {
+                    "src": "https://placehold.co/1200x1500/E4DACD/5C524A?text=Studio+photo",
+                    "alt": ""
+                  }
+                }
+              }
+            }
+          }
+        },
+        "register": {
+          "version": 1,
+          "seo": {
+            "title": "Create account",
+            "description": "Create an account to save your details for next time."
+          },
+          "ui": {
+            "variant": "V2",
+            "content": {
+              "header": {
+                "eyebrow": "Join us",
+                "heading": "Create your account",
+                "description": "Save your details so next time takes a moment."
+              },
+              "marketing": {
+                "media": {
+                  "image": {
+                    "src": "https://placehold.co/1200x1500/E4DACD/5C524A?text=Studio+photo",
+                    "alt": ""
+                  }
+                }
+              }
+            }
+          }
+        },
+        "account": {
+          "version": 1,
+          "seo": {
+            "title": "My Account"
+          },
+          "ui": {
+            "variant": "V1",
+            "greetingLines": ["Hello, how", "are you?"],
+            "userLabel": "My space",
+            "nav": [
+              {
+                "label": "Dashboard",
+                "href": "/account"
+              },
+              {
+                "label": "My orders",
+                "href": "/account/orders"
+              },
+              {
+                "label": "My products",
+                "href": "/account/products"
+              },
+              {
+                "label": "My credits",
+                "href": "/account/credits"
+              },
+              {
+                "label": "My information",
+                "href": "/account/information"
+              },
+              {
+                "label": "Address Book",
+                "href": "/account/addresses"
+              },
+              {
+                "label": "Log Out",
+                "action": "logout"
+              }
+            ]
+          }
+        }
+      }
     }
   }
 }
