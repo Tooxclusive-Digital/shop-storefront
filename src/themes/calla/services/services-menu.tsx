@@ -60,11 +60,14 @@ export function ServicesMenu({
   services,
   categories,
   limit,
+  withId,
 }: {
   services: StorefrontService[];
   categories: StorefrontServiceCategory[];
   /** Services per category; the homepage shows a few, /services all. */
   limit?: number;
+  /** A team member to have chosen when the service opens. */
+  withId?: string;
 }) {
   const groups = groupServices(services, categories);
   if (!groups.length) return null;
@@ -81,7 +84,7 @@ export function ServicesMenu({
           {(limit ? group.items.slice(0, limit) : group.items).map((s) => (
             <Link
               key={s.id}
-              href={`/services/${s.slug}`}
+              href={`/services/${s.slug}${withId ? `?with=${withId}` : ""}`}
               className="block border-b border-border py-[18px] hover:opacity-80"
             >
               <span className="flex items-baseline gap-3">

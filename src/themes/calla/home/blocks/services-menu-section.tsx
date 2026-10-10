@@ -24,7 +24,7 @@ export default async function ServicesMenuSection({
     <section id="menu" className={SECTION}>
       <div className={WRAP}>
         <SectionHeading
-          title={config.title || "The menu"}
+          title={config.title || "Services"}
           linkLabel={config.linkLabel}
           linkHref={config.linkHref}
         />

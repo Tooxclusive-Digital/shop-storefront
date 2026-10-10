@@ -116,20 +116,20 @@
       "variant": "V1",
       "items": [
         {
-          "label": "Menu",
+          "label": "Services",
           "href": "/services"
         },
         {
-          "label": "The people",
-          "href": "/#team"
+          "label": "Team",
+          "href": "/team"
         },
         {
           "label": "Our work",
-          "href": "/#work"
+          "href": "/gallery"
         },
         {
           "label": "Visit",
-          "href": "/#visit"
+          "href": "/contact"
         }
       ],
       "icons": {
@@ -151,12 +151,12 @@
         "title": "Book",
         "links": [
           {
-            "label": "The menu",
+            "label": "Services",
             "href": "/services"
           },
           {
-            "label": "The people",
-            "href": "/#team"
+            "label": "Team",
+            "href": "/team"
           },
           {
             "label": "Booking terms",
@@ -169,7 +169,7 @@
         "links": [
           {
             "label": "Our work",
-            "href": "/#work"
+            "href": "/gallery"
           },
           {
             "label": "Shop",
@@ -267,7 +267,7 @@
         {
           "type": "servicesMenu",
           "enabled": true,
-          "title": "The menu",
+          "title": "Services",
           "linkLabel": "See every service",
           "linkHref": "/services",
           "maxPerCategory": 4
@@ -275,7 +275,7 @@
         {
           "type": "team",
           "enabled": true,
-          "title": "The people"
+          "title": "Team"
         },
         {
           "type": "workGallery",

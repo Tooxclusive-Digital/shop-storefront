@@ -26,6 +26,7 @@ export function CallaServicePage({
   terms,
   staff,
   hours,
+  chosenStaffId,
 }: {
   service: StorefrontService;
   addons: StorefrontServiceAddon[];
@@ -33,6 +34,8 @@ export function CallaServicePage({
   terms?: BookingTermsConfig;
   staff?: StorefrontTeamMember[];
   hours?: StorefrontOpeningHours[];
+  /** Who to have chosen, arriving from their "Book with" link. */
+  chosenStaffId?: string;
 }) {
   const price = formatServicePrice(service);
   const meta = [
@@ -46,8 +49,11 @@ export function CallaServicePage({
   const details = (
     <div className="px-4 py-10 md:px-18 md:pt-10 md:pb-24">
       <p className="mb-9 text-sm text-muted-foreground">
-        <Link href="/services" className="hover:text-foreground">
-          The menu
+        <Link
+          href={chosenStaffId ? `/services?with=${chosenStaffId}` : "/services"}
+          className="hover:text-foreground"
+        >
+          Services
         </Link>
       </p>
       <h1 className="font-heading text-[54px] leading-[0.95] md:text-[84px]">
@@ -75,6 +81,7 @@ export function CallaServicePage({
             terms={terms}
             staff={staff}
             hours={hours}
+            chosenStaffId={chosenStaffId}
           />
         ) : (
           <div className="border-t border-foreground pt-6">

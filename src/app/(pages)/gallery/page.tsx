@@ -1,20 +1,39 @@
 import { getStorefrontConfig } from "@/config/runtime/get-storefront-config";
 import type { Metadata } from "next";
 import { buildMetadata } from "@/shared/seo/build-metadata";
-import type { LocalGallerySectionV1 } from "@/config/types/pages/Home/home-sections.types";
+import type {
+  LocalGallerySectionV1,
+  WorkGallerySectionV1,
+} from "@/config/types/pages/Home/home-sections.types";
 import LocalGallery from "@/themes/andrea/home/blocks/local-gallery/local-gallery";
+import { CallaWorkPage } from "@/themes/calla/work/work-page";
+
+function workSection(config: Awaited<ReturnType<typeof getStorefrontConfig>>) {
+  return config.pages?.home?.sections?.find(
+    (s): s is WorkGallerySectionV1 => s.type === "workGallery",
+  );
+}
 
 export async function generateMetadata(): Promise<Metadata> {
   const config = await getStorefrontConfig();
+  const title =
+    config.meta?.themeKey === "calla"
+      ? workSection(config)?.title || "Our work"
+      : "Gallery";
 
   return await buildMetadata({
     globalSeo: config.seo,
-    pageSeo: { title: "Gallery" },
+    pageSeo: { title },
   });
 }
 
 export default async function GalleryPage() {
   const config = await getStorefrontConfig();
+
+  // Calla's "Our work": the photos from its homepage section.
+  if (config.meta?.themeKey === "calla") {
+    return <CallaWorkPage section={workSection(config)} />;
+  }
 
   const section = config.pages?.home?.sections?.find(
     (s): s is LocalGallerySectionV1 => s.type === "localGallery",
