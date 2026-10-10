@@ -5,6 +5,7 @@ import type {
   StorefrontServiceAddon,
 } from "@/features/Services/types/services";
 import type { BookingTermsConfig } from "@/features/Services/config/booking-terms";
+import type { StorefrontTeamMember } from "@/features/Services/types/booking-profile";
 import { BookingFlow } from "@/features/Services/ui/booking-flow";
 import { ServiceFeaturesList } from "@/features/Services/ui/service-features-list";
 import { formatServicePrice } from "@/features/Services/ui/service-card";
@@ -20,11 +21,13 @@ export function CallaServicePage({
   addons,
   storeName,
   terms,
+  staff,
 }: {
   service: StorefrontService;
   addons: StorefrontServiceAddon[];
   storeName: string;
   terms?: BookingTermsConfig;
+  staff?: StorefrontTeamMember[];
 }) {
   const price = formatServicePrice(service);
   const meta = [
@@ -65,6 +68,7 @@ export function CallaServicePage({
             addons={addons}
             storeName={storeName}
             terms={terms}
+            staff={staff}
           />
         ) : (
           <div className="border-t border-foreground pt-6">
