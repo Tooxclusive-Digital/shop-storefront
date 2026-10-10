@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { toast } from "sonner";
 import { Input } from "@/shared/ui/input";
 import { formatMoneyFromMinor } from "@/shared/utils/format-money";
 import { BookingTermsModal } from "@/features/Services/ui/booking-terms-modal";
@@ -15,7 +16,13 @@ import type {
   StorefrontOpeningHours,
   StorefrontTeamMember,
 } from "@/features/Services/types/booking-profile";
-import { useBookingFlow } from "@/features/Services/hooks/use-booking-flow";
+import {
+  useBookingFlow,
+  type BookingMethod,
+  type BookingTransfer,
+} from "@/features/Services/hooks/use-booking-flow";
+import { BankTransferCard } from "@/features/orders/ui/bank-transfer-card";
+import { BankTransferEvidenceSection } from "@/features/orders/ui/BankTransferEvidenceSection";
 import {
   fromDateKey,
   startOfToday,
@@ -44,6 +51,12 @@ const fmtLongDate = (iso: string) =>
     day: "numeric",
     month: "long",
   }).format(new Date(iso));
+
+const METHOD_LABEL: Record<BookingMethod, string> = {
+  paystack: "Pay online",
+  bank_transfer: "Bank transfer",
+  whatsapp: "Request on WhatsApp",
+};
 
 function initials(name: string) {
   return name
@@ -539,28 +552,79 @@ export function CallaBookingPanel({
             </div>
           ) : null}
 
-          {b.canPayOnline ? (
-            <div className="mt-4 text-[15px] leading-relaxed">
-              <div className="flex justify-between gap-4 font-medium">
-                <span>
-                  {b.chargeKind === "deposit"
-                    ? `Deposit to pay now (${service.depositPercent}%)`
-                    : "To pay now"}
-                </span>
-                <span>{money(b.chargeNowMinor, service.currency)}</span>
-              </div>
-              {b.chargeKind === "deposit" ? (
-                <div className="mt-1 flex justify-between gap-4 text-muted-foreground">
-                  <span>On the day</span>
-                  <span>
-                    {money(b.totalMinor - b.chargeNowMinor, service.currency)}
-                  </span>
-                </div>
-              ) : null}
-              <p className="mt-3 text-muted-foreground">
-                Your time is held for 30 minutes while you pay.
+          {b.takesPaymentToBook ? (
+            b.bookingMethods.length === 0 ? (
+              <p className="mt-4 text-[15px] leading-relaxed text-muted-foreground">
+                This service is booked by enquiry. Get in touch with {storeName}{" "}
+                to arrange it.
               </p>
-            </div>
+            ) : (
+              <>
+                {b.bookingMethods.length > 1 ? (
+                  <div
+                    role="radiogroup"
+                    aria-label="How would you like to book?"
+                    className="mt-6 border-t border-border"
+                  >
+                    {b.bookingMethods.map((m) => {
+                      const selected = b.bookingMethod === m;
+                      return (
+                        <button
+                          key={m}
+                          type="button"
+                          role="radio"
+                          aria-checked={selected}
+                          onClick={() => b.setBookingMethod(m)}
+                          className="flex min-h-14 w-full items-center gap-3.5 border-b border-border py-2.5 text-left text-base"
+                        >
+                          <span
+                            aria-hidden
+                            className="flex size-5 shrink-0 items-center justify-center rounded-full border-[1.5px] border-foreground"
+                          >
+                            {selected ? (
+                              <span className="size-2.5 rounded-full bg-foreground" />
+                            ) : null}
+                          </span>
+                          {METHOD_LABEL[m]}
+                        </button>
+                      );
+                    })}
+                  </div>
+                ) : null}
+
+                {b.bookingMethod !== "whatsapp" ? (
+                  <div className="mt-4 text-[15px] leading-relaxed">
+                    <div className="flex justify-between gap-4 font-medium">
+                      <span>
+                        {b.chargeKind === "deposit"
+                          ? `Deposit to pay now (${service.depositPercent}%)`
+                          : "To pay now"}
+                      </span>
+                      <span>{money(b.chargeNowMinor, service.currency)}</span>
+                    </div>
+                    {b.chargeKind === "deposit" ? (
+                      <div className="mt-1 flex justify-between gap-4 text-muted-foreground">
+                        <span>On the day</span>
+                        <span>
+                          {money(
+                            b.totalMinor - b.chargeNowMinor,
+                            service.currency,
+                          )}
+                        </span>
+                      </div>
+                    ) : null}
+                  </div>
+                ) : null}
+
+                <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">
+                  {b.bookingMethod === "paystack"
+                    ? "Your time is held for 30 minutes while you pay."
+                    : b.bookingMethod === "bank_transfer"
+                      ? `You'll get the bank details next. Your time is held for 24 hours while you transfer, and once you send proof, until ${storeName} confirms it.`
+                      : `${storeName} accepts or declines your request and arranges payment with you. Your time is held for 24 hours while they reply.`}
+                </p>
+              </>
+            )
           ) : (
             <p className="mt-4 text-[15px] leading-relaxed text-muted-foreground">
               {b.hasDeposit
@@ -593,27 +657,31 @@ export function CallaBookingPanel({
           </label>
 
           <div className="mt-8 space-y-4">
-            {b.canPayOnline ? (
+            {b.takesPaymentToBook && !b.bookingMethod ? null : (
               <button
                 type="button"
                 className={BUTTON}
-                disabled={b.isPaying || !b.termsAccepted}
-                onClick={b.payToBook}
+                disabled={
+                  b.methodsLoading ||
+                  b.isSubmitting ||
+                  b.isPaying ||
+                  !b.termsAccepted
+                }
+                onClick={b.book}
               >
                 {b.isPaying
                   ? "Waiting for payment…"
-                  : `Pay ${money(b.chargeNowMinor, service.currency)}${
-                      b.chargeKind === "deposit" ? " deposit" : ""
-                    }`}
-              </button>
-            ) : (
-              <button
-                type="button"
-                className={BUTTON}
-                disabled={b.isSubmitting || !b.termsAccepted}
-                onClick={b.submitBooking}
-              >
-                {b.isSubmitting ? "Booking…" : "Confirm booking"}
+                  : b.isSubmitting
+                    ? "Booking…"
+                    : !b.takesPaymentToBook
+                      ? "Confirm booking"
+                      : b.bookingMethod === "paystack"
+                        ? `Pay ${money(b.chargeNowMinor, service.currency)}${
+                            b.chargeKind === "deposit" ? " deposit" : ""
+                          }`
+                        : b.bookingMethod === "bank_transfer"
+                          ? "Book and pay by transfer"
+                          : "Send booking request"}
               </button>
             )}
             <button
@@ -633,15 +701,19 @@ export function CallaBookingPanel({
       {b.activeStep === "done" && (
         <section>
           <h2 className="font-heading text-[44px] leading-none">
-            {b.paymentOutcome === "paid"
+            {b.outcome === "paid"
               ? "You're booked"
-              : b.paymentOutcome === "received"
+              : b.outcome === "received"
                 ? "Payment received"
-                : b.paymentOutcome === "pending"
+                : b.outcome === "pending"
                   ? "Payment on its way"
-                  : b.hasDeposit
+                  : b.outcome === "transfer"
                     ? "Your time is held"
-                    : "You're booked"}
+                    : b.outcome === "requested"
+                      ? "Request sent"
+                      : b.hasDeposit
+                        ? "Your time is held"
+                        : "You're booked"}
           </h2>
           {b.selectedSlot ? (
             <p className="mt-5 font-heading text-[28px] leading-tight">
@@ -655,7 +727,7 @@ export function CallaBookingPanel({
             </p>
           ) : null}
           <p className="mt-5 text-[15px] leading-relaxed text-muted-foreground">
-            {b.paymentOutcome === "paid" ? (
+            {b.outcome === "paid" ? (
               <>
                 You paid {money(b.chargeNowMinor, service.currency)}
                 {b.chargeKind === "deposit"
@@ -664,17 +736,36 @@ export function CallaBookingPanel({
                 . We&apos;ve sent a confirmation to{" "}
                 <span className="text-foreground">{b.guestEmail}</span>.
               </>
-            ) : b.paymentOutcome === "received" ? (
+            ) : b.outcome === "received" ? (
               <>
-                We have your payment, and the studio will confirm your booking
+                We have your payment, and {storeName} will confirm your booking
                 shortly. They&apos;ll be in touch at{" "}
                 <span className="text-foreground">{b.guestEmail}</span>.
               </>
-            ) : b.paymentOutcome === "pending" ? (
+            ) : b.outcome === "pending" ? (
               <>
                 We&apos;re confirming your payment. You&apos;ll get an email at{" "}
                 <span className="text-foreground">{b.guestEmail}</span> as soon
                 as it lands.
+              </>
+            ) : b.outcome === "transfer" && b.transfer ? (
+              <>
+                Transfer{" "}
+                {b.transfer.kind === "deposit" ? "your deposit of " : ""}
+                {money(b.transfer.amountMinor, b.transfer.currency)}
+                {b.transfer.holdExpiresAt
+                  ? ` by ${fmtLongDate(b.transfer.holdExpiresAt)}, ${fmtTime(b.transfer.holdExpiresAt)}`
+                  : ""}{" "}
+                to keep this time. Once you&apos;ve paid, send proof and{" "}
+                {storeName} will confirm your booking at{" "}
+                <span className="text-foreground">{b.guestEmail}</span>.
+              </>
+            ) : b.outcome === "requested" ? (
+              <>
+                {storeName} will accept or decline your request. You&apos;ll get
+                an email at{" "}
+                <span className="text-foreground">{b.guestEmail}</span> once
+                it&apos;s confirmed.
               </>
             ) : (
               <>
@@ -687,6 +778,13 @@ export function CallaBookingPanel({
               </>
             )}
           </p>
+
+          {b.outcome === "transfer" && b.transfer ? (
+            <div className="mt-8">
+              <TransferDetails transfer={b.transfer} />
+            </div>
+          ) : null}
+
           <div className="mt-8 space-y-4">
             {b.whatsappUrl ? (
               <a
@@ -695,7 +793,9 @@ export function CallaBookingPanel({
                 rel="noopener noreferrer"
                 className={BUTTON}
               >
-                Questions? Message us on WhatsApp
+                {b.outcome === "requested"
+                  ? "Continue on WhatsApp"
+                  : "Questions? Message us on WhatsApp"}
               </a>
             ) : null}
             <Link href="/services" className={`${TEXT_LINK} inline-block`}>
@@ -713,6 +813,38 @@ export function CallaBookingPanel({
         onAccept={() => b.setTermsAccepted(true)}
       />
     </div>
+  );
+}
+
+/** Where to send the transfer, and the proof once it's sent: as on an order's page. */
+function TransferDetails({ transfer }: { transfer: BookingTransfer }) {
+  const [proofSent, setProofSent] = useState(false);
+  const { bankDetails: bank } = transfer;
+
+  return (
+    <BankTransferCard
+      details={{
+        bankName: bank.bankName ?? "—",
+        accountName: bank.accountName ?? "—",
+        accountNumber: bank.accountNumber,
+        note: [
+          `Use ${transfer.reference} as the payment reference.`,
+          bank.instructions,
+        ]
+          .filter(Boolean)
+          .join(" "),
+      }}
+      amount={money(transfer.amountMinor, transfer.currency)}
+      amountValue={String(transfer.amountMinor / 100)}
+    >
+      <BankTransferEvidenceSection
+        payment={{ id: transfer.paymentId, evidenceCount: proofSent ? 1 : 0 }}
+        onUploaded={() => {
+          setProofSent(true);
+          toast.success("Proof of payment sent.");
+        }}
+      />
+    </BankTransferCard>
   );
 }
 
