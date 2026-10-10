@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { formatMoneyFromMinor } from "@/shared/utils/format-money";
 import type {
@@ -15,6 +15,11 @@ import {
   saveBookingDraft,
 } from "@/features/Services/lib/booking-draft";
 import { todayISO } from "@/features/Services/lib/booking-dates";
+import { usePaymentMethods } from "@/features/checkout/hooks/use-payment-methods";
+import {
+  usePaystackCheckout,
+  type PaymentCheck,
+} from "@/features/checkout/hooks/use-paystack-checkout";
 
 export type BookingStep =
   "datetime" | "details" | "addons" | "confirm" | "done";
@@ -297,13 +302,13 @@ export function useBookingFlow({
     goToStep("confirm");
   };
 
-  const submitBooking = async () => {
-    if (!selectedSlot) return;
+  /** Terms accepted and every required add-on answer given; says what's missing. */
+  const readyToSubmit = () => {
+    if (!selectedSlot) return false;
     if (!termsAccepted) {
       toast.error("Please accept the booking terms to continue.");
-      return;
+      return false;
     }
-
     const missingResponse = addons.find(
       (a) =>
         a.requiresText &&
@@ -314,30 +319,47 @@ export function useBookingFlow({
       toast.error(
         `Please answer "${missingResponse.textLabel ?? missingResponse.name}" for ${missingResponse.name}.`,
       );
-      return;
+      return false;
     }
+    return true;
+  };
+
+  const bookingBody = () => ({
+    serviceId: service.id,
+    startAt: selectedSlot?.startAt,
+    resourceId: selectedSlot?.resourceId,
+    guestName,
+    guestEmail,
+    guestPhone: guestPhone || undefined,
+    addonIds: selectedAddonIds.length ? selectedAddonIds : undefined,
+    addonResponses: selectedAddonIds.length
+      ? Object.fromEntries(
+          selectedAddonIds
+            .filter((id) => addonResponses[id]?.trim())
+            .map((id) => [id, addonResponses[id].trim()]),
+        )
+      : undefined,
+  });
+
+  const finish = () => {
+    setActiveStep("done");
+    clearBookingDraft();
+    // This is a same-route step transition, not a navigation, so the
+    // app-wide ScrollToTop (route-change only) never fires here — the
+    // guest is often scrolled deep into the form by this point and
+    // would otherwise land on "done" without seeing the confirmation.
+    window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+  };
+
+  const submitBooking = async () => {
+    if (!readyToSubmit()) return;
 
     setIsSubmitting(true);
     try {
       const res = await fetch("/api/storefront-appointments/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          serviceId: service.id,
-          startAt: selectedSlot.startAt,
-          resourceId: selectedSlot.resourceId,
-          guestName,
-          guestEmail,
-          guestPhone: guestPhone || undefined,
-          addonIds: selectedAddonIds.length ? selectedAddonIds : undefined,
-          addonResponses: selectedAddonIds.length
-            ? Object.fromEntries(
-                selectedAddonIds
-                  .filter((id) => addonResponses[id]?.trim())
-                  .map((id) => [id, addonResponses[id].trim()]),
-              )
-            : undefined,
-        }),
+        body: JSON.stringify(bookingBody()),
       });
 
       const json = await res.json().catch(() => null);
@@ -352,17 +374,108 @@ export function useBookingFlow({
       // is an optional follow-up channel, not the confirmation mechanism.
       const result = json?.data ?? json;
       setWhatsappUrl(result?.whatsappUrl ?? null);
-      setActiveStep("done");
-      clearBookingDraft();
-      // This is a same-route step transition, not a navigation, so the
-      // app-wide ScrollToTop (route-change only) never fires here — the
-      // guest is often scrolled deep into the form by this point and
-      // would otherwise land on "done" without seeing the confirmation.
-      window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
+      finish();
     } catch {
       toast.error("Unable to complete booking.");
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  // ── Paying to book (the booking themes) ─────────────────────────────
+  // The store can take Paystack payments: the booking theme charges the
+  // service's deposit (or the full price) to book, as the backend does.
+  const { data: methodsData } = usePaymentMethods();
+  const canPayOnline = (
+    (methodsData?.methods ?? []) as { method: string; provider?: string }[]
+  ).some((m) => m.method === "gateway" && m.provider === "paystack");
+  const chargeKind: "deposit" | "full" = service.depositPercent
+    ? "deposit"
+    : "full";
+  // Same as the backend: a % of the service and add-ons, rounded.
+  const chargeNowMinor = service.depositPercent
+    ? Math.round((totalMinor * service.depositPercent) / 100)
+    : totalMinor;
+
+  const [payment, setPayment] = useState<{
+    attemptId: string;
+    accessCode: string;
+    reference: string;
+    key: string;
+  } | null>(null);
+  const [isPaying, setIsPaying] = useState(false);
+  const [paymentOutcome, setPaymentOutcome] = useState<
+    "paid" | "received" | "pending" | null
+  >(null);
+  const attemptRef = useRef<string | null>(null);
+
+  const checkPayment = useCallback(async (): Promise<PaymentCheck> => {
+    const res = await fetch(
+      `/api/storefront-appointments/pay/${attemptRef.current}`,
+      { cache: "no-store" },
+    );
+    const json = await res.json().catch(() => null);
+    if (!res.ok) throw new Error(json?.message ?? "Couldn't check the payment");
+    return (json?.data ?? json) as PaymentCheck;
+  }, []);
+  const { resumeCheckout } = usePaystackCheckout(checkPayment);
+
+  const payToBook = async () => {
+    if (!readyToSubmit()) return;
+    setIsPaying(true);
+
+    try {
+      // Closing the popup isn't a new booking: reopen the same payment for
+      // the same booking, or the slot would be held twice.
+      const body = bookingBody();
+      const key = JSON.stringify(body);
+      let current = payment && payment.key === key ? payment : null;
+
+      if (!current) {
+        const res = await fetch("/api/storefront-appointments/pay", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...body, callbackUrl: window.location.href }),
+        });
+        const json = await res.json().catch(() => null);
+        if (!res.ok) {
+          toast.error(json?.message ?? "Unable to start the payment.");
+          setIsPaying(false);
+          return;
+        }
+        const started = json?.data ?? json;
+        current = {
+          attemptId: started.attemptId,
+          accessCode: started.accessCode,
+          reference: started.reference,
+          key,
+        };
+        setPayment(current);
+      }
+
+      attemptRef.current = current.attemptId;
+      await resumeCheckout(current.accessCode, current.reference, {
+        onSettled: (result) => {
+          setIsPaying(false);
+          if (result.state === "failed") {
+            toast.error("The payment didn't go through. Please try again.");
+            return;
+          }
+          setPaymentOutcome(result.state);
+          finish();
+        },
+        onCancel: () => {
+          setIsPaying(false);
+          toast.info("Payment not finished. Your time is held for 30 minutes.");
+        },
+        onError: (message) => {
+          setIsPaying(false);
+          toast.error(message);
+        },
+      });
+    } catch {
+      toast.error("Unable to start the payment.");
+      setIsPaying(false);
     }
   };
 
@@ -406,5 +519,11 @@ export function useBookingFlow({
     goToNextAfterDetails,
     goToConfirmFromAddons,
     submitBooking,
+    canPayOnline,
+    chargeKind,
+    chargeNowMinor,
+    payToBook,
+    isPaying,
+    paymentOutcome,
   };
 }
