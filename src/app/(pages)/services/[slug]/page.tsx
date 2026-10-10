@@ -7,6 +7,7 @@ import {
 import { getStorefrontConfig } from "@/config/runtime/get-storefront-config";
 import { buildMetadata } from "@/shared/seo/build-metadata";
 import { ServiceBookingClient } from "@/features/Services/ui/service-booking-client";
+import { CallaServicePage } from "@/themes/calla/services/service-page";
 
 export async function generateMetadata({
   params,
@@ -48,6 +49,17 @@ export default async function ServiceDetailPage({
   ]);
 
   if (!service || !service.isActive) return notFound();
+
+  if (config.meta?.themeKey === "calla") {
+    return (
+      <CallaServicePage
+        service={service}
+        addons={addons}
+        storeName={config.store.name}
+        terms={config.pages?.services?.bookingTerms}
+      />
+    );
+  }
 
   return (
     <ServiceBookingClient

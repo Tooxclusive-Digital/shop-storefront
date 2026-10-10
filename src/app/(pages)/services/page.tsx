@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { buildMetadata } from "@/shared/seo/build-metadata";
 import { ServicesSections } from "@/features/Services/blocks/services-sections";
 import { ServicesCatalog } from "@/features/Services/ui/services-catalog";
+import { CallaServicesPage } from "@/themes/calla/services/services-page";
 import {
   listServices,
   listServiceCategories,
@@ -24,9 +25,27 @@ export default async function ServicesPage() {
     listServiceCategories(),
   ]);
 
+  const sections = config.pages?.services?.sections;
+
+  if (config.meta?.themeKey === "calla") {
+    const hasHero = !!sections?.some(
+      (s) => s.type === "Hero" && s.enabled !== false,
+    );
+    return (
+      <div>
+        <ServicesSections sections={sections} />
+        <CallaServicesPage
+          services={services}
+          categories={categories}
+          hasHero={hasHero}
+        />
+      </div>
+    );
+  }
+
   return (
     <div>
-      <ServicesSections sections={config.pages?.services?.sections} />
+      <ServicesSections sections={sections} />
       <ServicesCatalog services={services} categories={categories} />
     </div>
   );
