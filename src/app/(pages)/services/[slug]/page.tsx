@@ -22,10 +22,7 @@ export async function generateMetadata({
   ]);
 
   if (!service) {
-    return {
-      title: "Service not found",
-      robots: { index: false, follow: false },
-    };
+    return { title: "Service not found", robots: { index: false, follow: false } };
   }
 
   return await buildMetadata({
