@@ -90,11 +90,13 @@ export function addressLine(location: StorefrontBookingLocation | null) {
     location.city,
     location.region,
     location.postalCode,
-  ].filter(Boolean);
+  ]
+    .map((p) => p?.trim())
+    .filter(Boolean);
   return parts.length ? parts.join(", ") : null;
 }
 
 /** The neighbourhood for a short facts line: city, else the region. */
 export function areaLine(location: StorefrontBookingLocation | null) {
-  return location?.city || location?.region || null;
+  return location?.city?.trim() || location?.region?.trim() || null;
 }
