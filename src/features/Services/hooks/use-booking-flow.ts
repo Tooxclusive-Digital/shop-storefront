@@ -70,18 +70,25 @@ export function useBookingFlow({
   service,
   addons,
   staff = [],
+  initialStaffId,
 }: {
   service: StorefrontService;
   addons: StorefrontServiceAddon[];
   /** The people who do this service. With two or more, the guest can
    * choose who, or take anyone available. */
   staff?: StorefrontTeamMember[];
+  /** Someone to start with chosen (one of `staff`). */
+  initialStaffId?: string;
 }) {
   const [activeStep, setActiveStep] = useState<BookingStep>("datetime");
 
   // Who: "any" books whoever is free at the chosen time.
   const showStaff = staff.length >= 2;
-  const [staffId, setStaffId] = useState<string>("any");
+  const [staffId, setStaffId] = useState<string>(
+    initialStaffId && staff.some((m) => m.id === initialStaffId)
+      ? initialStaffId
+      : "any",
+  );
 
   // Step 1: date & time
   const [date, setDate] = useState(todayISO());

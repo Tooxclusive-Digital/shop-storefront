@@ -112,6 +112,7 @@ export function CallaBookingPanel({
   terms,
   staff = [],
   hours = [],
+  chosenStaffId,
 }: {
   service: StorefrontService;
   addons: StorefrontServiceAddon[];
@@ -120,8 +121,15 @@ export function CallaBookingPanel({
   staff?: StorefrontTeamMember[];
   /** The store's weekly opening hours, to strike out days it's closed. */
   hours?: StorefrontOpeningHours[];
+  /** Who to start with chosen, arriving from their "Book with" link. */
+  chosenStaffId?: string;
 }) {
-  const b = useBookingFlow({ service, addons, staff });
+  const b = useBookingFlow({
+    service,
+    addons,
+    staff,
+    initialStaffId: chosenStaffId,
+  });
 
   // A step change can leave the guest scrolled past a shorter step (on a
   // phone, onto the footer): bring the panel's top back into view.
@@ -799,7 +807,7 @@ export function CallaBookingPanel({
               </a>
             ) : null}
             <Link href="/services" className={`${TEXT_LINK} inline-block`}>
-              Back to the menu
+              Back to services
             </Link>
           </div>
         </section>

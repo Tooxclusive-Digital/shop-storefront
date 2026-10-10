@@ -39,10 +39,15 @@ export async function generateMetadata({
 
 export default async function ServiceDetailPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ with?: string }>;
 }) {
-  const { slug } = await params;
+  const [{ slug }, { with: withId }] = await Promise.all([
+    params,
+    searchParams,
+  ]);
   const [service, addons, config, profile] = await Promise.all([
     getServiceBySlug(slug),
     listServiceAddons(),
@@ -66,6 +71,10 @@ export default async function ServiceDetailPage({
         terms={config.pages?.services?.bookingTerms}
         staff={staff}
         hours={profile?.hours}
+        // From "Book with Amara": her, if she does this service.
+        chosenStaffId={
+          staff.some((m) => m.id === withId) ? withId : undefined
+        }
       />
     );
   }

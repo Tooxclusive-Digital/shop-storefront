@@ -11,12 +11,15 @@ import { SECTION, WRAP } from "./section-heading";
 /**
  * Where to find the business and when it's open, from the booking
  * profile, beside a map of the address. Hidden when neither an address nor
- * any opening hours are set.
+ * any opening hours are set. Also Calla's /contact page.
  */
 export default async function VisitSection({
   config,
+  asPage = false,
 }: {
   config: VisitSectionV1;
+  /** As /contact's own content: the title is the page's h1. */
+  asPage?: boolean;
 }) {
   if (config.enabled === false) return null;
 
@@ -25,20 +28,21 @@ export default async function VisitSection({
   const hasHours = !!profile?.hours.some((h) => h.open);
   if (!address && !hasHours) return null;
 
+  const Title = asPage ? "h1" : "h2";
   const mapUrl = resolveMapEmbedUrl(config.mapEmbedUrl, address ?? undefined);
   const directionsUrl = address
     ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`
     : null;
 
   return (
-    <section id="visit" className={SECTION}>
+    <section id="visit" className={asPage ? "py-14 md:py-20" : SECTION}>
       <div
         className={`${WRAP} grid items-stretch gap-10 md:grid-cols-2 md:gap-18`}
       >
         <div>
-          <h2 className="mb-10 font-heading text-[44px] leading-none md:text-[64px]">
+          <Title className="mb-10 font-heading text-[44px] leading-none md:text-[64px]">
             {config.title || "Find us"}
-          </h2>
+          </Title>
 
           {address ? (
             <>

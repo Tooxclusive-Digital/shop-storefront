@@ -8,6 +8,7 @@ import {
   listServices,
   listServiceCategories,
 } from "@/features/Services/actions/services";
+import { getBookingProfile } from "@/features/Services/actions/booking-profile";
 
 export async function generateMetadata(): Promise<Metadata> {
   const config = await getStorefrontConfig();
@@ -18,11 +19,16 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
-export default async function ServicesPage() {
-  const [config, services, categories] = await Promise.all([
+export default async function ServicesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ with?: string }>;
+}) {
+  const [config, services, categories, { with: withId }] = await Promise.all([
     getStorefrontConfig(),
     listServices(),
     listServiceCategories(),
+    searchParams,
   ]);
 
   const sections = config.pages?.services?.sections;
@@ -31,13 +37,24 @@ export default async function ServicesPage() {
     const hasHero = !!sections?.some(
       (s) => s.type === "Hero" && s.enabled !== false,
     );
+    // "Book with Amara": just the services she does, with her chosen.
+    const member = withId
+      ? (await getBookingProfile())?.team.find(
+          (m) => m.id === withId && m.serviceIds.length,
+        )
+      : undefined;
     return (
       <div>
         <ServicesSections sections={sections} />
         <CallaServicesPage
-          services={services}
+          services={
+            member
+              ? services.filter((s) => member.serviceIds.includes(s.id))
+              : services
+          }
           categories={categories}
           hasHero={hasHero}
+          member={member}
         />
       </div>
     );
