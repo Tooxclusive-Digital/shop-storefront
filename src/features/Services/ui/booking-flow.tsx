@@ -2,6 +2,7 @@
 
 import {
   useEffect,
+  useMemo,
   useState,
   type Dispatch,
   type ReactNode,
@@ -13,6 +14,7 @@ import {
   Check,
   ChevronDown,
   AlertTriangle,
+  Users,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/shared/ui/button";
@@ -28,6 +30,7 @@ import type {
   StorefrontServiceAddon,
 } from "@/features/Services/types/services";
 import type { AvailableSlot } from "@/features/Services/actions/services";
+import type { StorefrontTeamMember } from "@/features/Services/types/booking-profile";
 import {
   clearBookingDraft,
   loadBookingDraft,
@@ -160,13 +163,21 @@ export function BookingFlow({
   addons,
   storeName,
   terms,
+  staff = [],
 }: {
   service: StorefrontService;
   addons: StorefrontServiceAddon[];
   storeName: string;
   terms?: BookingTermsConfig;
+  /** The people who do this service. With two or more, the guest can
+   * choose who, or take anyone available. */
+  staff?: StorefrontTeamMember[];
 }) {
   const [activeStep, setActiveStep] = useState<Step>("datetime");
+
+  // Who: "any" books whoever is free at the chosen time.
+  const showStaff = staff.length >= 2;
+  const [staffId, setStaffId] = useState<string>("any");
 
   // Step 1: date & time
   const [date, setDate] = useState(todayISO());
@@ -233,6 +244,30 @@ export function BookingFlow({
     service.priceMinor !== null
       ? formatMoneyFromMinor(totalMinor, service.currency)
       : null;
+
+  // One button per time. With a person chosen, only their times; with
+  // anyone, each time once, booked with the first person free then.
+  const visibleSlots = useMemo(() => {
+    if (staffId !== "any") return slots.filter((s) => s.resourceId === staffId);
+    const seen = new Set<string>();
+    return slots.filter((s) => {
+      if (seen.has(s.startAt)) return false;
+      seen.add(s.startAt);
+      return true;
+    });
+  }, [slots, staffId]);
+
+  const chooseStaff = (id: string) => {
+    setStaffId(id);
+    if (selectedSlot && id !== "any" && selectedSlot.resourceId !== id) {
+      setSelectedSlot(null);
+    }
+  };
+
+  const staffName = (resourceId?: string | null) =>
+    staff.find((m) => m.id === resourceId)?.name ?? null;
+  const chosenFirstName =
+    staffId === "any" ? null : (staffName(staffId)?.split(/\s+/)[0] ?? null);
 
   useEffect(() => {
     let cancelled = false;
@@ -485,6 +520,60 @@ export function BookingFlow({
 
       {activeStep === "datetime" && (
         <div className="space-y-4">
+          {showStaff && (
+            <div>
+              <Label className="text-base">Who would you like?</Label>
+              <div
+                role="radiogroup"
+                aria-label="Who would you like?"
+                className="mt-2 flex flex-wrap gap-2"
+              >
+                {[
+                  { id: "any", name: "Anyone available", avatarUrl: null },
+                  ...staff,
+                ].map((m) => {
+                  const selected = staffId === m.id;
+                  const label =
+                    m.id === "any" ? m.name : m.name.split(/\s+/)[0];
+                  return (
+                    <button
+                      key={m.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      onClick={() => chooseStaff(m.id)}
+                      className={`inline-flex min-h-11 items-center gap-2 rounded-full border py-1 pr-4 pl-1 text-base transition-colors ${
+                        selected
+                          ? "border-foreground ring-1 ring-foreground"
+                          : "hover:border-foreground/40"
+                      }`}
+                    >
+                      <span className="relative flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-muted text-xs font-semibold text-muted-foreground">
+                        {m.id === "any" ? (
+                          <Users className="size-4" aria-hidden />
+                        ) : m.avatarUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={m.avatarUrl}
+                            alt=""
+                            className="size-full object-cover"
+                          />
+                        ) : (
+                          m.name
+                            .split(/\s+/)
+                            .slice(0, 2)
+                            .map((p) => p[0]?.toUpperCase())
+                            .join("")
+                        )}
+                      </span>
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           <div>
             <Label className="text-base">Date</Label>
             <Popover open={dateOpen} onOpenChange={setDateOpen}>
@@ -531,18 +620,22 @@ export function BookingFlow({
               <p className="mt-2 text-base text-muted-foreground">
                 Loading available times…
               </p>
-            ) : slots.length === 0 ? (
+            ) : visibleSlots.length === 0 ? (
               <p className="mt-2 text-base text-muted-foreground">
-                No open times on this date — try another day.
+                {chosenFirstName
+                  ? `${chosenFirstName} has no open times on this date. Try another day, or anyone available.`
+                  : "No open times on this date — try another day."}
               </p>
             ) : (
               <div className="mt-2 flex flex-wrap gap-2">
-                {slots.map((slot) => {
+                {visibleSlots.map((slot) => {
                   const time = new Intl.DateTimeFormat("en-GB", {
                     hour: "2-digit",
                     minute: "2-digit",
                   }).format(new Date(slot.startAt));
-                  const selected = selectedSlot?.startAt === slot.startAt;
+                  const selected =
+                    selectedSlot?.startAt === slot.startAt &&
+                    selectedSlot?.resourceId === slot.resourceId;
 
                   return (
                     <button
@@ -713,6 +806,11 @@ export function BookingFlow({
                 hour: "2-digit",
                 minute: "2-digit",
               }).format(new Date(selectedSlot.startAt))}`}
+            {showStaff && staffName(selectedSlot?.resourceId) ? (
+              <span className="block text-sm font-normal text-muted-foreground">
+                With {staffName(selectedSlot?.resourceId)}
+              </span>
+            ) : null}
           </div>
 
           <p className="text-base text-muted-foreground">

@@ -8,6 +8,7 @@ import { getStorefrontConfig } from "@/config/runtime/get-storefront-config";
 import { buildMetadata } from "@/shared/seo/build-metadata";
 import { ServiceBookingClient } from "@/features/Services/ui/service-booking-client";
 import { CallaServicePage } from "@/themes/calla/services/service-page";
+import { getBookingProfile } from "@/features/Services/actions/booking-profile";
 
 export async function generateMetadata({
   params,
@@ -21,7 +22,10 @@ export async function generateMetadata({
   ]);
 
   if (!service) {
-    return { title: "Service not found", robots: { index: false, follow: false } };
+    return {
+      title: "Service not found",
+      robots: { index: false, follow: false },
+    };
   }
 
   return await buildMetadata({
@@ -42,13 +46,19 @@ export default async function ServiceDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const [service, addons, config] = await Promise.all([
+  const [service, addons, config, profile] = await Promise.all([
     getServiceBySlug(slug),
     listServiceAddons(),
     getStorefrontConfig(),
+    getBookingProfile(),
   ]);
 
   if (!service || !service.isActive) return notFound();
+
+  // The people who do this service, for "Who would you like?".
+  const staff = (profile?.team ?? []).filter((m) =>
+    m.serviceIds.includes(service.id),
+  );
 
   if (config.meta?.themeKey === "calla") {
     return (
@@ -57,6 +67,7 @@ export default async function ServiceDetailPage({
         addons={addons}
         storeName={config.store.name}
         terms={config.pages?.services?.bookingTerms}
+        staff={staff}
       />
     );
   }
@@ -67,6 +78,7 @@ export default async function ServiceDetailPage({
       addons={addons}
       storeName={config.store.name}
       terms={config.pages?.services?.bookingTerms}
+      staff={staff}
     />
   );
 }
