@@ -5,8 +5,11 @@ import type {
   StorefrontServiceAddon,
 } from "@/features/Services/types/services";
 import type { BookingTermsConfig } from "@/features/Services/config/booking-terms";
-import type { StorefrontTeamMember } from "@/features/Services/types/booking-profile";
-import { BookingFlow } from "@/features/Services/ui/booking-flow";
+import type {
+  StorefrontOpeningHours,
+  StorefrontTeamMember,
+} from "@/features/Services/types/booking-profile";
+import { CallaBookingPanel } from "./calla-booking-panel";
 import { ServiceFeaturesList } from "@/features/Services/ui/service-features-list";
 import { formatServicePrice } from "@/features/Services/ui/service-card";
 import { formatDuration } from "@/features/Services/lib/format-duration";
@@ -22,12 +25,14 @@ export function CallaServicePage({
   storeName,
   terms,
   staff,
+  hours,
 }: {
   service: StorefrontService;
   addons: StorefrontServiceAddon[];
   storeName: string;
   terms?: BookingTermsConfig;
   staff?: StorefrontTeamMember[];
+  hours?: StorefrontOpeningHours[];
 }) {
   const price = formatServicePrice(service);
   const meta = [
@@ -63,12 +68,13 @@ export function CallaServicePage({
 
       <div className="mt-12">
         {service.isBookableOnline ? (
-          <BookingFlow
+          <CallaBookingPanel
             service={service}
             addons={addons}
             storeName={storeName}
             terms={terms}
             staff={staff}
+            hours={hours}
           />
         ) : (
           <div className="border-t border-foreground pt-6">

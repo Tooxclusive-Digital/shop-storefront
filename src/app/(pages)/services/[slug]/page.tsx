@@ -65,6 +65,7 @@ export default async function ServiceDetailPage({
         storeName={config.store.name}
         terms={config.pages?.services?.bookingTerms}
         staff={staff}
+        hours={profile?.hours}
       />
     );
   }
