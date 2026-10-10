@@ -539,11 +539,35 @@ export function CallaBookingPanel({
             </div>
           ) : null}
 
-          <p className="mt-4 text-[15px] leading-relaxed text-muted-foreground">
-            {b.hasDeposit
-              ? `A ${service.depositPercent}% deposit secures this booking. We'll be in touch to arrange it, and your booking isn't guaranteed until it's paid.`
-              : "Payment is arranged directly with us. No deposit is needed to book."}
-          </p>
+          {b.canPayOnline ? (
+            <div className="mt-4 text-[15px] leading-relaxed">
+              <div className="flex justify-between gap-4 font-medium">
+                <span>
+                  {b.chargeKind === "deposit"
+                    ? `Deposit to pay now (${service.depositPercent}%)`
+                    : "To pay now"}
+                </span>
+                <span>{money(b.chargeNowMinor, service.currency)}</span>
+              </div>
+              {b.chargeKind === "deposit" ? (
+                <div className="mt-1 flex justify-between gap-4 text-muted-foreground">
+                  <span>On the day</span>
+                  <span>
+                    {money(b.totalMinor - b.chargeNowMinor, service.currency)}
+                  </span>
+                </div>
+              ) : null}
+              <p className="mt-3 text-muted-foreground">
+                Your time is held for 30 minutes while you pay.
+              </p>
+            </div>
+          ) : (
+            <p className="mt-4 text-[15px] leading-relaxed text-muted-foreground">
+              {b.hasDeposit
+                ? `A ${service.depositPercent}% deposit secures this booking. We'll be in touch to arrange it, and your booking isn't guaranteed until it's paid.`
+                : "Payment is arranged directly with us. No deposit is needed to book."}
+            </p>
+          )}
 
           <label className="mt-6 flex cursor-pointer items-start gap-3 text-[15px] text-muted-foreground">
             <input
@@ -569,18 +593,33 @@ export function CallaBookingPanel({
           </label>
 
           <div className="mt-8 space-y-4">
-            <button
-              type="button"
-              className={BUTTON}
-              disabled={b.isSubmitting || !b.termsAccepted}
-              onClick={b.submitBooking}
-            >
-              {b.isSubmitting ? "Booking…" : "Confirm booking"}
-            </button>
+            {b.canPayOnline ? (
+              <button
+                type="button"
+                className={BUTTON}
+                disabled={b.isPaying || !b.termsAccepted}
+                onClick={b.payToBook}
+              >
+                {b.isPaying
+                  ? "Waiting for payment…"
+                  : `Pay ${money(b.chargeNowMinor, service.currency)}${
+                      b.chargeKind === "deposit" ? " deposit" : ""
+                    }`}
+              </button>
+            ) : (
+              <button
+                type="button"
+                className={BUTTON}
+                disabled={b.isSubmitting || !b.termsAccepted}
+                onClick={b.submitBooking}
+              >
+                {b.isSubmitting ? "Booking…" : "Confirm booking"}
+              </button>
+            )}
             <button
               type="button"
               className={TEXT_LINK}
-              disabled={b.isSubmitting}
+              disabled={b.isSubmitting || b.isPaying}
               onClick={() =>
                 b.goToStep(addons.length > 0 ? "addons" : "details")
               }
@@ -594,7 +633,15 @@ export function CallaBookingPanel({
       {b.activeStep === "done" && (
         <section>
           <h2 className="font-heading text-[44px] leading-none">
-            {b.hasDeposit ? "Your time is held" : "You're booked"}
+            {b.paymentOutcome === "paid"
+              ? "You're booked"
+              : b.paymentOutcome === "received"
+                ? "Payment received"
+                : b.paymentOutcome === "pending"
+                  ? "Payment on its way"
+                  : b.hasDeposit
+                    ? "Your time is held"
+                    : "You're booked"}
           </h2>
           {b.selectedSlot ? (
             <p className="mt-5 font-heading text-[28px] leading-tight">
@@ -608,12 +655,37 @@ export function CallaBookingPanel({
             </p>
           ) : null}
           <p className="mt-5 text-[15px] leading-relaxed text-muted-foreground">
-            We&apos;ve sent a confirmation to{" "}
-            <span className="text-foreground">{b.guestEmail}</span> with the
-            details and the booking terms.
-            {b.hasDeposit
-              ? ` A ${service.depositPercent}% deposit secures it; we'll be in touch to arrange it.`
-              : ""}
+            {b.paymentOutcome === "paid" ? (
+              <>
+                You paid {money(b.chargeNowMinor, service.currency)}
+                {b.chargeKind === "deposit"
+                  ? `; ${money(b.totalMinor - b.chargeNowMinor, service.currency)} is paid on the day`
+                  : ""}
+                . We&apos;ve sent a confirmation to{" "}
+                <span className="text-foreground">{b.guestEmail}</span>.
+              </>
+            ) : b.paymentOutcome === "received" ? (
+              <>
+                We have your payment, and the studio will confirm your booking
+                shortly. They&apos;ll be in touch at{" "}
+                <span className="text-foreground">{b.guestEmail}</span>.
+              </>
+            ) : b.paymentOutcome === "pending" ? (
+              <>
+                We&apos;re confirming your payment. You&apos;ll get an email at{" "}
+                <span className="text-foreground">{b.guestEmail}</span> as soon
+                as it lands.
+              </>
+            ) : (
+              <>
+                We&apos;ve sent a confirmation to{" "}
+                <span className="text-foreground">{b.guestEmail}</span> with the
+                details and the booking terms.
+                {b.hasDeposit
+                  ? ` A ${service.depositPercent}% deposit secures it; we'll be in touch to arrange it.`
+                  : ""}
+              </>
+            )}
           </p>
           <div className="mt-8 space-y-4">
             {b.whatsappUrl ? (
