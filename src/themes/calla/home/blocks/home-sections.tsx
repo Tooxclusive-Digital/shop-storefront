@@ -6,9 +6,10 @@ import TeamSection from "./team-section";
 import WorkGallerySection from "./work-gallery-section";
 import VisitSection from "./visit-section";
 import PoliciesSection from "./policies-section";
+import TestimonialsSection from "./testimonials-section";
 
 // Calla renders the booking sections itself and hands every other type
-// (testimonials, product rails) to modave's dispatcher one at a time, so
+// (product rails and the like) to modave's dispatcher one at a time, so
 // the merchant's section order holds across both.
 export function HomeSections({ sections }: { sections?: HomeSectionV1[] }) {
   if (!sections?.length) return null;
@@ -30,6 +31,8 @@ export function HomeSections({ sections }: { sections?: HomeSectionV1[] }) {
             return <VisitSection key={key} config={section} />;
           case "policies":
             return <PoliciesSection key={key} config={section} />;
+          case "testimonials":
+            return <TestimonialsSection key={key} config={section} />;
           default:
             return <ModaveHomeSections key={key} sections={[section]} />;
         }

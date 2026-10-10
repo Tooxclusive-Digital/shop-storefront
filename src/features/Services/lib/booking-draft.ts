@@ -50,7 +50,10 @@ export function loadBookingDraft(): BookingDraft | null {
     // A draft whose slot has already passed is useless — dropping it here
     // means the banner never offers to resume a booking for a time that's
     // already gone.
-    if (draft.selectedSlot && new Date(draft.selectedSlot.startAt) < new Date()) {
+    if (
+      draft.selectedSlot &&
+      new Date(draft.selectedSlot.startAt) < new Date()
+    ) {
       window.localStorage.removeItem(STORAGE_KEY);
       return null;
     }

@@ -4,7 +4,6 @@ import Link from "next/link";
 import Image from "next/image";
 import type { StorefrontConfigV1 } from "@/config/types/types";
 import { SocialIcon } from "@/themes/modave/layout/Footer/social-icons";
-import CopyrightBar from "@/themes/modave/layout/Footer/copyright-bar";
 
 type Props = {
   config: StorefrontConfigV1;
@@ -13,34 +12,25 @@ type Props = {
 
 // Calla's footer: a dark band in the theme's secondary colour, the store
 // name large in the heading face, then the merchant's link columns and
-// contact lines. Same footer data as every theme; CopyrightBar and
-// SocialIcon are the generic modave pieces.
+// contact lines. Same footer data as every theme. Its own bottom bar,
+// because modave's CopyrightBar is coloured for a primary-coloured band.
 export function Footer({ config, footer }: Props) {
   if (!footer) return null;
 
   const year = new Date().getFullYear();
-  const leftText = footer.bottomBar?.leftText?.replace("{year}", String(year));
-  const logoUrl = config?.theme?.assets?.logoUrl || footer.brand?.logoUrl;
 
   return (
     <footer className="bg-secondary text-secondary-foreground">
       <div className="mx-auto flex max-w-7xl flex-col gap-12 px-4 py-14 md:px-10 md:py-20">
         <div className="grid gap-10 md:grid-cols-[2fr_repeat(3,minmax(0,1fr))]">
           <div className="space-y-4">
-            <Link href="/" className="inline-block">
-              {logoUrl ? (
-                <Image
-                  src={logoUrl}
-                  alt={config.store.name}
-                  width={160}
-                  height={64}
-                  className="h-auto w-40 brightness-0 invert"
-                />
-              ) : (
-                <span className="font-heading text-5xl leading-none md:text-6xl">
-                  {config.store.name}
-                </span>
-              )}
+            {/* The name, not the logo: a logo made for a light page can
+                vanish on this dark band. */}
+            <Link
+              href="/"
+              className="inline-block font-heading text-5xl leading-none md:text-6xl"
+            >
+              {config.store.name}
             </Link>
             {footer.brand?.blurb && (
               <p className="max-w-sm text-[15px] leading-relaxed opacity-80">
@@ -96,12 +86,29 @@ export function Footer({ config, footer }: Props) {
           ) : null}
         </div>
 
-        <CopyrightBar
-          leftText={leftText}
-          payments={footer.bottomBar?.payments}
-          year={year}
-          config={config}
-        />
+        <div className="flex flex-col items-center justify-between gap-3 border-t border-secondary-foreground/20 pt-6 text-sm opacity-80 sm:flex-row">
+          <p>
+            © {year} {config.store.name}
+          </p>
+          <p className="flex items-center gap-1.5">
+            <span>Powered by</span>
+            <a
+              href="https://salescenta.com"
+              target="_blank"
+              rel="noopener"
+              aria-label="SalesCenta — visit salescenta.com"
+              className="inline-flex items-center"
+            >
+              <Image
+                src="/images/logo/salescenta-logo.png"
+                alt="SalesCenta"
+                width={90}
+                height={20}
+                className="h-4 w-auto object-contain brightness-0 invert"
+              />
+            </a>
+          </p>
+        </div>
       </div>
     </footer>
   );

@@ -129,6 +129,9 @@ export type HeroThreeConfigV1 = {
     align?: HeroAlign;
     showArrows?: boolean;
     showDots?: boolean;
+    /** "display" sets the heading in the theme's heading face at regular
+     * weight, as written (booking themes). Default "bold": bold, title case. */
+    headingStyle?: "bold" | "display";
   };
 };
 

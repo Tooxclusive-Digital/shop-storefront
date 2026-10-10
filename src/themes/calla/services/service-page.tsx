@@ -1,0 +1,118 @@
+import Image from "next/image";
+import Link from "next/link";
+import type {
+  StorefrontService,
+  StorefrontServiceAddon,
+} from "@/features/Services/types/services";
+import type { BookingTermsConfig } from "@/features/Services/config/booking-terms";
+import { BookingFlow } from "@/features/Services/ui/booking-flow";
+import { ServiceFeaturesList } from "@/features/Services/ui/service-features-list";
+import { formatServicePrice } from "@/features/Services/ui/service-card";
+import { formatDuration } from "@/features/Services/lib/format-duration";
+
+/**
+ * Calla's service page: the photo tall on one side; the name, price,
+ * description and booking on the other. Without a photo, the details and
+ * booking sit in a single centred column.
+ */
+export function CallaServicePage({
+  service,
+  addons,
+  storeName,
+  terms,
+}: {
+  service: StorefrontService;
+  addons: StorefrontServiceAddon[];
+  storeName: string;
+  terms?: BookingTermsConfig;
+}) {
+  const price = formatServicePrice(service);
+  const meta = [
+    formatDuration(service.durationMinutes),
+    price,
+    service.depositPercent
+      ? `${service.depositPercent}% deposit to book`
+      : null,
+  ].filter(Boolean);
+
+  const details = (
+    <div className="px-4 py-10 md:px-18 md:pt-10 md:pb-24">
+      <p className="mb-9 text-sm text-muted-foreground">
+        <Link href="/services" className="hover:text-foreground">
+          The menu
+        </Link>
+      </p>
+      <h1 className="font-heading text-[54px] leading-[0.95] md:text-[84px]">
+        {service.name}
+      </h1>
+      <p className="mt-5 flex flex-wrap gap-x-[18px] gap-y-1.5 border-b border-border pb-6 text-base">
+        {meta.map((m, i) => (
+          <span key={i} className={m === price ? "font-semibold" : undefined}>
+            {m}
+          </span>
+        ))}
+      </p>
+      {service.description ? (
+        <p className="mt-6 text-[17px] leading-[1.65] text-foreground/85">
+          {service.description}
+        </p>
+      ) : null}
+
+      <div className="mt-12">
+        {service.isBookableOnline ? (
+          <BookingFlow
+            service={service}
+            addons={addons}
+            storeName={storeName}
+            terms={terms}
+          />
+        ) : (
+          <div className="border-t border-foreground pt-6">
+            <p className="font-heading text-[30px]">Booked by enquiry</p>
+            <p className="mt-2 text-base text-muted-foreground">
+              Tell us what you have in mind and we&apos;ll find a time together.
+            </p>
+            <Link
+              href={`/contact?service=${service.slug}`}
+              className="mt-5 inline-flex min-h-12 items-center rounded-[var(--radius-button,2px)] bg-primary px-6 text-[15px] font-medium text-primary-foreground hover:opacity-90"
+            >
+              Enquire now
+            </Link>
+          </div>
+        )}
+      </div>
+
+      {service.featuresHtml ? (
+        <div className="mt-14">
+          <p className="mb-3 text-[13px] uppercase tracking-[0.14em] text-muted-foreground">
+            Included
+          </p>
+          <ServiceFeaturesList
+            featuresHtml={service.featuresHtml}
+            className="space-y-2 text-base"
+          />
+        </div>
+      ) : null}
+    </div>
+  );
+
+  if (!service.imageUrl) {
+    return <div className="mx-auto max-w-3xl">{details}</div>;
+  }
+
+  return (
+    <div className="grid md:grid-cols-2">
+      <div className="relative min-h-90 bg-muted md:sticky md:top-0 md:h-screen md:min-h-0">
+        <Image
+          src={service.imageUrl}
+          alt={service.name}
+          fill
+          priority
+          sizes="(min-width: 768px) 50vw, 100vw"
+          className="object-cover"
+        />
+      </div>
+      <div className="max-w-160">{details}</div>
+    </div>
+  );
+}

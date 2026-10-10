@@ -1,0 +1,384 @@
+{
+  "version": 1,
+  "meta": {
+    "themeKey": "calla"
+  },
+  "store": {
+    "id": "calla-preview",
+    "name": "Ivory Lane Studio",
+    "locale": "en-NG",
+    "currency": {
+      "code": "NGN",
+      "locale": "en-NG",
+      "fractionDigits": 2
+    }
+  },
+  "ui": {
+    "quickView": {
+      "enabled": true,
+      "detailsVariant": "V2"
+    },
+    "pricing": {
+      "showPriceInDetails": "always"
+    },
+    "product": {
+      "galleryVariant": "V2",
+      "showWishlistButton": true,
+      "productDetails": {
+        "context": "QUOTE",
+        "variant": "V2",
+        "showInfoSections": false
+      },
+      "recommendations": {
+        "variant": "TABBED",
+        "defaultTab": "collection"
+      },
+      "productCardVariant": "HOVER_ACTIONS"
+    },
+    "account": {
+      "headerNav": {
+        "showRewardIcon": false,
+        "showWishlistIcon": false,
+        "showOurStoresIcon": false
+      }
+    }
+  },
+  "theme": {
+    "assets": {
+      "logoUrl": ""
+    },
+    "mode": {
+      "default": "light",
+      "strategy": "class",
+      "darkClass": "dark"
+    },
+    "fonts": {
+      "sans": "DM Sans, ui-sans-serif, system-ui, sans-serif",
+      "heading": "Instrument Serif, Georgia, ui-serif, serif",
+      "mono": "DM Sans, ui-sans-serif, system-ui, sans-serif"
+    },
+    "colors": {
+      "light": {
+        "background": "#F3EEE7",
+        "foreground": "#2B2420",
+        "primary": "#4E5B43",
+        "primaryForeground": "#FFFFFF",
+        "secondary": "#2B2420",
+        "secondaryForeground": "#EDE6DC",
+        "muted": "#E4DACD",
+        "mutedForeground": "#5C524A",
+        "border": "#D8CDBF",
+        "accent": "#E4DACD",
+        "accentForeground": "#2B2420"
+      },
+      "dark": {
+        "background": "#1E1A17",
+        "foreground": "#F3EEE7",
+        "primary": "#A3B38F",
+        "primaryForeground": "#1E1A17",
+        "secondary": "#141110",
+        "secondaryForeground": "#EDE6DC",
+        "muted": "#2B2420",
+        "mutedForeground": "#BFB3A4",
+        "border": "#3A322C",
+        "accent": "#2B2420",
+        "accentForeground": "#F3EEE7"
+      }
+    },
+    "radius": {
+      "base": "0.125rem"
+    },
+    "components": {
+      "button": {
+        "radius": {
+          "value": "2px"
+        }
+      },
+      "card": {
+        "radius": {
+          "value": "0px"
+        }
+      }
+    }
+  },
+  "seo": {
+    "title": "Hair, braids, nails and lashes | Ivory Lane Studio",
+    "description": "Book silk presses, knotless braids, gel nails, lash sets and facials online at Ivory Lane Studio in Lekki, Lagos.",
+    "siteName": "Ivory Lane Studio"
+  },
+  "header": {
+    "topBar": {
+      "enabled": false,
+      "slides": []
+    },
+    "nav": {
+      "enabled": true,
+      "variant": "V1",
+      "items": [
+        {
+          "label": "Menu",
+          "href": "/services"
+        },
+        {
+          "label": "The people",
+          "href": "/#team"
+        },
+        {
+          "label": "Our work",
+          "href": "/#work"
+        },
+        {
+          "label": "Visit",
+          "href": "/#visit"
+        }
+      ],
+      "icons": {
+        "search": false,
+        "account": true,
+        "wishlist": false,
+        "cart": true,
+        "quote": false
+      }
+    }
+  },
+  "footer": {
+    "variant": "V1",
+    "brand": {
+      "blurb": "Unhurried care for hair, nails and skin, by appointment."
+    },
+    "columns": [
+      {
+        "title": "Book",
+        "links": [
+          {
+            "label": "The menu",
+            "href": "/services"
+          },
+          {
+            "label": "The people",
+            "href": "/#team"
+          },
+          {
+            "label": "Booking terms",
+            "href": "/pages/booking-tos"
+          }
+        ]
+      },
+      {
+        "title": "Studio",
+        "links": [
+          {
+            "label": "Our work",
+            "href": "/#work"
+          },
+          {
+            "label": "Shop",
+            "href": "/shop"
+          },
+          {
+            "label": "Contact",
+            "href": "/contact"
+          }
+        ]
+      }
+    ],
+    "contacts": {
+      "title": "Contact",
+      "lines": []
+    },
+    "newsletter": {
+      "enabled": false
+    },
+    "social": [
+      {
+        "platform": "instagram",
+        "href": ""
+      }
+    ],
+    "bottomBar": {
+      "leftText": "© {year} Ivory Lane Studio",
+      "payments": {
+        "enabled": false,
+        "methods": {}
+      }
+    },
+    "whatsapp": {
+      "enabled": false
+    }
+  },
+  "pages": {
+    "home": {
+      "hero": {
+        "enabled": true,
+        "variant": "V3",
+        "slides": [
+          {
+            "image": {
+              "src": "https://placehold.co/1920x1080/3B332D/CFC4B6?text=Hero+photo",
+              "alt": "A client in the chair by the window"
+            }
+          },
+          {
+            "image": {
+              "src": "https://placehold.co/1920x1080/2E2722/CFC4B6?text=Hero+photo+2",
+              "alt": "Finished knotless braids"
+            },
+            "content": {
+              "heading": "Braids that sit light and last."
+            }
+          }
+        ],
+        "overlay": {
+          "className": "bg-gradient-to-t from-black/55 via-black/20 to-black/5"
+        },
+        "content": {
+          "eyebrow": "Hair · Braids · Nails · Lashes · Skin",
+          "heading": "Unhurried care for hair, nails and skin.",
+          "description": "",
+          "cta": {
+            "label": "Book an appointment",
+            "href": "/services"
+          }
+        },
+        "autoplay": {
+          "enabled": true,
+          "intervalMs": 7000
+        },
+        "bottomStrip": {
+          "enabled": false,
+          "text": ""
+        },
+        "layout": {
+          "heightClass": "h-[75vh] md:h-[88vh]",
+          "align": "left",
+          "headingSize": "xl",
+          "showArrows": true,
+          "showDots": true,
+          "headingStyle": "display"
+        }
+      },
+      "sections": [
+        {
+          "type": "intro",
+          "enabled": true,
+          "text": "A small studio where appointments start on time, your stylist remembers how you like it, and nobody rushes you out of the chair.",
+          "facts": ["Book online, pay a small deposit"]
+        },
+        {
+          "type": "servicesMenu",
+          "enabled": true,
+          "title": "The menu",
+          "linkLabel": "See every service",
+          "linkHref": "/services",
+          "maxPerCategory": 4
+        },
+        {
+          "type": "team",
+          "enabled": true,
+          "title": "The people"
+        },
+        {
+          "type": "workGallery",
+          "enabled": true,
+          "title": "Our work",
+          "linkLabel": "Follow on Instagram",
+          "linkHref": "",
+          "items": [
+            {
+              "src": "https://placehold.co/1200x1200/E4DACD/5C524A?text=Our+work+1",
+              "alt": ""
+            },
+            {
+              "src": "https://placehold.co/600x600/E4DACD/5C524A?text=Our+work+2",
+              "alt": ""
+            },
+            {
+              "src": "https://placehold.co/600x600/E4DACD/5C524A?text=Our+work+3",
+              "alt": ""
+            },
+            {
+              "src": "https://placehold.co/600x600/E4DACD/5C524A?text=Our+work+4",
+              "alt": ""
+            },
+            {
+              "src": "https://placehold.co/600x600/E4DACD/5C524A?text=Our+work+5",
+              "alt": ""
+            }
+          ]
+        },
+        {
+          "type": "testimonials",
+          "enabled": true,
+          "title": "What clients say",
+          "items": [
+            {
+              "name": "Ada",
+              "role": "Silk press",
+              "rating": 5,
+              "quote": "Listened to exactly what I wanted, and my silk press lasted two weeks."
+            },
+            {
+              "name": "Kemi",
+              "role": "Gel manicure",
+              "rating": 5,
+              "quote": "Booking took a minute and I got a reminder the day before."
+            },
+            {
+              "name": "Funmi",
+              "role": "Knotless braids",
+              "rating": 5,
+              "quote": "Calm studio, started on time, and the braids were neat and light."
+            }
+          ],
+          "layout": {
+            "columns": 3
+          }
+        },
+        {
+          "type": "visit",
+          "enabled": true,
+          "title": "Find us",
+          "whatsappUrl": ""
+        },
+        {
+          "type": "policies",
+          "enabled": true,
+          "title": "Before you come",
+          "linkLabel": "Booking terms",
+          "linkHref": "/pages/booking-tos",
+          "items": [
+            {
+              "title": "Deposits",
+              "text": "Longer services need a deposit to hold your time. You pay the rest at the studio."
+            },
+            {
+              "title": "Changes",
+              "text": "Move or cancel up to 24 hours before and your deposit carries over to the new time."
+            },
+            {
+              "title": "Running late",
+              "text": "After 15 minutes we may shorten your service so the next client isn't kept waiting."
+            }
+          ]
+        },
+        {
+          "type": "latestProducts",
+          "enabled": true,
+          "title": "For home",
+          "limit": 4
+        }
+      ]
+    },
+    "services": {
+      "version": 1,
+      "seo": {
+        "title": "The menu | Ivory Lane Studio",
+        "description": "Prices and times for every service, with online booking."
+      },
+      "sections": [],
+      "bookingTerms": {
+        "html": "<h2>1. About these terms</h2>\n<p>These terms apply when you book an appointment with {{storeName}}. By confirming a booking you agree to the points set out below. Please read them before your appointment.</p>\n<p><mark>Placeholder terms — to be reviewed and replaced with the merchant's actual booking policy.</mark></p>\n\n<h2>2. Making a booking</h2>\n<p>When you select an available time and submit your details, your appointment is confirmed for that slot and the time is reserved for you. You will receive a confirmation email containing your appointment details.</p>\n<p>Availability shown online reflects genuinely open times. If a slot is no longer available, you will be asked to choose another.</p>\n\n<h2>3. Payment and deposits</h2>\n<p>Payment is arranged <strong>directly with {{storeName}}</strong> — no payment is taken online at the time of booking.</p>\n<p>Where a service requires a deposit, the amount is shown in your confirmation email. The remaining balance is settled on the day of your appointment unless agreed otherwise.</p>\n<p><mark>Confirm accepted payment methods, when the deposit is due, and whether it is refundable.</mark></p>\n\n<h2>4. Changes and cancellations</h2>\n<p>If you need to change or cancel your appointment, please let us know as far in advance as possible so the time can be offered to someone else.</p>\n<p>We ask for at least <mark>[X] hours'</mark> notice to change or cancel a booking.</p>\n<p><mark>Confirm the notice period and whether a late cancellation affects the deposit.</mark></p>\n\n<h2>5. Late arrival</h2>\n<p>Appointments run to a schedule. If you arrive late, we will do our best to accommodate you, but the appointment may need to be shortened or rescheduled so that later bookings are not affected.</p>\n<p>Arriving more than <mark>[X] minutes</mark> late may be treated as a missed appointment.</p>\n\n<h2>6. Missed appointments</h2>\n<p>If you do not attend your appointment and have not told us in advance, it is treated as a missed appointment.</p>\n<p><mark>Confirm the consequence of a no-show — e.g. deposit retained, or a fee before rebooking.</mark></p>\n\n<h2>7. Changes by us</h2>\n<p>Occasionally we may need to change or cancel an appointment — for example because of illness or circumstances outside our control. If that happens we will contact you as soon as possible to rearrange at a time that suits you.</p>\n\n<h2>8. Your details</h2>\n<p>We collect your name, email address and (optionally) phone number in order to manage your booking and contact you about it. We do not use these details for marketing unless you have separately agreed to it.</p>\n\n<h2>9. Contact</h2>\n<p>If you have any questions about your booking or these terms, please get in touch with {{storeName}} using the contact details on our website.</p>"
+      }
+    }
+  }
+}
