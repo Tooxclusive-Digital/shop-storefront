@@ -20,9 +20,33 @@ import {
   usePaystackCheckout,
   type PaymentCheck,
 } from "@/features/checkout/hooks/use-paystack-checkout";
+import type {
+  ApiBankTransfer,
+  ApiPaymentMethod,
+} from "@/features/checkout/types/payment-methods.type";
 
 export type BookingStep =
   "datetime" | "details" | "addons" | "confirm" | "done";
+
+/** How a guest secures a booking on the booking themes. */
+export type BookingMethod = "paystack" | "bank_transfer" | "whatsapp";
+
+/** A booking held for a bank transfer: what to send, where, and the payment to send proof against. */
+export type BookingTransfer = {
+  paymentId: string;
+  kind: "deposit" | "full";
+  amountMinor: number;
+  currency: string;
+  reference: string;
+  holdExpiresAt: string | null;
+  bankDetails: {
+    accountName: string | null;
+    accountNumber: string;
+    bankName: string | null;
+    instructions: string | null;
+  };
+  requireProof: boolean;
+};
 
 // "done" is a terminal state, not part of the numbered sequence — the
 // guest never navigates back to it, so it doesn't get a step number.
@@ -382,13 +406,27 @@ export function useBookingFlow({
     }
   };
 
-  // ── Paying to book (the booking themes) ─────────────────────────────
-  // The store can take Paystack payments: the booking theme charges the
-  // service's deposit (or the full price) to book, as the backend does.
-  const { data: methodsData } = usePaymentMethods();
-  const canPayOnline = (
-    (methodsData?.methods ?? []) as { method: string; provider?: string }[]
-  ).some((m) => m.method === "gateway" && m.provider === "paystack");
+  // ── Booking on the booking themes ──────────────────────────────────
+  // The ways the store has turned on for product checkout, minus cash, as
+  // the backend counts them: a store with any of them never books unpaid.
+  // Paying (Paystack or a transfer) needs a price; a WhatsApp request
+  // doesn't.
+  const { data: methodsData, isPending: methodsLoading } = usePaymentMethods();
+  const storeMethods = (methodsData?.methods ?? []) as ApiPaymentMethod[];
+  const transferAccount = (
+    storeMethods.find((m) => m.method === "bank_transfer") as
+      ApiBankTransfer | undefined
+  )?.bankDetails;
+  const offers = {
+    paystack: storeMethods.some(
+      (m) => m.method === "gateway" && m.provider === "paystack",
+    ),
+    bank_transfer: !!transferAccount?.accountNumber,
+    whatsapp: storeMethods.some((m) => m.method === "whatsapp"),
+  };
+  const takesPaymentToBook =
+    offers.paystack || offers.bank_transfer || offers.whatsapp;
+
   const chargeKind: "deposit" | "full" = service.depositPercent
     ? "deposit"
     : "full";
@@ -396,6 +434,19 @@ export function useBookingFlow({
   const chargeNowMinor = service.depositPercent
     ? Math.round((totalMinor * service.depositPercent) / 100)
     : totalMinor;
+  const chargeable =
+    service.priceMinor !== null &&
+    service.pricingType !== "custom" &&
+    chargeNowMinor > 0;
+
+  const bookingMethods = (
+    ["paystack", "bank_transfer", "whatsapp"] as BookingMethod[]
+  ).filter((m) => offers[m] && (m === "whatsapp" || chargeable));
+  const [chosenMethod, setBookingMethod] = useState<BookingMethod | null>(null);
+  const bookingMethod =
+    chosenMethod && bookingMethods.includes(chosenMethod)
+      ? chosenMethod
+      : (bookingMethods[0] ?? null);
 
   const [payment, setPayment] = useState<{
     attemptId: string;
@@ -404,9 +455,12 @@ export function useBookingFlow({
     key: string;
   } | null>(null);
   const [isPaying, setIsPaying] = useState(false);
-  const [paymentOutcome, setPaymentOutcome] = useState<
-    "paid" | "received" | "pending" | null
+  // How the booking ended up: paid (or the payment is on its way), held
+  // for a transfer, or sent as a request.
+  const [outcome, setOutcome] = useState<
+    "paid" | "received" | "pending" | "transfer" | "requested" | null
   >(null);
+  const [transfer, setTransfer] = useState<BookingTransfer | null>(null);
   const attemptRef = useRef<string | null>(null);
 
   const checkPayment = useCallback(async (): Promise<PaymentCheck> => {
@@ -461,7 +515,7 @@ export function useBookingFlow({
             toast.error("The payment didn't go through. Please try again.");
             return;
           }
-          setPaymentOutcome(result.state);
+          setOutcome(result.state);
           finish();
         },
         onCancel: () => {
@@ -477,6 +531,46 @@ export function useBookingFlow({
       toast.error("Unable to start the payment.");
       setIsPaying(false);
     }
+  };
+
+  /** Holds the time for a bank transfer, or sends a WhatsApp request. */
+  const requestBooking = async (method: "bank_transfer" | "whatsapp") => {
+    if (!readyToSubmit()) return;
+
+    setIsSubmitting(true);
+    try {
+      const res = await fetch("/api/storefront-appointments/request", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...bookingBody(), method }),
+      });
+      const json = await res.json().catch(() => null);
+      if (!res.ok) {
+        toast.error(json?.message ?? "Unable to complete booking.");
+        return;
+      }
+
+      const result = json?.data ?? json;
+      if (method === "bank_transfer") {
+        setTransfer(result as BookingTransfer);
+        setOutcome("transfer");
+      } else {
+        setWhatsappUrl(result?.whatsappUrl ?? null);
+        setOutcome("requested");
+      }
+      finish();
+    } catch {
+      toast.error("Unable to complete booking.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  /** Books the way the guest chose; instantly, for a store that doesn't take payment to book. */
+  const book = () => {
+    if (!takesPaymentToBook) return submitBooking();
+    if (bookingMethod === "paystack") return payToBook();
+    if (bookingMethod) return requestBooking(bookingMethod);
   };
 
   return {
@@ -519,11 +613,16 @@ export function useBookingFlow({
     goToNextAfterDetails,
     goToConfirmFromAddons,
     submitBooking,
-    canPayOnline,
+    methodsLoading,
+    takesPaymentToBook,
+    bookingMethods,
+    bookingMethod,
+    setBookingMethod,
     chargeKind,
     chargeNowMinor,
-    payToBook,
+    book,
     isPaying,
-    paymentOutcome,
+    outcome,
+    transfer,
   };
 }
