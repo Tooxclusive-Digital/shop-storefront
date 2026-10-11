@@ -318,7 +318,7 @@ export function CallaBookingPanel({
                       }`}
                     >
                       <span
-                        className={`text-[11px] uppercase tracking-[0.1em] ${
+                        className={`text-[11px] uppercase tracking-widest ${
                           selected
                             ? "text-background/80"
                             : "text-muted-foreground"
@@ -370,7 +370,7 @@ export function CallaBookingPanel({
                         type="button"
                         aria-pressed={selected}
                         onClick={() => b.setSelectedSlot(slot)}
-                        className={`min-h-12 rounded-[var(--radius-button,2px)] border text-[15px] ${
+                        className={`min-h-12 rounded-(--radius-button,2px) border text-[15px] ${
                           selected
                             ? "border-foreground bg-foreground text-background"
                             : "border-border hover:border-foreground"
