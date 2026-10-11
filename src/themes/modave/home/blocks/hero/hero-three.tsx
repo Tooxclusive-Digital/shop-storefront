@@ -124,7 +124,11 @@ export function HeroThree({ config }: { config: HeroThreeConfigV1 }) {
                     {content.heading && (
                       <StaggerItem y={14}>
                         <Heading
-                          className={`${heroHeadingClass(config.layout?.headingSize, "text-3xl md:text-6xl")} font-bold text-white drop-shadow-xl capitalize`}
+                          className={`${heroHeadingClass(config.layout?.headingSize, "text-3xl md:text-6xl")} text-white drop-shadow-xl ${
+                            config.layout?.headingStyle === "display"
+                              ? "font-heading font-normal leading-[0.98]"
+                              : "font-bold capitalize"
+                          }`}
                         >
                           {content.heading}
                         </Heading>

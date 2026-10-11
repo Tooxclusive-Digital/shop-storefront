@@ -43,6 +43,7 @@ type LocalPreset =
   | "maintenance"
   | "not-found"
   | "andrea"
+  | "calla"
   | "serene"
   | "lsahome"
   | "venam";
@@ -61,6 +62,10 @@ export async function loadLocalStorefrontConfig(
     }
     case "andrea": {
       const mod = await import("../stores/andrea.json");
+      return mod.default as StorefrontConfigV1;
+    }
+    case "calla": {
+      const mod = await import("../stores/calla.json");
       return mod.default as StorefrontConfigV1;
     }
     case "lsahome": {

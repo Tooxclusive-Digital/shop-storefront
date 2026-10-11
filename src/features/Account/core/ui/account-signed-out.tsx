@@ -34,9 +34,14 @@ const BENEFITS = [
   },
 ];
 
-export function AccountSignedOut() {
+export function AccountSignedOut({
+  forBookings = false,
+}: {
+  /** A booking theme's store: no shop promises, back to its services. */
+  forBookings?: boolean;
+} = {}) {
   return (
-    <main className="py-16 px-4 sm:px-6 md:py-24 lg:px-8">
+    <div className="py-16 px-4 sm:px-6 md:py-24 lg:px-8">
       <div className="mx-auto w-[95%] max-w-3xl text-center">
         <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
           Your account
@@ -47,8 +52,9 @@ export function AccountSignedOut() {
         </h1>
 
         <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-muted-foreground">
-          Your orders, saved pieces and delivery details all live here. Sign in
-          to pick up where you left off.
+          {forBookings
+            ? "Your orders and details live here. Sign in to pick up where you left off."
+            : "Your orders, saved pieces and delivery details all live here. Sign in to pick up where you left off."}
         </p>
 
         <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
@@ -65,31 +71,39 @@ export function AccountSignedOut() {
           </Link>
         </div>
 
-        <ul className="mt-14 grid gap-8 text-left sm:grid-cols-2 md:mt-20 md:gap-10">
-          {BENEFITS.map(({ icon: Icon, title, body }) => (
-            <li key={title} className="flex gap-4">
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-border text-foreground">
-                <Icon className="size-4" aria-hidden />
-              </span>
-              <span>
-                <span className="block font-heading text-base font-semibold text-foreground">
-                  {title}
+        {forBookings ? null : (
+          <ul className="mt-14 grid gap-8 text-left sm:grid-cols-2 md:mt-20 md:gap-10">
+            {BENEFITS.map(({ icon: Icon, title, body }) => (
+              <li key={title} className="flex gap-4">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-border text-foreground">
+                  <Icon className="size-4" aria-hidden />
                 </span>
-                <span className="mt-1 block text-sm leading-relaxed text-muted-foreground">
-                  {body}
+                <span>
+                  <span className="block font-heading text-base font-semibold text-foreground">
+                    {title}
+                  </span>
+                  <span className="mt-1 block text-sm leading-relaxed text-muted-foreground">
+                    {body}
+                  </span>
                 </span>
-              </span>
-            </li>
-          ))}
-        </ul>
+              </li>
+            ))}
+          </ul>
+        )}
 
         <p className="mt-14 text-sm text-muted-foreground">
           Just browsing?{" "}
-          <Link href="/shop" className="text-foreground underline">
-            Continue shopping
-          </Link>
+          {forBookings ? (
+            <Link href="/services" className="text-foreground underline">
+              See our services
+            </Link>
+          ) : (
+            <Link href="/shop" className="text-foreground underline">
+              Continue shopping
+            </Link>
+          )}
         </p>
       </div>
-    </main>
+    </div>
   );
 }

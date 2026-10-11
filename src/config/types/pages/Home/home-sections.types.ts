@@ -31,7 +31,78 @@ export type HomeSectionV1 =
   | EditorialStorySectionV1
   | TrustPressSectionV1
   | FabricGuideTeaserSectionV1
-  | BlogTeaserSectionV1;
+  | BlogTeaserSectionV1
+  | IntroSectionV1
+  | ServicesMenuSectionV1
+  | TeamSectionV1
+  | WorkGallerySectionV1
+  | VisitSectionV1
+  | PoliciesSectionV1;
+
+/* ------------------------------------------------------------------ */
+/* Booking themes (Calla, Clair de Lune). The live data (services,    */
+/* team, hours, address) comes from the backend; these only hold the */
+/* words and images a merchant writes.                                */
+/* ------------------------------------------------------------------ */
+
+/** A short statement under the hero, with a line of facts below it. */
+export type IntroSectionV1 = {
+  type: "intro";
+  enabled?: boolean;
+  text: string;
+  /** e.g. ["Book online, pay a small deposit"]. Opening hours and the
+   * area are added from the booking profile when known. */
+  facts?: string[];
+};
+
+/** The store's real services, grouped by category, as a price menu. */
+export type ServicesMenuSectionV1 = {
+  type: "servicesMenu";
+  enabled?: boolean;
+  title?: string;
+  linkLabel?: string;
+  linkHref?: string;
+  /** Services shown per category on the homepage; the rest are on /services. */
+  maxPerCategory?: number;
+};
+
+/** Staff from the booking profile. Hidden for a one-person business. */
+export type TeamSectionV1 = {
+  type: "team";
+  enabled?: boolean;
+  title?: string;
+};
+
+/** Portfolio photos the merchant uploads. */
+export type WorkGallerySectionV1 = {
+  type: "workGallery";
+  enabled?: boolean;
+  title?: string;
+  linkLabel?: string; // e.g. "@ivorylanestudio"
+  linkHref?: string;
+  items?: { src: string; alt?: string }[];
+};
+
+/** Address, map and opening hours from the booking profile. */
+export type VisitSectionV1 = {
+  type: "visit";
+  enabled?: boolean;
+  title?: string;
+  /** wa.me link for the "Message on WhatsApp" button. */
+  whatsappUrl?: string;
+  /** Overrides the map built from the address. */
+  mapEmbedUrl?: string;
+};
+
+/** Deposit, changes and lateness, in brief, linking to the full terms. */
+export type PoliciesSectionV1 = {
+  type: "policies";
+  enabled?: boolean;
+  title?: string;
+  linkLabel?: string;
+  linkHref?: string;
+  items?: { title: string; text: string }[];
+};
 
 export type TopCategoriesSectionV1 = {
   type: "topCategories";
