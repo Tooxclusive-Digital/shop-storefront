@@ -8,6 +8,7 @@ import type {
 import { ServiceFeaturesList } from "@/features/Services/ui/service-features-list";
 import { BookingFlow } from "@/features/Services/ui/booking-flow";
 import type { BookingTermsConfig } from "@/features/Services/config/booking-terms";
+import type { StorefrontTeamMember } from "@/features/Services/types/booking-profile";
 import { formatServicePrice } from "@/features/Services/ui/service-card";
 
 export function ServiceBookingClient({
@@ -15,11 +16,13 @@ export function ServiceBookingClient({
   addons = [],
   storeName,
   terms,
+  staff,
 }: {
   service: StorefrontService;
   addons?: StorefrontServiceAddon[];
   storeName: string;
   terms?: BookingTermsConfig;
+  staff?: StorefrontTeamMember[];
 }) {
   const hasDeposit = !!service.depositPercent;
 
@@ -79,6 +82,7 @@ export function ServiceBookingClient({
               addons={addons}
               storeName={storeName}
               terms={terms}
+              staff={staff}
             />
           )}
         </div>

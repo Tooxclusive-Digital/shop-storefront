@@ -26,7 +26,7 @@ export default async function AccountLayout({
 
   if (!session) {
     return (
-      <AccountSignedOut />
+      <AccountSignedOut forBookings={config.meta?.themeKey === "calla"} />
     );
   }
 

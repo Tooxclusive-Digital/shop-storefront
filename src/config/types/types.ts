@@ -131,5 +131,7 @@ export type StorefrontConfigV1 = {
     primaryDomain?: string | null;
     /** Key of the active theme preset — selects the component set in src/themes/registry.ts. */
     themeKey?: string | null;
+    /** Whether the store has any active product (absent from older backends). */
+    hasProducts?: boolean;
   };
 };
