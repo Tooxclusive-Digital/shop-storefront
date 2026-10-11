@@ -152,7 +152,7 @@ export function ShopFiltersSidebar({
    * "Filters" heading right of the nav's left edge.
    */
   const renderFiltersContent = ({ padded = true }: { padded?: boolean } = {}) => (
-    <div className={`space-y-3 bg-white h-full ${padded ? "p-4" : ""}`}>
+    <div className={`space-y-3 bg-background h-full ${padded ? "p-4" : ""}`}>
       <div className="flex items-center gap-2">
         <h2 className="text-xl font-semibold">
           <IoFilterSharp className="mr-2 inline-block align-middle" />
@@ -442,7 +442,7 @@ export function ShopFiltersSidebar({
             <SheetTitle className="sr-only">Shop Filters</SheetTitle>
             <div className="pb-20">{renderFiltersContent()}</div>
 
-            <div className="fixed bottom-0 left-0 right-0 bg-white border-t p-4">
+            <div className="fixed bottom-0 left-0 right-0 bg-background border-t p-4">
               <SheetTrigger asChild>
                 <Button className="w-full text-center font-medium" size="lg">
                   Apply Filters

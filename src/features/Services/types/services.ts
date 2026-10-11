@@ -18,6 +18,8 @@ export type StorefrontService = {
   maxPartySize: number;
   imageId: string | null;
   imageUrl: string | null;
+  /** Every photo in order, the cover first. Older APIs leave it out. */
+  images?: { id: string; url: string; alt: string | null }[];
   sortOrder: number;
   isActive: boolean;
   isBookableOnline: boolean;

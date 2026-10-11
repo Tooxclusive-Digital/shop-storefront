@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import type { StorefrontConfigV1 } from "@/config/types/types";
 import { SocialIcon } from "@/themes/modave/layout/Footer/social-icons";
+import { withoutEmptyShop } from "./shop-links";
 
 type Props = {
   config: StorefrontConfigV1;
@@ -18,6 +19,11 @@ export function Footer({ config, footer }: Props) {
   if (!footer) return null;
 
   const year = new Date().getFullYear();
+  // An icon with nowhere to go is left out, not linked to nothing.
+  const social = (footer.social ?? []).filter((s) => s.href?.trim());
+  const columns = (footer.columns ?? [])
+    .map((col) => ({ ...col, links: withoutEmptyShop(col.links, config) }))
+    .filter((col) => col.links.length > 0);
 
   return (
     <footer className="bg-secondary text-secondary-foreground">
@@ -37,9 +43,9 @@ export function Footer({ config, footer }: Props) {
                 {footer.brand.blurb}
               </p>
             )}
-            {!!footer.social?.length && (
+            {social.length > 0 && (
               <div className="flex items-center gap-4 pt-2">
-                {footer.social.map((s) => (
+                {social.map((s) => (
                   <Link
                     key={`${s.platform}:${s.href}`}
                     href={s.href}
@@ -55,7 +61,7 @@ export function Footer({ config, footer }: Props) {
             )}
           </div>
 
-          {footer.columns?.map((col) => (
+          {columns.map((col) => (
             <div key={col.title} className="space-y-3">
               <h2 className="text-xs uppercase tracking-[0.14em] opacity-70">
                 {col.title}
