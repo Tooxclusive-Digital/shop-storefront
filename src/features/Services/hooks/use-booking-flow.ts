@@ -633,3 +633,6 @@ export function useBookingFlow({
     transfer,
   };
 }
+
+/** Everything a booking panel draws from. */
+export type BookingFlow = ReturnType<typeof useBookingFlow>;
