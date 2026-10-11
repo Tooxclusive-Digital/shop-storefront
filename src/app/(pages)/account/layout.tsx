@@ -5,6 +5,7 @@ import { getStorefrontConfig } from "@/config/runtime/get-storefront-config";
 import { AccountClient } from "@/features/Account/core/ui/account-client";
 import { AccountSignedOut } from "@/features/Account/core/ui/account-signed-out";
 import { Metadata } from "next";
+import { isBookingTheme } from "@/themes/booking-themes";
 import { buildMetadata } from "@/shared/seo/build-metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -26,7 +27,7 @@ export default async function AccountLayout({
 
   if (!session) {
     return (
-      <AccountSignedOut forBookings={config.meta?.themeKey === "calla"} />
+      <AccountSignedOut forBookings={isBookingTheme(config.meta?.themeKey)} />
     );
   }
 

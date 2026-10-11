@@ -7,6 +7,8 @@ import type {
 } from "@/config/types/pages/Home/home-sections.types";
 import LocalGallery from "@/themes/andrea/home/blocks/local-gallery/local-gallery";
 import { CallaWorkPage } from "@/themes/calla/work/work-page";
+import { ClairWorkPage } from "@/themes/clair/pages/work-page";
+import { isBookingTheme } from "@/themes/booking-themes";
 
 function workSection(config: Awaited<ReturnType<typeof getStorefrontConfig>>) {
   return config.pages?.home?.sections?.find(
@@ -16,10 +18,9 @@ function workSection(config: Awaited<ReturnType<typeof getStorefrontConfig>>) {
 
 export async function generateMetadata(): Promise<Metadata> {
   const config = await getStorefrontConfig();
-  const title =
-    config.meta?.themeKey === "calla"
-      ? workSection(config)?.title || "Our work"
-      : "Gallery";
+  const title = isBookingTheme(config.meta?.themeKey)
+    ? workSection(config)?.title || "Our work"
+    : "Gallery";
 
   return await buildMetadata({
     globalSeo: config.seo,
@@ -31,6 +32,9 @@ export default async function GalleryPage() {
   const config = await getStorefrontConfig();
 
   // Calla's "Our work": the photos from its homepage section.
+  if (config.meta?.themeKey === "clair") {
+    return <ClairWorkPage section={workSection(config)} />;
+  }
   if (config.meta?.themeKey === "calla") {
     return <CallaWorkPage section={workSection(config)} />;
   }

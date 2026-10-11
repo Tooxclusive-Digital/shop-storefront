@@ -1,0 +1,61 @@
+import Image from "next/image";
+import Link from "next/link";
+import type { StorefrontTeamMember } from "@/features/Services/types/booking-profile";
+import { TEXT_LINK } from "../ui/section";
+
+function initials(name: string) {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0]!.toUpperCase())
+    .join("");
+}
+
+/**
+ * The team as square portraits, each with a link to book them: the
+ * services they do, with them already chosen. The homepage section and
+ * /team both use it.
+ */
+export function ClairTeamGrid({ team }: { team: StorefrontTeamMember[] }) {
+  return (
+    <div className="grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
+      {team.map((member) => {
+        const first = member.name.split(/\s+/)[0];
+        return (
+          <div key={member.id}>
+            <div className="relative aspect-square overflow-hidden rounded-[20px] bg-muted">
+              {member.avatarUrl ? (
+                <Image
+                  src={member.avatarUrl}
+                  alt={member.name}
+                  fill
+                  sizes="(min-width: 768px) 25vw, 50vw"
+                  className="object-cover"
+                />
+              ) : (
+                <span className="absolute inset-0 flex items-center justify-center text-3xl font-semibold text-muted-foreground">
+                  {initials(member.name)}
+                </span>
+              )}
+            </div>
+            <p className="mt-4 text-lg font-semibold">{member.name}</p>
+            {member.role ? (
+              <p className="mt-0.5 text-[15px] text-muted-foreground">
+                {member.role}
+              </p>
+            ) : null}
+            {member.serviceIds.length ? (
+              <Link
+                href={`/services?with=${member.id}`}
+                className={`${TEXT_LINK} mt-3 inline-block`}
+              >
+                Book with {first}
+              </Link>
+            ) : null}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
