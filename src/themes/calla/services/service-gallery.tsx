@@ -71,7 +71,10 @@ export function CallaServiceGallery({
           className="object-cover"
         />
         {many ? (
-          <div className="absolute inset-x-0 bottom-0 flex gap-2 p-4">
+          // Raised by the header's height (h-21): the column is a screen
+          // tall but starts under the header, so its foot is off-screen
+          // until the page scrolls.
+          <div className="absolute inset-x-0 bottom-21 flex gap-2 p-4">
             {photos.map((p, i) => (
               <button
                 key={p.id}
