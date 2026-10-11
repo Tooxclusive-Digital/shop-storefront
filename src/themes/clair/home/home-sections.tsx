@@ -1,6 +1,7 @@
 import Image from "next/image";
 import type {
   HomeSectionV1,
+  IntroSectionV1,
   PoliciesSectionV1,
   ServicesMenuSectionV1,
   TeamSectionV1,
@@ -17,6 +18,35 @@ import { ClairServiceList } from "../services/service-list";
 import { ClairTeamGrid } from "../team/team-grid";
 import ClairVisitSection from "./visit-section";
 import { SECTION, SectionHeading, WRAP } from "../ui/section";
+
+// The merchant's statement under the hero. Today's hours and the area are
+// already in Clair's hero, so only the facts they added themselves show.
+function IntroSection({ config }: { config: IntroSectionV1 }) {
+  if (config.enabled === false || !config.text?.trim()) return null;
+  const facts = (config.facts ?? []).filter((f) => f?.trim());
+
+  return (
+    <section className={`${SECTION} text-center`}>
+      <div className={WRAP}>
+        <p className="mx-auto max-w-4xl text-[24px] leading-[1.3] font-semibold tracking-[-0.02em] md:text-[34px]">
+          {config.text}
+        </p>
+        {facts.length ? (
+          <div className="mt-7 flex flex-wrap justify-center gap-2">
+            {facts.map((fact) => (
+              <span
+                key={fact}
+                className="rounded-full border border-border px-4 py-1.5 text-sm text-muted-foreground"
+              >
+                {fact}
+              </span>
+            ))}
+          </div>
+        ) : null}
+      </div>
+    </section>
+  );
+}
 
 async function ServicesSection({ config }: { config: ServicesMenuSectionV1 }) {
   if (config.enabled === false) return null;
@@ -148,8 +178,8 @@ function PoliciesSection({ config }: { config: PoliciesSectionV1 }) {
 /**
  * Clair de Lune renders the booking sections itself and hands every other
  * type (product rails and the like) to modave's dispatcher one at a time,
- * so the merchant's order holds across both. Calla's intro statement has
- * no place here: Clair's hero carries today's hours and the address.
+ * so the merchant's order holds across both. A merchant's sections are
+ * never dropped: one written on Calla (the intro, say) shows here too.
  */
 export function HomeSections({ sections }: { sections?: HomeSectionV1[] }) {
   if (!sections?.length) return null;
@@ -160,7 +190,7 @@ export function HomeSections({ sections }: { sections?: HomeSectionV1[] }) {
         const key = `${section.type}-${idx}`;
         switch (section.type) {
           case "intro":
-            return null;
+            return <IntroSection key={key} config={section} />;
           case "servicesMenu":
             return <ServicesSection key={key} config={section} />;
           case "team":
