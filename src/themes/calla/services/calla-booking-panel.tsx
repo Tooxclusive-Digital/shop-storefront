@@ -40,17 +40,27 @@ const INPUT =
 const money = (minor: number, currency: string) =>
   formatMoneyFromMinor(minor, currency).replace(/([.,])00(?=\D*$)/, "");
 
-const fmtTime = (iso: string) =>
+// Times are the studio's, in its own timezone: a guest booking from
+// another one must see the time they'll actually arrive.
+const fmtTime = (iso: string, timeZone?: string) =>
   new Intl.DateTimeFormat("en-GB", {
     hour: "2-digit",
     minute: "2-digit",
+    timeZone,
   }).format(new Date(iso));
-const fmtLongDate = (iso: string) =>
+const fmtLongDate = (iso: string, timeZone?: string) =>
   new Intl.DateTimeFormat("en-GB", {
     weekday: "long",
     day: "numeric",
     month: "long",
+    timeZone,
   }).format(new Date(iso));
+
+/** "Lagos time", from "Africa/Lagos". */
+function zoneLabel(timeZone: string) {
+  const city = timeZone.split("/").pop()?.replace(/_/g, " ");
+  return city ? `${city} time` : timeZone;
+}
 
 const METHOD_LABEL: Record<BookingMethod, string> = {
   paystack: "Pay online",
@@ -113,6 +123,7 @@ export function CallaBookingPanel({
   staff = [],
   hours = [],
   chosenStaffId,
+  timezone,
 }: {
   service: StorefrontService;
   addons: StorefrontServiceAddon[];
@@ -123,7 +134,16 @@ export function CallaBookingPanel({
   hours?: StorefrontOpeningHours[];
   /** Who to start with chosen, arriving from their "Book with" link. */
   chosenStaffId?: string;
+  /** The studio's timezone (IANA), from its booking profile. */
+  timezone?: string | null;
 }) {
+  const tz = timezone || undefined;
+  // Said once, under the times, when the guest is somewhere else.
+  const [guestZone, setGuestZone] = useState<string | null>(null);
+  useEffect(() => {
+    setGuestZone(Intl.DateTimeFormat().resolvedOptions().timeZone);
+  }, []);
+  const otherZone = !!tz && !!guestZone && guestZone !== tz;
   const b = useBookingFlow({
     service,
     addons,
@@ -356,26 +376,31 @@ export function CallaBookingPanel({
                             : "border-border hover:border-foreground"
                         }`}
                       >
-                        {fmtTime(slot.startAt)}
+                        {fmtTime(slot.startAt, tz)}
                       </button>
                     );
                   })}
                 </div>
               )}
             </div>
+            {otherZone && tz ? (
+              <p className="mt-3 text-[13px] text-muted-foreground">
+                Times are in {zoneLabel(tz)}.
+              </p>
+            ) : null}
           </section>
 
           <div className="mt-10 border-t border-foreground pt-6">
             {b.selectedSlot ? (
               <>
                 <p className="font-heading text-[30px] leading-tight">
-                  {fmtLongDate(b.selectedSlot.startAt)},{" "}
-                  {fmtTime(b.selectedSlot.startAt)}
+                  {fmtLongDate(b.selectedSlot.startAt, tz)},{" "}
+                  {fmtTime(b.selectedSlot.startAt, tz)}
                 </p>
                 <p className="mt-1 mb-5 text-[15px] text-muted-foreground">
                   {service.name}
                   {withWhom ? ` ${withWhom}` : ""} · until{" "}
-                  {fmtTime(b.selectedSlot.endAt)}
+                  {fmtTime(b.selectedSlot.endAt, tz)}
                 </p>
               </>
             ) : (
@@ -523,13 +548,13 @@ export function CallaBookingPanel({
         <section>
           <StepHeading n={n("confirm")} title="Confirm" />
           <p className="font-heading text-[30px] leading-tight">
-            {fmtLongDate(b.selectedSlot.startAt)},{" "}
-            {fmtTime(b.selectedSlot.startAt)}
+            {fmtLongDate(b.selectedSlot.startAt, tz)},{" "}
+            {fmtTime(b.selectedSlot.startAt, tz)}
           </p>
           <p className="mt-1 text-[15px] text-muted-foreground">
             {service.name}
             {withWhom ? ` ${withWhom}` : ""} · until{" "}
-            {fmtTime(b.selectedSlot.endAt)}
+            {fmtTime(b.selectedSlot.endAt, tz)}
           </p>
 
           {b.totalLabel ? (
@@ -725,8 +750,8 @@ export function CallaBookingPanel({
           </h2>
           {b.selectedSlot ? (
             <p className="mt-5 font-heading text-[28px] leading-tight">
-              {fmtLongDate(b.selectedSlot.startAt)},{" "}
-              {fmtTime(b.selectedSlot.startAt)}
+              {fmtLongDate(b.selectedSlot.startAt, tz)},{" "}
+              {fmtTime(b.selectedSlot.startAt, tz)}
               {withWhom ? (
                 <span className="block text-[15px] font-sans text-muted-foreground">
                   {service.name} {withWhom}
@@ -762,7 +787,7 @@ export function CallaBookingPanel({
                 {b.transfer.kind === "deposit" ? "your deposit of " : ""}
                 {money(b.transfer.amountMinor, b.transfer.currency)}
                 {b.transfer.holdExpiresAt
-                  ? ` by ${fmtLongDate(b.transfer.holdExpiresAt)}, ${fmtTime(b.transfer.holdExpiresAt)}`
+                  ? ` by ${fmtLongDate(b.transfer.holdExpiresAt, tz)}, ${fmtTime(b.transfer.holdExpiresAt, tz)}`
                   : ""}{" "}
                 to keep this time. Once you&apos;ve paid, send proof and{" "}
                 {storeName} will confirm your booking at{" "}

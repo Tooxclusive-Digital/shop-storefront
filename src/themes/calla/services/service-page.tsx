@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import type {
   StorefrontService,
@@ -10,14 +9,15 @@ import type {
   StorefrontTeamMember,
 } from "@/features/Services/types/booking-profile";
 import { CallaBookingPanel } from "./calla-booking-panel";
+import { CallaServiceGallery } from "./service-gallery";
 import { ServiceFeaturesList } from "@/features/Services/ui/service-features-list";
 import { formatServicePrice } from "@/features/Services/ui/service-card";
 import { formatDuration } from "@/features/Services/lib/format-duration";
 
 /**
- * Calla's service page: the photo tall on one side; the name, price,
- * description and booking on the other. Without a photo, the details and
- * booking sit in a single centred column.
+ * Calla's service page: the photos tall on one side (one at a time, with
+ * thumbnails); the name, price, description and booking on the other.
+ * Without a photo, the details and booking sit in a single centred column.
  */
 export function CallaServicePage({
   service,
@@ -27,6 +27,7 @@ export function CallaServicePage({
   staff,
   hours,
   chosenStaffId,
+  timezone,
 }: {
   service: StorefrontService;
   addons: StorefrontServiceAddon[];
@@ -36,6 +37,8 @@ export function CallaServicePage({
   hours?: StorefrontOpeningHours[];
   /** Who to have chosen, arriving from their "Book with" link. */
   chosenStaffId?: string;
+  /** The studio's timezone, which booking times are shown in. */
+  timezone?: string | null;
 }) {
   const price = formatServicePrice(service);
   const meta = [
@@ -82,6 +85,7 @@ export function CallaServicePage({
             staff={staff}
             hours={hours}
             chosenStaffId={chosenStaffId}
+            timezone={timezone}
           />
         ) : (
           <div className="border-t border-foreground pt-6">
@@ -113,22 +117,20 @@ export function CallaServicePage({
     </div>
   );
 
-  if (!service.imageUrl) {
+  // Every photo, the cover first; an older API sends only the cover.
+  const photos = service.images?.length
+    ? service.images
+    : service.imageUrl
+      ? [{ id: service.imageId ?? "cover", url: service.imageUrl, alt: null }]
+      : [];
+
+  if (!photos.length) {
     return <div className="mx-auto max-w-3xl">{details}</div>;
   }
 
   return (
-    <div className="grid md:grid-cols-2">
-      <div className="relative min-h-90 bg-muted md:sticky md:top-0 md:h-screen md:min-h-0">
-        <Image
-          src={service.imageUrl}
-          alt={service.name}
-          fill
-          priority
-          sizes="(min-width: 768px) 50vw, 100vw"
-          className="object-cover"
-        />
-      </div>
+    <div className="grid md:grid-cols-2 md:items-start">
+      <CallaServiceGallery photos={photos} name={service.name} />
       <div className="max-w-160">{details}</div>
     </div>
   );

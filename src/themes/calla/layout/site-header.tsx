@@ -6,6 +6,7 @@ import type { StorefrontConfigV1 } from "@/config/types/types";
 import { MobileNav } from "@/themes/modave/layout/Header/ui/mobile-nav";
 import { HeaderIcons } from "@/themes/modave/layout/Header/ui/header-icons";
 import { isNavItemAllowed } from "@/shared/utils/header-menu";
+import { withoutEmptyShop } from "./shop-links";
 
 type Props = { config: StorefrontConfigV1 };
 
@@ -20,7 +21,10 @@ export function SiteHeader({ config }: Props) {
 
   if (!nav?.enabled) return null;
 
-  const items = (nav.items ?? []).filter((item) => isNavItemAllowed(item, ui));
+  const items = withoutEmptyShop(
+    (nav.items ?? []).filter((item) => isNavItemAllowed(item, ui)),
+    config,
+  );
   const half = Math.ceil(items.length / 2);
   const left = items.slice(0, half);
   const right = items.slice(half);

@@ -76,10 +76,22 @@ function titleCase(s: string) {
 export function ContactSection({
   section,
   onSubmitContact,
+  initialValues,
+  appearance = "card",
 }: {
   section?: ContactSectionV1;
   onSubmitContact?: (values: Record<string, any>) => Promise<void> | void;
+  /** Prefilled answers, e.g. the service an enquiry is about. */
+  initialValues?: Partial<Record<FieldKey, string>>;
+  /**
+   * "card" (the default): the form on a raised panel in the theme's
+   * secondary colour. "plain": straight on the page, for a theme whose
+   * secondary colour is dark (Calla's is its footer band).
+   */
+  appearance?: "card" | "plain";
 }) {
+  const plain = appearance === "plain";
+  const inputClass = plain ? "bg-background" : "bg-white";
   const variant = section?.layout?.variant;
   const isSupported = variant === "full" || variant === "stacked";
 
@@ -100,7 +112,7 @@ export function ContactSection({
 
   const form = useForm<Values>({
     resolver: zodResolver(schema),
-    defaultValues: defaultValues(fields) as any,
+    defaultValues: { ...defaultValues(fields), ...initialValues } as any,
     mode: "onSubmit",
     reValidateMode: "onSubmit",
   });
@@ -303,7 +315,13 @@ export function ContactSection({
 
   const FormBlock =
     formCfg?.enabled === false ? null : (
-      <div className="w-full mb-20 rounded-lg bg-secondary shadow-md p-8">
+      <div
+        className={
+          plain
+            ? "w-full"
+            : "w-full mb-20 rounded-lg bg-secondary shadow-md p-8"
+        }
+      >
         <Form {...form}>
           <form
             onSubmit={form.handleSubmit(handleSubmit)}
@@ -332,7 +350,7 @@ export function ContactSection({
                       <Input
                         {...field}
                         value={field.value as string}
-                        className="bg-white"
+                        className={inputClass}
                         disabled={submitted}
                       />
                     </FormControl>
@@ -356,7 +374,7 @@ export function ContactSection({
                           <Input
                             {...field}
                             value={field.value as string}
-                            className="bg-white"
+                            className={inputClass}
                             disabled={submitted}
                           />
                         </FormControl>
@@ -378,7 +396,7 @@ export function ContactSection({
                             type="email"
                             {...field}
                             value={field.value as string}
-                            className="bg-white"
+                            className={inputClass}
                             disabled={submitted}
                           />
                         </FormControl>
@@ -404,7 +422,7 @@ export function ContactSection({
                           <Input
                             {...field}
                             value={field.value as string}
-                            className="bg-white"
+                            className={inputClass}
                             disabled={submitted}
                           />
                         </FormControl>
@@ -425,7 +443,7 @@ export function ContactSection({
                           <Input
                             {...field}
                             value={field.value as string}
-                            className="bg-white"
+                            className={inputClass}
                             disabled={submitted}
                           />
                         </FormControl>
@@ -450,7 +468,7 @@ export function ContactSection({
                         rows={5}
                         {...field}
                         value={field.value as string}
-                        className="bg-white h-36 resize-none"
+                        className={`${inputClass} h-36 resize-none`}
                         disabled={submitted}
                       />
                     </FormControl>

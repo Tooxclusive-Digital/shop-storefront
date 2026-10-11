@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { VisitSectionV1 } from "@/config/types/pages/Home/home-sections.types";
 import { getBookingProfile } from "@/features/Services/actions/booking-profile";
+import { getStorefrontConfig } from "@/config/runtime/get-storefront-config";
 import {
   addressLine,
   groupOpeningHours,
@@ -29,6 +30,15 @@ export default async function VisitSection({
   if (!address && !hasHours) return null;
 
   const Title = asPage ? "h1" : "h2";
+  // The number typed in for this section, else the store's WhatsApp chat
+  // number (as the order page uses), so the button isn't lost for want of
+  // entering the same number twice.
+  const chat = (await getStorefrontConfig()).footer?.whatsapp;
+  const chatPhone = chat?.enabled ? chat.agents?.[0]?.phone : null;
+  const whatsappUrl =
+    config.whatsappUrl?.trim() ||
+    (chatPhone ? `https://wa.me/${chatPhone.replace(/\D/g, "")}` : null);
+
   const mapUrl = resolveMapEmbedUrl(config.mapEmbedUrl, address ?? undefined);
   const directionsUrl = address
     ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`
@@ -85,9 +95,9 @@ export default async function VisitSection({
           ) : null}
 
           <div className="flex flex-wrap gap-3">
-            {config.whatsappUrl ? (
+            {whatsappUrl ? (
               <Link
-                href={config.whatsappUrl}
+                href={whatsappUrl}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex min-h-12 items-center rounded-[var(--radius-button,2px)] bg-primary px-6 text-[15px] font-medium text-primary-foreground hover:opacity-90"
