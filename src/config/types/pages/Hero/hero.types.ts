@@ -76,6 +76,8 @@ export type HeroTwoConfigV1 = {
   layout?: HeroAppearance & {
     heightClass?: string; // default "h-[70vh] md:h-[85vh]"
     align?: HeroAlign; // default "left"
+    /** Clair de Lune's split hero: which side the photo sits. Default right. */
+    imagePosition?: "left" | "right";
   };
 };
 
@@ -132,6 +134,8 @@ export type HeroThreeConfigV1 = {
     /** "display" sets the heading in the theme's heading face at regular
      * weight, as written (booking themes). Default "bold": bold, title case. */
     headingStyle?: "bold" | "display";
+    /** Clair de Lune's split hero: which side the photo sits. Default right. */
+    imagePosition?: "left" | "right";
   };
 };
 

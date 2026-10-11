@@ -4,6 +4,8 @@ import { buildMetadata } from "@/shared/seo/build-metadata";
 import { ServicesSections } from "@/features/Services/blocks/services-sections";
 import { ServicesCatalog } from "@/features/Services/ui/services-catalog";
 import { CallaServicesPage } from "@/themes/calla/services/services-page";
+import { ClairServicesPage } from "@/themes/clair/pages/services-page";
+import { isBookingTheme } from "@/themes/booking-themes";
 import {
   listServices,
   listServiceCategories,
@@ -33,7 +35,7 @@ export default async function ServicesPage({
 
   const sections = config.pages?.services?.sections;
 
-  if (config.meta?.themeKey === "calla") {
+  if (isBookingTheme(config.meta?.themeKey)) {
     const hasHero = !!sections?.some(
       (s) => s.type === "Hero" && s.enabled !== false,
     );
@@ -43,10 +45,12 @@ export default async function ServicesPage({
           (m) => m.id === withId && m.serviceIds.length,
         )
       : undefined;
+    const Page =
+      config.meta?.themeKey === "clair" ? ClairServicesPage : CallaServicesPage;
     return (
       <div>
         <ServicesSections sections={sections} />
-        <CallaServicesPage
+        <Page
           services={
             member
               ? services.filter((s) => member.serviceIds.includes(s.id))

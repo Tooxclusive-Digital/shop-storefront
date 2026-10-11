@@ -52,6 +52,7 @@ import { venam } from "./venam";
 import { andrea } from "./andrea";
 import { lsahome } from "./lsahome";
 import { calla } from "./calla";
+import { clair } from "./clair";
 
 const THEMES: Record<string, ThemeComponents> = {
   modave,
@@ -59,6 +60,7 @@ const THEMES: Record<string, ThemeComponents> = {
   andrea,
   lsahome,
   calla,
+  clair,
 };
 
 export { DEFAULT_THEME_KEY } from "./theme-keys";

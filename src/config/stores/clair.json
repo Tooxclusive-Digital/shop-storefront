@@ -1,0 +1,458 @@
+{
+  "version": 1,
+  "meta": {
+    "themeKey": "clair"
+  },
+  "store": {
+    "id": "clair-preview",
+    "name": "Ivory Lane Studio",
+    "locale": "en-NG",
+    "currency": {
+      "code": "NGN",
+      "locale": "en-NG",
+      "fractionDigits": 2
+    }
+  },
+  "ui": {
+    "quickView": {
+      "enabled": true,
+      "detailsVariant": "V2"
+    },
+    "pricing": {
+      "showPriceInDetails": "always"
+    },
+    "product": {
+      "galleryVariant": "V2",
+      "showWishlistButton": true,
+      "productDetails": {
+        "context": "QUOTE",
+        "variant": "V2",
+        "showInfoSections": false
+      },
+      "recommendations": {
+        "variant": "TABBED",
+        "defaultTab": "collection"
+      },
+      "productCardVariant": "HOVER_ACTIONS"
+    },
+    "account": {
+      "headerNav": {
+        "showRewardIcon": false,
+        "showWishlistIcon": false,
+        "showOurStoresIcon": false
+      }
+    }
+  },
+  "theme": {
+    "assets": {
+      "logoUrl": ""
+    },
+    "mode": {
+      "default": "light",
+      "strategy": "class",
+      "darkClass": "dark"
+    },
+    "fonts": {
+      "sans": "Instrument Sans, ui-sans-serif, system-ui, sans-serif",
+      "heading": "Instrument Sans, ui-sans-serif, system-ui, sans-serif",
+      "mono": "Instrument Sans, ui-sans-serif, system-ui, sans-serif"
+    },
+    "colors": {
+      "light": {
+        "background": "#FFFFFF",
+        "foreground": "#111111",
+        "primary": "#1E4D3A",
+        "primaryForeground": "#FFFFFF",
+        "secondary": "#F5F5F2",
+        "secondaryForeground": "#2B2B28",
+        "muted": "#ECEAE4",
+        "mutedForeground": "#4B4B47",
+        "border": "#EAEAE6",
+        "accent": "#F5F5F2",
+        "accentForeground": "#111111"
+      },
+      "dark": {
+        "background": "#111311",
+        "foreground": "#F4F4F1",
+        "primary": "#8FC4A8",
+        "primaryForeground": "#0E1A14",
+        "secondary": "#1A1C1A",
+        "secondaryForeground": "#E6E6E1",
+        "muted": "#222522",
+        "mutedForeground": "#A9A9A3",
+        "border": "#2C2F2C",
+        "accent": "#1A1C1A",
+        "accentForeground": "#F4F4F1"
+      }
+    },
+    "radius": {
+      "base": "0.75rem"
+    },
+    "components": {
+      "button": {
+        "radius": {
+          "value": "999px"
+        }
+      },
+      "card": {
+        "radius": {
+          "value": "20px"
+        }
+      }
+    }
+  },
+  "seo": {
+    "title": "Hair, braids, nails and lashes | Ivory Lane Studio",
+    "description": "Book silk presses, knotless braids, gel nails, lash sets and facials online at Ivory Lane Studio in Lekki, Lagos.",
+    "siteName": "Ivory Lane Studio"
+  },
+  "header": {
+    "topBar": {
+      "enabled": false,
+      "slides": []
+    },
+    "nav": {
+      "enabled": true,
+      "variant": "V1",
+      "items": [
+        {
+          "label": "Services",
+          "href": "/services"
+        },
+        {
+          "label": "Team",
+          "href": "/team"
+        },
+        {
+          "label": "Our work",
+          "href": "/gallery"
+        },
+        {
+          "label": "Visit",
+          "href": "/contact"
+        },
+        {
+          "label": "Shop",
+          "href": "/shop"
+        }
+      ],
+      "icons": {
+        "search": false,
+        "account": true,
+        "wishlist": false,
+        "cart": true,
+        "quote": false
+      }
+    }
+  },
+  "footer": {
+    "variant": "V1",
+    "brand": {
+      "blurb": "Hair, braids, nails and lashes, by appointment."
+    },
+    "columns": [
+      {
+        "title": "Book",
+        "links": [
+          {
+            "label": "Services and prices",
+            "href": "/services"
+          },
+          {
+            "label": "Team",
+            "href": "/team"
+          },
+          {
+            "label": "Booking terms",
+            "href": "/pages/booking-tos"
+          }
+        ]
+      },
+      {
+        "title": "Studio",
+        "links": [
+          {
+            "label": "Recent work",
+            "href": "/gallery"
+          },
+          {
+            "label": "Shop",
+            "href": "/shop"
+          },
+          {
+            "label": "Contact",
+            "href": "/contact"
+          }
+        ]
+      }
+    ],
+    "contacts": {
+      "title": "Contact",
+      "lines": []
+    },
+    "newsletter": {
+      "enabled": false
+    },
+    "social": [
+      {
+        "platform": "instagram",
+        "href": ""
+      }
+    ],
+    "bottomBar": {
+      "leftText": "© {year} Ivory Lane Studio",
+      "payments": {
+        "enabled": false,
+        "methods": {}
+      }
+    },
+    "whatsapp": {
+      "enabled": false
+    }
+  },
+  "pages": {
+    "home": {
+      "hero": {
+        "enabled": true,
+        "variant": "V2",
+        "image": {
+          "src": "https://placehold.co/1200x1500/ECEAE4/55534D?text=Hero+photo",
+          "alt": "A finished silk press in natural light"
+        },
+        "content": {
+          "eyebrow": "Hair, braids, nails and lashes in Lekki, Lagos",
+          "heading": "Look after yourself. We’ll keep the time.",
+          "description": "Silk presses, knotless braids, gel nails and lash sets at our Lekki studio. Pick a service and a time, and you’re booked.",
+          "cta": {
+            "label": "Book an appointment",
+            "href": "/services"
+          }
+        },
+        "bottomStrip": {
+          "enabled": false,
+          "text": ""
+        },
+        "layout": {
+          "imagePosition": "right",
+          "headingSize": "lg"
+        }
+      },
+      "sections": [
+        {
+          "type": "servicesMenu",
+          "enabled": true,
+          "title": "Services and prices",
+          "linkLabel": "See every service",
+          "linkHref": "/services",
+          "maxPerCategory": 4
+        },
+        {
+          "type": "team",
+          "enabled": true,
+          "title": "Team"
+        },
+        {
+          "type": "workGallery",
+          "enabled": true,
+          "title": "Recent work",
+          "linkLabel": "More on Instagram",
+          "linkHref": "",
+          "items": [
+            {
+              "src": "https://placehold.co/1200x900/ECEAE4/55534D?text=Recent+work+1",
+              "alt": ""
+            },
+            {
+              "src": "https://placehold.co/1200x900/ECEAE4/55534D?text=Recent+work+2",
+              "alt": ""
+            },
+            {
+              "src": "https://placehold.co/1200x900/ECEAE4/55534D?text=Recent+work+3",
+              "alt": ""
+            },
+            {
+              "src": "https://placehold.co/1200x900/ECEAE4/55534D?text=Recent+work+4",
+              "alt": ""
+            },
+            {
+              "src": "https://placehold.co/1200x900/ECEAE4/55534D?text=Recent+work+5",
+              "alt": ""
+            },
+            {
+              "src": "https://placehold.co/1200x900/ECEAE4/55534D?text=Recent+work+6",
+              "alt": ""
+            }
+          ]
+        },
+        {
+          "type": "testimonials",
+          "enabled": true,
+          "title": "What clients say",
+          "items": [
+            {
+              "name": "Ada",
+              "role": "Silk press",
+              "rating": 5,
+              "quote": "Listened to exactly what I wanted, and my silk press lasted two weeks."
+            },
+            {
+              "name": "Kemi",
+              "role": "Gel manicure",
+              "rating": 5,
+              "quote": "Booking took a minute and I got a reminder the day before."
+            },
+            {
+              "name": "Funmi",
+              "role": "Knotless braids",
+              "rating": 5,
+              "quote": "Calm studio, started on time, and the braids were neat and light."
+            }
+          ],
+          "layout": {
+            "columns": 3
+          }
+        },
+        {
+          "type": "visit",
+          "enabled": true,
+          "title": "Visit the studio",
+          "whatsappUrl": ""
+        },
+        {
+          "type": "policies",
+          "enabled": true,
+          "title": "Before you book",
+          "linkLabel": "Read the booking terms",
+          "linkHref": "/pages/booking-tos",
+          "items": [
+            {
+              "title": "Deposits",
+              "text": "Longer services need a deposit to hold your time. You pay the rest at the studio."
+            },
+            {
+              "title": "Changes",
+              "text": "Move or cancel up to 24 hours before and your deposit carries over to the new time."
+            },
+            {
+              "title": "Running late",
+              "text": "After 15 minutes we may shorten your service so the next client isn't kept waiting."
+            }
+          ]
+        },
+        {
+          "type": "latestProducts",
+          "enabled": true,
+          "title": "Take the care home",
+          "limit": 4
+        }
+      ]
+    },
+    "services": {
+      "version": 1,
+      "seo": {
+        "title": "The menu | Ivory Lane Studio",
+        "description": "Prices and times for every service, with online booking."
+      },
+      "sections": [],
+      "bookingTerms": {
+        "html": "<h2>1. About these terms</h2>\n<p>These terms apply when you book an appointment with {{storeName}}. By confirming a booking you agree to the points set out below. Please read them before your appointment.</p>\n<p><mark>Placeholder terms — to be reviewed and replaced with the merchant's actual booking policy.</mark></p>\n\n<h2>2. Making a booking</h2>\n<p>When you select an available time and submit your details, your appointment is confirmed for that slot and the time is reserved for you. You will receive a confirmation email containing your appointment details.</p>\n<p>Availability shown online reflects genuinely open times. If a slot is no longer available, you will be asked to choose another.</p>\n\n<h2>3. Payment and deposits</h2>\n<p>Payment is arranged <strong>directly with {{storeName}}</strong> — no payment is taken online at the time of booking.</p>\n<p>Where a service requires a deposit, the amount is shown in your confirmation email. The remaining balance is settled on the day of your appointment unless agreed otherwise.</p>\n<p><mark>Confirm accepted payment methods, when the deposit is due, and whether it is refundable.</mark></p>\n\n<h2>4. Changes and cancellations</h2>\n<p>If you need to change or cancel your appointment, please let us know as far in advance as possible so the time can be offered to someone else.</p>\n<p>We ask for at least <mark>[X] hours'</mark> notice to change or cancel a booking.</p>\n<p><mark>Confirm the notice period and whether a late cancellation affects the deposit.</mark></p>\n\n<h2>5. Late arrival</h2>\n<p>Appointments run to a schedule. If you arrive late, we will do our best to accommodate you, but the appointment may need to be shortened or rescheduled so that later bookings are not affected.</p>\n<p>Arriving more than <mark>[X] minutes</mark> late may be treated as a missed appointment.</p>\n\n<h2>6. Missed appointments</h2>\n<p>If you do not attend your appointment and have not told us in advance, it is treated as a missed appointment.</p>\n<p><mark>Confirm the consequence of a no-show — e.g. deposit retained, or a fee before rebooking.</mark></p>\n\n<h2>7. Changes by us</h2>\n<p>Occasionally we may need to change or cancel an appointment — for example because of illness or circumstances outside our control. If that happens we will contact you as soon as possible to rearrange at a time that suits you.</p>\n\n<h2>8. Your details</h2>\n<p>We collect your name, email address and (optionally) phone number in order to manage your booking and contact you about it. We do not use these details for marketing unless you have separately agreed to it.</p>\n\n<h2>9. Contact</h2>\n<p>If you have any questions about your booking or these terms, please get in touch with {{storeName}} using the contact details on our website.</p>"
+      }
+    },
+    "account": {
+      "version": 1,
+      "pages": {
+        "login": {
+          "version": 1,
+          "seo": {
+            "title": "Sign in",
+            "description": "Sign in to manage your details and orders."
+          },
+          "ui": {
+            "variant": "V2",
+            "content": {
+              "header": {
+                "eyebrow": "Welcome back",
+                "heading": "Sign in to your account",
+                "description": "Manage your details and orders, and check out faster."
+              },
+              "marketing": {
+                "media": {
+                  "image": {
+                    "src": "https://placehold.co/1200x1500/ECEAE4/55534D?text=Studio+photo",
+                    "alt": ""
+                  }
+                }
+              }
+            }
+          }
+        },
+        "register": {
+          "version": 1,
+          "seo": {
+            "title": "Create account",
+            "description": "Create an account to save your details for next time."
+          },
+          "ui": {
+            "variant": "V2",
+            "content": {
+              "header": {
+                "eyebrow": "Join us",
+                "heading": "Create your account",
+                "description": "Save your details so next time takes a moment."
+              },
+              "marketing": {
+                "media": {
+                  "image": {
+                    "src": "https://placehold.co/1200x1500/ECEAE4/55534D?text=Studio+photo",
+                    "alt": ""
+                  }
+                }
+              }
+            }
+          }
+        },
+        "account": {
+          "version": 1,
+          "seo": {
+            "title": "My Account"
+          },
+          "ui": {
+            "variant": "V1",
+            "greetingLines": ["Hello, how", "are you?"],
+            "userLabel": "My space",
+            "nav": [
+              {
+                "label": "Dashboard",
+                "href": "/account"
+              },
+              {
+                "label": "My orders",
+                "href": "/account/orders"
+              },
+              {
+                "label": "My products",
+                "href": "/account/products"
+              },
+              {
+                "label": "My credits",
+                "href": "/account/credits"
+              },
+              {
+                "label": "My information",
+                "href": "/account/information"
+              },
+              {
+                "label": "Address Book",
+                "href": "/account/addresses"
+              },
+              {
+                "label": "Log Out",
+                "action": "logout"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}
