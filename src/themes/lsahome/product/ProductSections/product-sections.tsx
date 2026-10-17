@@ -30,169 +30,11 @@ import type {
 const SHELL = "mx-auto w-[95%] max-w-5xl";
 
 /**
- * The exploded-layer diagram, drawn as native SVG — all 6 layers
- * labelled at once with dashed leader lines, no active/inactive state,
- * matching the reference exactly (LSA's own reference recreation of a
- * mattress cutaway, not a generic stock diagram). Layout is intentionally
- * hand-placed rather than derived from a formula: this exact shape (top
- * face + thin front edge per slab, alternating left/right label
- * columns, a centred top label) is what the reference uses, and
- * deriving it generically from arbitrary `steps` data produced a
- * visibly flatter, lower-contrast result in an earlier pass. Coordinates
- * assume exactly the 6 layers below; a product with a different number
- * of layers needs its own hand-placed variant rather than this one
- * stretched or compressed.
- */
-function MattressLayerDiagram() {
-  return (
-    <svg
-      viewBox="0 0 1400 1000"
-      className="w-full"
-      role="img"
-      aria-label="Mattress construction, layer by layer: knitted fabric, latex foam, soft high density foam, memory foam, hard high density foam, edge support"
-    >
-      <g transform="translate(100,0)">
-        {/* Each slab has a real front edge (~50-70px) so the stack
-            reads as thick foam, not paper-thin sheets. Vertical label
-            spacing below was recomputed to give each multi-line label
-            block (some run to 6 lines) genuine clearance from its
-            neighbour — the previous pass had "Soft high density foam"
-            and "Hard high density foam" overlapping because their
-            blocks were spaced closer than either block's own height. */}
-
-        {/* Edge support (bottom) */}
-        <g>
-          <polygon points="380,730 890,730 960,774 290,774" fill="#3f4d44" />
-          <polygon points="290,774 960,774 960,838 290,838" fill="#26302a" />
-        </g>
-
-        {/* Hard high density foam */}
-        <g>
-          <polygon points="392,664 878,664 948,700 302,700" fill="#f4f4f1" />
-          <polygon points="302,700 948,700 948,730 302,730" fill="#cfccc2" />
-        </g>
-
-        {/* Memory foam */}
-        <g>
-          <polygon points="398,610 872,610 942,644 308,644" fill="#e9e8e2" />
-          <polygon points="308,644 942,644 942,664 308,664" fill="#c2beb2" />
-        </g>
-
-        {/* Soft high density foam (dotted texture) */}
-        <g>
-          <polygon points="392,554 878,554 948,590 302,590" fill="#b9beb7" />
-          <polygon points="302,590 948,590 948,610 302,610" fill="#848d80" />
-          <clipPath id="mattressDotClip">
-            <polygon points="392,554 878,554 948,590 302,590" />
-          </clipPath>
-          <g clipPath="url(#mattressDotClip)" fill="#838d81" opacity={0.55}>
-            {[
-              370, 402, 434, 466, 498, 530, 562, 594, 626, 658, 690, 722, 754,
-              786, 818, 850, 882, 914,
-            ].map((x) => (
-              <circle key={`dot-top-${x}`} cx={x} cy={569} r={2.6} />
-            ))}
-            {[
-              386, 418, 450, 482, 514, 546, 578, 610, 642, 674, 706, 738, 770,
-              802, 834, 866, 898,
-            ].map((x) => (
-              <circle key={`dot-bot-${x}`} cx={x} cy={580} r={2.6} />
-            ))}
-          </g>
-        </g>
-
-        {/* Latex foam */}
-        <g>
-          <polygon points="398,494 872,494 942,530 308,530" fill="#dedfd7" />
-          <polygon points="308,530 942,530 942,554 308,554" fill="#aeab9e" />
-        </g>
-
-        {/* Knitted fabric (top) */}
-        <g>
-          <polygon points="392,420 878,420 948,460 302,460" fill="#4a5c50" />
-          <polygon points="302,460 948,460 948,494 302,494" fill="#33413a" />
-        </g>
-
-        {/* Labels + leader lines. Each leader points at its own slab's
-            front-edge midpoint; each label block is vertically centred
-            on its own leader, with enough clearance above/below to
-            never touch the block above or below it on the same side. */}
-        <g fontFamily="Arial, Helvetica, sans-serif">
-          {/* Knitted fabric — top, centred, 3 lines: sits entirely
-              above the stack, so no side-collision risk. */}
-          <line x1={650} y1={428} x2={650} y2={340} stroke="#8b9187" strokeWidth={1.5} strokeDasharray="4,4" />
-          <text x={650} y={310} textAnchor="middle" fontSize={24} fontWeight={700} fill="#232a25">Knitted fabric</text>
-          <text x={650} y={336} textAnchor="middle" fontSize={16} fill="#5c6660">Made with tencel. For comfort</text>
-          <text x={650} y={357} textAnchor="middle" fontSize={16} fill="#5c6660">and protection</text>
-
-          {/* Left column, top to bottom: Latex foam (4 lines), Memory
-              foam (4 lines), Edge support (4 lines). Centres at 130,
-              310, 490 in local block-space below give each ~150px of
-              vertical room — comfortably more than the ~110px a 4-line
-              block actually needs at this font size/line-height. */}
-
-          {/* Latex foam — left, leader points at latex foam's edge */}
-          <line x1={300} y1={512} x2={165} y2={512} stroke="#8b9187" strokeWidth={1.5} strokeDasharray="4,4" />
-          <text x={155} y={452} textAnchor="end" fontSize={24} fontWeight={700} fill="#232a25">Latex foam</text>
-          <text x={155} y={480} textAnchor="end" fontSize={16} fill="#5c6660">For breathability,</text>
-          <text x={155} y={502} textAnchor="end" fontSize={16} fill="#5c6660">comfort and spine</text>
-          <text x={155} y={524} textAnchor="end" fontSize={16} fill="#5c6660">alignment</text>
-
-          {/* Memory foam — left, leader points at memory foam's edge.
-              Its own label block (452–580) sits well clear of Latex
-              foam's block above (452–524) and Edge support's block
-              below (starts 700+), with >150px between block centres. */}
-          <line x1={300} y1={627} x2={165} y2={627} stroke="#8b9187" strokeWidth={1.5} strokeDasharray="4,4" />
-          <text x={155} y={600} textAnchor="end" fontSize={24} fontWeight={700} fill="#232a25">Memory foam</text>
-          <text x={155} y={628} textAnchor="end" fontSize={16} fill="#5c6660">Absorbs weight thereby</text>
-          <text x={155} y={650} textAnchor="end" fontSize={16} fill="#5c6660">relieving pressure from</text>
-          <text x={155} y={672} textAnchor="end" fontSize={16} fill="#5c6660">keypoints</text>
-
-          {/* Edge support — left, bottom. 4 lines, sits below Memory
-              foam's block with a clear gap (Memory ends ~672, Edge
-              starts at 730). */}
-          <line x1={305} y1={802} x2={165} y2={802} stroke="#8b9187" strokeWidth={1.5} strokeDasharray="4,4" />
-          <text x={155} y={775} textAnchor="end" fontSize={24} fontWeight={700} fill="#232a25">Edge support</text>
-          <text x={155} y={803} textAnchor="end" fontSize={16} fill="#5c6660">A firm perimeter to make getting in</text>
-          <text x={155} y={825} textAnchor="end" fontSize={16} fill="#5c6660">and out of bed easier and minimize</text>
-          <text x={155} y={847} textAnchor="end" fontSize={16} fill="#5c6660">sinking along the edges</text>
-
-          {/* Right column, top to bottom: Soft high density foam (6
-              lines — 2-line title + 4-line description, the tallest
-              block here) then Hard high density foam (5 lines). Soft's
-              block runs roughly 470–660 (190px tall); Hard's starts at
-              690 — a real ~30px gap between them, where the previous
-              version had them overlapping by ~40px. */}
-
-          {/* Soft high density foam — right */}
-          <line x1={965} y1={575} x2={1095} y2={575} stroke="#8b9187" strokeWidth={1.5} strokeDasharray="4,4" />
-          <text x={1105} y={500} textAnchor="start" fontSize={24} fontWeight={700} fill="#232a25">Soft high</text>
-          <text x={1105} y={528} textAnchor="start" fontSize={24} fontWeight={700} fill="#232a25">density foam</text>
-          <text x={1105} y={556} textAnchor="start" fontSize={16} fill="#5c6660">For cushioning between</text>
-          <text x={1105} y={578} textAnchor="start" fontSize={16} fill="#5c6660">the support layer and</text>
-          <text x={1105} y={600} textAnchor="start" fontSize={16} fill="#5c6660">comfort layer so the</text>
-          <text x={1105} y={622} textAnchor="start" fontSize={16} fill="#5c6660">mattress isn&apos;t too firm</text>
-
-          {/* Hard high density foam — right, starts at 690, clear of
-              Soft's block above (which ends at 622) */}
-          <line x1={965} y1={715} x2={1095} y2={715} stroke="#8b9187" strokeWidth={1.5} strokeDasharray="4,4" />
-          <text x={1105} y={690} textAnchor="start" fontSize={24} fontWeight={700} fill="#232a25">Hard high</text>
-          <text x={1105} y={718} textAnchor="start" fontSize={24} fontWeight={700} fill="#232a25">density foam</text>
-          <text x={1105} y={746} textAnchor="start" fontSize={16} fill="#5c6660">For durable support and</text>
-          <text x={1105} y={768} textAnchor="start" fontSize={16} fill="#5c6660">to reduce sagging and</text>
-          <text x={1105} y={790} textAnchor="start" fontSize={16} fill="#5c6660">indentations</text>
-        </g>
-      </g>
-    </svg>
-  );
-}
-
-/**
  * One `steps` entry at a time — big number, title, description — with
- * prev/next arrows and dot indicators, and the hand-drawn mattress-layer
- * diagram beside it, large. The diagram itself always shows all 6
- * layers labelled (it has no active/inactive state of its own — see
- * MattressLayerDiagram); only the copy panel advances through `steps`.
+ * prev/next arrows and dot indicators, and the product's exploded-layer
+ * photo beside it, large. The photo carries its own 1–N markers, so
+ * `steps` has to list the layers in the photo's order for the numbers
+ * to line up; only the copy panel advances.
  */
 function LayerCarousel({
   section,
@@ -202,6 +44,7 @@ function LayerCarousel({
   imageLeft: boolean;
 }) {
   const [active, setActive] = useState(0);
+  const l = section.layout ?? {};
   const steps = section.steps ?? [];
   const step = steps[active];
 
@@ -210,14 +53,14 @@ function LayerCarousel({
   const goPrev = () => setActive((i) => (i - 1 + steps.length) % steps.length);
   const goNext = () => setActive((i) => (i + 1) % steps.length);
 
-  const copy = (
-    <div className="flex flex-col gap-8">
-      {section.heading && (
-        <h2 className="font-heading text-2xl font-semibold md:text-3xl">
-          {section.heading}
-        </h2>
-      )}
+  const heading = section.heading ? (
+    <h2 className="font-heading text-2xl font-semibold md:text-3xl">
+      {section.heading}
+    </h2>
+  ) : null;
 
+  const panel = (
+    <div className="flex flex-col gap-8">
       <div className="flex flex-col gap-4">
         <span
           aria-hidden
@@ -274,40 +117,53 @@ function LayerCarousel({
     </div>
   );
 
-  // min-w rather than w-full: the SECTION around this got narrower (see
-  // below), but the diagram itself has to hold its drawn scale rather
-  // than shrink to fit that narrower box the way w-full would — it
-  // carries 6 labels of its own and gets illegible if it shrinks with
-  // the column. On a viewport too narrow for both the min-width
-  // diagram and a readable copy column side by side, this is the
-  // element that's allowed to force horizontal scroll on its own row,
-  // not the whole page.
-  const diagram = (
-    <div className="min-w-160 max-w-full overflow-x-auto lg:min-w-168">
-      <MattressLayerDiagram />
-    </div>
+  // Without a photo the copy stands on its own at the page's measure.
+  if (!section.image?.src) {
+    return (
+      <div className={SHELL}>
+        <div className="flex max-w-xl flex-col gap-8">
+          {heading}
+          {panel}
+        </div>
+      </div>
+    );
+  }
+
+  // Landscape and cropped by default: the cut-outs are portrait with
+  // empty space above and below the stack, which would otherwise make
+  // this the tallest section on the page.
+  const image = (
+    <SectionImage
+      image={section.image}
+      cardClassName={l.imageCardClassName}
+      fit={l.imageFit}
+      aspect={l.imageAspect ?? "5/4"}
+    />
   );
 
+  // A grid so a phone reads heading, photo, then the step: the numbers
+  // are in view before the copy that refers to them. On desktop the
+  // photo spans every row on the configured side, and the 1fr rows
+  // either side centre the heading and step against it.
+  const copyCol = imageLeft ? "lg:col-start-2" : "lg:col-start-1";
   return (
-    // Pulled back in from the earlier near-full-bleed 97%/1800px — this
-    // section now shares the same measure the rest of the page's
-    // sections use one size up (max-w-7xl vs SHELL's max-w-5xl),
-    // instead of running wider than everything around it. The diagram
-    // keeps its own scale via the min-width above regardless of this
-    // container's width.
     <div className="mx-auto w-[95%] max-w-7xl">
-      <div className="flex flex-col gap-10 lg:flex-row lg:items-center lg:gap-16">
-        {imageLeft ? (
-          <>
-            <div className="lg:w-3/5">{diagram}</div>
-            <div className="lg:w-2/5">{copy}</div>
-          </>
-        ) : (
-          <>
-            <div className="lg:w-2/5">{copy}</div>
-            <div className="lg:w-3/5">{diagram}</div>
-          </>
+      <div
+        className={`grid gap-y-8 lg:grid-rows-[1fr_auto_auto_1fr] lg:gap-x-16 ${
+          imageLeft ? "lg:grid-cols-[3fr_2fr]" : "lg:grid-cols-[2fr_3fr]"
+        }`}
+      >
+        {heading && (
+          <div className={`lg:row-start-2 ${copyCol}`}>{heading}</div>
         )}
+        <div
+          className={`lg:row-span-4 lg:row-start-1 ${
+            imageLeft ? "lg:col-start-1" : "lg:col-start-2"
+          }`}
+        >
+          {image}
+        </div>
+        <div className={`lg:row-start-3 ${copyCol}`}>{panel}</div>
       </div>
     </div>
   );
