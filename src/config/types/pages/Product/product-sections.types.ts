@@ -49,13 +49,12 @@ export type ProductIntroSectionV1 = {
      * "banner"         — edge-to-edge image with the copy overlaid
      * "mattressLayers" — a carousel (prev/next arrows + dot indicators)
      *                     through `steps`, one layer's title/description
-     *                     at a time, with the hand-drawn exploded
-     *                     mattress-layer diagram beside it, large. The
-     *                     diagram itself always shows all 6 layers
-     *                     labelled — it has no active/inactive state and
-     *                     ignores `image` — only the copy panel advances.
-     *                     Requires `steps`; falls through to `split`
-     *                     otherwise.
+     *                     at a time, with `image` (the product's
+     *                     exploded-layer photo, numbered 1–N) beside it,
+     *                     large and cropped to 5/4 unless `imageAspect`
+     *                     says otherwise. List `steps` in the photo's order so
+     *                     the numbers match. Requires `steps`; falls
+     *                     through to `split` otherwise.
      */
     variant?: "split" | "stacked" | "banner" | "mattressLayers";
     /** Which side the image sits on in the split variant. Default "right". */

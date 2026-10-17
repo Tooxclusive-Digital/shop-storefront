@@ -2418,14 +2418,26 @@
                   "description": "The unique open-celled structure of our latex permits great air flow. It also provides body-contouring support that minimises pressure points and helps the spine stay in natural alignment."
                 },
                 {
+                  "label": "Memory Foam — body contouring & motion control",
+                  "description": "Memory foam spreads your weight and draws pressure away from key areas, adding a slow-response comfort layer between the latex and the support below."
+                },
+                {
                   "label": "High Density Foam — for stability & stillness",
                   "description": "The foam provides a transition layer to balance the bounce of the pocket springs and provide better stability when you lay on the mattress."
                 },
                 {
                   "label": "Pocket Springs — resilient & supportive",
                   "description": "Each spring is wrapped individually inside its own fabric pocket to provide better motion separation than other spring types. Pocket springs are also very durable and provide high-end spine support."
+                },
+                {
+                  "label": "Edge Support — firm & stable",
+                  "description": "A firm perimeter around the mattress makes getting in and out of bed easier and stops the edges sinking when you sit on them."
                 }
               ],
+              "image": {
+                "src": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/stores/019efeca-7959-715e-9402-a26caf90cde0/media/files/tmp/01a14878-512b-7593-87c7-2b063188a268-SIGNATURE-MATTRESS.webp",
+                "alt": "The Signature Hybrid Mattress taken apart, its six layers numbered from the cover down"
+              },
               "layout": {
                 "variant": "mattressLayers"
               }
@@ -2532,14 +2544,26 @@
                   "description": "The unique open-celled structure of our latex permits great air flow. It also provides body-contouring support that minimises pressure points and helps the spine stay in natural alignment."
                 },
                 {
+                  "label": "Soft High Density Foam — cushioning & balance",
+                  "description": "Cushions the step between the comfort layers above and the support core below, so the mattress never feels too firm."
+                },
+                {
                   "label": "Memory Foam — body contouring & motion control",
                   "description": "The composition of memory foam allows it to distribute weight and transfer pressure away from key areas. It also creates a slow-response compression layer between the high-density foam and latex, so you get comfort as you sleep."
                 },
                 {
-                  "label": "High Density Foam — resilient & supportive",
+                  "label": "Hard High Density Foam — resilient & supportive",
                   "description": "The high-density foam forms the support core of the mattress, offering decent stability. The material also isolates motion transfer very well and produces no noise when bearing weight."
+                },
+                {
+                  "label": "Edge Support — firm & stable",
+                  "description": "A firm perimeter around the mattress makes getting in and out of bed easier and stops the edges sinking when you sit on them."
                 }
               ],
+              "image": {
+                "src": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/stores/019efeca-7959-715e-9402-a26caf90cde0/media/files/tmp/01a14878-4f41-7dd4-86dd-d3368a3a965e-SUBLIME-MATTRESS.webp",
+                "alt": "The Sublime Memory Foam Mattress taken apart, its six layers numbered from the cover down"
+              },
               "layout": {
                 "variant": "mattressLayers"
               }
