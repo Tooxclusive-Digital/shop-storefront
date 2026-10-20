@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useAppSelector } from "@/store/hooks";
+import { useHydrated } from "@/shared/hooks/use-hydrated";
 import { selectRecentlyViewedItems } from "@/store/recentlyViewedSlice";
 import type { Product } from "@/features/Products/types/products";
 import { ProductRail } from "@/themes/lsahome/product/ProductRail/product-rail";
@@ -18,22 +19,20 @@ interface RecentlyViewedRailProps {
  * (persisted) state. */
 export function RecentlyViewedRail({ currentSlug }: RecentlyViewedRailProps) {
   const items = useAppSelector(selectRecentlyViewedItems);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useHydrated();
 
   const products = useMemo(() => {
     return items
       .filter((item) => !currentSlug || item.slug !== currentSlug)
       .slice(0, 6)
       .map((item) => {
-        const idAsNumber =
-          typeof item.id === "number" ? item.id : Number(item.id) || 0;
+        const colors = item.colors ?? [];
 
         return {
-          id: idAsNumber,
+          // The id as stored. Ids are UUIDs, and coercing them to a
+          // number turned every one into 0, which the card then passed
+          // on to wishlist and compare.
+          id: item.id,
           name: item.name,
           slug: item.slug ?? "",
           permalink: item.slug ? `/products/${item.slug}` : "#",
@@ -47,7 +46,28 @@ export function RecentlyViewedRail({ currentSlug }: RecentlyViewedRailProps) {
           rating_count: item.ratingCount ?? 0,
 
           images: item.image
-            ? [{ id: idAsNumber, src: item.image, alt: item.name }]
+            ? [{ id: item.id, src: item.image, alt: item.name }]
+            : [],
+
+          // Rebuilt in the shape the card reads its swatches from: one
+          // variation per colour carrying that colour's photo, and the
+          // colour attribute carrying the merchant's swatch hexes. These
+          // variations have no prices, so quick view still fetches the
+          // full product before showing anything.
+          variations: colors.map((c) => ({
+            attributes: [{ name: "Color", option: c.name }],
+            image: c.image ? { src: c.image } : null,
+          })),
+          attributes: colors.length
+            ? [
+                {
+                  name: "Color",
+                  options: colors.map((c) => c.name),
+                  optionSwatches: colors
+                    .filter((c) => c.hex)
+                    .map((c) => ({ value: c.name, hex: c.hex })),
+                },
+              ]
             : [],
 
           tags: [],
