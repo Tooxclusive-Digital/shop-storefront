@@ -64,17 +64,6 @@ function getColorOptions(
   }));
 }
 
-/** "₦115,000.00" -> "₦115,000": a card shows whole prices without decimals. */
-function wholeAmount(formatted: string | null): string | null {
-  return formatted ? formatted.replace(/\.00(?=\D|$)/g, "") : null;
-}
-
-/** The lowest price in a "10000 - 15000" range, or the price itself. */
-function lowestPrice(value?: string | null): string | null {
-  if (!value) return null;
-  return value.split(/[-\u2013]/)[0].trim() || null;
-}
-
 export interface ProductCardProps {
   id: number | string;
   name: string;
@@ -181,22 +170,9 @@ export function ProductCard({
   // for a struck-through original price) — it must be injected as HTML,
   // not rendered as JSX text, or the raw tags show up literally.
   const priceHtmlFormatted = cleanPriceHtml(priceHtml);
-  // A product with several prices sends its range as priceHtml
-  // ("₦115,000.00 – ₦125,000.00") and its lowest price as regularPrice;
-  // the card shows that lowest one as "From ₦115,000", like Brooklinen's.
-  const isRange = /\u2013/.test(priceHtmlFormatted ?? "");
-  const regularFormatted = wholeAmount(formatPrice(lowestPrice(regularPrice)));
-  const saleFormatted = wholeAmount(formatPrice(lowestPrice(salePrice)));
-  const regularAmount = Number(lowestPrice(regularPrice));
-  const saleAmount = Number(lowestPrice(salePrice));
-  const hasSale =
-    Boolean(onSale && saleFormatted && regularFormatted) &&
-    saleAmount > 0 &&
-    saleAmount < regularAmount;
-  const percentOff = hasSale
-    ? Math.round((1 - saleAmount / regularAmount) * 100)
-    : 0;
-  const showFrom = isRange || priceRange;
+  const regularFormatted = formatPrice(regularPrice);
+  const saleFormatted = formatPrice(salePrice);
+  const pricePrefix = priceRange ? "From " : "";
 
   const handleMarkRecentlyViewed = useCallback(() => {
     dispatch(
@@ -431,38 +407,30 @@ export function ProductCard({
           </div>
 
           {canSee ? (
-            regularFormatted || saleFormatted ? (
-              // One line, as Brooklinen sets it: an optional "From", the
-              // was-price struck through in grey, the price in bold, and
-              // the saving in green.
-              <p className="flex flex-wrap items-baseline gap-x-2 text-sm text-foreground md:text-base">
-                {showFrom ? <span>From</span> : null}
-                {hasSale ? (
-                  <>
-                    <span className="text-muted-foreground line-through">
-                      {regularFormatted}
-                    </span>
-                    <span className="font-semibold">{saleFormatted}</span>
-                    {percentOff > 0 ? (
-                      <span className="text-xs font-semibold text-emerald-700 md:text-sm">
-                        {percentOff}% off
-                      </span>
-                    ) : null}
-                  </>
-                ) : (
-                  <span className="font-semibold">
-                    {regularFormatted ?? saleFormatted}
-                  </span>
-                )}
-              </p>
-            ) : priceHtmlFormatted ? (
-              <p className="text-sm font-semibold text-foreground md:text-base">
+            priceHtmlFormatted ? (
+              <p className="text-[15px] font-semibold text-foreground md:text-base">
+                {pricePrefix}
                 <span
                   dangerouslySetInnerHTML={{ __html: priceHtmlFormatted }}
                 />
               </p>
+            ) : saleFormatted && regularFormatted ? (
+              <div className="flex items-center gap-2 text-[15px] md:text-base">
+                <span className="text-muted-foreground line-through">
+                  {regularFormatted}
+                </span>
+                <span className="font-semibold text-primary">
+                  {pricePrefix}
+                  {saleFormatted}
+                </span>
+              </div>
+            ) : regularFormatted ? (
+              <p className="text-[15px] font-semibold text-foreground md:text-base">
+                {pricePrefix}
+                {regularFormatted}
+              </p>
             ) : (
-              <p className="text-sm font-semibold text-foreground">
+              <p className="text-[15px] font-semibold text-foreground md:text-base">
                 Price unavailable
               </p>
             )
