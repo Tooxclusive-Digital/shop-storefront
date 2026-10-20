@@ -99,7 +99,6 @@ export function ShopFiltersSidebar({
       ? ((value - priceMin) / (priceMax - priceMin)) * 100
       : 0;
 
-
   const update = (patch: Partial<ShopFiltersState>) =>
     onChange({ ...filters, ...patch });
 
@@ -151,7 +150,9 @@ export function ShopFiltersSidebar({
    * container already provides the inset, and padding here pushed the
    * "Filters" heading right of the nav's left edge.
    */
-  const renderFiltersContent = ({ padded = true }: { padded?: boolean } = {}) => (
+  const renderFiltersContent = ({
+    padded = true,
+  }: { padded?: boolean } = {}) => (
     <div className={`space-y-3 bg-background h-full ${padded ? "p-4" : ""}`}>
       <div className="flex items-center gap-2">
         <h2 className="text-xl font-semibold">
@@ -232,11 +233,11 @@ export function ShopFiltersSidebar({
               <div className="relative h-5">
                 <span
                   aria-hidden
-                  className="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-muted"
+                  className="absolute inset-x-0 top-1/2 h-0.75 -translate-y-1/2 rounded-full bg-muted"
                 />
                 <span
                   aria-hidden
-                  className="absolute top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-primary"
+                  className="absolute top-1/2 h-0.75 -translate-y-1/2 rounded-full bg-primary"
                   style={{
                     left: `${pctOf(effectiveMin)}%`,
                     right: `${100 - pctOf(effectiveMax)}%`,
