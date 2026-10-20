@@ -19,7 +19,18 @@ export type RecentlyViewedItem = {
   ratingCount?: number | null;
 
   image?: string | null;
+
+  // The product's colours, so a rail can show its swatches: the photo
+  // for each colour and the merchant's own swatch hex, where set.
+  colors?: RecentlyViewedColor[];
+
   viewedAt: number;
+};
+
+export type RecentlyViewedColor = {
+  name: string;
+  image?: string | null;
+  hex?: string | null;
 };
 
 export type RecentlyViewedState = {
@@ -47,6 +58,7 @@ const normalizeItem = (
   image: item.image ?? null,
   averageRating: item.averageRating,
   ratingCount: item.ratingCount ?? null,
+  colors: Array.isArray(item.colors) ? item.colors : [],
   viewedAt: Date.now(),
 });
 
@@ -69,6 +81,7 @@ const recentlyViewedSlice = createSlice({
               onSale: item.onSale,
               priceHtml: item.priceHtml,
               image: item.image,
+              colors: item.colors,
             })
           )
         : [];

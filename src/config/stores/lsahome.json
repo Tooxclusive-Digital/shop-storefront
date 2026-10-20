@@ -2655,6 +2655,10 @@
     }
   },
   "ui": {
+    "quickView": {
+      "enabled": true,
+      "detailsVariant": "V2"
+    },
     "product": {
       "productDetails": {
         "showInfoSections": true
