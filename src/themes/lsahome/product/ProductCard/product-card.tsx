@@ -485,7 +485,7 @@ export function ProductCard({
                     title={c.name}
                     aria-label={`Select ${c.name}`}
                     aria-pressed={isSelected}
-                    className={`h-6 w-6 shrink-0 cursor-pointer rounded-[4px] border transition-[border-color,box-shadow] ${
+                    className={`h-6 w-6 shrink-0 cursor-pointer rounded-sm border transition-[border-color,box-shadow] ${
                       isSelected
                         ? "border-foreground ring-1 ring-foreground ring-offset-2 ring-offset-background"
                         : "border-muted-foreground/30 hover:border-foreground/50"
