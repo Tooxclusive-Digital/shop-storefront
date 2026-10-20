@@ -3,6 +3,11 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   /* config options here */
+  // The Dockerfile builds with NEXT_OUTPUT=standalone: a self-contained
+  // server.js with only the dependencies it uses, for a small image.
+  // Everywhere else (Railway, CI, local) keeps the default build that
+  // `next start` serves.
+  output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
   // Pins the real project root explicitly. Without this, Turbopack walks
   // up from this directory looking for lockfiles to infer a monorepo
   // root — a stray, unrelated package-lock.json directly in the user's
