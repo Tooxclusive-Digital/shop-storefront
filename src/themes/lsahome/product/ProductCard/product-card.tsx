@@ -26,6 +26,7 @@ import { cleanPriceHtml } from "@/shared/utils/cleanPriceHtml";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui/tooltip";
 import { QuickViewDialog } from "../ProductQuickView/quick-view-modal";
 import { isColourOption } from "@/features/Products/lib/variant-options";
+import { SwatchStrip } from "./swatch-strip";
 
 const WishlistButton = dynamic(
   () =>
@@ -61,6 +62,17 @@ function getColorOptions(
     name,
     imageSrc,
   }));
+}
+
+/** "₦115,000.00" -> "₦115,000": a card shows whole prices without decimals. */
+function wholeAmount(formatted: string | null): string | null {
+  return formatted ? formatted.replace(/\.00(?=\D|$)/g, "") : null;
+}
+
+/** The lowest price in a "10000 - 15000" range, or the price itself. */
+function lowestPrice(value?: string | null): string | null {
+  if (!value) return null;
+  return value.split(/[-\u2013]/)[0].trim() || null;
 }
 
 export interface ProductCardProps {
@@ -169,9 +181,22 @@ export function ProductCard({
   // for a struck-through original price) — it must be injected as HTML,
   // not rendered as JSX text, or the raw tags show up literally.
   const priceHtmlFormatted = cleanPriceHtml(priceHtml);
-  const regularFormatted = formatPrice(regularPrice);
-  const saleFormatted = formatPrice(salePrice);
-  const pricePrefix = priceRange ? "From " : "";
+  // A product with several prices sends its range as priceHtml
+  // ("₦115,000.00 – ₦125,000.00") and its lowest price as regularPrice;
+  // the card shows that lowest one as "From ₦115,000", like Brooklinen's.
+  const isRange = /\u2013/.test(priceHtmlFormatted ?? "");
+  const regularFormatted = wholeAmount(formatPrice(lowestPrice(regularPrice)));
+  const saleFormatted = wholeAmount(formatPrice(lowestPrice(salePrice)));
+  const regularAmount = Number(lowestPrice(regularPrice));
+  const saleAmount = Number(lowestPrice(salePrice));
+  const hasSale =
+    Boolean(onSale && saleFormatted && regularFormatted) &&
+    saleAmount > 0 &&
+    saleAmount < regularAmount;
+  const percentOff = hasSale
+    ? Math.round((1 - saleAmount / regularAmount) * 100)
+    : 0;
+  const showFrom = isRange || priceRange;
 
   const handleMarkRecentlyViewed = useCallback(() => {
     dispatch(
@@ -363,7 +388,7 @@ export function ProductCard({
           )}
         </div>
 
-        <div className="mt-3 flex flex-col gap-1">
+        <div className="mt-4 flex flex-col gap-1.5">
           {categoryLabel ? (
             <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
               {categoryLabel}
@@ -375,11 +400,9 @@ export function ProductCard({
               onClick={handleMarkRecentlyViewed}
               className="flex-1"
             >
-              {/* Same face as the price now: both are Plus Jakarta Sans,
-                  so there's no longer a lighter-serif weight to
-                  compensate for the way font-bold did when this was set
-                  in Cormorant Garamond. */}
-              <h3 className="font-sans text-sm font-medium text-foreground line-clamp-2 md:text-base">
+              {/* Brooklinen's weight and size: the name leads the card,
+                  bolder and larger than the price under it. */}
+              <h3 className="font-sans text-[15px] font-semibold leading-snug tracking-[-0.01em] text-foreground line-clamp-2 md:text-lg">
                 {name}
               </h3>
             </Link>
@@ -408,27 +431,35 @@ export function ProductCard({
           </div>
 
           {canSee ? (
-            priceHtmlFormatted ? (
-              <p className="text-sm font-semibold text-foreground">
-                {pricePrefix}
+            regularFormatted || saleFormatted ? (
+              // One line, as Brooklinen sets it: an optional "From", the
+              // was-price struck through in grey, the price in bold, and
+              // the saving in green.
+              <p className="flex flex-wrap items-baseline gap-x-2 text-sm text-foreground md:text-base">
+                {showFrom ? <span>From</span> : null}
+                {hasSale ? (
+                  <>
+                    <span className="text-muted-foreground line-through">
+                      {regularFormatted}
+                    </span>
+                    <span className="font-semibold">{saleFormatted}</span>
+                    {percentOff > 0 ? (
+                      <span className="text-xs font-semibold text-emerald-700 md:text-sm">
+                        {percentOff}% off
+                      </span>
+                    ) : null}
+                  </>
+                ) : (
+                  <span className="font-semibold">
+                    {regularFormatted ?? saleFormatted}
+                  </span>
+                )}
+              </p>
+            ) : priceHtmlFormatted ? (
+              <p className="text-sm font-semibold text-foreground md:text-base">
                 <span
                   dangerouslySetInnerHTML={{ __html: priceHtmlFormatted }}
                 />
-              </p>
-            ) : saleFormatted && regularFormatted ? (
-              <div className="flex items-center gap-2 text-sm">
-                <span className="text-muted-foreground line-through">
-                  {regularFormatted}
-                </span>
-                <span className="font-semibold text-primary">
-                  {pricePrefix}
-                  {saleFormatted}
-                </span>
-              </div>
-            ) : regularFormatted ? (
-              <p className="text-sm font-semibold text-foreground">
-                {pricePrefix}
-                {regularFormatted}
               </p>
             ) : (
               <p className="text-sm font-semibold text-foreground">
@@ -449,11 +480,11 @@ export function ProductCard({
           )}
 
           {colorOptions.length > 0 ? (
-            // 16px swatches with a 1px border: at h-8 with border-2
-            // these read as tappable controls, but on a card they are
-            // an at-a-glance "comes in four colours" rather than a
-            // picker — the PDP is where a colour is chosen.
-            <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+            // 24px rounded squares on one line, like Brooklinen's cards:
+            // big enough to read a colour and tap it, kept to a single
+            // row however many colours there are, with chevrons when
+            // they don't all fit.
+            <SwatchStrip label="Colours">
               {colorOptions.map((c) => {
                 const isSelected = selectedColor === c.name;
                 // Colours here come off the variations, so the palette
@@ -476,16 +507,16 @@ export function ProductCard({
                     title={c.name}
                     aria-label={`Select ${c.name}`}
                     aria-pressed={isSelected}
-                    className={`h-4 w-4 rounded-sm border transition-all ${
+                    className={`h-6 w-6 shrink-0 cursor-pointer rounded-[4px] border transition-[border-color,box-shadow] ${
                       isSelected
-                        ? "border-foreground scale-110"
+                        ? "border-foreground ring-1 ring-foreground ring-offset-2 ring-offset-background"
                         : "border-muted-foreground/30 hover:border-foreground/50"
                     }`}
                     style={{ backgroundColor: swatch }}
                   />
                 );
               })}
-            </div>
+            </SwatchStrip>
           ) : null}
         </div>
       </article>
