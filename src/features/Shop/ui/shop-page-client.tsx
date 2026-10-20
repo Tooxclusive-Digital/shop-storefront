@@ -2,7 +2,7 @@
 // src/features/Shop/ui/shop-page-client.tsx
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import type {
   Product,
@@ -261,8 +261,14 @@ export function ShopPageClient({
   // the control as dot grids rather than bar glyphs.
   const isVenam = themeKey === "venam";
 
-  const { data, isFetchingNextPage, fetchNextPage, hasNextPage, isLoading } =
-    useInfiniteQuery({
+  const {
+    data,
+    isFetchingNextPage,
+    isFetchNextPageError,
+    fetchNextPage,
+    hasNextPage,
+    isLoading,
+  } = useInfiniteQuery({
       queryKey: ["products", "shop", { limit: pageSize }],
       initialPageParam: 0,
       queryFn: async ({ pageParam }) =>
@@ -280,6 +286,27 @@ export function ShopPageClient({
         pageParams: [0],
       },
     });
+
+  // Loads the next page as the shopper nears the end of the grid, a
+  // screen or so before they reach it. The observer is rebuilt after each
+  // page lands, and a new observer reports straight away: if filters hid
+  // most of what just loaded and the end is still in reach, the next page
+  // follows without the shopper having to scroll. A failed page stops
+  // here and waits for "Try again" rather than retrying in a loop.
+  const loadMoreRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = loadMoreRef.current;
+    if (!el || !hasNextPage || isFetchingNextPage || isFetchNextPageError)
+      return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) fetchNextPage();
+      },
+      { rootMargin: "0px 0px 800px 0px" },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage]);
 
   const allProducts = useMemo(() => (data?.pages ?? []).flat(), [data]);
   const meta = useMemo(() => buildMeta(allProducts), [allProducts]);
@@ -351,10 +378,13 @@ export function ShopPageClient({
             : "gap-0 md:grid-cols-[0px_minmax(0,1fr)] lg:grid-cols-[0px_minmax(0,1fr)]"
         }`}
       >
-        {/* overflow-hidden lets the column animate to zero width without
-            the sidebar's content spilling across the grid mid-transition. */}
+        {/* Clipped so the column can animate to zero width without the
+            sidebar's content spilling across the grid mid-transition.
+            overflow-clip, not overflow-hidden: hidden makes this column
+            its own scroll container, and the sidebar's sticky panel then
+            sticks to it instead of the page, so it scrolled away. */}
         <div
-          className={`min-w-0 overflow-hidden transition-opacity duration-300 ${
+          className={`min-w-0 overflow-clip transition-opacity duration-300 ${
             filtersOpen ? "opacity-100" : "md:pointer-events-none md:opacity-0"
           }`}
           // Hidden from assistive tech when collapsed, so a screen reader
@@ -470,20 +500,32 @@ export function ShopPageClient({
                 ))}
               </div>
 
-              {hasNextPage ? (
-                <div className="flex justify-center pt-4">
+              {isFetchNextPageError ? (
+                <div className="flex flex-col items-center gap-3 pt-4">
+                  <p className="text-sm text-muted-foreground">
+                    Couldn&apos;t load more products.
+                  </p>
                   <Button
                     type="button"
+                    variant="outline"
                     onClick={() => fetchNextPage()}
-                    disabled={isFetchingNextPage}
-                    className="min-w-48"
                   >
-                    {isFetchingNextPage ? "Loading…" : "Load more"}
+                    Try again
                   </Button>
                 </div>
-              ) : null}
+              ) : (
+                <p
+                  role="status"
+                  className="pt-4 text-center text-sm text-muted-foreground"
+                >
+                  {isFetchingNextPage ? "Loading more products…" : null}
+                </p>
+              )}
             </>
           )}
+
+          {/* What the scroll watches: nearing it loads the next page. */}
+          <div ref={loadMoreRef} aria-hidden />
         </div>
       </div>
     </section>

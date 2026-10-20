@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   Truck,
   MapPin,
@@ -39,11 +40,16 @@ const FALLBACK_SOCIALS: Array<{ platform: SocialPlatform; href: string }> = [
  * carousel this pass) above the main nav row. The strip renders in normal
  * document flow and scrolls away with the page; only the nav row below it
  * is sticky.
+ *
+ * The strip is left off product pages, so the product starts right
+ * under the nav row; every other page keeps it.
  */
 export function HeaderComposition({ config }: Props) {
+  const pathname = usePathname();
+  const isProductPage = !!pathname?.startsWith("/products/");
   const topBar = config?.header?.topBar;
   const firstSlide = topBar?.slides?.[0];
-  const showTopBar = !!(topBar?.enabled && firstSlide);
+  const showTopBar = !!(topBar?.enabled && firstSlide) && !isProductPage;
 
   // Reuses the footer's social links rather than introducing a second
   // place to configure the same URLs.
