@@ -127,7 +127,12 @@ export function ProductCard({
   const dispatch = useAppDispatch();
   const formatPrice = usePriceDisplay();
   const { canSee, rule, isLoggedIn, priceRange } = useCanSeePrice();
-  const hasQuickView = Boolean(quickViewProduct);
+  // The dialog renders nothing when the store has quick view turned off,
+  // so the button follows the same setting rather than opening nothing.
+  const quickViewEnabled = useAppSelector(
+    (s) => s.runtimeConfig.features.quickViewEnabled,
+  );
+  const hasQuickView = Boolean(quickViewProduct) && quickViewEnabled;
   const compareItems = useAppSelector(selectCompareItems);
   // Compare state is hydrated from localStorage, which the server cannot
   // see: SSR always renders "not compared / not full", so reading the
@@ -187,6 +192,13 @@ export function ProductCard({
         priceHtml: priceHtml ?? null,
         averageRating,
         ratingCount,
+        // Kept with the item so the Recently Viewed rail can show the
+        // same swatches, and swap to each colour's photo, as this card.
+        colors: colorOptions.map((c) => ({
+          name: c.name,
+          image: c.imageSrc ?? null,
+          hex: findSwatchHex(colorSwatchSource, c.name) ?? null,
+        })),
       }),
     );
   }, [
@@ -201,6 +213,8 @@ export function ProductCard({
     priceHtml,
     averageRating,
     ratingCount,
+    colorOptions,
+    colorSwatchSource,
   ]);
 
   const handleToggleCompare = useCallback(() => {
@@ -306,9 +320,11 @@ export function ProductCard({
             ) : null}
           </Link>
 
-          {/* Compare — revealed with the rest of the card's controls on
-              hover. Tooltip carries the label so it stays a plain icon. */}
-          <div className="absolute right-3 top-3 z-10 opacity-0 transition-opacity duration-300 group-hover:opacity-100 focus-within:opacity-100">
+          {/* Compare with wishlist under it, revealed with the rest of the
+              card's controls on hover. Touch screens have no hover to
+              reveal them, so there they always show. Tooltip carries the
+              compare label so it stays a plain icon. */}
+          <div className="absolute right-3 top-3 z-10 flex flex-col gap-2 transition-opacity duration-300 [@media(hover:hover)]:opacity-0 group-hover:opacity-100 focus-within:opacity-100">
             <Tooltip>
               <TooltipTrigger asChild>
                 <button
@@ -334,6 +350,28 @@ export function ProductCard({
                     : "Compare"}
               </TooltipContent>
             </Tooltip>
+
+            {/* Same 36px round chip as compare. Its heart is drawn in the
+                primary colour, so hover lifts the chip to solid instead of
+                filling it with primary the way compare does. */}
+            {showWishlistButton && (
+              <WishlistButton
+                size="size-9"
+                className="bg-background/90 shadow hover:bg-background"
+                item={{
+                  id,
+                  slug,
+                  name,
+                  regularPrice,
+                  salePrice,
+                  onSale,
+                  priceHtml,
+                  image: imageSrc ?? null,
+                  rating: averageRating,
+                  reviews: ratingCount,
+                }}
+              />
+            )}
           </div>
 
           {/* Quick view: appears with the card's hover state showing its
@@ -370,41 +408,13 @@ export function ProductCard({
               {categoryLabel}
             </span>
           ) : null}
-          <div className="flex items-start justify-between gap-2">
-            <Link
-              href={href}
-              onClick={handleMarkRecentlyViewed}
-              className="flex-1"
-            >
-              {/* Brooklinen's weight and size: the name leads the card,
-                  bolder and larger than the price under it. */}
-              <h3 className="font-sans text-[15px] font-semibold leading-snug tracking-[-0.01em] text-foreground line-clamp-2 md:text-lg">
-                {name}
-              </h3>
-            </Link>
-
-            {/* Pulled into the line's height: at full size the button made
-                the row taller than a one-line name, which left a gap
-                above the price. */}
-            {showWishlistButton && (
-              <WishlistButton
-                size="size-8"
-                className="-my-1.5 shrink-0 bg-transparent hover:bg-transparent"
-                item={{
-                  id,
-                  slug,
-                  name,
-                  regularPrice,
-                  salePrice,
-                  onSale,
-                  priceHtml,
-                  image: imageSrc ?? null,
-                  rating: averageRating,
-                  reviews: ratingCount,
-                }}
-              />
-            )}
-          </div>
+          <Link href={href} onClick={handleMarkRecentlyViewed}>
+            {/* Brooklinen's weight and size: the name leads the card,
+                bolder and larger than the price under it. */}
+            <h3 className="font-sans text-[15px] font-semibold leading-snug tracking-[-0.01em] text-foreground line-clamp-2 md:text-lg">
+              {name}
+            </h3>
+          </Link>
 
           {canSee ? (
             priceHtmlFormatted ? (
