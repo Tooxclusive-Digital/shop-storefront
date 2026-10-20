@@ -458,7 +458,10 @@ export function ShopFiltersSidebar({
           aside asked for w-64/w-72 (256/288px) inside a 260px column, so at
           lg it was clipped and the content sat in less room than it looked
           like it had. */}
-      <aside className="hidden md:block">
+      {/* Full height of the grid row, so the sticky panel inside has the
+          whole product grid to travel alongside. Sized to its content it
+          was exactly as tall as the panel, which left it nowhere to go. */}
+      <aside className="hidden h-full md:block">
         <div className="sticky top-24 h-[calc(100vh-6rem)] overflow-y-auto no-scrollbar">
           {renderFiltersContent({ padded: false })}
         </div>
