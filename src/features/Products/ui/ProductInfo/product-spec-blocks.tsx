@@ -2,6 +2,7 @@ import type {
   ProductSpecGroup,
   ProductSpecItem,
 } from "@/features/Products/types/products";
+import { DimensionsDiagram, type DimensionsImage } from "./dimensions-diagram";
 
 /**
  * Specification blocks, rendered from a product's spec rows.
@@ -94,12 +95,49 @@ function SpecLayers({ items }: { items: ProductSpecItem[] }) {
   );
 }
 
+/**
+ * The Dimensions group: the product's diagram with the size table.
+ *
+ * Side by side only when the block itself is wide enough, measured with
+ * a container query rather than the viewport: in a product page's buy
+ * column the two would each be too narrow to read, while a full-width
+ * section has room for both.
+ */
+function SpecDimensions({
+  items,
+  image,
+}: {
+  items: ProductSpecItem[];
+  image?: DimensionsImage | null;
+}) {
+  if (!image?.src) return <SpecTable items={items} />;
+
+  return (
+    <div className="@container">
+      <div className="grid gap-5 @2xl:grid-cols-2 @2xl:items-center @2xl:gap-10">
+        <DimensionsDiagram image={image} />
+        {items.length ? <SpecTable items={items} /> : null}
+      </div>
+    </div>
+  );
+}
+
 export function ProductSpecBlocks({
   specs,
+  dimensionsImage,
   className = "",
   showHeadings = true,
 }: {
+  /**
+   * The groups to render. A caller showing a product's whole spec list
+   * passes it through specGroupsWithDiagram, so a diagram with no
+   * dimension rows still gets its group; this component never adds one
+   * itself, since a caller rendering one group at a time (an accordion
+   * row) would otherwise get the diagram under every row.
+   */
   specs?: ProductSpecGroup[];
+  /** The product's dimensions diagram, shown in its Dimensions group. */
+  dimensionsImage?: DimensionsImage | null;
   className?: string;
   /**
    * Off when the caller already labels the group — inside an accordion
@@ -107,7 +145,11 @@ export function ProductSpecBlocks({
    */
   showHeadings?: boolean;
 }) {
-  const groups = (specs ?? []).filter((g) => g.items?.length);
+  // A Dimensions group with no rows is kept when it has the diagram.
+  const groups = (specs ?? []).filter(
+    (g) =>
+      g.items?.length || (g.group === "dimensions" && !!dimensionsImage?.src),
+  );
   if (!groups.length) return null;
 
   return (
@@ -122,6 +164,8 @@ export function ProductSpecBlocks({
 
           {group.group === "layers" ? (
             <SpecLayers items={group.items} />
+          ) : group.group === "dimensions" ? (
+            <SpecDimensions items={group.items} image={dimensionsImage} />
           ) : (
             <SpecTable items={group.items} />
           )}
