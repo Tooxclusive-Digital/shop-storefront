@@ -7,6 +7,7 @@ import type { Product } from "@/features/Products/types/products";
 import { buildProductSections } from "@/features/Products/config/build-product-sections";
 import { groupTitle } from "@/features/Products/ui/ProductInfo/product-spec-blocks";
 import { ProductSpecBlocks } from "@/features/Products/ui/ProductInfo/product-spec-blocks";
+import { specGroupsWithDiagram } from "@/features/Products/ui/ProductInfo/dimensions-diagram";
 
 interface ProductAccordionProps {
   product: Product;
@@ -52,9 +53,10 @@ export function ProductAccordion({
   // mattresses already separates them. Skipped entirely for those two:
   // hideSpecs is on there, since they show this same data in that
   // full-width section instead.
+  // A diagram with no dimension rows yet still gets its Dimensions row.
   const specGroups = hideSpecs
     ? []
-    : (product.specs ?? []).filter((g) => g.items?.length);
+    : specGroupsWithDiagram(product.specs, product.dimensions_image);
   const specRows = specGroups.map((g) => ({
     type: "spec" as const,
     key: `spec-${g.group ?? "ungrouped"}`,
@@ -114,7 +116,11 @@ export function ProductAccordion({
                 // showHeadings off: this row's own trigger already
                 // carries the group's name ("Dimensions", "Construction"),
                 // so a second heading inside would just repeat it.
-                <ProductSpecBlocks specs={[row.group]} showHeadings={false} />
+                <ProductSpecBlocks
+                  specs={[row.group]}
+                  dimensionsImage={product.dimensions_image}
+                  showHeadings={false}
+                />
               ) : section?.kind === "html" ? (
                 <RichText
                   html={value}
