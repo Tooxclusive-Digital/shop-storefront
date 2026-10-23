@@ -5,6 +5,10 @@ import Image from "next/image";
 import { Check, ChevronLeft, ChevronRight, Minus, Plus } from "lucide-react";
 import type { Product } from "@/features/Products/types/products";
 import { groupTitle } from "@/features/Products/ui/ProductInfo/product-spec-blocks";
+import {
+  DimensionsDiagram,
+  specGroupsWithDiagram,
+} from "@/features/Products/ui/ProductInfo/dimensions-diagram";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/ui/tabs";
 import type {
   ProductSectionV1,
@@ -479,7 +483,7 @@ function Layers({
   );
 }
 
-/** Reads the product's `dimensions` spec group. */
+/** Reads the product's `dimensions` spec group, and its diagram. */
 function SizeGuide({
   section,
   product,
@@ -488,7 +492,9 @@ function SizeGuide({
   product: Product;
 }) {
   const group = (product.specs ?? []).find((g) => g.group === "dimensions");
-  if (!group?.items?.length) return null;
+  const items = group?.items ?? [];
+  const diagram = product.dimensions_image;
+  if (!items.length && !diagram?.src) return null;
 
   return (
     <div className={`${SHELL} max-w-3xl space-y-5`}>
@@ -505,34 +511,38 @@ function SizeGuide({
         )}
       </div>
 
+      <DimensionsDiagram image={diagram} />
+
       {/* Scrolls inside its own container rather than pushing the page
           wide — eleven sizes is a long table on a phone. */}
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-sm border-collapse text-left">
-          <thead>
-            <tr className="border-b border-border">
-              <th className="py-3 pr-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                Size
-              </th>
-              <th className="py-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                Dimensions
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {group.items.map((item) => (
-              <tr key={item.key} className="border-b border-border/60">
-                <td className="py-3 pr-4 text-sm font-medium text-foreground">
-                  {item.label}
-                </td>
-                <td className="py-3 text-sm text-muted-foreground">
-                  {item.unit ? `${item.value} ${item.unit}` : item.value}
-                </td>
+      {items.length ? (
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-sm border-collapse text-left">
+            <thead>
+              <tr className="border-b border-border">
+                <th className="py-3 pr-4 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Size
+                </th>
+                <th className="py-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  Dimensions
+                </th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              {items.map((item) => (
+                <tr key={item.key} className="border-b border-border/60">
+                  <td className="py-3 pr-4 text-sm font-medium text-foreground">
+                    {item.label}
+                  </td>
+                  <td className="py-3 text-sm text-muted-foreground">
+                    {item.unit ? `${item.value} ${item.unit}` : item.value}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -552,7 +562,7 @@ function Specs({
   section: ProductSpecsSectionV1;
   product: Product;
 }) {
-  const groups = (product.specs ?? []).filter((g) => g.items?.length);
+  const groups = specGroupsWithDiagram(product.specs, product.dimensions_image);
   if (!groups.length) return null;
 
   const value = (g: (typeof groups)[number]) => g.group ?? "ungrouped";
@@ -589,6 +599,12 @@ function Specs({
 
         {groups.map((g) => (
           <TabsContent key={value(g)} value={value(g)} className="pt-8">
+            {g.group === "dimensions" && (
+              <DimensionsDiagram
+                image={product.dimensions_image}
+                className="mb-6"
+              />
+            )}
             <SpecList items={g.items} group={g.group} />
           </TabsContent>
         ))}
