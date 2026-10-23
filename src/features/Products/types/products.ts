@@ -111,6 +111,11 @@ export type WooProductApi = {
   attributes?: WooAttribute[];
   /** Grouped specifications; absent or empty for products with none. */
   specs?: ProductSpecGroup[];
+  /**
+   * The product's measurements drawn out, shown with its Dimensions
+   * specs. Null or absent for products without one.
+   */
+  dimensions_image?: { src: string; alt: string } | null;
 
   description: string;
   short_description?: string;
