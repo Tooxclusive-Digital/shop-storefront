@@ -3,6 +3,12 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { storefrontFetch } from "@/shared/api/fetch";
+import {
+  CART_ID_COOKIE,
+  CART_REFRESH_COOKIE,
+  CART_TOKEN_COOKIE,
+  cartCookieOptions,
+} from "@/shared/cart/cart-cookies";
 
 function errorResponse(statusCode: number, message: string, extra?: any) {
   return NextResponse.json(
@@ -37,16 +43,7 @@ function isCartAuthError(e: any) {
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const CART_ID_COOKIE = "sf_cart_id";
-const CART_TOKEN_COOKIE = "sf_cart_token";
-const CART_REFRESH_COOKIE = "sf_cart_refresh";
-
-const cookieOpts = {
-  httpOnly: true,
-  sameSite: "lax" as const,
-  path: "/",
-  secure: process.env.NODE_ENV === "production",
-};
+const cookieOpts = cartCookieOptions;
 
 async function readSession() {
   const jar = await cookies();
