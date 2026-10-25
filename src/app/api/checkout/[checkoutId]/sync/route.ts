@@ -4,8 +4,10 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { storefrontFetch } from "@/shared/api/fetch";
 
-const CART_TOKEN_COOKIE = "sf_cart_token";
-const CART_REFRESH_COOKIE = "sf_cart_refresh_token"; // adjust if yours differs
+import {
+  CART_REFRESH_COOKIE,
+  CART_TOKEN_COOKIE,
+} from "@/shared/cart/cart-cookies";
 
 export async function POST(
   _req: Request,
