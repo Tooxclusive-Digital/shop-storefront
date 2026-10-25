@@ -5,6 +5,12 @@ import { cookies } from "next/headers";
 import { storefrontFetch } from "@/shared/api/fetch";
 import { auth } from "@/lib/auth/auth";
 import { getStorefrontConfig } from "@/config/runtime/get-storefront-config";
+import {
+  CART_ID_COOKIE,
+  CART_REFRESH_COOKIE,
+  CART_TOKEN_COOKIE,
+  cartCookieOptions,
+} from "@/shared/cart/cart-cookies";
 
 function errorResponse(statusCode: number, message: string, extra?: any) {
   return NextResponse.json(
@@ -47,16 +53,7 @@ function isCartAuthError(e: any) {
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const CART_ID_COOKIE = "sf_cart_id";
-const CART_TOKEN_COOKIE = "sf_cart_token";
-const CART_REFRESH_COOKIE = "sf_cart_refresh";
-
-const cookieOpts = {
-  httpOnly: true,
-  sameSite: "lax" as const,
-  path: "/",
-  secure: process.env.NODE_ENV === "production",
-};
+const cookieOpts = cartCookieOptions;
 
 async function readSession() {
   const jar = await cookies();
@@ -192,6 +189,9 @@ export async function GET() {
       { headers: { "Cache-Control": "no-store" } },
     );
 
+    // Re-set on every load so the 30 days run from this visit, not from
+    // the day the cart was made. A rotated access token, set next, wins.
+    attachSessionCookies(res, { cartId, cartToken, cartRefresh });
     maybeUpdateAccessTokenCookie(res, headers);
     return res;
   } catch (e: any) {
