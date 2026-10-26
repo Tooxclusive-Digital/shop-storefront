@@ -19,19 +19,23 @@ interface CartItemRowProps {
 export function CartItemRow({ item }: CartItemRowProps) {
   const lineMoney = useDisplayLineMoney();
 
+  // The values alone, "Oak · King": the option names are obvious from
+  // the values and "Colour: Oak, Size: King" doubled the line's length.
+  const variant = Object.values(item.attributes ?? {})
+    .filter(Boolean)
+    .join(" · ");
+
   return (
-    <div
-      className="flex gap-5 mt-3 space-y-3"
-      key={`${item.id}-${JSON.stringify(item.attributes)}`}
-    >
+    <div className="flex items-center gap-4">
       {/* Image + quantity badge */}
-      <div className="relative h-24 w-24 shrink-0 overflow-visible rounded-md bg-muted">
+      <div className="relative size-16 shrink-0 rounded-md border bg-muted">
         {item.image ? (
           <Image
             src={item.image}
             alt={item.name}
             fill
-            className="object-cover rounded-md"
+            sizes="64px"
+            className="rounded-md object-cover"
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center text-[10px] text-muted-foreground">
@@ -39,43 +43,21 @@ export function CartItemRow({ item }: CartItemRowProps) {
           </div>
         )}
 
-        <span
-          className="
-            absolute top-0 right-0
-            translate-x-1/3 -translate-y-1/3
-            inline-flex h-8 min-w-8 items-center justify-center
-            rounded-full bg-primary text-white
-            text-[14px] font-bold shadow-md z-50
-          "
-        >
+        <span className="absolute -right-2 -top-2 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-foreground/75 px-1.5 text-xs font-semibold text-background">
           {item.quantity}
         </span>
       </div>
 
-      {/* Text content */}
-      <div className="flex flex-1 flex-col justify-between">
-        <div>
-          <p className="text-sm font-medium">{item.name}</p>
-
-          {item.attributes && (
-            <div className="mt-1 flex flex-col gap-0.5 text-xs text-muted-foreground">
-              {Object.entries(item.attributes)
-                .filter(([, v]) => v)
-                .map(([k, v]) => (
-                  <span key={k}>
-                    <span className="capitalize">{k}:</span> {v}
-                  </span>
-                ))}
-            </div>
-          )}
-
-          <div className="flex items-center justify-end text-md font-medium px-3">
-            <span className="font-semibold">
-              {lineMoney(item.unitPrice, item.quantity)}
-            </span>
-          </div>
-        </div>
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-medium leading-snug">{item.name}</p>
+        {variant ? (
+          <p className="mt-0.5 text-sm text-muted-foreground">{variant}</p>
+        ) : null}
       </div>
+
+      <span className="shrink-0 text-sm font-medium tabular-nums">
+        {lineMoney(item.unitPrice, item.quantity)}
+      </span>
     </div>
   );
 }
