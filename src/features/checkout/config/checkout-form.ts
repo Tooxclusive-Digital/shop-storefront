@@ -36,3 +36,75 @@ export function useCheckoutForm(): CheckoutFormInstance {
     defaultValues: checkoutDefaultValues,
   });
 }
+
+/**
+ * What the shopper already gave this checkout, as form values, or null when
+ * there is nothing to put back.
+ *
+ * Read from the checkout record: choosing a delivery option saves the
+ * address and email to it, and choosing a pickup point saves the contact
+ * details as its billing address. Used to refill the form after a refresh,
+ * or when the shopper comes back to the checkout later.
+ */
+type SavedContact = {
+  email?: string | null;
+  firstName?: string | null;
+  lastName?: string | null;
+  phone?: string | null;
+};
+
+/** The parts of a checkout record that hold what the shopper entered. */
+export type CheckoutSavedFields = {
+  deliveryMethodType?: string | null;
+  email?: string | null;
+  billingAddress?: SavedContact | null;
+  shippingAddress?:
+    | (SavedContact & {
+        address1?: string | null;
+        address2?: string | null;
+        city?: string | null;
+        state?: string | null;
+        postalCode?: string | null;
+        country?: string | null;
+      })
+    | null;
+  shippingQuote?: { shippingOptionId?: string | null } | null;
+};
+
+export function savedCheckoutDetails(
+  checkout: CheckoutSavedFields | null | undefined,
+): Partial<CheckoutFormValues> | null {
+  if (!checkout) return null;
+
+  if (checkout.deliveryMethodType === "pickup") {
+    const contact = checkout.billingAddress ?? {};
+    const email = contact.email ?? checkout.email ?? "";
+    if (!email && !contact.firstName) return null;
+    return {
+      deliveryMethod: "pickup",
+      email,
+      firstName: contact.firstName ?? "",
+      lastName: contact.lastName ?? "",
+      phone: contact.phone ?? "",
+    };
+  }
+
+  const address = checkout.shippingAddress;
+  if (!address) {
+    return checkout.email ? { email: checkout.email } : null;
+  }
+  return {
+    deliveryMethod: "shipping",
+    email: address.email ?? checkout.email ?? "",
+    firstName: address.firstName ?? "",
+    lastName: address.lastName ?? "",
+    phone: address.phone ?? "",
+    address1: address.address1 ?? "",
+    address2: address.address2 ?? "",
+    city: address.city ?? "",
+    state: address.state ?? "",
+    postalCode: address.postalCode ?? "",
+    country: address.country || "NG",
+    shippingOptionId: checkout.shippingQuote?.shippingOptionId ?? "",
+  };
+}
