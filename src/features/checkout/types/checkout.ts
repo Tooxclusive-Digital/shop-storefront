@@ -96,6 +96,15 @@ export const checkoutSchema = z
           message: "Select a pickup point",
         });
       }
+      // The name is who the store hands the order to at the counter.
+      for (const [field, val] of [
+        ["firstName", v.firstName],
+        ["lastName", v.lastName],
+      ] as const) {
+        if (!val?.trim()) {
+          ctx.addIssue({ code: "custom", path: [field], message: "Required" });
+        }
+      }
     }
 
     // WhatsApp checkout needs a name and phone regardless of delivery
