@@ -3,6 +3,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useWatch } from "react-hook-form";
 import { cn } from "@/lib/utils";
 import { useDisplayCurrency } from "@/features/display-currency/hooks/use-display-currency";
 import { CartItemRow } from "./cart-item-row";
@@ -74,6 +75,14 @@ export function CheckoutOrderSummary({
 
   const selectedValue = form.watch("paymentMethod") as unknown;
   const isWhatsAppSelected = selectedValue === "whatsapp";
+
+  // Once an address is in, what's missing is the delivery option, so the
+  // shipping line says that rather than still asking for the address.
+  const [address1, addressState] = useWatch({
+    control: form.control,
+    name: ["address1", "state"],
+  });
+  const hasAddress = !!address1?.trim() && !!addressState?.trim();
 
   const canPayNow =
     !isLoadingMethods &&
@@ -262,7 +271,9 @@ export function CheckoutOrderSummary({
                 )
               ) : (
                 <span className="text-xs text-muted-foreground">
-                  Enter shipping address
+                  {hasAddress
+                    ? "Choose a delivery option"
+                    : "Enter shipping address"}
                 </span>
               )}
             </div>

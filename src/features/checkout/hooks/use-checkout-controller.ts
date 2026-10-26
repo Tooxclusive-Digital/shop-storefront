@@ -4,7 +4,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useWatch } from "react-hook-form";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCheckoutForm } from "@/features/checkout/config/checkout-form";
+import {
+  savedCheckoutDetails,
+  useCheckoutForm,
+} from "@/features/checkout/config/checkout-form";
 import type {
   CardPaymentStatus,
   CheckoutQuote,
@@ -242,6 +245,23 @@ export function useCheckoutController(checkoutId: string) {
 
   const checkout = checkoutQuery.data;
   const isLoading = checkoutQuery.isLoading;
+
+  // Puts back what the shopper already gave this checkout — after a
+  // refresh, or coming back to it later — instead of an empty form. Once
+  // per checkout, and only into a form nobody has typed in yet, so it can
+  // never overwrite what's being entered.
+  const restoredFor = useRef<string | null>(null);
+  useEffect(() => {
+    if (!checkout?.id || restoredFor.current === checkout.id) return;
+    restoredFor.current = checkout.id;
+
+    const current = form.getValues();
+    if (current.email || current.firstName || current.address1) return;
+
+    const saved = savedCheckoutDetails(checkout);
+    if (saved) form.reset({ ...current, ...saved });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [checkout?.id]);
 
   // -----------------------------
   // Query: the checkout in the shopper's currency
@@ -540,9 +560,18 @@ export function useCheckoutController(checkoutId: string) {
 
   const isCalculatingShipping = setShippingMutation.isPending;
 
-  // Reset shipping option when state changes
+  // Reset the shipping option when the shopper changes the state: options
+  // are per state, so one picked for the old state may not apply. Not when
+  // a state is filled in for the first time — there's no earlier pick to
+  // undo, and clearing then threw away the option the restore above had
+  // just put back. Switching delivery method keeps the pick too, so going
+  // pickup → delivery returns to the option chosen before.
+  const previousState = useRef(debouncedState);
   useEffect(() => {
+    const previous = previousState.current;
+    previousState.current = debouncedState;
     if (deliveryMethod !== "shipping") return;
+    if (!previous?.trim() || previous === debouncedState) return;
     form.setValue("shippingOptionId", "");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [debouncedState, deliveryMethod]);
@@ -769,9 +798,18 @@ export function useCheckoutController(checkoutId: string) {
   const taxTotal = Number(checkout?.taxTotal ?? 0);
   // The fallback has to include tax too, or a checkout that hasn't
   // returned a total yet quietly under-quotes the customer.
-  const total = Number(
-    checkout?.total ?? subtotal + shippingTotal + taxTotal - discountTotal,
-  );
+  // The checkout record keeps the last delivery option's charge until the
+  // backend re-prices it: after switching to pickup (until a pickup point
+  // is chosen), or after a new state cleared the pick. The summary shows
+  // no delivery price then ("Total (excl. shipping)" or no shipping line
+  // at all), so the total must leave that charge out too, or it doesn't
+  // add up. Display only: the amount charged is priced by the backend.
+  const noDeliveryPrice = deliveryMethod === "pickup" || !canCalculateShipping;
+  const staleShipping = noDeliveryPrice ? shippingTotal : 0;
+  const total =
+    Number(
+      checkout?.total ?? subtotal + shippingTotal + taxTotal - discountTotal,
+    ) - staleShipping;
   const appliedDiscountCodeId = checkout?.appliedDiscountCodeId ?? null;
 
   // In the shopper's currency when they aren't paying in the store's: the
@@ -823,7 +861,10 @@ export function useCheckoutController(checkoutId: string) {
         : money(taxTotal)
       : null;
   const formattedTotal = presented
-    ? shown(presented.totalMinor)
+    ? shown(
+        presented.totalMinor -
+          (noDeliveryPrice ? presented.shippingMinor : 0),
+      )
     : money(total);
 
   const onSubmit = async () => {
