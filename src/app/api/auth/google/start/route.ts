@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { safeRedirectPath } from "@/shared/utils/safe-redirect-path";
 import { encodeState } from "@/lib/auth/google-oauth-state";
 
 const STATE_COOKIE = "g_oauth_state";
@@ -23,7 +24,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "Invalid host" }, { status: 400 });
   }
   // only relative paths — never an open redirect
-  const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : "/";
+  const safeNext = safeRedirectPath(next, "/");
 
   const { cookieValue, nonce } = encodeState({ host, next: safeNext });
 
