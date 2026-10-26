@@ -2,9 +2,11 @@
 
 import { useForm } from "react-hook-form";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 
 import { Button } from "@/shared/ui/button";
 import { GoogleSignInButton } from "./google-sign-in-button";
+import { safeRedirectPath } from "@/shared/utils/safe-redirect-path";
 import { Input } from "@/shared/ui/input";
 import {
   Form,
@@ -27,6 +29,11 @@ type Props = {
 };
 
 export function LoginForm({ onSubmit, error, isSubmitting }: Props) {
+  // Google sign-in returns to the same place as the password login, so a
+  // shopper who came from the checkout goes back to it either way.
+  const searchParams = useSearchParams();
+  const next = safeRedirectPath(searchParams.get("callbackUrl"), "/account");
+
   const form = useForm<LoginFormValues>({
     defaultValues: { email: "", password: "" },
   });
@@ -94,7 +101,7 @@ export function LoginForm({ onSubmit, error, isSubmitting }: Props) {
           <div className="h-px flex-1 bg-border" />
         </div>
 
-        <GoogleSignInButton next="/account" />
+        <GoogleSignInButton next={next} />
 
         <p className="pt-2 text-center text-xs text-muted-foreground">
           Don&apos;t have an account?{" "}

@@ -327,7 +327,7 @@ export function CheckoutOrderSummary({
 
   return (
     <aside className="hidden w-full min-w-0 md:block md:basis-5/12 md:px-10 md:py-12">
-      <div className="max-w-md space-y-5 md:sticky md:top-12">
+      <div className="space-y-5 md:sticky md:top-12">
         <div className="flex items-baseline justify-between">
           <h2 className="text-lg font-semibold tracking-tight">
             Order summary
