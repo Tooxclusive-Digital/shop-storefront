@@ -1,9 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-// app/checkout/_components/checkout-order-summary.tsx
 "use client";
 
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState, type ReactNode } from "react";
+import Link from "next/link";
 import { useWatch } from "react-hook-form";
+import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useDisplayCurrency } from "@/features/display-currency/hooks/use-display-currency";
 import { CartItemRow } from "./cart-item-row";
@@ -26,99 +27,65 @@ function isValidPaymentValue(v: unknown) {
   return false;
 }
 
-interface CheckoutOrderSummaryProps {
-  form: CheckoutFormInstance;
-  items: any[]; // or your CartItem type
+/** The money the summary shows, worked out by the checkout controller. */
+export type CheckoutTotalsData = {
   formattedSubtotal: string;
+  /** Null until the checkout has priced the delivery option. */
   formattedShipping: string | null;
   formattedDiscount?: string | null;
   /** Null when the store charges no tax — the row is omitted entirely
    *  rather than shown as a zero. */
   formattedTax?: string | null;
   formattedTotal: string;
+  /** An option is picked but the checkout hasn't priced it yet. */
+  isPricingDelivery: boolean;
   canCalculateShipping: boolean;
-  isPickup: boolean; // 👈 NEW
-  relatedProducts?: Product[];
+  isPickup: boolean;
+  currencyCode: string;
+};
+
+export type CheckoutDiscountControls = {
   appliedDiscountCodeId?: string | null;
-  onApplyDiscountCode?: (code: string) => Promise<any>;
-  isApplyingDiscountCode?: boolean;
-  onRemoveDiscountCode?: () => Promise<any>;
-  isRemovingDiscountCode?: boolean;
-  isSubmitting?: boolean;
+  onApply?: (code: string) => Promise<any>;
+  isApplying?: boolean;
+  onRemove?: () => Promise<any>;
+  isRemoving?: boolean;
+};
+
+function itemCount(items: any[]) {
+  return items.reduce((sum, it) => sum + Number(it.quantity ?? 0), 0);
 }
 
-export function CheckoutOrderSummary({
-  form,
-  items,
-  formattedSubtotal,
-  formattedShipping,
-  formattedDiscount,
-  formattedTax,
-  formattedTotal,
-  canCalculateShipping,
-  isPickup,
-  relatedProducts = [],
-  appliedDiscountCodeId,
-  onApplyDiscountCode,
-  isApplyingDiscountCode,
-  onRemoveDiscountCode,
-  isRemovingDiscountCode,
-  isSubmitting = false,
-}: CheckoutOrderSummaryProps) {
+function OrderLines({ items }: { items: any[] }) {
+  if (items.length === 0) {
+    return <p className="text-sm text-muted-foreground">Your cart is empty.</p>;
+  }
+  return (
+    // pt-2 and pr-2 leave room for the quantity badges, which sit over
+    // each thumbnail's corner.
+    <div className="space-y-4 pr-2 pt-2">
+      {items.map((item) => (
+        <CartItemRow
+          key={`${item.id}-${JSON.stringify(item.attributes)}`}
+          item={item}
+        />
+      ))}
+    </div>
+  );
+}
+
+function DiscountCode({ discount }: { discount: CheckoutDiscountControls }) {
   const [codeInput, setCodeInput] = useState("");
+  const { appliedDiscountCodeId, onApply, isApplying, onRemove, isRemoving } =
+    discount;
+  const inputId = useId();
 
-  const { data, isLoading: isLoadingMethods } = usePaymentMethods();
-  const methods: ApiPaymentMethod[] = useMemo(() => {
-    const raw = (data as any)?.methods ?? (data as any)?.data?.methods ?? [];
-    return Array.isArray(raw) ? (raw as ApiPaymentMethod[]) : [];
-  }, [data]);
-
-  const selectedValue = form.watch("paymentMethod") as unknown;
-  const isWhatsAppSelected = selectedValue === "whatsapp";
-
-  // Once an address is in, what's missing is the delivery option, so the
-  // shipping line says that rather than still asking for the address.
-  const [address1, addressState] = useWatch({
-    control: form.control,
-    name: ["address1", "state"],
-  });
-  const hasAddress = !!address1?.trim() && !!addressState?.trim();
-
-  const canPayNow =
-    !isLoadingMethods &&
-    methods.length > 0 &&
-    isValidPaymentValue(selectedValue) &&
-    canCalculateShipping;
-
-  // Mirrors the wording of the cards in the payment section so the two
-  // read as the same choice, not two different vocabularies.
-  // Paying in another currency is by card to SalesCenta, labelled "Card" in
-  // the payment section too.
-  const { active: payingIn } = useDisplayCurrency();
-  const selectedMethodLabel = useMemo(() => {
-    const v = String(selectedValue ?? "");
-    if (payingIn && v === "gateway:stripe") return "Card";
-    if (v === "bank") return "Bank transfer";
-    if (v === "cash") return "Cash";
-    if (v === "whatsapp") return "WhatsApp";
-    if (v.startsWith("gateway:")) {
-      const provider = v.split(":")[1]?.trim();
-      if (!provider) return null;
-      return provider.charAt(0).toUpperCase() + provider.slice(1);
-    }
-    return null;
-  }, [selectedValue, payingIn]);
-
-  const submitLabel = isWhatsAppSelected
-    ? "Continue on WhatsApp"
-    : selectedValue === "bank" || selectedValue === "cash"
-      ? "Place order"
-      : "Pay now";
+  if (!onApply && !onRemove) return null;
 
   const handleApply = async () => {
-    if (!codeInput.trim() || !onApplyDiscountCode) return;
+    if (!codeInput.trim() || !onApply) return;
     try {
-      await onApplyDiscountCode(codeInput.trim());
+      await onApply(codeInput.trim());
       setCodeInput("");
       toast.success("Discount code applied");
     } catch (e: any) {
@@ -127,207 +94,273 @@ export function CheckoutOrderSummary({
   };
 
   const handleRemove = async () => {
-    if (!onRemoveDiscountCode) return;
+    if (!onRemove) return;
     try {
-      await onRemoveDiscountCode();
+      await onRemove();
     } catch (e: any) {
       toast.error(e?.error?.message ?? e?.message ?? "Failed to remove code");
     }
   };
-  return (
-    <aside
-      className={cn(
-        // 5 of 12, against the form column's 7. Payment moved back to
-        // the left column, so this panel is items and totals only — it
-        // no longer needs an even half, and the form's three-across
-        // city/state/postcode row uses the width better.
-        "w-full min-w-0 md:basis-5/12",
-        // Grey on mobile, where the columns stack and each paints its
-        // own block. From md up the full-bleed layer in checkout-client
-        // paints both sides edge to edge, so this goes transparent
-        // rather than repainting the same pixels.
-        //
-        // Note the old md:sticky is gone from here: a sticky element
-        // cannot also stretch, and the seam reaching the bottom is what
-        // makes the two-panel look work. It moved to the inner div.
-        "bg-muted/40 px-4 pb-8 md:bg-transparent md:px-10 md:py-12",
-      )}
-    >
-      <div className="rounded-xl border bg-card p-5 md:sticky md:top-12 md:rounded-none md:border-0 md:bg-transparent md:p-0">
-        <div className="flex items-center justify-between mb-3">
-          {/* "Your order", not "Order summary" — this panel now carries the
-              payment choice and the button that places the order, so it is
-              the order itself rather than a summary of one. The cart page
-              keeps "Order summary", where it genuinely is just totals. */}
-          <h2 className="text-lg font-semibold tracking-tight">Your order</h2>
-          {items.length > 0 &&
-            (() => {
-              const itemCount = items.reduce(
-                (sum, it) => sum + Number(it.quantity ?? 0),
-                0,
-              );
-              return (
-                <span className="text-xs text-muted-foreground">
-                  {itemCount} item{itemCount === 1 ? "" : "s"}
-                </span>
-              );
-            })()}
-        </div>
 
-        {/* Items list */}
-        <div className="pb-3 space-y-3 overflow-y-auto text-sm border-b md:max-h-100">
-          {items.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Your cart is empty.</p>
-          ) : (
-            items.map((item) => (
-              <CartItemRow
-                key={`${item.id}-${JSON.stringify(item.attributes)}`}
-                item={item}
-              />
-            ))
-          )}
-        </div>
-
-        {/* Discount code */}
-        {(onApplyDiscountCode || onRemoveDiscountCode) && (
-          <div className="pb-3 mt-3 border-b">
-            {appliedDiscountCodeId ? (
-              <div className="flex items-center justify-between px-3 py-2 text-sm rounded-md bg-emerald-50 dark:bg-emerald-950">
-                <span className="text-emerald-700 dark:text-emerald-400">
-                  Discount code applied
-                </span>
-                <button
-                  type="button"
-                  className="text-xs underline underline-offset-2 text-muted-foreground"
-                  onClick={handleRemove}
-                  disabled={isRemovingDiscountCode}
-                >
-                  Remove
-                </button>
-              </div>
-            ) : (
-              <div className="flex gap-2">
-                <Input
-                  placeholder="Discount code"
-                  value={codeInput}
-                  onChange={(e) => setCodeInput(e.target.value)}
-                  // md only: on the grey desktop panel the Input's
-                  // default bg-muted is the same colour as the surface
-                  // behind it, so it needs a white fill to read as a
-                  // field. On mobile it sits on a white card, where the
-                  // muted default is what separates it.
-                  className="h-10 flex-1 md:bg-background"
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter") {
-                      e.preventDefault();
-                      handleApply();
-                    }
-                  }}
-                />
-                <Button
-                  type="button"
-                  variant="clean"
-                  size="sm"
-                  className="h-10"
-                  onClick={handleApply}
-                  disabled={!codeInput.trim() || isApplyingDiscountCode}
-                >
-                  Apply
-                </Button>
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Cost summary */}
-        <div className="mt-3 space-y-2 text-sm">
-          {/* Subtotal */}
-          <div className="flex items-center justify-between">
-            <span className="text-muted-foreground">Subtotal</span>
-            <span className="font-medium">{formattedSubtotal}</span>
-          </div>
-
-          {/* Discount */}
-          {formattedDiscount && (
-            <div className="flex items-center justify-between">
-              <span className="text-muted-foreground">Discount</span>
-              <span className="font-medium text-emerald-700 dark:text-emerald-400">
-                -{formattedDiscount}
-              </span>
-            </div>
-          )}
-
-          {/* Shipping – hidden completely for pickup */}
-          {!isPickup && (
-            <div className="flex items-center justify-between">
-              <span className="text-muted-foreground">Shipping</span>
-              {canCalculateShipping ? (
-                formattedShipping ? (
-                  <span className="font-medium">{formattedShipping}</span>
-                ) : (
-                  <span className="text-xs text-muted-foreground">
-                    Calculating shipping…
-                  </span>
-                )
-              ) : (
-                <span className="text-xs text-muted-foreground">
-                  {hasAddress
-                    ? "Choose a delivery option"
-                    : "Enter shipping address"}
-                </span>
-              )}
-            </div>
-          )}
-
-          {/* Tax — after shipping, since it can apply to both */}
-          {formattedTax && (
-            <div className="flex items-center justify-between">
-              <span className="text-muted-foreground">Tax</span>
-              <span className="font-medium">{formattedTax}</span>
-            </div>
-          )}
-
-          {/* Total */}
-          <div className="flex items-center justify-between pt-2 text-base font-semibold border-t">
-            <span>
-              {isPickup
-                ? "Total"
-                : canCalculateShipping
-                  ? "Total"
-                  : "Total (excl. shipping)"}
-            </span>
-            <span>{formattedTotal}</span>
-          </div>
-        </div>
-
-        {/* The controls live with the rest of the form on the left —
-            bank transfer and WhatsApp each expand into a block of
-            fields, and putting those here buried the totals and pushed
-            the button off-screen. What stays is the decision itself, so
-            the button still says what it is about to do. */}
-        {selectedMethodLabel && (
-          <div className="mt-4 flex items-center justify-between gap-3 border-t pt-4 text-sm">
-            <span className="text-muted-foreground">Payment method</span>
-            <span className="truncate font-medium">{selectedMethodLabel}</span>
-          </div>
-        )}
-
-        <Button
-          type="submit"
-          form="checkout-form"
-          className={cn(
-            "w-full h-12 mt-4 text-base font-bold",
-            isWhatsAppSelected &&
-              "bg-[#25D366] hover:bg-[#1ebe5a] text-white focus-visible:ring-[#25D366]",
-          )}
-          isLoading={isSubmitting}
-          disabled={!canPayNow || isSubmitting}
+  if (appliedDiscountCodeId) {
+    return (
+      <div className="flex min-h-11 items-center justify-between gap-3 text-sm">
+        <span>Discount code applied</span>
+        <button
+          type="button"
+          className="font-medium underline underline-offset-4 disabled:opacity-50"
+          onClick={handleRemove}
+          disabled={isRemoving}
         >
-          {submitLabel}
-        </Button>
+          Remove
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex gap-2">
+      <label htmlFor={inputId} className="sr-only">
+        Discount code
+      </label>
+      <Input
+        id={inputId}
+        placeholder="Discount code"
+        value={codeInput}
+        onChange={(e) => setCodeInput(e.target.value)}
+        // On the grey summary panel the Input's default bg-muted is the
+        // colour of the surface behind it, so it needs a white fill to
+        // read as a field.
+        className="h-12 flex-1 bg-background"
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            handleApply();
+          }
+        }}
+      />
+      <Button
+        type="button"
+        variant="clean"
+        size="sm"
+        className="h-12 px-5"
+        onClick={handleApply}
+        disabled={!codeInput.trim() || isApplying}
+      >
+        Apply
+      </Button>
+    </div>
+  );
+}
+
+function Row({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex items-baseline justify-between gap-4">
+      <span className="text-muted-foreground">{label}</span>
+      <span className="text-right">{children}</span>
+    </div>
+  );
+}
+
+/** Subtotal, delivery, tax and the total — the same block in the desktop
+ *  column, the phone's summary panel and above the phone's button. */
+export function CheckoutTotals({
+  form,
+  totals,
+}: {
+  form: CheckoutFormInstance;
+  totals: CheckoutTotalsData;
+}) {
+  const state = useWatch({ control: form.control, name: "state" });
+
+  const {
+    formattedSubtotal,
+    formattedShipping,
+    formattedDiscount,
+    formattedTax,
+    formattedTotal,
+    isPricingDelivery,
+    isPickup,
+    currencyCode,
+  } = totals;
+
+  // Says what's missing rather than showing a zero: an address first,
+  // then (when the state has no options) a delivery option.
+  const delivery = isPickup ? (
+    "Free"
+  ) : formattedShipping ? (
+    formattedShipping
+  ) : (
+    <span className="text-muted-foreground">
+      {isPricingDelivery
+        ? "Calculating…"
+        : state?.trim()
+          ? "Choose a delivery option"
+          : "Enter your address"}
+    </span>
+  );
+
+  return (
+    <div className="space-y-2.5 text-sm">
+      <Row label="Subtotal">{formattedSubtotal}</Row>
+      {formattedDiscount ? (
+        <Row label="Discount">−{formattedDiscount}</Row>
+      ) : null}
+      <Row label={isPickup ? "Pickup" : "Delivery"}>{delivery}</Row>
+      {/* After delivery, since tax can apply to both */}
+      {formattedTax ? <Row label="Tax">{formattedTax}</Row> : null}
+
+      <div className="flex items-baseline justify-between gap-4 border-t pt-3">
+        <span className="text-base font-semibold">Total</span>
+        <span className="flex items-baseline gap-2">
+          <span className="text-xs text-muted-foreground">{currencyCode}</span>
+          <span className="text-xl font-semibold tracking-tight tabular-nums">
+            {formattedTotal}
+          </span>
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/** The button that places the order, saying what it's about to do, with
+ *  the consent line under it. */
+export function CheckoutPlaceOrder({
+  form,
+  totals,
+  isSubmitting = false,
+}: {
+  form: CheckoutFormInstance;
+  totals: CheckoutTotalsData;
+  isSubmitting?: boolean;
+}) {
+  const { data, isLoading: isLoadingMethods } = usePaymentMethods();
+  const methods: ApiPaymentMethod[] = useMemo(() => {
+    const raw = (data as any)?.methods ?? (data as any)?.data?.methods ?? [];
+    return Array.isArray(raw) ? (raw as ApiPaymentMethod[]) : [];
+  }, [data]);
+  const { active: payingIn } = useDisplayCurrency();
+
+  const selectedValue = useWatch({
+    control: form.control,
+    name: "paymentMethod",
+  }) as unknown;
+  const isWhatsApp = selectedValue === "whatsapp";
+  const isBank = selectedValue === "bank";
+  const isOffline = isBank || selectedValue === "cash";
+
+  // Enabled once there's a way to pay, even before delivery is sorted:
+  // pressing it then points at the field that's missing, which a disabled
+  // button can't do.
+  const canPayNow =
+    (!!payingIn || (!isLoadingMethods && methods.length > 0)) &&
+    isValidPaymentValue(selectedValue);
+
+  const totalIsFinal = totals.canCalculateShipping && !totals.isPricingDelivery;
+  const label = isWhatsApp
+    ? "Continue on WhatsApp"
+    : isOffline
+      ? "Place order"
+      : totalIsFinal
+        ? `Pay ${totals.formattedTotal}`
+        : "Pay now";
+
+  return (
+    <div className="space-y-3">
+      <Button
+        type="submit"
+        form="checkout-form"
+        className={cn(
+          "h-14 w-full text-base font-semibold",
+          isWhatsApp &&
+            "bg-[#25D366] text-white hover:bg-[#1ebe5a] focus-visible:ring-[#25D366]",
+        )}
+        isLoading={isSubmitting}
+        disabled={!canPayNow || isSubmitting}
+      >
+        {label}
+      </Button>
+
+      {isBank ? (
+        <p className="text-sm text-muted-foreground">
+          The bank details and your order reference are on the next page.
+        </p>
+      ) : null}
+
+      {/* Kept unconditional: a consent line is a legal requirement at
+          checkout, not decoration, so it must not disappear for a store
+          that has not configured its policy pages. */}
+      <p className="text-xs text-muted-foreground">
+        By placing your order, you agree to our{" "}
+        <Link href="/policies/terms-of-service" className="underline">
+          Terms of Service
+        </Link>{" "}
+        and{" "}
+        <Link href="/policies/privacy-policy" className="underline">
+          Privacy Policy
+        </Link>
+        .
+      </p>
+    </div>
+  );
+}
+
+interface CheckoutOrderSummaryProps {
+  form: CheckoutFormInstance;
+  items: any[];
+  totals: CheckoutTotalsData;
+  discount: CheckoutDiscountControls;
+  relatedProducts?: Product[];
+  isSubmitting?: boolean;
+}
+
+/** The order column beside the form, from md up. */
+export function CheckoutOrderSummary({
+  form,
+  items,
+  totals,
+  discount,
+  relatedProducts = [],
+  isSubmitting = false,
+}: CheckoutOrderSummaryProps) {
+  const count = itemCount(items);
+
+  return (
+    <aside className="hidden w-full min-w-0 md:block md:basis-5/12 md:px-10 md:py-12">
+      <div className="max-w-md space-y-5 md:sticky md:top-12">
+        <div className="flex items-baseline justify-between">
+          <h2 className="text-lg font-semibold tracking-tight">
+            Order summary
+          </h2>
+          {count > 0 ? (
+            <span className="text-sm text-muted-foreground">
+              {count} item{count === 1 ? "" : "s"}
+            </span>
+          ) : null}
+        </div>
+
+        {/* Capped so a long cart can't push the button out of the
+            sticky column's reach. */}
+        <div className="max-h-88 overflow-y-auto">
+          <OrderLines items={items} />
+        </div>
+
+        <div className="border-t pt-5">
+          <DiscountCode discount={discount} />
+        </div>
+
+        <div className="border-t pt-5">
+          <CheckoutTotals form={form} totals={totals} />
+        </div>
+
+        <CheckoutPlaceOrder
+          form={form}
+          totals={totals}
+          isSubmitting={isSubmitting}
+        />
 
         {relatedProducts.length > 0 && (
-          <div className="pt-4 mt-5 border-t">
+          <div className="border-t pt-5">
             <CartUpsellRail
               title="You may also like"
               products={relatedProducts}
@@ -336,5 +369,61 @@ export function CheckoutOrderSummary({
         )}
       </div>
     </aside>
+  );
+}
+
+/** Phones: the order folded into a bar under the header, showing the
+ *  total, so the form comes first and the cart is a tap away. */
+export function CheckoutMobileSummary({
+  form,
+  items,
+  totals,
+  discount,
+  relatedProducts = [],
+}: Omit<CheckoutOrderSummaryProps, "isSubmitting">) {
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
+
+  return (
+    <div className="border-b bg-muted/40 md:hidden">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => setOpen((o) => !o)}
+        className="flex h-14 w-full items-center justify-between gap-3 px-4"
+      >
+        <span className="flex items-center gap-1.5 text-sm font-medium">
+          {open ? "Hide order summary" : "Show order summary"}
+          <ChevronDown
+            className={cn("size-4 transition-transform", open && "rotate-180")}
+            aria-hidden
+          />
+        </span>
+        <span className="text-base font-semibold tabular-nums">
+          {totals.formattedTotal}
+        </span>
+      </button>
+
+      {open ? (
+        <div id={panelId} className="space-y-5 px-4 pb-6">
+          <OrderLines items={items} />
+          <div className="border-t pt-5">
+            <DiscountCode discount={discount} />
+          </div>
+          <div className="border-t pt-5">
+            <CheckoutTotals form={form} totals={totals} />
+          </div>
+          {relatedProducts.length > 0 && (
+            <div className="border-t pt-5">
+              <CartUpsellRail
+                title="You may also like"
+                products={relatedProducts}
+              />
+            </div>
+          )}
+        </div>
+      ) : null}
+    </div>
   );
 }
