@@ -4,8 +4,15 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
-import { GoogleSignInButton } from "@/features/Account/login/ui/google-sign-in-button";
 
+import { Input } from "@/shared/ui/input";
+import {
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/shared/ui/form";
 import type { CheckoutFormInstance } from "@/features/checkout/types/checkout";
 
 interface CheckoutContactSectionProps {
@@ -30,55 +37,77 @@ export function CheckoutContactSection({ form }: CheckoutContactSectionProps) {
   }, [isAuthenticated, userEmail, form]);
 
   return (
-    <section className="rounded-xl border bg-card p-5 md:rounded-none md:border-0 md:bg-transparent md:p-0 space-y-4">
-      {/* No step number: with delivery and its options merged into one
-          card there are two sections left, and numbering two things is
-          scaffolding for a sequence that no longer exists. */}
-      <h2 className="text-lg font-semibold tracking-tight">Contact</h2>
+    <section className="space-y-4">
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="text-lg font-semibold tracking-tight">Contact</h2>
+        {/* Signing in is a shortcut, not a step: a link beside the
+            heading (the login page has Google too), so a guest goes
+            straight to the email field. */}
+        {!isAuthenticated ? (
+          <Link
+            href={`/account/login?next=${encodeURIComponent(pathname ?? "/")}`}
+            className="text-sm font-medium underline underline-offset-4"
+          >
+            Log in
+          </Link>
+        ) : null}
+      </div>
 
-      {/* Signed-out guests get a sign-in link, nothing more. The full
-          contact block — email field, Google button, divider, marketing
-          checkbox — took a screen of space to collect one address that
-          now lives with the rest of the delivery details. */}
-      {isAuthenticated ? (
-        <div className="space-y-2 text-sm">
-          <div className="flex flex-col gap-1">
-            <span className="text-xs uppercase tracking-wide text-muted-foreground">
-              Signed in as
-            </span>
+      {isAuthenticated && userEmail ? (
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-sm">
+          <span className="min-w-0">
             <span className="font-medium">
               {session.user?.name ?? userEmail}
             </span>
-            {userEmail && (
-              <span className="text-xs text-muted-foreground">{userEmail}</span>
-            )}
-          </div>
-
-          <Link
-            href="/account"
-            className="text-xs underline underline-offset-4"
-          >
-            Manage account details
+            {session.user?.name ? (
+              <span className="text-muted-foreground"> · {userEmail}</span>
+            ) : null}
+          </span>
+          <Link href="/account" className="underline underline-offset-4">
+            Manage account
           </Link>
         </div>
       ) : (
-        <div className="space-y-3">
-          <p className="text-sm text-muted-foreground">
-            Already have an account?{" "}
-            <Link
-              href={`/account/login?next=${encodeURIComponent(pathname ?? "/")}`}
-              className="font-medium text-foreground underline underline-offset-4"
-            >
-              Log in
-            </Link>{" "}
-            to check out faster.
-          </p>
-
-          {/* Kept: it fills the email and address in one tap, which is the
-              whole reason a guest would sign in here. */}
-          <GoogleSignInButton next={pathname ?? "/"} />
-        </div>
+        <FormField
+          control={form.control}
+          name="email"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel className="text-sm font-medium">Email</FormLabel>
+              <FormControl>
+                <Input
+                  {...field}
+                  value={field.value ?? ""}
+                  type="email"
+                  autoComplete="email"
+                  inputMode="email"
+                />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
       )}
+
+      <FormField
+        control={form.control}
+        name="marketingOptIn"
+        render={({ field }) => (
+          <FormItem className="flex min-h-11 flex-row items-center gap-2.5">
+            <FormControl>
+              <input
+                type="checkbox"
+                checked={field.value}
+                onChange={(e) => field.onChange(e.target.checked)}
+                className="size-4 accent-foreground"
+              />
+            </FormControl>
+            <FormLabel className="text-sm font-normal">
+              Email me with news and offers
+            </FormLabel>
+          </FormItem>
+        )}
+      />
     </section>
   );
 }

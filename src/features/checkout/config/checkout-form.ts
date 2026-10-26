@@ -41,10 +41,11 @@ export function useCheckoutForm(): CheckoutFormInstance {
  * What the shopper already gave this checkout, as form values, or null when
  * there is nothing to put back.
  *
- * Read from the checkout record: choosing a delivery option saves the
- * address and email to it, and choosing a pickup point saves the contact
- * details as its billing address. Used to refill the form after a refresh,
- * or when the shopper comes back to the checkout later.
+ * Read from the checkout record: once a delivery option is set, the address
+ * and email are saved to it as they're typed, and once a pickup point is
+ * set, the contact details are saved as its billing address. Used to refill
+ * the form after a refresh, or when the shopper comes back to the checkout
+ * later.
  */
 type SavedContact = {
   email?: string | null;
@@ -56,6 +57,7 @@ type SavedContact = {
 /** The parts of a checkout record that hold what the shopper entered. */
 export type CheckoutSavedFields = {
   deliveryMethodType?: string | null;
+  pickupLocationId?: string | null;
   email?: string | null;
   billingAddress?: SavedContact | null;
   shippingAddress?:
@@ -82,6 +84,8 @@ export function savedCheckoutDetails(
     if (!email && !contact.firstName) return null;
     return {
       deliveryMethod: "pickup",
+      // Its state is filled in from the location once those load.
+      pickupLocationId: checkout.pickupLocationId ?? "",
       email,
       firstName: contact.firstName ?? "",
       lastName: contact.lastName ?? "",

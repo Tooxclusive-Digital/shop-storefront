@@ -15,7 +15,7 @@ import type {
   PickupLocation,
 } from "@/features/checkout/types/checkout";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useAppDispatch } from "@/store/hooks";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { refreshCartAndHydrate } from "@/store/cart-refresh-thunk";
 import { toast } from "sonner";
 import {
@@ -129,12 +129,47 @@ function buildPickupContact(input: {
   return Object.keys(contact).length ? contact : undefined;
 }
 
+type ShippingAddress = {
+  firstName: string;
+  lastName: string;
+  address1: string;
+  address2: string;
+  city: string;
+  state: string;
+  postalCode: string;
+  phone: string;
+  country: string;
+  email: string;
+};
+
+/** The shipping address as the checkout stores it, in a fixed key order so
+ *  two snapshots of the same address serialise identically. */
+function shippingAddressFrom(
+  v: Partial<Record<keyof ShippingAddress, string | undefined>>,
+): ShippingAddress {
+  return {
+    firstName: v.firstName ?? "",
+    lastName: v.lastName ?? "",
+    address1: v.address1 ?? "",
+    address2: v.address2 ?? "",
+    city: v.city ?? "",
+    state: v.state ?? "",
+    postalCode: v.postalCode ?? "",
+    phone: v.phone ?? "",
+    country: v.country ?? "",
+    email: v.email ?? "",
+  };
+}
+
 export function useCheckoutController(checkoutId: string) {
   const router = useRouter();
   const form = useCheckoutForm();
   const qc = useQueryClient();
   const dispatch = useAppDispatch();
   const money = useMoney();
+  const storeCurrencyCode = useAppSelector(
+    (s) => s.runtimeConfig.currency.code,
+  );
 
   // The checkout a card payment was started on; a refresh while paying can renew it.
   const payingCheckoutIdRef = useRef(checkoutId);
@@ -199,14 +234,59 @@ export function useCheckoutController(checkoutId: string) {
     name: "deliveryMethod",
   });
 
-  const countryField = useWatch({ control: form.control, name: "country" });
-  const stateField = useWatch({ control: form.control, name: "state" });
-  const cityField = useWatch({ control: form.control, name: "city" });
-  const address1Field = useWatch({ control: form.control, name: "address1" });
-  const firstNameField = useWatch({ control: form.control, name: "firstName" });
-  const lastNameField = useWatch({ control: form.control, name: "lastName" });
-  const phoneField = useWatch({ control: form.control, name: "phone" });
-  const email = form.getValues("email");
+  // The address is typed straight into the page now, so it reaches the
+  // checkout as one debounced snapshot rather than a save per keystroke.
+  // The same snapshot's state drives the delivery options, so the options
+  // and the address they're saved with always agree.
+  const [
+    firstName,
+    lastName,
+    address1,
+    address2,
+    city,
+    state,
+    postalCode,
+    phone,
+    country,
+    email,
+  ] = useWatch({
+    control: form.control,
+    name: [
+      "firstName",
+      "lastName",
+      "address1",
+      "address2",
+      "city",
+      "state",
+      "postalCode",
+      "phone",
+      "country",
+      "email",
+    ],
+  });
+  const addressKey = JSON.stringify(
+    shippingAddressFrom({
+      firstName,
+      lastName,
+      address1,
+      address2,
+      city,
+      state,
+      postalCode,
+      phone,
+      country,
+      email,
+    }),
+  );
+  const debouncedAddressKey = useDebouncedValue(addressKey, 600);
+  const debouncedAddress = useMemo(
+    () => JSON.parse(debouncedAddressKey) as ShippingAddress,
+    [debouncedAddressKey],
+  );
+  const pickupContactKey = JSON.stringify(
+    buildPickupContact({ email, firstName, lastName, phone }) ?? null,
+  );
+  const debouncedPickupContactKey = useDebouncedValue(pickupContactKey, 600);
   const pickupState = useWatch({ control: form.control, name: "pickupState" });
   const pickupLocationId = useWatch({
     control: form.control,
@@ -248,18 +328,29 @@ export function useCheckoutController(checkoutId: string) {
 
   // Puts back what the shopper already gave this checkout — after a
   // refresh, or coming back to it later — instead of an empty form. Once
-  // per checkout, and only into a form nobody has typed in yet, so it can
-  // never overwrite what's being entered.
+  // per checkout, and only into empty fields, so it never overwrites
+  // anything: the form is still behind the skeleton at this point, and the
+  // only value already in it is a signed-in shopper's email.
   const restoredFor = useRef<string | null>(null);
   useEffect(() => {
     if (!checkout?.id || restoredFor.current === checkout.id) return;
     restoredFor.current = checkout.id;
 
-    const current = form.getValues();
-    if (current.email || current.firstName || current.address1) return;
-
     const saved = savedCheckoutDetails(checkout);
-    if (saved) form.reset({ ...current, ...saved });
+    if (!saved) return;
+
+    const current = form.getValues();
+    const merged: Record<string, unknown> = { ...current };
+    for (const [key, value] of Object.entries(saved)) {
+      if (!value) continue;
+      // Delivery method and country start with a default rather than
+      // empty, so the saved choice wins for those.
+      const hasDefault = key === "deliveryMethod" || key === "country";
+      if (hasDefault || !current[key as keyof typeof current]) {
+        merged[key] = value;
+      }
+    }
+    form.reset(merged as typeof current);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [checkout?.id]);
 
@@ -333,16 +424,14 @@ export function useCheckoutController(checkoutId: string) {
   // -----------------------------
   // Query: shipping options (debounced so free-text state doesn't fire on every keystroke)
   // -----------------------------
-  const debouncedState = useDebouncedValue(stateField, 600);
+  const debouncedState = debouncedAddress.state;
 
   // Quoted per checkout: weight-priced options depend on what's in the
   // cart, and free-delivery thresholds on its total after discounts.
   const shippingOptionsQuery = useQuery({
     queryKey: ["shippingOptions", checkoutId, debouncedState],
     enabled:
-      !!checkoutId &&
-      deliveryMethod === "shipping" &&
-      !!debouncedState?.trim(),
+      !!checkoutId && deliveryMethod === "shipping" && !!debouncedState?.trim(),
     queryFn: () =>
       fetchJson(
         `/api/checkout/${checkoutId}/shipping-options?state=${encodeURIComponent(debouncedState!)}`,
@@ -510,113 +599,201 @@ export function useCheckoutController(checkoutId: string) {
     },
   });
 
-  // Auto-pickup update
-  useEffect(() => {
-    if (isRefreshingCheckout) return;
-    if (!checkout?.id) return;
-    if (deliveryMethod !== "pickup") return;
-    if (!pickupLocationId) return;
+  // Saves to the checkout land here, so placing the order can wait for
+  // the last one rather than race it.
+  const pendingSaveRef = useRef<Promise<unknown> | null>(null);
+  // What the checkout last saved, as a key, so a re-render or a debounce
+  // that settles on the same values doesn't save it again.
+  const savedShippingRef = useRef<string | null>(null);
+  const savedPickupRef = useRef<string | null>(null);
 
-    setPickupMutation.mutate({
-      checkoutId: checkout.id,
-      deliveryMethodType: "pickup",
-      pickupLocationId,
-      // Pickup orders don't collect a shipping address, so this blob is
-      // the only place the customer's details reach the checkout record.
-      // Email matters most — without it, order-confirmation emails have
-      // nowhere to send — but the name is what the merchant needs to
-      // hand the goods to the right person at the counter, and it was
-      // being dropped: the admin order page showed a billing card with
-      // an email and nothing else. Phone is optional at checkout, so it
-      // is included only when given.
-      billingAddress: buildPickupContact({
-        email,
-        firstName: firstNameField,
-        lastName: lastNameField,
-        phone: phoneField,
-      }),
-    });
+  const shippingDto = (address: ShippingAddress, optionId: string) => ({
+    checkoutId: checkout?.id,
+    deliveryMethodType: "shipping",
+    countryCode: address.country || "NG",
+    shippingOptionId: optionId,
+    shippingAddress: address,
+  });
+
+  const pickupDto = (locationId: string, contactKey: string) => ({
+    checkoutId: checkout?.id,
+    deliveryMethodType: "pickup",
+    pickupLocationId: locationId,
+    // Pickup orders don't collect a shipping address, so this blob is the
+    // only place the customer's details reach the checkout record. Email
+    // matters most (order emails go there), the name is who the merchant
+    // hands the goods to, and phone is included only when given.
+    billingAddress: JSON.parse(contactKey) ?? undefined,
+  });
+
+  // Saves the pickup point, and the contact details with it as they're
+  // typed (debounced).
+  useEffect(() => {
+    if (deliveryMethod !== "pickup") {
+      savedPickupRef.current = null;
+      return;
+    }
+    if (isRefreshingCheckout || !checkout?.id || !pickupLocationId) return;
+
+    const key = `${checkout.id}|${pickupLocationId}|${debouncedPickupContactKey}`;
+    if (savedPickupRef.current === key) return;
+    savedPickupRef.current = key;
+    pendingSaveRef.current = setPickupMutation
+      .mutateAsync(pickupDto(pickupLocationId, debouncedPickupContactKey))
+      .catch(() => {
+        savedPickupRef.current = null;
+      });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     checkout?.id,
     deliveryMethod,
     pickupLocationId,
     isRefreshingCheckout,
-    email,
-    // The details modal is filled in after a pickup point is chosen, so
-    // without these the mutation would have already fired with only an
-    // email and never run again.
-    firstNameField,
-    lastNameField,
-    phoneField,
+    debouncedPickupContactKey,
   ]);
 
-  // reset pickup location when state changes
+  // Picks what there's only one of, so the shopper isn't asked to choose
+  // between a single option: one state needs no state picker, and the one
+  // pickup point in a state (or in the whole store) is simply where the
+  // order will be. A restored pickup point brings its state back with it.
   useEffect(() => {
-    if (deliveryMethod !== "pickup") return;
+    if (deliveryMethod !== "pickup" || !pickupLocationsQuery.isSuccess) return;
+
+    const chosen = allPickupLocations.find((l) => l.id === pickupLocationId);
+    if (chosen && !pickupState) {
+      form.setValue("pickupState", chosen.state);
+      return;
+    }
+    if (!pickupLocationId && allPickupLocations.length === 1) {
+      form.setValue("pickupState", allPickupLocations[0].state);
+      form.setValue("pickupLocationId", allPickupLocations[0].id);
+      return;
+    }
+    if (!pickupState && pickupStates.length === 1) {
+      form.setValue("pickupState", pickupStates[0]);
+      return;
+    }
+    if (!pickupLocationId && pickupLocations.length === 1) {
+      form.setValue("pickupLocationId", pickupLocations[0].id);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    deliveryMethod,
+    pickupLocationsQuery.isSuccess,
+    allPickupLocations,
+    pickupLocations,
+    pickupStates,
+    pickupState,
+    pickupLocationId,
+  ]);
+
+  // A pickup point from another state no longer applies once the state
+  // changes.
+  useEffect(() => {
+    if (deliveryMethod !== "pickup" || !pickupLocationsQuery.isSuccess) return;
+    if (!pickupState || !pickupLocationId) return;
+    if (pickupLocations.some((l) => l.id === pickupLocationId)) return;
     form.setValue("pickupLocationId", "");
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pickupState, deliveryMethod]);
+  }, [pickupState, pickupLocationId, pickupLocations, deliveryMethod]);
 
   const isCalculatingShipping = setShippingMutation.isPending;
 
-  // Reset the shipping option when the shopper changes the state: options
-  // are per state, so one picked for the old state may not apply. Not when
-  // a state is filled in for the first time — there's no earlier pick to
-  // undo, and clearing then threw away the option the restore above had
-  // just put back. Switching delivery method keeps the pick too, so going
-  // pickup → delivery returns to the option chosen before.
-  const previousState = useRef(debouncedState);
+  // Delivery options are quoted per state, so when the state changes, or a
+  // re-quote drops the picked option (its weight bands no longer cover the
+  // cart, say), the pick may no longer apply. The cheapest option that does
+  // is chosen instead, as it is when options first appear: the total is
+  // then always a real number, and the shopper only acts to pay more for
+  // a faster one.
   useEffect(() => {
-    const previous = previousState.current;
-    previousState.current = debouncedState;
-    if (deliveryMethod !== "shipping") return;
-    if (!previous?.trim() || previous === debouncedState) return;
-    form.setValue("shippingOptionId", "");
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [debouncedState, deliveryMethod]);
-
-  // A re-quote can drop the picked option (e.g. its weight bands no
-  // longer cover the cart). The backend has already cleared it from the
-  // checkout, so clear the radio too rather than leave a stale pick.
-  useEffect(() => {
-    if (deliveryMethod !== "shipping") return;
-    if (!shippingOptionsQuery.isSuccess) return;
-    if (!shippingOptionId?.trim()) return;
+    if (deliveryMethod !== "shipping" || !shippingOptionsQuery.isSuccess) {
+      return;
+    }
     if (shippingOptions.some((o) => o.id === shippingOptionId)) return;
-    form.setValue("shippingOptionId", "");
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shippingOptionsQuery.isSuccess, shippingOptions, shippingOptionId, deliveryMethod]);
 
-  // Fire setShipping when customer picks a shipping option
-  useEffect(() => {
-    if (isRefreshingCheckout) return;
-    if (!checkout?.id) return;
-    if (deliveryMethod !== "shipping") return;
-    if (!shippingOptionId?.trim()) return;
-
-    const v = form.getValues();
-
-    setShippingMutation.mutate({
-      checkoutId: checkout.id,
-      deliveryMethodType: "shipping",
-      countryCode: form.getValues("country") || "NG",
-      shippingOptionId,
-      shippingAddress: {
-        firstName: v.firstName,
-        lastName: v.lastName,
-        address1: v.address1,
-        address2: v.address2,
-        city: v.city,
-        state: v.state,
-        postalCode: v.postalCode,
-        phone: v.phone,
-        country: v.country,
-        email: v.email,
-      },
+    const cheapest = [...shippingOptions].sort(
+      (a, b) => Number(a.price ?? 0) - Number(b.price ?? 0),
+    )[0];
+    if (!cheapest && !shippingOptionId) return;
+    form.setValue("shippingOptionId", cheapest?.id ?? "", {
+      shouldValidate: form.formState.isSubmitted,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [shippingOptionId, checkout?.id, deliveryMethod, isRefreshingCheckout]);
+  }, [
+    shippingOptionsQuery.isSuccess,
+    shippingOptions,
+    shippingOptionId,
+    deliveryMethod,
+  ]);
+
+  // Saves the delivery option, and the address with it as it's typed
+  // (debounced). Only once the options for the address's own state are in
+  // and include the pick: saving an option against a state it was never
+  // quoted for would price the order wrongly.
+  useEffect(() => {
+    if (deliveryMethod !== "shipping") {
+      savedShippingRef.current = null;
+      return;
+    }
+    if (isRefreshingCheckout || !checkout?.id) return;
+    if (!shippingOptionId?.trim() || !shippingOptionsQuery.isSuccess) return;
+    if (!shippingOptions.some((o) => o.id === shippingOptionId)) return;
+
+    const key = `${checkout.id}|${shippingOptionId}|${debouncedAddressKey}`;
+    if (savedShippingRef.current === key) return;
+    savedShippingRef.current = key;
+    pendingSaveRef.current = setShippingMutation
+      .mutateAsync(shippingDto(debouncedAddress, shippingOptionId))
+      .catch(() => {
+        savedShippingRef.current = null;
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    shippingOptionId,
+    checkout?.id,
+    deliveryMethod,
+    isRefreshingCheckout,
+    shippingOptionsQuery.isSuccess,
+    shippingOptions,
+    debouncedAddressKey,
+  ]);
+
+  // Placing the order straight after typing would otherwise use whatever
+  // the debounce last saved, so the current details are saved first — and
+  // any save still in flight finishes first. Throws when the save fails;
+  // the mutation has already said why.
+  const saveDeliveryDetails = async () => {
+    await pendingSaveRef.current;
+    if (!checkout?.id) return;
+    const v = form.getValues();
+
+    if (deliveryMethod === "shipping" && v.shippingOptionId?.trim()) {
+      const address = shippingAddressFrom(v);
+      const key = `${checkout.id}|${v.shippingOptionId}|${JSON.stringify(address)}`;
+      if (savedShippingRef.current === key) return;
+      savedShippingRef.current = key;
+      await setShippingMutation.mutateAsync(
+        shippingDto(address, v.shippingOptionId),
+      );
+    }
+
+    if (deliveryMethod === "pickup" && v.pickupLocationId) {
+      const contactKey = JSON.stringify(
+        buildPickupContact({
+          email: v.email,
+          firstName: v.firstName,
+          lastName: v.lastName,
+          phone: v.phone,
+        }) ?? null,
+      );
+      const key = `${checkout.id}|${v.pickupLocationId}|${contactKey}`;
+      if (savedPickupRef.current === key) return;
+      savedPickupRef.current = key;
+      await setPickupMutation.mutateAsync(
+        pickupDto(v.pickupLocationId, contactKey),
+      );
+    }
+  };
 
   // -----------------------------
   // Mutation: complete checkout
@@ -711,7 +888,9 @@ export function useCheckoutController(checkoutId: string) {
         onConfirming: () => setIsConfirmingPayment(true),
         onCancel: () => {
           setIsConfirmingPayment(false);
-          toast.info("Payment not completed. You can try again when you're ready.");
+          toast.info(
+            "Payment not completed. You can try again when you're ready.",
+          );
         },
         onError: (message) => {
           setIsConfirmingPayment(false);
@@ -799,13 +978,25 @@ export function useCheckoutController(checkoutId: string) {
   // The fallback has to include tax too, or a checkout that hasn't
   // returned a total yet quietly under-quotes the customer.
   // The checkout record keeps the last delivery option's charge until the
-  // backend re-prices it: after switching to pickup (until a pickup point
-  // is chosen), or after a new state cleared the pick. The summary shows
-  // no delivery price then ("Total (excl. shipping)" or no shipping line
-  // at all), so the total must leave that charge out too, or it doesn't
-  // add up. Display only: the amount charged is priced by the backend.
-  const noDeliveryPrice = deliveryMethod === "pickup" || !canCalculateShipping;
-  const staleShipping = noDeliveryPrice ? shippingTotal : 0;
+  // backend re-prices it: after switching to pickup (until the pickup
+  // point is saved), or while a newly picked option is still being saved.
+  // The delivery line shows no price then, so the total must leave that
+  // charge out too, or it doesn't add up. Display only: the amount charged
+  // is priced by the backend.
+  const savedOptionId =
+    checkout?.deliveryMethodType === "shipping"
+      ? (checkout?.shippingQuote?.shippingOptionId ?? null)
+      : null;
+  const deliveryPriceKnown =
+    deliveryMethod === "shipping" &&
+    !!shippingOptionId?.trim() &&
+    savedOptionId === shippingOptionId;
+  // An option is picked but the checkout hasn't priced it yet.
+  const isPricingDelivery =
+    deliveryMethod === "shipping" &&
+    !!shippingOptionId?.trim() &&
+    !deliveryPriceKnown;
+  const staleShipping = deliveryPriceKnown ? 0 : shippingTotal;
   const total =
     Number(
       checkout?.total ?? subtotal + shippingTotal + taxTotal - discountTotal,
@@ -838,14 +1029,13 @@ export function useCheckoutController(checkoutId: string) {
     shippingTotal === 0 &&
     !!checkout?.shippingQuote?.rateSnapshot?.freeReason;
 
-  const formattedShipping =
-    deliveryMethod === "pickup"
-      ? null
-      : shippingIsFree
-        ? "Free"
-        : presented
-          ? shown(presented.shippingMinor)
-          : money(shippingTotal);
+  const formattedShipping = !deliveryPriceKnown
+    ? null
+    : shippingIsFree
+      ? "Free"
+      : presented
+        ? shown(presented.shippingMinor)
+        : money(shippingTotal);
   const formattedDiscount =
     discountTotal > 0
       ? presented
@@ -863,7 +1053,7 @@ export function useCheckoutController(checkoutId: string) {
   const formattedTotal = presented
     ? shown(
         presented.totalMinor -
-          (noDeliveryPrice ? presented.shippingMinor : 0),
+          (deliveryPriceKnown ? 0 : presented.shippingMinor),
       )
     : money(total);
 
@@ -883,7 +1073,7 @@ export function useCheckoutController(checkoutId: string) {
       !shippingOptionId?.trim()
     ) {
       form.setError("shippingOptionId" as any, {
-        message: "Select a shipping option",
+        message: "Choose a delivery option",
       });
       return;
     }
@@ -918,6 +1108,12 @@ export function useCheckoutController(checkoutId: string) {
         form.setError("phone" as any, { message: "Required" });
         return;
       }
+    }
+
+    try {
+      await saveDeliveryDetails();
+    } catch {
+      return;
     }
 
     // Not paying in the store's currency: by card to SalesCenta on Stripe.
@@ -969,6 +1165,8 @@ export function useCheckoutController(checkoutId: string) {
     formattedDiscount,
     formattedTax,
     formattedTotal,
+    isPricingDelivery,
+    currencyCode: payingIn?.code ?? storeCurrencyCode,
 
     // discount code
     appliedDiscountCodeId,
@@ -985,11 +1183,16 @@ export function useCheckoutController(checkoutId: string) {
     refetch: checkoutQuery.refetch,
 
     pickupLocations,
+    allPickupLocations,
     pickupStates,
     isLoadingPickupLocations: pickupLocationsQuery.isLoading,
 
     shippingOptions,
-    isLoadingShippingOptions: shippingOptionsQuery.isLoading,
+    // Also while the state is still being typed, so "no delivery to …"
+    // doesn't flash up for a half-typed state before the debounce settles.
+    isLoadingShippingOptions:
+      shippingOptionsQuery.isLoading ||
+      (state ?? "").trim() !== (debouncedState ?? "").trim(),
     isSettingShipping: setShippingMutation.isPending,
 
     isSettingPickup: setPickupMutation.isPending,

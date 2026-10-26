@@ -25,13 +25,18 @@ import {
   SelectValue,
 } from "@/shared/ui/select";
 
-import { Loader2, Store, Truck } from "lucide-react";
-import { CheckoutDeliveryDetails } from "./checkout-delivery-section";
+import { Loader2 } from "lucide-react";
+import {
+  CheckoutAddressFields,
+  CheckoutPickupContactFields,
+} from "./checkout-address-fields";
 import { useMoney } from "@/shared/hooks/use-money";
 
 interface CheckoutShippingSectionProps {
   form: CheckoutFormInstance;
+  /** The pickup points in the chosen pickup state. */
   pickupLocations: PickupLocation[];
+  allPickupLocations: PickupLocation[];
   /** The states this store actually has pickup points in, derived from
    *  the locations themselves rather than a hardcoded country list. */
   pickupStates: string[];
@@ -46,9 +51,83 @@ function prettyState(s: string) {
   return (s ?? "").replace(/_/g, " ");
 }
 
+function pickupAddress(loc: PickupLocation) {
+  return [loc.address1, loc.address2, prettyState(loc.state)]
+    .filter(Boolean)
+    .join(", ");
+}
+
+/** A choice in a bordered list: radio first, then what it is, then the
+ *  price. One box with dividers rather than a card per option, and no
+ *  icon per row: every row would carry the same one. */
+function ChoiceRow({
+  id,
+  value,
+  selected,
+  title,
+  details,
+  price,
+}: {
+  id: string;
+  value: string;
+  selected: boolean;
+  title: string;
+  details?: React.ReactNode;
+  price: React.ReactNode;
+}) {
+  return (
+    <label
+      htmlFor={id}
+      className={cn(
+        "flex min-h-16 cursor-pointer items-center gap-3 border-t px-4 py-3 transition-colors first:border-t-0",
+        selected ? "bg-muted/60" : "hover:bg-muted/30",
+      )}
+    >
+      <RadioGroupItem value={value} id={id} className="border-foreground/40" />
+      <span className="min-w-0 flex-1">
+        <span className="block text-sm font-medium">{title}</span>
+        {details ? (
+          <span className="mt-0.5 block text-sm text-muted-foreground">
+            {details}
+          </span>
+        ) : null}
+      </span>
+      <span className="shrink-0 text-right text-sm font-semibold">{price}</span>
+    </label>
+  );
+}
+
+function Saving({ show }: { show: boolean }) {
+  if (!show) return null;
+  return (
+    <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
+      <Loader2 className="size-3.5 animate-spin" aria-hidden />
+      Saving…
+    </span>
+  );
+}
+
+function Notice({ children }: { children: React.ReactNode }) {
+  return (
+    <p className="rounded-lg border px-4 py-4 text-sm text-muted-foreground">
+      {children}
+    </p>
+  );
+}
+
+function Loading({ children }: { children: React.ReactNode }) {
+  return (
+    <p className="flex items-center gap-2 rounded-lg border px-4 py-4 text-sm text-muted-foreground">
+      <Loader2 className="size-4 animate-spin" aria-hidden />
+      {children}
+    </p>
+  );
+}
+
 export function CheckoutShippingSection({
   form,
   pickupLocations,
+  allPickupLocations,
   pickupStates,
   isLoadingPickupLocations,
   shippingOptions,
@@ -64,380 +143,260 @@ export function CheckoutShippingSection({
   const stateField = useWatch({ control: form.control, name: "state" });
   const pickupState = useWatch({ control: form.control, name: "pickupState" });
 
-  const selectedPickupId = useWatch({
-    control: form.control,
-    name: "pickupLocationId",
-  });
-  const paymentMethod = useWatch({
-    control: form.control,
-    name: "paymentMethod",
-  });
-
   const isPickup = deliveryMethod === "pickup";
   const isShipping = deliveryMethod === "shipping";
-  const showShippingOptions = isShipping && !!stateField?.trim();
-  // The heading and its divider announce a list, so they wait for one
-  // to exist. showShippingOptions is true from the moment a state is
-  // picked — including while the request is in flight and when it comes
-  // back empty — which drew a rule across the card above "No shipping
-  // options available for this location."
-  const hasShippingOptions =
-    showShippingOptions &&
-    !isLoadingShippingOptions &&
-    shippingOptions.length > 0;
-  const isWhatsAppCheckout = paymentMethod === "whatsapp";
+  // One pickup point is simply where the order will be: the controller
+  // has already chosen it, so it reads as a statement, not a list of one.
+  const onlyPickupPoint =
+    allPickupLocations.length === 1 ? allPickupLocations[0] : null;
 
   return (
-    <section className="rounded-xl border bg-card p-5 md:rounded-none md:border-0 md:bg-transparent md:p-0 space-y-5">
-      {/* One card, per the reference: the method toggle, the address it
-          applies to, and the options it produces all belong to the same
-          decision. Splitting them across numbered steps made the shopper
-          scroll between a choice and its consequence. */}
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="space-y-0.5">
-          <h2 className="text-lg font-semibold tracking-tight">
-            Delivery info details
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            {isPickup
-              ? "Choose where you'd like to collect your order."
-              : "Review your delivery info before proceeding."}
-          </p>
-        </div>
+    <>
+      <section className="space-y-4">
+        <h2 className="text-lg font-semibold tracking-tight">Delivery</h2>
 
-        <div className="flex items-center gap-3">
-          {isSettingPickup || isSettingShipping ? (
-            <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <Loader2 className="size-3.5 animate-spin" />
-              Saving…
-            </span>
-          ) : null}
-
-          <FormField
-            control={form.control}
-            name="deliveryMethod"
-            render={({ field }) => (
-              <FormItem className="space-y-0">
-                <FormControl>
-                  <div
-                    role="radiogroup"
-                    aria-label="Delivery method"
-                    className={cn(
-                      "inline-flex rounded-full bg-muted p-1",
-                      (isSettingPickup || isSettingShipping) &&
-                        "pointer-events-none opacity-60",
-                    )}
-                  >
-                    {(
-                      [
-                        { value: "shipping", label: "Delivery" },
-                        { value: "pickup", label: "Pickup" },
-                      ] as const
-                    ).map((opt) => {
-                      const active = field.value === opt.value;
-                      return (
-                        <button
-                          key={opt.value}
-                          type="button"
-                          role="radio"
-                          aria-checked={active}
-                          onClick={() => field.onChange(opt.value)}
-                          className={cn(
-                            "rounded-full px-5 py-1.5 text-sm font-medium transition-all",
-                            active
-                              ? "bg-background text-foreground shadow-sm ring-1 ring-black/5"
-                              : "text-muted-foreground hover:text-foreground",
-                          )}
-                        >
-                          {opt.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
-        </div>
-      </div>
-
-      {/* The address this delivery applies to — its own summary row with
-          an edit pencil, sitting above the options it determines. */}
-      <CheckoutDeliveryDetails form={form} />
-
-      {/* PICKUP FLOW */}
-      {isPickup && (
-        <div className="space-y-3">
-          {/* pickup state */}
-          <FormField
-            control={form.control}
-            name="pickupState"
-            rules={{ required: "State is required for pickup" }}
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Pickup state</FormLabel>
-                <Select
-                  value={field.value || ""}
-                  onValueChange={field.onChange}
-                  disabled={
-                    isLoadingPickupLocations || pickupStates.length === 0
-                  }
-                >
-                  <FormControl>
-                    <SelectTrigger className="h-12 w-full bg-muted text-base">
-                      <SelectValue
-                        placeholder={
-                          isLoadingPickupLocations
-                            ? "Loading…"
-                            : pickupStates.length === 0
-                              ? "No pickup points available"
-                              : "Select state"
-                        }
-                      />
-                    </SelectTrigger>
-                  </FormControl>
-                  <SelectContent>
-                    {pickupStates.map((s) => (
-                      <SelectItem key={s} value={s}>
-                        {prettyState(s)}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <FormMessage />
-                {pickupStates.length > 0 ? (
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    Choose your state to load pickup points.
-                  </p>
-                ) : null}
-              </FormItem>
-            )}
-          />
-
-          {/* pickup points */}
-          <FormField
-            control={form.control}
-            name="pickupLocationId"
-            rules={{ required: "Please select a pickup point" }}
-            render={({ field }) => (
-              <FormItem>
-                <div className="flex items-center justify-between gap-3">
-                  <FormLabel className="text-base font-semibold tracking-tight">
-                    Pickup points
-                  </FormLabel>
-                  {pickupState ? (
-                    <span className="text-xs text-muted-foreground">
-                      {prettyState(pickupState)}
-                    </span>
-                  ) : null}
-                </div>
-
-                <FormControl>
-                  <div className="space-y-2">
-                    {!pickupState ? (
-                      <p className="py-2 text-sm text-muted-foreground">
-                        Select a state to see pickup points.
-                      </p>
-                    ) : isLoadingPickupLocations ? (
-                      <div className="flex items-center gap-2 py-3 text-sm text-muted-foreground">
-                        <Loader2 className="size-4 animate-spin" />
-                        Loading pickup points…
-                      </div>
-                    ) : pickupLocations.length === 0 ? (
-                      <p className="py-2 text-sm text-muted-foreground">
-                        No pickup points available for this state.
-                      </p>
-                    ) : (
-                      <RadioGroup
-                        value={field.value}
-                        onValueChange={field.onChange}
-                        className={cn(
-                          "gap-2",
-                          isSettingPickup && "pointer-events-none opacity-60",
-                        )}
-                      >
-                        {pickupLocations.map((loc) => {
-                          const selected = field.value === loc.id;
-                          const inputId = `pickup-point-${loc.id}`;
-                          return (
-                            <label
-                              key={loc.id}
-                              htmlFor={inputId}
-                              className={cn(
-                                "flex w-full cursor-pointer items-center gap-3 rounded-xl border p-4 text-left transition-colors",
-                                selected
-                                  ? "border-foreground/30 bg-muted/40"
-                                  : "hover:border-foreground/20 hover:bg-muted/20",
-                              )}
-                            >
-                              <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-foreground text-background">
-                                <Store className="size-4" aria-hidden />
-                              </span>
-
-                              <span className="min-w-0 flex-1">
-                                <span className="block text-sm font-semibold leading-tight">
-                                  {loc.name}
-                                </span>
-                                <span className="mt-0.5 block text-xs text-muted-foreground">
-                                  {loc.address1}
-                                  {loc.address2
-                                    ? `, ${loc.address2}`
-                                    : ""} · {prettyState(loc.state)}
-                                </span>
-                                {loc.instructions ? (
-                                  <span className="mt-1 block text-xs text-muted-foreground">
-                                    {loc.instructions}
-                                  </span>
-                                ) : null}
-                              </span>
-
-                              {/* Radio last, matching the shipping option
-                                  rows: the row is read left to right and
-                                  the control belongs where the eye ends. */}
-                              <RadioGroupItem value={loc.id} id={inputId} />
-                            </label>
-                          );
-                        })}
-                      </RadioGroup>
-                    )}
-                  </div>
-                </FormControl>
-
-                {/* keep validation message */}
-                {pickupLocations.length > 0 ? <FormMessage /> : null}
-
-                {selectedPickupId ? (
-                  <p className="text-xs text-muted-foreground">
-                    We&apos;ll prepare your order for pickup at the selected
-                    location.
-                  </p>
-                ) : null}
-              </FormItem>
-            )}
-          />
-        </div>
-      )}
-
-      {hasShippingOptions && (
-        <div className="space-y-0.5 border-t pt-4">
-          <h3 className="text-base font-semibold tracking-tight">
-            Delivery options available
-          </h3>
-          <p className="text-sm text-muted-foreground">
-            Choose when you want to receive your order.
-          </p>
-        </div>
-      )}
-
-      {showShippingOptions && (
         <FormField
           control={form.control}
-          name="shippingOptionId"
-          rules={
-            isWhatsAppCheckout
-              ? undefined
-              : { required: "Please select a shipping option" }
-          }
+          name="deliveryMethod"
           render={({ field }) => (
             <FormItem>
-              <FormLabel className="text-sm">
-                Shipping option
-                {isWhatsAppCheckout ? (
-                  <span className="ml-1 font-normal text-muted-foreground">
-                    (optional)
-                  </span>
-                ) : null}
-              </FormLabel>
               <FormControl>
-                {isLoadingShippingOptions ? (
-                  <div className="flex items-center gap-2 py-3 text-sm text-muted-foreground">
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    Loading options…
-                  </div>
-                ) : shippingOptions.length === 0 ? (
-                  <p className="py-2 text-sm text-muted-foreground">
-                    No shipping options available for this location.
-                  </p>
-                ) : (
-                  /* Listed inline, not behind a modal: the options are
-                     the decision this card exists for, and a shopper
-                     should see what they are choosing between without
-                     opening anything. */
-                  <RadioGroup
-                    value={field.value}
-                    onValueChange={field.onChange}
-                    className={cn(
-                      "gap-2",
-                      isSettingShipping && "pointer-events-none opacity-60",
-                    )}
-                  >
-                    {shippingOptions.map((opt) => {
-                      const selected = field.value === opt.id;
-                      const inputId = `shipping-option-${opt.id}`;
-                      const freeFrom = Number(opt.freeShippingThreshold ?? 0);
-                      const basePrice = Number(opt.basePrice ?? 0);
-                      return (
-                        <label
-                          key={opt.id}
-                          htmlFor={inputId}
-                          className={cn(
-                            "flex w-full cursor-pointer items-center gap-3 rounded-xl border p-4 text-left transition-colors",
-                            selected
-                              ? "border-foreground/30 bg-muted/40"
-                              : "hover:border-foreground/20 hover:bg-muted/20",
-                          )}
-                        >
-                          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-foreground text-background">
-                            <Truck className="size-4" aria-hidden />
-                          </span>
-
-                          <span className="min-w-0 flex-1">
-                            <span className="block text-sm font-semibold leading-tight">
-                              {opt.name}
-                            </span>
-                            {opt.area && (
-                              <span className="mt-0.5 block text-xs text-muted-foreground">
-                                {opt.states[0]} · {opt.area}
-                              </span>
-                            )}
-                            {!opt.isFree && freeFrom > 0 && (
-                              <span className="mt-0.5 block text-xs text-muted-foreground">
-                                Free on orders from {money(freeFrom)}
-                              </span>
-                            )}
-                          </span>
-
-                          <span className="shrink-0 text-right text-sm font-semibold">
-                            {opt.isFree ? (
-                              <>
-                                <span className="block">Free</span>
-                                {basePrice > 0 && (
-                                  <span className="block text-xs font-normal text-muted-foreground line-through">
-                                    {money(basePrice)}
-                                  </span>
-                                )}
-                              </>
-                            ) : (
-                              money(opt.price)
-                            )}
-                          </span>
-
-                          {/* Radio last, as in the reference: the row is
-                              read left to right and the control belongs
-                              where the eye finishes. */}
-                          <RadioGroupItem value={opt.id} id={inputId} />
-                        </label>
-                      );
-                    })}
-                  </RadioGroup>
-                )}
+                <div
+                  role="radiogroup"
+                  aria-label="Delivery or pickup"
+                  className="grid grid-cols-2 gap-1 rounded-xl bg-muted p-1"
+                >
+                  {(
+                    [
+                      { value: "shipping", label: "Delivery" },
+                      { value: "pickup", label: "Pickup" },
+                    ] as const
+                  ).map((opt) => {
+                    const active = field.value === opt.value;
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        onClick={() => field.onChange(opt.value)}
+                        className={cn(
+                          "h-11 rounded-lg border text-sm font-medium transition-colors",
+                          active
+                            ? "border-foreground/20 bg-background text-foreground shadow-xs"
+                            : "border-transparent text-muted-foreground hover:text-foreground",
+                        )}
+                      >
+                        {opt.label}
+                      </button>
+                    );
+                  })}
+                </div>
               </FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
+
+        {isShipping && <CheckoutAddressFields form={form} />}
+
+        {isPickup && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between gap-3">
+              <h3 className="text-base font-semibold tracking-tight">
+                Pickup point
+              </h3>
+              <Saving show={isSettingPickup} />
+            </div>
+
+            {isLoadingPickupLocations ? (
+              <Loading>Finding pickup points…</Loading>
+            ) : allPickupLocations.length === 0 ? (
+              <Notice>
+                This store doesn&apos;t have pickup points yet. Choose Delivery
+                instead.
+              </Notice>
+            ) : onlyPickupPoint ? (
+              <div className="flex items-start gap-3 rounded-lg border border-foreground/20 bg-muted/60 px-4 py-4">
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-medium">{onlyPickupPoint.name}</p>
+                  <p className="mt-0.5 text-sm text-muted-foreground">
+                    {pickupAddress(onlyPickupPoint)}
+                  </p>
+                  {onlyPickupPoint.instructions ? (
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      {onlyPickupPoint.instructions}
+                    </p>
+                  ) : null}
+                </div>
+                <span className="shrink-0 text-sm font-semibold">Free</span>
+              </div>
+            ) : (
+              <>
+                {/* Only asked when the points span more than one state;
+                    with a single state the controller sets it. */}
+                {pickupStates.length > 1 ? (
+                  <FormField
+                    control={form.control}
+                    name="pickupState"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-sm font-medium">
+                          State
+                        </FormLabel>
+                        <Select
+                          value={field.value || ""}
+                          onValueChange={field.onChange}
+                        >
+                          <FormControl>
+                            <SelectTrigger className="h-12 w-full bg-muted text-base">
+                              <SelectValue placeholder="Choose a state" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            {pickupStates.map((s) => (
+                              <SelectItem key={s} value={s}>
+                                {prettyState(s)}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                ) : null}
+
+                {pickupState ? (
+                  <FormField
+                    control={form.control}
+                    name="pickupLocationId"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormControl>
+                          <RadioGroup
+                            value={field.value ?? ""}
+                            onValueChange={field.onChange}
+                            aria-label="Pickup point"
+                            className="gap-0 overflow-hidden rounded-lg border"
+                          >
+                            {pickupLocations.map((loc) => (
+                              <ChoiceRow
+                                key={loc.id}
+                                id={`pickup-point-${loc.id}`}
+                                value={loc.id}
+                                selected={field.value === loc.id}
+                                title={loc.name}
+                                details={
+                                  <>
+                                    {pickupAddress(loc)}
+                                    {loc.instructions ? (
+                                      <span className="mt-1 block">
+                                        {loc.instructions}
+                                      </span>
+                                    ) : null}
+                                  </>
+                                }
+                                price="Free"
+                              />
+                            ))}
+                          </RadioGroup>
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                ) : null}
+              </>
+            )}
+
+            <CheckoutPickupContactFields form={form} className="pt-2" />
+          </div>
+        )}
+      </section>
+
+      {isShipping && (
+        <section className="space-y-4">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-lg font-semibold tracking-tight">
+              Delivery method
+            </h2>
+            <Saving show={isSettingShipping} />
+          </div>
+
+          <FormField
+            control={form.control}
+            name="shippingOptionId"
+            render={({ field }) => (
+              <FormItem>
+                {!stateField?.trim() ? (
+                  <Notice>
+                    Enter your address to see the delivery options.
+                  </Notice>
+                ) : isLoadingShippingOptions ? (
+                  <Loading>Finding delivery options…</Loading>
+                ) : shippingOptions.length === 0 ? (
+                  <Notice>
+                    There&apos;s no delivery to {stateField.trim()} yet. Check
+                    the state is spelt correctly, or contact the store.
+                  </Notice>
+                ) : (
+                  // Listed inline, not behind a modal: the options are
+                  // the decision this section exists for. The cheapest
+                  // is already picked, so the total is always real.
+                  <FormControl>
+                    <RadioGroup
+                      value={field.value ?? ""}
+                      onValueChange={field.onChange}
+                      aria-label="Delivery method"
+                      className="gap-0 overflow-hidden rounded-lg border"
+                    >
+                      {shippingOptions.map((opt) => {
+                        const freeFrom = Number(opt.freeShippingThreshold ?? 0);
+                        const basePrice = Number(opt.basePrice ?? 0);
+                        const details = [
+                          opt.area ? `${opt.states[0]} · ${opt.area}` : null,
+                          !opt.isFree && freeFrom > 0
+                            ? `Free on orders from ${money(freeFrom)}`
+                            : null,
+                        ].filter(Boolean);
+
+                        return (
+                          <ChoiceRow
+                            key={opt.id}
+                            id={`shipping-option-${opt.id}`}
+                            value={opt.id}
+                            selected={field.value === opt.id}
+                            title={opt.name}
+                            details={
+                              details.length ? details.join(" · ") : undefined
+                            }
+                            price={
+                              opt.isFree ? (
+                                <>
+                                  <span className="block">Free</span>
+                                  {basePrice > 0 && (
+                                    <span className="block text-xs font-normal text-muted-foreground line-through">
+                                      {money(basePrice)}
+                                    </span>
+                                  )}
+                                </>
+                              ) : (
+                                money(opt.price)
+                              )
+                            }
+                          />
+                        );
+                      })}
+                    </RadioGroup>
+                  </FormControl>
+                )}
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </section>
       )}
-    </section>
+    </>
   );
 }
