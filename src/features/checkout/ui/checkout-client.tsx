@@ -155,10 +155,10 @@ export function CheckoutClient({
         <div className="mx-auto w-full max-w-7xl md:flex md:min-h-screen md:items-stretch">
           <Form {...form}>
             <section className="min-w-0 px-4 pb-12 pt-6 md:basis-7/12 md:px-10 md:py-12">
-              {/* Capped and pushed toward the seam, so the fields sit
-                  next to the order they're for rather than across a
-                  wide gap from it. */}
-              <div className="w-full max-w-xl space-y-10 md:ml-auto">
+              {/* Full column width, so the form's left edge lines up
+                  with the header's (Secure checkout) and the order
+                  column's right edge with the cart icon. */}
+              <div className="space-y-10">
                 <form
                   id="checkout-form"
                   onSubmit={form.handleSubmit(onSubmit)}

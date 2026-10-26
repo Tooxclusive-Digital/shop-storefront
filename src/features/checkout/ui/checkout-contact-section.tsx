@@ -41,11 +41,12 @@ export function CheckoutContactSection({ form }: CheckoutContactSectionProps) {
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="text-lg font-semibold tracking-tight">Contact</h2>
         {/* Signing in is a shortcut, not a step: a link beside the
-            heading (the login page has Google too), so a guest goes
-            straight to the email field. */}
+            heading (the login page has Google too, and both bring the
+            shopper back here), so a guest goes straight to the email
+            field. */}
         {!isAuthenticated ? (
           <Link
-            href={`/account/login?next=${encodeURIComponent(pathname ?? "/")}`}
+            href={`/login?callbackUrl=${encodeURIComponent(pathname ?? "/")}`}
             className="text-sm font-medium underline underline-offset-4"
           >
             Log in

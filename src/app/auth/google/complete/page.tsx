@@ -4,6 +4,7 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { signIn } from "next-auth/react";
 import Link from "next/link";
+import { safeRedirectPath } from "@/shared/utils/safe-redirect-path";
 
 function CompleteInner() {
   const router = useRouter();
@@ -16,9 +17,7 @@ function CompleteInner() {
     ran.current = true;
 
     const code = params.get("code");
-    const nextRaw = params.get("next") ?? "/";
-    const next =
-      nextRaw.startsWith("/") && !nextRaw.startsWith("//") ? nextRaw : "/";
+    const next = safeRedirectPath(params.get("next"), "/");
 
     (async () => {
       if (!code) {
