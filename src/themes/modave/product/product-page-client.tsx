@@ -8,6 +8,7 @@ import type {
   ProductReview,
 } from "@/features/Products/types/products";
 import { getCategoryHref } from "@/shared/utils/getCategoryHref";
+import { productCategoryTrail } from "@/shared/utils/category-trail";
 import { Element } from "react-scroll";
 import { WriteReviewDialog } from "@/features/reviews/ui/write-review-dialog";
 import { useRouter } from "next/navigation";
@@ -122,18 +123,14 @@ export function ProductPageClient({
         <Breadcrumb
           items={[
             { label: "Home", href: "/" },
-            // Only the product's primary category — a product may carry
-            // additional curation-only tags (e.g. lsahome's room-section
-            // categories like "Bathroom — Towels") that shouldn't surface
-            // here as if they were part of the real catalog hierarchy.
-            ...(product.categories[0]
-              ? [
-                  {
-                    label: product.categories[0].name,
-                    href: getCategoryHref(product.categories[0]),
-                  },
-                ]
-              : []),
+            // The product's most specific category and its parents
+            // (Bath Linen › Towels). Curation-only tags such as lsahome's
+            // room-section categories ("Bathroom — Towels") have no parent,
+            // so a real category path always wins over them.
+            ...productCategoryTrail(product.categories).map((c) => ({
+              label: c.name,
+              href: getCategoryHref(c),
+            })),
             { label: product.name },
           ]}
         />

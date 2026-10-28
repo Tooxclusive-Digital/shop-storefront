@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { ProductJsonLd } from "@/shared/seo/product-json-ld";
 import { BreadcrumbJsonLd } from "@/shared/seo/breadcrumb-json-ld";
+import { getCategoryHref } from "@/shared/utils/getCategoryHref";
+import { productCategoryTrail } from "@/shared/utils/category-trail";
 import { ProductPageClient } from "@/features/Products/ui/product-page-client";
 import { BundlePageClient } from "@/features/Products/ui/ProductDetails/variants/Bundle/bundle-page-client";
 import {
@@ -167,15 +169,15 @@ export default async function ProductPage({
       ? `${baseUrl}/products/${product.slug}`
       : `/products/${product.slug}`;
 
-  // ✅ IMPORTANT: use /collections not /category (based on your routing)
+  // The same trail and links as the visible breadcrumb: the most specific
+  // category and its parents, a hub at /collections/hubs/. Listing every
+  // category the product is in told search engines it sat under each of
+  // them in turn (Bath Linen, then Towels, then Bestsellers).
   const breadcrumbItems = [
     { name: "Home", url: baseUrl && baseUrl.trim() ? baseUrl : "/" },
-    ...(product.categories ?? []).map((cat: any) => ({
+    ...productCategoryTrail(product.categories).map((cat) => ({
       name: cat.name,
-      url:
-        baseUrl && baseUrl.trim()
-          ? `${baseUrl}/collections/${cat.slug}`
-          : `/collections/${cat.slug}`,
+      url: `${baseUrl && baseUrl.trim() ? baseUrl : ""}${getCategoryHref(cat)}`,
     })),
     { name: product.name, url: productUrl },
   ];

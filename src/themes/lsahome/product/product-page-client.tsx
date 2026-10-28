@@ -8,6 +8,7 @@ import type {
 import type { StorefrontConfigV1 } from "@/config/types/types";
 import { resolveProductGuide } from "@/shared/utils/resolve-guide";
 import { getCategoryHref } from "@/shared/utils/getCategoryHref";
+import { productCategoryTrail } from "@/shared/utils/category-trail";
 import { Breadcrumb } from "@/themes/lsahome/collections/breadcrumb";
 import { ScrollReveal } from "@/shared/animations/scroll-reveal";
 import { useAppSelector } from "@/store/hooks";
@@ -50,7 +51,10 @@ export function ProductPageClient({
   );
   const [activeColour, setActiveColour] = useState<string | null>(null);
 
-  const primaryCategory = product.categories?.[0];
+  // Bath Linen › Towels, and "Towels" over the title: the most specific
+  // category, not the parent the API happens to list first.
+  const categoryTrail = productCategoryTrail(product.categories);
+  const primaryCategory = categoryTrail[categoryTrail.length - 1];
 
   // Which size guide (if any) this product offers in a modal — matched
   // on category, so a mattress PDP gets the mattress chart.
@@ -87,14 +91,10 @@ export function ProductPageClient({
           items={[
             { label: "Home", href: "/" },
             { label: "Shop All", href: "/shop" },
-            ...(primaryCategory
-              ? [
-                  {
-                    label: primaryCategory.name,
-                    href: getCategoryHref(primaryCategory),
-                  },
-                ]
-              : []),
+            ...categoryTrail.map((c) => ({
+              label: c.name,
+              href: getCategoryHref(c),
+            })),
             { label: product.name },
           ]}
         />
