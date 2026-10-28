@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
@@ -70,6 +69,42 @@ export async function generateMetadata({
   };
 }
 
+/** How many picks the related-products rail is filled with. */
+const RELATED_LIMIT = 8;
+/** Fewer than a row of picks from a category and its parent tops it up;
+ * seven candles beat seven candles and whatever Fragrance lists first. */
+const RELATED_ENOUGH = 4;
+
+/**
+ * Related picks from the product's most specific category first (Scented
+ * Candle, not all of Fragrance), then its parents only when that category
+ * can't fill a row. Taking the product's first category meant the hub, so
+ * a candle was recommended whatever the hub listed first.
+ */
+async function listRelatedProducts(
+  trail: { id: string | number }[],
+  currentSlug: string,
+) {
+  const seen = new Set<string>([currentSlug]);
+  const picks: Awaited<ReturnType<typeof listProducts>> = [];
+
+  for (const category of [...trail].reverse()) {
+    const batch = await listProducts({
+      categoryId: String(category.id),
+      limit: RELATED_LIMIT + 1,
+      offset: 0,
+    });
+    for (const p of batch) {
+      if (seen.has(p.slug)) continue;
+      seen.add(p.slug);
+      picks.push(p);
+    }
+    if (picks.length >= RELATED_ENOUGH) break;
+  }
+
+  return picks.slice(0, RELATED_LIMIT);
+}
+
 export default async function ProductPage({
   params,
 }: {
@@ -84,20 +119,9 @@ export default async function ProductPage({
 
   if (!product || Array.isArray(product)) return notFound();
 
-  // ✅ pick a “primary” category safely
-  const primaryCategory =
-    (product.categories ?? []).find((c: any) => c?.slug) ??
-    product.categories?.[0];
-
   const [reviews, relatedProducts] = await Promise.all([
     getProductReviews(product.id),
-    primaryCategory
-      ? listProducts({
-          categoryId: String(primaryCategory.id),
-          limit: 8,
-          offset: 0,
-        })
-      : Promise.resolve([]),
+    listRelatedProducts(productCategoryTrail(product.categories), product.slug),
   ]);
 
   if (product.type === "bundle") {
