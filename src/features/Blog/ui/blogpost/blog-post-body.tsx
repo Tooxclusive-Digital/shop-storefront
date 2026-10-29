@@ -5,8 +5,8 @@ const PROSE =
 
 /**
  * With `container` (the theme's page container), the text is a readable
- * column starting at the header's edge, and `aside` (the share bar) sits
- * beside it on wide screens. Without it, the original centred column.
+ * column centred in it, and `aside` (the share bar) sits just left of the
+ * text on wide screens. Without it, the original centred column.
  */
 export function BlogPostBody({
   html,
@@ -20,9 +20,20 @@ export function BlogPostBody({
   if (container) {
     return (
       <section className={`${container} py-10`}>
-        <div className="lg:grid lg:grid-cols-[minmax(0,48rem)_auto] lg:gap-16">
-          <div className={PROSE} dangerouslySetInnerHTML={{ __html: html }} />
-          {aside ? <div>{aside}</div> : null}
+        {/* Equal side columns, each at least the share bar's width, keep
+            the text centred; the share bar sits in the left one, against
+            the text. The text comes first for screen readers and on small
+            screens. */}
+        <div className="lg:grid lg:grid-cols-[minmax(4rem,1fr)_minmax(0,48rem)_minmax(4rem,1fr)] lg:gap-10">
+          <div
+            className={`${PROSE} lg:col-start-2 lg:row-start-1`}
+            dangerouslySetInnerHTML={{ __html: html }}
+          />
+          {aside ? (
+            <div className="lg:col-start-1 lg:row-start-1 lg:flex lg:items-start lg:justify-end">
+              {aside}
+            </div>
+          ) : null}
         </div>
       </section>
     );
