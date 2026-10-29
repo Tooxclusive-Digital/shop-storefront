@@ -7,6 +7,8 @@ import { BlogPostRenderer } from "@/features/Blog/ui/blogpost/blog-post-renderer
 import { getRelatedBlogPosts } from "@/features/Blog/actions/related";
 import { RelatedPosts } from "@/features/Blog/ui/related-posts";
 import { buildMetadata } from "@/shared/seo/build-metadata";
+import { getTheme } from "@/themes/registry";
+import { themeContainerClass } from "@/themes/theme-container";
 
 // ✅ cache to avoid double hits from generateMetadata + page
 const getStorefrontConfig = cache(async () => _getStorefrontConfig());
@@ -100,7 +102,10 @@ export default async function BlogPostPage({
         canonicalUrl={canonicalUrl}
         config={config}
       />
-      <RelatedPosts posts={related} />
+      <RelatedPosts
+        posts={related}
+        container={themeContainerClass(getTheme(config).key)}
+      />
     </>
   );
 }
