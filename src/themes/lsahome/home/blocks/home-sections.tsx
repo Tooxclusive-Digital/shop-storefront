@@ -58,7 +58,12 @@ export function HomeSections({ sections }: { sections?: HomeSectionV1[] }) {
             case "fabricGuideTeaserSection":
               return <FabricGuideTeaserSection config={section} />;
             case "blogTeaserSection":
-              return <BlogTeaserSection config={section} />;
+              // Loads the store's posts; the rest of the page doesn't wait.
+              return (
+                <Suspense fallback={null}>
+                  <BlogTeaserSection config={section} />
+                </Suspense>
+              );
             case "bestSellersProducts":
               if (section.enabled === false) return null;
               return (

@@ -34,7 +34,7 @@ export function BlogListOne({
   const rest = posts.slice(3, 3 + gridLimit);
 
   return (
-    <div className={className ?? "w-[99%] mx-auto"}>
+    <div className={className ?? "w-full"}>
       {/* Top editorial row */}
       <section className="grid gap-6 lg:grid-cols-3">
         {/* Featured */}

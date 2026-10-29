@@ -1,0 +1,36 @@
+// Pure constants — safe to import from BOTH server and client modules
+// (see theme-keys.ts). The hooks in use-theme-container.ts read the theme
+// from the hydrated store; server pages pass the resolved key in.
+
+/**
+ * The page container width for each theme.
+ *
+ * Shared feature pages (shop, search, checkout, blog) render inside every
+ * theme, so they cannot hardcode a max-width without being wrong
+ * somewhere. lsahome caps at 88rem across 39 of its own pages. A page
+ * that set neither stretched edge to edge on a wide screen while the
+ * rest of the theme stayed contained.
+ *
+ * modave's own chrome — site-header and footer-one — is `w-[95%]
+ * mx-auto` with no cap, so a capped shop page pulled away from the nav
+ * and footer above ~1345px. It takes "none" to stay in line with them.
+ *
+ * Add a theme here when it joins — the fallback is the previous
+ * behaviour for pages that predate this map.
+ */
+export const THEME_MAX_WIDTH: Record<string, string> = {
+  lsahome: "max-w-[88rem]",
+  modave: "none",
+  // venam's header, category row and product rails are all
+  // `w-[95%] max-w-[88rem]`, so shared pages have to match or they pull
+  // away from the chrome on wide screens.
+  venam: "max-w-[88rem]",
+};
+
+export const FALLBACK_MAX_WIDTH = "max-w-7xl";
+
+/** The full container: centred, 95% wide, capped to the theme's width. */
+export function themeContainerClass(themeKey: string | null | undefined) {
+  const max = (themeKey && THEME_MAX_WIDTH[themeKey]) || FALLBACK_MAX_WIDTH;
+  return max === "none" ? "mx-auto w-[95%]" : `mx-auto w-[95%] ${max}`;
+}

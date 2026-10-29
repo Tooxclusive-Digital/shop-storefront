@@ -18,6 +18,11 @@ type Props = {
   summary?: string;
   tags?: string[];
   offsetTop?: number;
+  /** "fixed" pins the desktop bar to the window's left edge; "inline"
+   *  keeps it in the page, sticky beside the text, for layouts whose
+   *  content starts at the header's edge (where a fixed bar would cover
+   *  it). The mobile bar is fixed to the bottom either way. */
+  placement?: "fixed" | "inline";
 };
 
 export default function FloatingShare({
@@ -26,6 +31,7 @@ export default function FloatingShare({
   summary,
   tags = [],
   offsetTop = 260,
+  placement = "fixed",
 }: Props) {
   const [href, setHref] = useState(() => {
     if (url) return url;
@@ -151,8 +157,12 @@ export default function FloatingShare({
     <>
       {/* 🖥️ Desktop floating bar */}
       <aside
-        className="fixed left-2 top-[30vh] hidden lg:block z-1000"
-        style={{ marginTop: offsetTop }}
+        className={
+          placement === "inline"
+            ? "sticky top-32 hidden w-fit lg:block"
+            : "fixed left-2 top-[30vh] hidden lg:block z-1000"
+        }
+        style={placement === "inline" ? undefined : { marginTop: offsetTop }}
         aria-label="Share this post"
       >
         <div className="flex flex-col gap-2 rounded-xl border bg-background/80 backdrop-blur p-2 shadow-sm">

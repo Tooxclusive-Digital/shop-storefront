@@ -2,11 +2,18 @@ import Link from "next/link";
 import Image from "next/image";
 import type { BlogPost } from "../actions/blog";
 
-export function RelatedPosts({ posts }: { posts: BlogPost[] }) {
+export function RelatedPosts({
+  posts,
+  container = "mx-auto w-[95%] max-w-6xl",
+}: {
+  posts: BlogPost[];
+  /** The theme's page container, to line up with the header and footer. */
+  container?: string;
+}) {
   if (!posts?.length) return null;
 
   return (
-    <section className="mx-auto w-[95%] max-w-6xl py-10">
+    <section className={`${container} py-10`}>
       <div className="mb-5">
         <h2 className="text-xl font-semibold">Related posts</h2>
         <p className="text-sm text-muted-foreground">
