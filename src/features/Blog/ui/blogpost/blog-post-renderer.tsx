@@ -33,9 +33,10 @@ export function BlogPostRenderer({
       />
     ) : null;
 
-  // V1 lines up with the theme's header and footer: its text starts at
-  // their edge, so the share bar moves beside the text instead of being
-  // fixed to the window's edge over it.
+  // V1 lines up with the theme's header and footer: the hero spans their
+  // width (its title starts at their edge) and the text is centred in it,
+  // so the share bar sits beside the text instead of being fixed to the
+  // window's edge over the title.
   if (variant !== "V2" && variant !== "V3") {
     const container = themeContainerClass(getTheme(config).key);
     return (
