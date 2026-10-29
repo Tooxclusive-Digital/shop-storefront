@@ -2,8 +2,25 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import type { BlogTeaserSectionV1 } from "@/config/types/pages/Home/home-sections.types";
+import { listBlogPostsPublic } from "@/features/Blog/actions/blog";
 
-export function BlogTeaserSection({
+function fmtDate(iso?: string | null) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  return new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  }).format(d);
+}
+
+/**
+ * The store's newest posts, one per column. The section's words (eyebrow,
+ * title, link) come from the theme config; its `items` are demo posts and
+ * aren't shown. With no posts yet, the section stays hidden.
+ */
+export async function BlogTeaserSection({
   config,
 }: {
   config: BlogTeaserSectionV1;
@@ -11,6 +28,12 @@ export function BlogTeaserSection({
   if (config.enabled === false) return null;
 
   const columns = config.layout?.columns ?? 3;
+  const { items: posts } = await listBlogPostsPublic({
+    page: 1,
+    limit: columns,
+  });
+  if (!posts.length) return null;
+
   const gridColsClass =
     columns === 2 ? "grid-cols-1 md:grid-cols-2" : "grid-cols-1 md:grid-cols-3";
 
@@ -46,36 +69,39 @@ export function BlogTeaserSection({
         </div>
 
         <div className={`grid gap-6 ${gridColsClass}`}>
-          {config.items.map((item) => (
-            <Link key={item.id} href={item.href} className="group block">
-              <div className="relative aspect-[4/3] overflow-hidden rounded-xl">
-                <Image
-                  src={item.image.src}
-                  alt={item.image.alt ?? item.title}
-                  fill
-                  sizes="(min-width: 768px) 33vw, 100vw"
-                  className="object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-                {item.category ? (
-                  <span className="absolute top-3 left-3 rounded-full bg-background/90 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-foreground">
-                    {item.category}
-                  </span>
+          {posts.map((post) => (
+            <Link
+              key={post.id}
+              href={`/blog/${post.slug}`}
+              className="group block"
+            >
+              <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-muted">
+                {post.coverImageUrl ? (
+                  <Image
+                    src={post.coverImageUrl}
+                    alt={post.title}
+                    fill
+                    sizes="(min-width: 768px) 33vw, 100vw"
+                    className="object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
                 ) : null}
               </div>
 
               <div className="mt-4">
-                {item.date ? (
+                {post.publishedAt ? (
                   <p className="mb-2 text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-                    {item.date}
+                    {fmtDate(post.publishedAt)}
                   </p>
                 ) : null}
 
                 <h3 className="font-heading text-lg font-semibold text-foreground">
-                  {item.title}
+                  {post.title}
                 </h3>
-                <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">
-                  {item.excerpt}
-                </p>
+                {post.excerpt ? (
+                  <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">
+                    {post.excerpt}
+                  </p>
+                ) : null}
               </div>
             </Link>
           ))}

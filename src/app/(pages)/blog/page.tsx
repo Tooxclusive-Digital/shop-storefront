@@ -5,6 +5,8 @@ import { listBlogPostsPublic } from "@/features/Blog/actions/blog";
 import { BlogListRenderer } from "@/features/Blog/ui/bloglist/blog-list-renderer";
 import Pagination from "@/shared/ui/pagination";
 import { BlogEmptyState } from "@/features/Blog/ui/blog-empty-state";
+import { getTheme } from "@/themes/registry";
+import { themeContainerClass } from "@/themes/theme-container";
 
 export async function generateMetadata(): Promise<Metadata> {
   const config = await getStorefrontConfig();
@@ -49,9 +51,13 @@ export default async function BlogPage({
   const heading = config.pages?.blog?.heading ?? "Journal";
   const subheading = config.pages?.blog?.subheading;
 
+  // The theme's own container, with no padding of its own: the header and
+  // footer sit in it, so the page lines up with them at every width.
+  const container = themeContainerClass(getTheme(config).key);
+
   return (
-    <main className="py-12 px-4 sm:px-6 lg:px-8">
-      <div className="mx-auto w-[95%] max-w-[88rem]">
+    <main className="py-12">
+      <div className={container}>
         <header className="mb-10">
           <h1 className="font-heading text-3xl font-semibold text-foreground md:text-4xl">
             {heading}
@@ -65,7 +71,14 @@ export default async function BlogPage({
 
         {items.length ? (
           <>
-            <BlogListRenderer variant={variant} posts={items} />
+            {/* Keyed by page: the cards fade in once, when first scrolled
+                into view, so a list reused for the next page would keep
+                its new cards invisible. */}
+            <BlogListRenderer
+              key={currentPage}
+              variant={variant}
+              posts={items}
+            />
 
             {totalPages > 1 ? (
               <Pagination

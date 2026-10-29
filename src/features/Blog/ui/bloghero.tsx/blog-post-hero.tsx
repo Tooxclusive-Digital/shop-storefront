@@ -13,18 +13,28 @@ function fmtDate(iso?: string | null) {
   }).format(d);
 }
 
-export function BlogPostHero({ post }: { post: BlogPost }) {
+/** `container` is the theme's page container (theme-container.ts): the
+ *  title starts and the cover ends where the header and footer do. */
+export function BlogPostHero({
+  post,
+  container,
+}: {
+  post: BlogPost;
+  container: string;
+}) {
   return (
-    <section>
-      <div className="grid grid-cols-1 items-start gap-6 border-b p-6 md:grid-cols-2 md:items-center">
+    <section className="border-b">
+      <div
+        className={`${container} grid grid-cols-1 items-start gap-6 py-8 md:grid-cols-2 md:items-center`}
+      >
         {/* Left */}
-        <div className="flex flex-col gap-6 lg:pl-12">
+        <div className="flex flex-col gap-6">
           <Breadcrumb
             items={[{ label: "Blog", href: "/blog" }, { label: post.title }]}
           />
 
           <div>
-            <h1 className="text-3xl font-bold sm:text-4xl md:text-5xl">
+            <h1 className="font-heading text-3xl font-semibold sm:text-4xl md:text-5xl">
               {post.title}
             </h1>
 
