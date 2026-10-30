@@ -31,6 +31,7 @@ import {
   CheckoutPickupContactFields,
 } from "./checkout-address-fields";
 import { useMoney } from "@/shared/hooks/use-money";
+import { DeliveryOptionPicker } from "./delivery-option-picker";
 
 interface CheckoutShippingSectionProps {
   form: CheckoutFormInstance;
@@ -56,6 +57,9 @@ function pickupAddress(loc: PickupLocation) {
     .filter(Boolean)
     .join(", ");
 }
+
+/** Past this many options, delivery is a searchable picker, not a list. */
+const MAX_LISTED_OPTIONS = 6;
 
 /** A choice in a bordered list: radio first, then what it is, then the
  *  price. One box with dividers rather than a card per option, and no
@@ -141,6 +145,10 @@ export function CheckoutShippingSection({
     name: "deliveryMethod",
   });
   const stateField = useWatch({ control: form.control, name: "state" });
+  // What they've typed for the street and city: the delivery picker puts
+  // options naming the same place first.
+  const cityField = useWatch({ control: form.control, name: "city" });
+  const address1Field = useWatch({ control: form.control, name: "address1" });
   const pickupState = useWatch({ control: form.control, name: "pickupState" });
 
   const isPickup = deliveryMethod === "pickup";
@@ -340,56 +348,84 @@ export function CheckoutShippingSection({
                     There&apos;s no delivery to {stateField.trim()} yet. Check
                     the state is spelt correctly, or contact the store.
                   </Notice>
+                ) : shippingOptions.length > MAX_LISTED_OPTIONS ? (
+                  // A long list (a city's areas, priced differently) is a
+                  // searchable picker: dozens of rows would push payment
+                  // far down the page. Nothing is picked until the
+                  // shopper does.
+                  <FormControl>
+                    <DeliveryOptionPicker
+                      options={shippingOptions}
+                      value={field.value ?? ""}
+                      onChange={field.onChange}
+                      addressHint={`${cityField ?? ""} ${address1Field ?? ""}`}
+                      formatPrice={(opt) =>
+                        opt.isFree ? "Free" : money(opt.price)
+                      }
+                    />
+                  </FormControl>
                 ) : (
                   // Listed inline, not behind a modal: the options are
-                  // the decision this section exists for. The cheapest
-                  // is already picked, so the total is always real.
-                  <FormControl>
-                    <RadioGroup
-                      value={field.value ?? ""}
-                      onValueChange={field.onChange}
-                      aria-label="Delivery method"
-                      className="gap-0 overflow-hidden rounded-lg border"
-                    >
-                      {shippingOptions.map((opt) => {
-                        const freeFrom = Number(opt.freeShippingThreshold ?? 0);
-                        const basePrice = Number(opt.basePrice ?? 0);
-                        const details = [
-                          opt.area ? `${opt.states[0]} · ${opt.area}` : null,
-                          !opt.isFree && freeFrom > 0
-                            ? `Free on orders from ${money(freeFrom)}`
-                            : null,
-                        ].filter(Boolean);
+                  // the decision this section exists for. One option is
+                  // picked for the shopper; with several they choose (see
+                  // use-checkout-controller), so it says so until they do.
+                  <>
+                    {shippingOptions.length > 1 && !field.value ? (
+                      <p className="mb-2 text-sm text-muted-foreground">
+                        Choose the option for your address.
+                      </p>
+                    ) : null}
+                    <FormControl>
+                      <RadioGroup
+                        value={field.value ?? ""}
+                        onValueChange={field.onChange}
+                        aria-label="Delivery method"
+                        className="gap-0 overflow-hidden rounded-lg border"
+                      >
+                        {shippingOptions.map((opt) => {
+                          const freeFrom = Number(
+                            opt.freeShippingThreshold ?? 0,
+                          );
+                          const basePrice = Number(opt.basePrice ?? 0);
+                          const details = [
+                            opt.area ? `${opt.states[0]} · ${opt.area}` : null,
+                            !opt.isFree && freeFrom > 0
+                              ? `Free on orders from ${money(freeFrom)}`
+                              : null,
+                          ].filter(Boolean);
 
-                        return (
-                          <ChoiceRow
-                            key={opt.id}
-                            id={`shipping-option-${opt.id}`}
-                            value={opt.id}
-                            selected={field.value === opt.id}
-                            title={opt.name}
-                            details={
-                              details.length ? details.join(" · ") : undefined
-                            }
-                            price={
-                              opt.isFree ? (
-                                <>
-                                  <span className="block">Free</span>
-                                  {basePrice > 0 && (
-                                    <span className="block text-xs font-normal text-muted-foreground line-through">
-                                      {money(basePrice)}
-                                    </span>
-                                  )}
-                                </>
-                              ) : (
-                                money(opt.price)
-                              )
-                            }
-                          />
-                        );
-                      })}
-                    </RadioGroup>
-                  </FormControl>
+                          return (
+                            <ChoiceRow
+                              key={opt.id}
+                              id={`shipping-option-${opt.id}`}
+                              value={opt.id}
+                              selected={field.value === opt.id}
+                              title={opt.name}
+                              details={
+                                details.length
+                                  ? details.join(" · ")
+                                  : undefined
+                              }
+                              price={
+                                opt.isFree ? (
+                                  <>
+                                    <span className="block">Free</span>
+                                    {basePrice > 0 && (
+                                      <span className="block text-xs font-normal text-muted-foreground line-through">
+                                        {money(basePrice)}
+                                      </span>
+                                    )}
+                                  </>
+                                ) : (
+                                  money(opt.price)
+                                )
+                              }
+                            />
+                          );
+                        })}
+                      </RadioGroup>
+                    </FormControl>
+                  </>
                 )}
                 <FormMessage />
               </FormItem>
