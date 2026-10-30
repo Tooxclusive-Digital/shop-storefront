@@ -4,7 +4,13 @@ import * as React from "react";
 import { useSyncExternalStore } from "react";
 import { Check, ChevronDown, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Popover, PopoverContent, PopoverTrigger } from "@/shared/ui/popover";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/shared/ui/dialog";
 import {
   Sheet,
   SheetContent,
@@ -22,7 +28,7 @@ function subscribe(onChange: () => void) {
   return () => mql.removeEventListener("change", onChange);
 }
 
-/** Room for a panel under the field; a phone gets a sheet instead. */
+/** Room for a centred modal; a phone gets a sheet from the bottom. */
 function useIsWide() {
   return useSyncExternalStore(
     subscribe,
@@ -67,8 +73,8 @@ type Props = {
 /**
  * Picks one delivery option from a long list: a city's areas, priced
  * differently. A field like the address fields above it; it opens a
- * searchable list under the field, or a sheet from the bottom on a phone.
- * Options matching the address the shopper typed come first.
+ * modal with a search box and the list, a sheet from the bottom on a
+ * phone. Options matching the address the shopper typed come first.
  */
 export function DeliveryOptionPicker({
   options,
@@ -127,17 +133,26 @@ export function DeliveryOptionPicker({
     />
   );
 
+  const title = "Choose a delivery option";
+  const description =
+    "Search for your area and choose the one your address is in.";
+
   if (isWide) {
     return (
-      <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger asChild>{trigger}</PopoverTrigger>
-        <PopoverContent
-          align="start"
-          className="w-(--radix-popover-trigger-width) p-0"
-        >
-          {list}
-        </PopoverContent>
-      </Popover>
+      <>
+        {trigger}
+        <Dialog open={open} onOpenChange={setOpen}>
+          <DialogContent className="gap-0 p-0 sm:max-w-lg">
+            <DialogHeader className="px-5 pt-5 pb-3 text-left">
+              <DialogTitle>{title}</DialogTitle>
+              <DialogDescription className="sr-only">
+                {description}
+              </DialogDescription>
+            </DialogHeader>
+            {list}
+          </DialogContent>
+        </Dialog>
+      </>
     );
   }
 
@@ -150,9 +165,9 @@ export function DeliveryOptionPicker({
           className="h-[85dvh] gap-0 rounded-t-2xl p-0"
         >
           <SheetHeader className="px-4 pt-4 pb-3">
-            <SheetTitle>Choose a delivery option</SheetTitle>
+            <SheetTitle>{title}</SheetTitle>
             <SheetDescription className="sr-only">
-              Search for your area and choose the one your address is in.
+              {description}
             </SheetDescription>
           </SheetHeader>
           {list}
@@ -267,7 +282,7 @@ function OptionList({
         id={listId}
         role="listbox"
         aria-label="Delivery options"
-        className={cn("overflow-y-auto py-1", tall ? "flex-1" : "max-h-80")}
+        className={cn("overflow-y-auto py-1", tall ? "flex-1" : "max-h-[min(60vh,32rem)]")}
       >
         {visible.length === 0 ? (
           <p className="px-4 py-6 text-sm text-muted-foreground">
