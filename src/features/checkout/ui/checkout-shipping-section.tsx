@@ -31,6 +31,7 @@ import {
   CheckoutPickupContactFields,
 } from "./checkout-address-fields";
 import { useMoney } from "@/shared/hooks/use-money";
+import { DeliveryOptionPicker } from "./delivery-option-picker";
 
 interface CheckoutShippingSectionProps {
   form: CheckoutFormInstance;
@@ -57,7 +58,7 @@ function pickupAddress(loc: PickupLocation) {
     .join(", ");
 }
 
-/** Past this many options, delivery is a dropdown rather than a list. */
+/** Past this many options, delivery is a searchable picker, not a list. */
 const MAX_LISTED_OPTIONS = 6;
 
 /** A choice in a bordered list: radio first, then what it is, then the
@@ -144,6 +145,10 @@ export function CheckoutShippingSection({
     name: "deliveryMethod",
   });
   const stateField = useWatch({ control: form.control, name: "state" });
+  // What they've typed for the street and city: the delivery picker puts
+  // options naming the same place first.
+  const cityField = useWatch({ control: form.control, name: "city" });
+  const address1Field = useWatch({ control: form.control, name: "address1" });
   const pickupState = useWatch({ control: form.control, name: "pickupState" });
 
   const isPickup = deliveryMethod === "pickup";
@@ -345,28 +350,20 @@ export function CheckoutShippingSection({
                   </Notice>
                 ) : shippingOptions.length > MAX_LISTED_OPTIONS ? (
                   // A long list (a city's areas, priced differently) is a
-                  // dropdown: dozens of rows would push payment far down
-                  // the page. Nothing is picked until the shopper does.
-                  <Select
-                    value={field.value || ""}
-                    onValueChange={field.onChange}
-                  >
-                    <FormControl>
-                      <SelectTrigger
-                        aria-label="Delivery method"
-                        className="h-12 w-full bg-muted text-base"
-                      >
-                        <SelectValue placeholder="Choose a delivery option" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {shippingOptions.map((opt) => (
-                        <SelectItem key={opt.id} value={opt.id}>
-                          {opt.name} · {opt.isFree ? "Free" : money(opt.price)}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  // searchable picker: dozens of rows would push payment
+                  // far down the page. Nothing is picked until the
+                  // shopper does.
+                  <FormControl>
+                    <DeliveryOptionPicker
+                      options={shippingOptions}
+                      value={field.value ?? ""}
+                      onChange={field.onChange}
+                      addressHint={`${cityField ?? ""} ${address1Field ?? ""}`}
+                      formatPrice={(opt) =>
+                        opt.isFree ? "Free" : money(opt.price)
+                      }
+                    />
+                  </FormControl>
                 ) : (
                   // Listed inline, not behind a modal: the options are
                   // the decision this section exists for. One option is
