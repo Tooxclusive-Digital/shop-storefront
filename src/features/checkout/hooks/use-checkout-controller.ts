@@ -701,21 +701,19 @@ export function useCheckoutController(checkoutId: string) {
 
   // Delivery options are quoted per state, so when the state changes, or a
   // re-quote drops the picked option (its weight bands no longer cover the
-  // cart, say), the pick may no longer apply. The cheapest option that does
-  // is chosen instead, as it is when options first appear: the total is
-  // then always a real number, and the shopper only acts to pay more for
-  // a faster one.
+  // cart, say), the pick may no longer apply. A state with one option gets
+  // it picked. With several, the shopper chooses: they can be areas of a
+  // city priced differently rather than speeds, and only the shopper knows
+  // which is theirs, so picking the cheapest could undercharge them.
   useEffect(() => {
     if (deliveryMethod !== "shipping" || !shippingOptionsQuery.isSuccess) {
       return;
     }
     if (shippingOptions.some((o) => o.id === shippingOptionId)) return;
 
-    const cheapest = [...shippingOptions].sort(
-      (a, b) => Number(a.price ?? 0) - Number(b.price ?? 0),
-    )[0];
-    if (!cheapest && !shippingOptionId) return;
-    form.setValue("shippingOptionId", cheapest?.id ?? "", {
+    const only = shippingOptions.length === 1 ? shippingOptions[0] : null;
+    if (!only && !shippingOptionId) return;
+    form.setValue("shippingOptionId", only?.id ?? "", {
       shouldValidate: form.formState.isSubmitted,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
