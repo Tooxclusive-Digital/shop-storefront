@@ -520,7 +520,7 @@
           "eyebrow": "Explore",
           "title": "Shop by Category",
           "ctaLabel": "Explore All",
-          "ctaHref": "/shop",
+          "ctaHref": "/collections",
           "useLiveCategories": true,
           "layout": {
             "maxWidthClassName": "max-w-[88rem]",
