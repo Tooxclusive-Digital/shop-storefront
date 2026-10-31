@@ -130,6 +130,7 @@ export function ProductPageClient({
                 product={product}
                 categoryLabel={primaryCategory?.name}
                 productGuide={productGuide}
+                monogramEnabled={config?.pages?.monogram?.enabled !== false}
                 onActiveVariantImageChange={setActiveVariantImage}
                 onActiveColourChange={setActiveColour}
               />
