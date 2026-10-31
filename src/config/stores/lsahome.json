@@ -454,6 +454,89 @@
     }
   },
   "pages": {
+    "about": {
+      "version": 1,
+      "theme": "lsahome",
+      "seo": {
+        "title": "About LSA Home",
+        "description": "We believe that making our home comfortable is not a luxury, but a necessity. Our story, from our founders Lolade & Seun."
+      },
+      "sections": [
+        {
+          "type": "image",
+          "image": {
+            "src": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/stores/019efeca-7959-715e-9402-a26caf90cde0/media/about/01a19458-46a1-79c5-87a7-e24a43381481-lsa-about-hero.webp",
+            "alt": "Throws and fresh flowers at LSA Home"
+          }
+        },
+        {
+          "type": "intro",
+          "lead": "We believe that making our home comfortable is not a luxury, but a necessity.",
+          "text": "That is why our goal is to make innovative products that deliver on comfort and best value to make your living experience at home more enjoyable."
+        },
+        {
+          "type": "story",
+          "imagePosition": "right",
+          "image": {
+            "src": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/stores/019efeca-7959-715e-9402-a26caf90cde0/media/about/01a19458-4802-751b-8a01-87a5f267543c-lsa-about-founders.webp",
+            "alt": "Lolade and Seun, the founders of LSA Home"
+          },
+          "title": "From Our Founders",
+          "paragraphs": [
+            "We have always been fascinated with the tranquility of hotel rooms so when we were setting up our home years ago, we sought to recreate the same experience in our home. After searching extensively, we realized that it was nearly impossible to shop for good quality bedding in Nigeria.",
+            "So we decided to build a company that would make a wide range of great quality products for the bedroom and bathroom accessible in Nigeria without the need to shop abroad. After several years of research, hardwork and dedication, that vision is now a reality not only for homes in Nigeria but for several homes around the world.",
+            "We hope to continue to deepen people's consciousness about sleep, wellness and good living."
+          ],
+          "signature": "Lolade & Seun"
+        },
+        {
+          "type": "story",
+          "imagePosition": "left",
+          "image": {
+            "src": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/stores/019efeca-7959-715e-9402-a26caf90cde0/media/about/01a19458-48b3-761e-bef0-0af456b9f45a-lsa-about-journey.webp",
+            "alt": "Resting on an LSA Home pillow"
+          },
+          "eyebrow": "About LSA Home",
+          "title": "Our Journey, Our Ethos, Our Promise",
+          "paragraphs": [
+            "Our journey began in 2011 with a simple mission: to build a company that specialized in providing exceptional and comfortable essentials for the bed and bath space.",
+            "Our Ethos has been the same from the beginning. Starting with retailing other brands and then evolving to making our own line of products, we have always believed that bed and bath linen should not merely be decorative or treated as an essential. It should be expertly curated as a means to enhance people's well-being and comfort.",
+            "Our Promise to you is to consistently simplify decorating your bedroom and bathroom with innovative and exceptional products that deliver outstanding value and comfort; giving you great satisfaction."
+          ],
+          "cta": {
+            "label": "Meet our Products",
+            "href": "/shop"
+          }
+        },
+        {
+          "type": "banner",
+          "image": {
+            "src": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/stores/019efeca-7959-715e-9402-a26caf90cde0/media/about/01a19458-4bed-72ae-b63c-8c2608f228b4-lsa-about-approach.webp",
+            "alt": "Relaxing in LSA Home bedding"
+          },
+          "title": "Our Approach",
+          "text": "With the understanding that the quality of the finished product is determined from the foundation, our creation process always begin with identifying and sourcing the best raw materials for our products. We use the finest materials that meet qualities of sustainability and environmental friendliness. We also deploy a traceable supply chain to ensure that our products are authentic and of the best quality."
+        },
+        {
+          "type": "newsletter",
+          "image": {
+            "src": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/stores/019efeca-7959-715e-9402-a26caf90cde0/media/about/01a19458-4c99-71da-bae8-9929751fcb85-lsa-about-community.webp",
+            "alt": "LSA Home pillowcases"
+          },
+          "title": "Join Our Community to Get Exclusive Access to New Products, Events, Sale & More",
+          "placeholder": "Your E-mail",
+          "buttonLabel": "Subscribe",
+          "privacyHref": "/policies/privacy-policy"
+        },
+        {
+          "type": "latestPosts",
+          "title": "Latest Articles",
+          "ctaLabel": "View all",
+          "ctaHref": "/blog",
+          "columns": 3
+        }
+      ]
+    },
     "home": {
       "hero": {
         "variant": "V5",
