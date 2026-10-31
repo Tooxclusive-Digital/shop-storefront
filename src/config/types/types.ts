@@ -4,6 +4,7 @@ import type { NewsletterPopupConfigV1 } from "./pages/Newsletter/newsletter-popu
 import { FooterConfigV1 } from "./footer.types";
 import { HeaderConfigV1 } from "./header-types";
 import { AboutPageConfigV1 } from "./pages/About/about-page.types";
+import { LsahomeAboutPageConfigV1 } from "./pages/About/lsahome-about.types";
 import { AccountPageConfigV1 } from "./pages/Account/account-page.types";
 import { BlogPageConfigV1 } from "./pages/Blog/blog-page.types";
 import { CataloguePageConfigV1 } from "./pages/Catalogue/catalogue-page.types";
@@ -105,7 +106,7 @@ export type StorefrontConfigV1 = {
   footer?: FooterConfigV1;
   pages?: {
     home?: HomePageConfigV1;
-    about?: AboutPageConfigV1;
+    about?: AboutPageConfigV1 | LsahomeAboutPageConfigV1;
     contact?: ContactPageConfigV1;
     catalogue?: CataloguePageConfigV1;
     blog?: BlogPageConfigV1;
