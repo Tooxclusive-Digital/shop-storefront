@@ -12,6 +12,10 @@ import { ImageInline } from "../../image-types";
  */
 export type ConciergePageConfigV1 = {
   version: 1;
+  /** false takes the service off the store without deleting its content:
+   *  /pages/concierge-service 404s. Remove any footer links to it
+   *  separately. */
+  enabled?: boolean;
   seo?: PageSeoConfigV1;
 
   hero?: {
