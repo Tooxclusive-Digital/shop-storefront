@@ -418,17 +418,27 @@
     "social": [
       {
         "platform": "instagram",
-        "href": "https://instagram.com/lsahome"
+        "href": "https://www.instagram.com/lsa.home/"
       },
       {
         "platform": "facebook",
-        "href": "https://facebook.com/lsahome"
-      },
-      {
-        "platform": "youtube",
-        "href": "https://youtube.com/@lsahome"
+        "href": "https://www.facebook.com/LSAHOMECO/"
       }
     ],
+    "whatsapp": {
+      "enabled": true,
+      "title": "LSA HOME",
+      "intro": "Hi! How can we help you today?",
+      "note": "We typically reply within a few hours.",
+      "agents": [
+        {
+          "name": "LSA HOME",
+          "role": "Customer care",
+          "phone": "2348097148669"
+        }
+      ],
+      "position": "bottom-right"
+    },
     "bottomBar": {
       "leftText": "© {year} LSA HOME. All rights reserved.",
       "links": [
@@ -986,10 +996,10 @@
           "title": "Contact Details",
           "info": {
             "email": [
-              "hello@lsahome.co"
+              "info@lsahome.co"
             ],
             "phone": [
-              "+234 904 552 2367"
+              "+234 809 714 8669"
             ],
             "locations": [
               {
@@ -1005,13 +1015,13 @@
             "social": [
               {
                 "platform": "instagram",
-                "handle": "@lsahome",
-                "href": "https://instagram.com/lsahome"
+                "handle": "@lsa.home",
+                "href": "https://www.instagram.com/lsa.home/"
               },
               {
                 "platform": "facebook",
                 "handle": "LSA Home",
-                "href": "https://facebook.com/lsahome"
+                "href": "https://www.facebook.com/LSAHOMECO/"
               }
             ]
           },

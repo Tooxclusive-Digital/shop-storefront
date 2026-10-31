@@ -6,6 +6,7 @@ import { HeaderComposition } from "./header-composition";
 import { Footer } from "./footer";
 import { CompareTray } from "../product/ProductCompare/compare-tray";
 import { NewsletterPopup } from "@/features/newsletter/ui/newsletter-popup";
+import { WhatsAppWidget } from "@/shared/marketing/whats-app-widget";
 import { CheckoutHeader } from "@/features/checkout/ui/checkout-header";
 import { CheckoutFooter } from "@/features/checkout/ui/checkout-footer";
 
@@ -48,6 +49,14 @@ export function SiteFooterSwitch({ config }: { config: StorefrontConfigV1 }) {
         config={config.pages?.newsletterPopup}
         logoUrl={config.theme?.assets?.logoUrl}
         storeName={config.store?.name ?? ""}
+      />
+
+      {/* The floating WhatsApp button, set in the admin under Footer →
+          WhatsApp. Shows nothing while that's switched off. */}
+      <WhatsAppWidget
+        config={config.footer?.whatsapp}
+        storeName={config.store?.name}
+        storeLogoUrl={config.theme?.assets?.logoUrl}
       />
     </>
   );
