@@ -59,6 +59,10 @@ interface ProductDetailsProps {
   /** Resolved server-side from the guides config; omitted when no guide
    *  targets this product's category. */
   productGuide?: GuideEntryV1 | null;
+  /** Off when the store has switched its monogram service off
+   *  (pages.monogram.enabled = false), so the prompt can't link to a
+   *  page that 404s. */
+  monogramEnabled?: boolean;
   onActiveVariantImageChange?: (src: string | null) => void;
   /** The selected colour's value ("Navy"), so the gallery can show that
    *  colour's own photos when the merchant has tagged any. */
@@ -73,6 +77,7 @@ export function ProductDetails({
   product,
   categoryLabel,
   productGuide,
+  monogramEnabled = true,
   onActiveVariantImageChange,
   onActiveColourChange,
 }: ProductDetailsProps) {
@@ -115,7 +120,10 @@ export function ProductDetails({
 
   // Only towels, robes and pillowcases can be monogrammed; null hides the
   // prompt entirely rather than linking from a product that can't take one.
-  const monogramKind = useMemo(() => resolveMonogramKind(product), [product]);
+  const monogramKind = useMemo(
+    () => (monogramEnabled ? resolveMonogramKind(product) : null),
+    [monogramEnabled, product],
+  );
 
   const variantImage = useMemo(
     () => resolved?.variantOwnImage ?? product.images?.[0]?.src ?? null,

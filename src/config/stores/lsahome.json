@@ -384,10 +384,6 @@
           {
             "label": "Our Stores",
             "href": "/pages/our-stores"
-          },
-          {
-            "label": "Concierge Service",
-            "href": "/pages/concierge-service"
           }
         ]
       },
@@ -397,10 +393,6 @@
           {
             "label": "Size Guides",
             "href": "/guides"
-          },
-          {
-            "label": "Monogram",
-            "href": "/guides/monogram"
           }
         ]
       }
@@ -1202,6 +1194,7 @@
     },
     "concierge": {
       "version": 1,
+      "enabled": false,
       "seo": {
         "title": "Concierge Service",
         "description": "A white-glove styling service from LSA Home — curated bedding and bath packages for hotels, short-lets, new homes and styled events. Trade pricing on bulk orders."
@@ -1312,6 +1305,7 @@
     },
     "monogram": {
       "version": 1,
+      "enabled": false,
       "seo": {
         "title": "Monogram",
         "description": "Add embroidered initials to LSA Home towels, robes and pillowcases — a small mark that turns everyday linen into something that belongs to you."
@@ -2367,13 +2361,6 @@
               }
             }
           ]
-        },
-        {
-          "slug": "monogram",
-          "title": "Monogram",
-          "summary": "Styles, placement and arrangement for hand-finished embroidery on your linens.",
-          "category": "Craft",
-          "href": "/guides/monogram"
         }
       ]
     },
