@@ -401,7 +401,7 @@
       "title": "Visit Our Stores",
       "lines": [
         "Lekki, Lagos",
-        "Plot 8A, Omoine Johnson Street, Lekki Phase 1",
+        "Plot 8A, Omorinre Johnson Street, Lekki Phase 1",
         "+234 904 552 2367",
         "Wuse 2, Abuja",
         "Suite F001, Trend Plaza, Adebunmi Adesola Crescent, Wuse 2",
@@ -908,7 +908,7 @@
         {
           "id": "lekki",
           "name": "Lekki, Lagos",
-          "address": "Plot 8A, Omoine Johnson Street, Lekki Phase 1, Lagos",
+          "address": "Plot 8A, Omorinre Johnson Street, Lekki Phase 1, Lagos",
           "phone": "+234 904 552 2367",
           "hours": "Mon - Sat: 9am - 6pm",
           "mapsHref": "https://maps.app.goo.gl/x78CwWhaHe9x1mZL6",
@@ -1004,7 +1004,7 @@
             "locations": [
               {
                 "label": "LEKKI, LAGOS",
-                "address": "Plot 8A, Omoine Johnson Street, Lekki Phase 1, Lagos"
+                "address": "Plot 8A, Omorinre Johnson Street, Lekki Phase 1, Lagos"
               },
               {
                 "label": "WUSE 2, ABUJA",
@@ -2379,7 +2379,7 @@
       "tokens": {
         "storeName": "LSA HOME",
         "supportEmail": "info@lsahome.co",
-        "storeAddress": "Plot 8A, Omoine Johnson Street, Lekki Phase 1, Lagos"
+        "storeAddress": "Plot 8A, Omorinre Johnson Street, Lekki Phase 1, Lagos"
       }
     },
     "newsletterPopup": {
