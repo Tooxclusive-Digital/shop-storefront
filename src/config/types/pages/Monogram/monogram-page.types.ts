@@ -174,6 +174,10 @@ export type MonogramPlacementV1 = {
 
 export type MonogramPageConfigV1 = {
   version: 1;
+  /** false takes the service off the store without deleting its content:
+   *  /guides/monogram 404s and product pages drop the "Add a Monogram"
+   *  prompt. Remove any footer or guides links to it separately. */
+  enabled?: boolean;
   seo?: PageSeoConfigV1;
 
   hero?: {
