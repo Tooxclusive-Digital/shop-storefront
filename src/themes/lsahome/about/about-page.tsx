@@ -30,6 +30,7 @@ export function LsahomeAboutPage({
   );
 }
 
+// One block of the page; an unknown type renders nothing.
 function AboutSection({ section }: { section: LsahomeAboutSectionV1 }) {
   switch (section.type) {
     case "image":
