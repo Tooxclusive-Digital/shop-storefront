@@ -1,4 +1,3 @@
- 
 "use client";
 
 import { useCallback, useMemo, useRef, useState } from "react";
@@ -87,8 +86,12 @@ export function ProductDetails({
 
   const handleVariantChange = (next: ResolvedVariant) => {
     setResolved(next);
-    onActiveVariantImageChange?.(next.variantOwnImage);
-    onActiveColourChange?.(next.effectiveColor);
+    // The gallery follows the shopper's picks, not the defaults every
+    // option starts on: landing on a product shows all its photos from
+    // the main one, rather than jumping to (or narrowing to) whichever
+    // colour or size happens to be listed first.
+    onActiveVariantImageChange?.(next.touched ? next.variantOwnImage : null);
+    onActiveColourChange?.(next.colourChosen ? next.effectiveColor : null);
     setQuantity((q) => {
       const cap = Math.min(10, Math.max(1, next.maxQty || 0));
       if (!next.isInStock || cap <= 0) return 1;
@@ -196,9 +199,8 @@ export function ProductDetails({
             (product.variations ?? [])
               .map(
                 (v) =>
-                  v.attributes?.find((a) =>
-                    isColourOption(a.name ?? ""),
-                  )?.option,
+                  v.attributes?.find((a) => isColourOption(a.name ?? ""))
+                    ?.option,
               )
               .filter((c): c is string => !!c),
           ),
@@ -376,8 +378,7 @@ export function ProductDetails({
               id: product.id,
               slug: product.slug,
               name: product.name,
-              regularPrice:
-                regularPrice != null ? String(regularPrice) : null,
+              regularPrice: regularPrice != null ? String(regularPrice) : null,
               salePrice: salePrice != null ? String(salePrice) : null,
               onSale,
               image: variantImage,
