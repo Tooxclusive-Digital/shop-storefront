@@ -152,7 +152,7 @@ export function Footer({ config, footer }: Props) {
                       placeholder={
                         footer.newsletter.placeholder ?? "Email address"
                       }
-                      className="w-full rounded-md border border-muted bg-muted/30 px-4 py-2.5 text-sm text-primary placeholder:text-primary/60 focus:border-primary/30 focus:outline-none"
+                      className="w-full rounded-md border border-muted bg-muted/30 px-4 py-2.5 text-base text-primary placeholder:text-primary/60 focus:border-primary/30 focus:outline-none"
                     />
                     <Button
                       type="submit"

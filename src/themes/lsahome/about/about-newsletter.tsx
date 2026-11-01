@@ -64,7 +64,7 @@ export function AboutNewsletter({ section }: { section: NewsletterSection }) {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder={section.placeholder ?? "Your e-mail"}
                 aria-label="Email address"
-                className="w-full rounded-md border border-muted bg-muted/30 px-4 py-3 text-sm text-primary placeholder:text-primary/60 focus:border-primary/30 focus:outline-none"
+                className="w-full rounded-md border border-muted bg-muted/30 px-4 py-3 text-base text-primary placeholder:text-primary/60 focus:border-primary/30 focus:outline-none"
               />
               <Button
                 type="submit"
