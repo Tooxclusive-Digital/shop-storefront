@@ -12,6 +12,11 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui/tooltip";
 import { PRODUCT_IMAGE_PLACEHOLDER } from "@/shared/constants/images";
 import { ImageLightbox } from "./image-lightbox";
 import {
+  isColourOption,
+  normOption,
+  optionOf,
+} from "@/features/Products/lib/variant-options";
+import {
   GalleryVideo,
   VideoThumb,
   buildSlides,
@@ -23,8 +28,8 @@ interface LsaHomeGalleryProps extends ProductGalleryProps {
    * (color, size, etc) — swaps the active gallery image whenever the
    * matched variant has its own distinct photo. */
   activeVariantImage?: string | null;
-  /** The selected colour's value ("Navy"). When the merchant has tagged
-   * photos to it, those replace the gallery outright. */
+  /** The colour the shopper picked ("Navy"), or null until they pick one.
+   * Its photos lead the gallery and other colours' photos are hidden. */
   activeColour?: string | null;
 }
 
@@ -67,37 +72,8 @@ export function ProductGallery({
   const [lightboxIndex, setLightboxIndex] = useState(0);
   const lastVariantImageRef = useRef<string | null>(null);
 
-  /**
-   * The photos the merchant tagged to the selected colour, if any.
-   *
-   * Matched on the value string rather than an id because that is all
-   * the storefront ever sees of an option — `options` is a plain
-   * string[] for Woo compatibility, and optionImages rides alongside it
-   * keyed the same way.
-   */
-  const colourImages = useMemo(() => {
-    if (!activeColour) return null;
-    const norm = (v: string) => v.trim().toLowerCase();
-
-    for (const attr of (product?.attributes ?? []) as any[]) {
-      const match = (attr?.optionImages ?? []).find(
-        (entry: any) => norm(entry.value ?? "") === norm(activeColour),
-      );
-      const srcs = (match?.images ?? [])
-        .map((img: any) => img?.src)
-        .filter(Boolean) as string[];
-      if (srcs.length) return srcs;
-    }
-    return null;
-  }, [product, activeColour]);
-
-  const galleryImages = useMemo(() => {
-    // A tagged colour owns the gallery outright — that is the whole
-    // point of tagging it. Anything else falls through to the product's
-    // own photos, so a product with no tagging, or a colour the merchant
-    // has not got to yet, renders exactly as it did before.
-    if (colourImages?.length) return colourImages;
-
+  // Every photo: the product's own, then any variant photo not among them.
+  const allImages = useMemo(() => {
     const seen = new Set<string>();
     const out: string[] = [];
     const push = (src?: string | null) => {
@@ -105,15 +81,57 @@ export function ProductGallery({
       seen.add(src);
       out.push(src);
     };
-
     for (const img of product?.images ?? []) push(img?.src);
-
-    for (const v of (product?.variations ?? []) as any[]) {
-      push(v?.image?.src);
-    }
-
+    for (const v of (product?.variations ?? []) as any[]) push(v?.image?.src);
     return out;
-  }, [product, colourImages]);
+  }, [product]);
+
+  /**
+   * Each colour's own photos: the ones the merchant tagged to it in the
+   * colour gallery, or, for a colour with none tagged, the photos of its
+   * variants. Keyed by the normalised value, which is all the storefront
+   * sees of an option (`options` is a plain string[] for Woo
+   * compatibility, and optionImages rides alongside it keyed the same way).
+   */
+  const photosByColour = useMemo(() => {
+    const byColour = new Map<string, string[]>();
+    const colourAttr = ((product?.attributes ?? []) as any[]).find((a) =>
+      isColourOption(a?.name ?? ""),
+    );
+    if (!colourAttr) return byColour;
+    const add = (value: string, src?: string | null) => {
+      if (!value || !src) return;
+      const list = byColour.get(value) ?? [];
+      if (!list.includes(src)) list.push(src);
+      byColour.set(value, list);
+    };
+
+    for (const entry of colourAttr.optionImages ?? []) {
+      for (const img of entry?.images ?? [])
+        add(normOption(entry.value), img?.src);
+    }
+    const tagged = new Set(byColour.keys());
+    for (const v of (product?.variations ?? []) as any[]) {
+      const value = optionOf(v, colourAttr.name);
+      if (!tagged.has(value)) add(value, v?.image?.src);
+    }
+    return byColour;
+  }, [product]);
+
+  /**
+   * Until the shopper picks a colour, every photo. Once they do, that
+   * colour's photos first, then the shared ones (lifestyle and detail
+   * shots that belong to no colour); other colours' photos are hidden. A
+   * colour with no photos of its own keeps the full gallery.
+   */
+  const galleryImages = useMemo(() => {
+    const own = activeColour
+      ? photosByColour.get(normOption(activeColour))
+      : undefined;
+    if (!own?.length) return allImages;
+    const anyColour = new Set([...photosByColour.values()].flat());
+    return [...own, ...allImages.filter((src) => !anyColour.has(src))];
+  }, [allImages, photosByColour, activeColour]);
 
   // The photos, then the video as the last slide (after a colour's own
   // photos too). The lightbox is for photos only.

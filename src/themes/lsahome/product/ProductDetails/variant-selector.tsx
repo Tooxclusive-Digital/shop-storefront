@@ -39,6 +39,10 @@ export interface ResolvedVariant {
    * this combination has no distinct photo, so the gallery can leave
    * itself as-is instead of snapping back to the hero image. */
   variantOwnImage: string | null;
+  /** The shopper has picked an option (rather than the page's defaults). */
+  touched: boolean;
+  /** The shopper has picked a colour (rather than the first by default). */
+  colourChosen: boolean;
   effectiveColor: string | null;
   /** Each picked option under its own name, for the cart line. */
   selectedAttributes: Record<string, string>;
@@ -57,8 +61,16 @@ interface VariantSelectorProps {
  * shared variant-options rules every theme uses; price and stock
  * derivation stay here. */
 export function VariantSelector({ product, onChange }: VariantSelectorProps) {
-  const { options, colourOption, others, picks, pick, pickedColour } =
-    useOptionPicks(product?.attributes);
+  const {
+    options,
+    colourOption,
+    others,
+    picks,
+    pick,
+    pickedColour,
+    touched,
+    colourChosen,
+  } = useOptionPicks(product?.attributes);
   const effectiveColor = pickedColour;
   // Gates resolveColorSwatch's CSS-keyword fallback — false during SSR
   // and the first client render, so the swatch color matches on both
@@ -150,6 +162,8 @@ export function VariantSelector({ product, onChange }: VariantSelectorProps) {
       effectiveColor,
       selectedAttributes,
       isUnavailable,
+      touched,
+      colourChosen,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
@@ -163,6 +177,8 @@ export function VariantSelector({ product, onChange }: VariantSelectorProps) {
     effectiveColor,
     selectedAttributes,
     isUnavailable,
+    touched,
+    colourChosen,
   ]);
 
   // lsahome marks sold-out only; nearly gone reads as in stock here.
