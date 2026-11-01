@@ -254,7 +254,7 @@ export function WhatsAppPopup({
             onChange={(e) => setMessage(e.target.value)}
             placeholder="Type a message"
             aria-label="Your message"
-            className="min-w-0 flex-1 rounded-full bg-neutral-100 px-4 py-2 text-sm outline-none placeholder:text-neutral-400 focus:ring-2 focus:ring-emerald-500/40"
+            className="min-w-0 flex-1 rounded-full bg-neutral-100 px-4 py-2 text-base outline-none placeholder:text-neutral-400 focus:ring-2 focus:ring-emerald-500/40"
           />
           <button
             type="submit"
