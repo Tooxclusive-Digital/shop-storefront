@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
+import type { Metadata } from "next";
 import { Montserrat, Dosis } from "next/font/google";
 import "./globals.css";
 import { AppProviders } from "@/shared/providers/app-providers";
@@ -21,6 +22,7 @@ import { getStorefrontAnalyticsIntegrations } from "@/features/integrations/acti
 import AnalyticsScripts from "@/features/integrations/ui/analytics-scripts";
 import { SystemPageClient } from "@/features/not-found/store-not-found-client";
 import { DISPLAY_CURRENCY_COOKIE } from "@/features/display-currency/display-currency";
+import { buildMetadata } from "@/shared/seo/build-metadata";
 
 const montserrat = Montserrat({
   subsets: ["latin"],
@@ -33,6 +35,24 @@ const dosis = Dosis({
   weight: ["300", "400", "500", "600", "700", "800"],
   variable: "--font-dosis",
 });
+
+/**
+ * The store's name, icons and share image for every page. Pages that set
+ * their own metadata (products, collections, blog…) override this; the
+ * rest (search, cart, account, checkout…) would otherwise carry no store
+ * branding at all, and a link to them on WhatsApp showed SalesCenta's
+ * icon. "Store not found" and maintenance pages are SalesCenta's own.
+ */
+export async function generateMetadata(): Promise<Metadata> {
+  const config = await getStorefrontConfig();
+  if (config.ui?.systemPage) {
+    return {
+      title: "SalesCenta",
+      icons: { icon: "/images/logo/salescenta-favicon.ico" },
+    };
+  }
+  return buildMetadata({ globalSeo: config.seo });
+}
 
 export default async function RootLayout({
   children,
@@ -75,11 +95,7 @@ export default async function RootLayout({
 
               <main className="flex-1">
                 <ScrollToTop />
-                {isSystemPage ? (
-                  <SystemPageClient config={config} />
-                ) : (
-                  children
-                )}
+                {isSystemPage ? <SystemPageClient config={config} /> : children}
               </main>
 
               {!isSystemPage && <SiteFooterSwitch config={config} />}

@@ -1,18 +1,22 @@
 import "server-only";
+import { cache } from "react";
 import type { StorefrontConfigV1 } from "../types/types";
 import {
   fetchRemoteStorefrontConfig,
   StorefrontConfigErrorCode,
 } from "./runtime-config";
 
-export async function getStorefrontConfig(): Promise<StorefrontConfigV1> {
+// Once per request: the layout, each generateMetadata and the page all ask
+// for the config, and without this every call was its own backend request.
+export const getStorefrontConfig = cache(loadStorefrontConfig);
+
+async function loadStorefrontConfig(): Promise<StorefrontConfigV1> {
   const forceLocal =
     process.env.NEXT_PUBLIC_FORCE_LOCAL_STORE_CONFIG === "true";
 
   if (forceLocal) {
     const preset =
-      (process.env.NEXT_PUBLIC_LOCAL_STORE_PRESET as LocalPreset) ||
-      "lsahome";
+      (process.env.NEXT_PUBLIC_LOCAL_STORE_PRESET as LocalPreset) || "lsahome";
     return loadLocalStorefrontConfig(preset);
   }
 
