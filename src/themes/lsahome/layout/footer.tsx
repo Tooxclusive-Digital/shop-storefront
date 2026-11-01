@@ -23,6 +23,9 @@ export function Footer({ config, footer }: Props) {
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const storeName = config?.store?.name ?? "";
+  // The store's logo (set in the admin) first, as the header and the other
+  // themes' footers use it; the footer's own logo is only a fallback.
+  const logoUrl = config?.theme?.assets?.logoUrl || footer?.brand?.logoUrl;
 
   // Store configs write the copyright as "© {year} …"; fill in the
   // current year so it never goes stale (modave's footer does the same).
@@ -49,10 +52,10 @@ export function Footer({ config, footer }: Props) {
       <div className="mx-auto w-[95%] max-w-[88rem] py-12 md:py-20">
         <div className="grid grid-cols-2 gap-8 md:grid-cols-6 md:gap-6">
           <div className="col-span-2 md:col-span-2">
-            {footer.brand?.logoUrl ? (
+            {logoUrl ? (
               <div className="relative h-9 w-32">
                 <Image
-                  src={footer.brand.logoUrl}
+                  src={logoUrl}
                   alt={storeName}
                   fill
                   className="object-contain object-left"
