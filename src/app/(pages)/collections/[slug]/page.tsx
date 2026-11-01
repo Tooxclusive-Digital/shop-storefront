@@ -47,9 +47,12 @@ export async function generateMetadata({
   const storeName = config.store?.name ?? "Store";
 
   const baseUrl = await getRequestBaseUrl();
+  // This page is /collections/<slug>. (/collections/hubs/<slug> is the
+  // separate hub page; pointing here at it told search engines every
+  // collection was a copy of a hub.)
   const canonical = baseUrl
-    ? `${baseUrl}/collections/hubs/${encodeURIComponent(slug)}`
-    : `/collections/hubs/${encodeURIComponent(slug)}`;
+    ? `${baseUrl}/collections/${encodeURIComponent(slug)}`
+    : `/collections/${encodeURIComponent(slug)}`;
 
   if (!data) {
     return {
@@ -104,7 +107,6 @@ async function CollectionPageContent({ slug }: { slug: string }) {
       {/* ✅ JSON-LD is now server-rendered with correct baseUrl */}
       <CollectionJsonLd
         baseUrl={baseUrl}
-        basePath="/collections/hubs"
         collection={{
           slug: categorySlug,
           name: category?.name ?? "Collection",
