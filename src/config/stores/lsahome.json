@@ -15,7 +15,7 @@
   },
   "theme": {
     "assets": {
-      "logoUrl": "https://lsahome.co/cdn/shop/files/LSA-final-logo_light_green_transparent.png?v=1717590899&width=180"
+      "logoUrl": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/stores/019efeca-7959-715e-9402-a26caf90cde0/media/brand/01a19796-5a52-7b28-a1d3-aa4110926b1c-lsa-logo.png"
     },
     "mode": {
       "default": "light",
@@ -308,7 +308,7 @@
   },
   "footer": {
     "brand": {
-      "logoUrl": "https://lsahome.co/cdn/shop/files/LSA-final-logo_light_green_transparent.png?v=1717590899&width=180",
+      "logoUrl": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/stores/019efeca-7959-715e-9402-a26caf90cde0/media/brand/01a19796-5a52-7b28-a1d3-aa4110926b1c-lsa-logo.png",
       "blurb": "Your one-stop shop for premium bed and bath furnishings, mattresses, and accessories that help elevate your comfort and well-being."
     },
     "columns": [
