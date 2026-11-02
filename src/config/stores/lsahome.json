@@ -542,27 +542,27 @@
         "variant": "V5",
         "enabled": true,
         "image": {
-          "src": "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=1600&h=900&fit=crop&auto=format",
-          "alt": "Premium bedroom styled with linen bedding"
+          "src": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/stores/019efeca-7959-715e-9402-a26caf90cde0/media/hero/01a19e99-5d53-798d-8e4c-4367f1c6a6bf-lsa-hero-sleep.webp",
+          "alt": "Someone asleep in crisp white bedding on an LSA Home mattress"
         },
         "images": [
           {
-            "src": "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=1600&h=900&fit=crop&auto=format",
-            "alt": "Premium bedroom styled with linen bedding",
-            "label": "Bedding",
+            "src": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/stores/019efeca-7959-715e-9402-a26caf90cde0/media/hero/01a19e99-5d53-798d-8e4c-4367f1c6a6bf-lsa-hero-sleep.webp",
+            "alt": "Someone asleep in crisp white bedding on an LSA Home mattress",
+            "label": "Sleep",
             "content": {
-              "eyebrow": "Comfort, curated for every room.",
-              "heading": "Everyday Luxury for Your Home",
-              "description": "From plush bedding to soft towels and calming fragrances, find the pieces that turn a house into a home.",
+              "eyebrow": "Rest, redefined.",
+              "heading": "Sleep Better, Live Better",
+              "description": "Premium mattresses and bedding engineered for the kind of rest that changes how your whole day feels.",
               "cta": {
-                "label": "Shop Now",
-                "href": "/shop"
+                "label": "Shop Mattresses",
+                "href": "/collections/mattress"
               }
             }
           },
           {
-            "src": "https://images.unsplash.com/photo-1618220179428-22790b461013?w=1600&h=900&fit=crop&auto=format",
-            "alt": "Cozy living space styled with home essentials",
+            "src": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/stores/019efeca-7959-715e-9402-a26caf90cde0/media/hero/01a19e99-60c9-7347-ad32-3e76f53901a0-lsa-hero-living.webp",
+            "alt": "Knitted throws folded on a stool beside fresh flowers",
             "label": "Living",
             "content": {
               "eyebrow": "Textures you'll want to touch.",
@@ -575,16 +575,16 @@
             }
           },
           {
-            "src": "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=1600&h=900&fit=crop&auto=format",
-            "alt": "Bedroom with premium mattress and bedding",
-            "label": "Sleep",
+            "src": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/stores/019efeca-7959-715e-9402-a26caf90cde0/media/hero/01a19e99-641f-72c1-87af-06bff47287c6-lsa-hero-bath.webp",
+            "alt": "Teal towels and bathrobe beside a freestanding bathtub",
+            "label": "Bath",
             "content": {
-              "eyebrow": "Rest, redefined.",
-              "heading": "Sleep Better, Live Better",
-              "description": "Premium mattresses and bedding engineered for the kind of rest that changes how your whole day feels.",
+              "eyebrow": "Comfort, curated for every room.",
+              "heading": "Everyday Luxury for Your Home",
+              "description": "From plush bedding to soft towels and calming fragrances, find the pieces that turn a house into a home.",
               "cta": {
-                "label": "Shop Mattresses",
-                "href": "/collections/mattress"
+                "label": "Shop Now",
+                "href": "/shop"
               }
             }
           }
@@ -593,12 +593,12 @@
           "className": "bg-gradient-to-b from-black/30 via-black/15 to-black/40"
         },
         "content": {
-          "eyebrow": "Comfort, curated for every room.",
-          "heading": "Everyday Luxury for Your Home",
-          "description": "From plush bedding to soft towels and calming fragrances, find the pieces that turn a house into a home.",
+          "eyebrow": "Rest, redefined.",
+          "heading": "Sleep Better, Live Better",
+          "description": "Premium mattresses and bedding engineered for the kind of rest that changes how your whole day feels.",
           "cta": {
-            "label": "Shop Now",
-            "href": "/shop"
+            "label": "Shop Mattresses",
+            "href": "/collections/mattress"
           }
         },
         "layout": {
