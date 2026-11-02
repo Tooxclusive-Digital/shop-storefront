@@ -20,6 +20,7 @@ import {
 } from "@/store/compareSlice";
 import { useHydrated } from "@/shared/hooks/use-hydrated";
 import { isProductInStock } from "@/shared/utils/product-stock";
+import { cn } from "@/lib/utils";
 import { VariantSelector, type ResolvedVariant } from "./variant-selector";
 import { SizeGuideModal } from "../../guides/size-guide-modal";
 import {
@@ -62,6 +63,10 @@ interface ProductDetailsProps {
    *  (pages.monogram.enabled = false), so the prompt can't link to a
    *  page that 404s. */
   monogramEnabled?: boolean;
+  /** The page shows the category, name and description above the photos
+   *  while stacked (below lg). The panel then leaves them out at those
+   *  widths and leads with the options, straight under the photos. */
+  mobileIntroAbove?: boolean;
   onActiveVariantImageChange?: (src: string | null) => void;
   /** The selected colour's value ("Navy"), so the gallery can show that
    *  colour's own photos when the merchant has tagged any. */
@@ -77,6 +82,7 @@ export function ProductDetails({
   categoryLabel,
   productGuide,
   monogramEnabled = true,
+  mobileIntroAbove = false,
   onActiveVariantImageChange,
   onActiveColourChange,
 }: ProductDetailsProps) {
@@ -222,14 +228,19 @@ export function ProductDetails({
   return (
     <div className="flex flex-col">
       {categoryLabel ? (
-        <div>
+        <div className={cn(mobileIntroAbove && "hidden lg:block")}>
           <span className="mb-2 block text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
             {categoryLabel}
           </span>
         </div>
       ) : null}
 
-      <h1 className="font-sans text-lg font-medium leading-tight text-foreground md:text-xl lg:text-2xl">
+      <h1
+        className={cn(
+          "font-sans text-lg font-medium leading-tight text-foreground md:text-xl lg:text-2xl",
+          mobileIntroAbove && "hidden lg:block",
+        )}
+      >
         {product.name}
       </h1>
 
@@ -288,7 +299,7 @@ export function ProductDetails({
       </div>
 
       {product.description ? (
-        <div className="mt-4">
+        <div className={cn("mt-4", mobileIntroAbove && "hidden lg:block")}>
           {/* Clamped to three lines. short_description reads like a
               fallback here but is not one: there is no column for it and
               the mapper hardcodes '', so EVERY product was rendering its
@@ -314,7 +325,14 @@ export function ProductDetails({
         </div>
       ) : null}
 
-      <div className="mt-5">
+      {/* Stacked under the photos, the options lead the panel (the
+          name and description are above the photos then). */}
+      <div
+        className={cn(
+          "mt-5",
+          mobileIntroAbove && "max-lg:order-first max-lg:mt-0",
+        )}
+      >
         <VariantSelector product={product} onChange={handleVariantChange} />
       </div>
 
