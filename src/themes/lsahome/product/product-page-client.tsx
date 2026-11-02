@@ -21,6 +21,7 @@ import { Element } from "react-scroll";
 import { ProductReviews } from "./ProductReviews/product-reviews";
 import { RecommendedRail } from "./ProductRecommendations/recommended-rail";
 import { RecentlyViewedRail } from "./ProductRecommendations/recently-viewed-rail";
+import { MobileProductIntro } from "@/features/Products/ui/ProductIntro/mobile-product-intro";
 
 interface ProductPageClientProps {
   product: Product;
@@ -102,6 +103,21 @@ export function ProductPageClient({
 
       <section className="w-full pb-6 pt-1 md:pb-10 md:pt-2">
         <div className="mx-auto w-[95%] max-w-352">
+          {/* Stacked (below lg): what the product is comes before the
+              photos, so what sits directly under them is the choice of
+              size and colour. The details panel hides its own copies at
+              these widths (mobileIntroAbove). Side by side from lg, the
+              panel shows them as before. */}
+          <MobileProductIntro
+            className="mb-5 lg:hidden"
+            category={primaryCategory?.name}
+            name={product.name}
+            description={product.description}
+            categoryClassName="mb-2 text-[11px] font-medium uppercase tracking-wider text-muted-foreground"
+            nameClassName="font-sans text-lg font-medium leading-tight text-foreground md:text-xl"
+            descriptionClassName="prose-p:font-normal prose-p:text-sm prose-li:font-normal prose-li:text-sm"
+          />
+
           {/* items-start so the sticky child has room to travel — with
               the default stretch both columns match the taller one and
               sticky has nothing to scroll within. */}
@@ -131,6 +147,7 @@ export function ProductPageClient({
                 categoryLabel={primaryCategory?.name}
                 productGuide={productGuide}
                 monogramEnabled={config?.pages?.monogram?.enabled !== false}
+                mobileIntroAbove
                 onActiveVariantImageChange={setActiveVariantImage}
                 onActiveColourChange={setActiveColour}
               />
