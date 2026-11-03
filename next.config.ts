@@ -21,6 +21,14 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: path.join(__dirname),
   },
+  experimental: {
+    // The CSS goes inside the HTML instead of three <link>s the browser
+    // must download before it can draw anything (Lighthouse on LSA home:
+    // "render-blocking requests", ~630 ms). The cost is ~33 KB gzipped
+    // more on each full page load, since one stylesheet holds every
+    // theme's styles; moving between pages in the app is unaffected.
+    inlineCss: true,
+  },
   // Next resizes photos to the size they're shown, so a card or
   // thumbnail is ~20-100 KB instead of the original (LSA's are ~600 KB
   // median, up to 3.7 MB). It was off ("unoptimized") from Dec 2025.
