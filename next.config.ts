@@ -32,6 +32,7 @@ const nextConfig: NextConfig = {
       // Our storage: both S3 hostname forms, and the CDN in front.
       { protocol: "https", hostname: "centa-hr.s3.eu-west-3.amazonaws.com" },
       { protocol: "https", hostname: "centa-hr.s3.amazonaws.com" },
+      { protocol: "https", hostname: "cdn.salescenta.com" },
       { protocol: "https", hostname: "d12c1lxe8klbdd.cloudfront.net" },
       // Theme demo photos.
       { protocol: "https", hostname: "images.unsplash.com" },
