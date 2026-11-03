@@ -12,6 +12,10 @@ import { productCategoryTrail } from "@/shared/utils/category-trail";
 import { Breadcrumb } from "@/themes/lsahome/collections/breadcrumb";
 import { ScrollReveal } from "@/shared/animations/scroll-reveal";
 import { useAppSelector } from "@/store/hooks";
+import {
+  pickableOptions,
+  splitOptions,
+} from "@/features/Products/lib/variant-options";
 import { ProductGallery } from "./ProductGallery/product-gallery";
 import { ProductDetails } from "./ProductDetails/product-details";
 import { ProductAccordion } from "./ProductDetails/product-accordion";
@@ -50,7 +54,14 @@ export function ProductPageClient({
   const [activeVariantImage, setActiveVariantImage] = useState<string | null>(
     null,
   );
-  const [activeColour, setActiveColour] = useState<string | null>(null);
+  // The colour the page opens on (every option starts on its first
+  // value), worked out here as well so the server renders that colour's
+  // photos, not every photo until the selector reports in after hydration.
+  const [activeColour, setActiveColour] = useState<string | null>(
+    () =>
+      splitOptions(pickableOptions(product.attributes)).colour?.options[0] ??
+      null,
+  );
 
   // Bath Linen › Towels, and "Towels" over the title: the most specific
   // category, not the parent the API happens to list first.

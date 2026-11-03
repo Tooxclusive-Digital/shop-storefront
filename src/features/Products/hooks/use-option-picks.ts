@@ -53,12 +53,6 @@ export function useOptionPicks<A extends OptionAttribute>(
      *  its first value, so `picks` alone can't tell a choice from that
      *  default. */
     touched: Object.keys(chosen).length > 0 || (colourHeld && !!colour?.value),
-    /** Whether the colour was chosen, not just the first value by default. */
-    colourChosen: colourOption
-      ? colourHeld
-        ? !!colour?.value
-        : chosen[colourOption.name] != null
-      : false,
     /** Every option, in the product's order. */
     options,
     /** The option shown as swatches, if any. */
