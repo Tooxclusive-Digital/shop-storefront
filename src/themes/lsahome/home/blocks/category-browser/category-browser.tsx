@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, type CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
@@ -18,14 +18,17 @@ export function CategoryBrowserSection({
   if (config.enabled === false) return null;
 
   const columns = config.layout?.columns ?? 6;
+  const tilesPerView = config.layout?.tilesPerView;
+  const isRow = typeof tilesPerView === "number" && tilesPerView > 0;
   const gridColsClass =
     columns === 2
       ? "grid-cols-2"
       : columns === 3
         ? "grid-cols-1 md:grid-cols-4"
         : "grid-cols-2 md:grid-cols-3 lg:grid-cols-6";
-  const imageSizes =
-    columns === 3
+  const imageSizes = isRow
+    ? `(min-width: 768px) ${Math.ceil(95 / tilesPerView)}vw, 45vw`
+    : columns === 3
       ? "(min-width: 768px) 24vw, 100vw"
       : "(min-width: 1024px) 16vw, (min-width: 768px) 33vw, 50vw";
   const aspectRatioClassName =
@@ -37,6 +40,18 @@ export function CategoryBrowserSection({
   const headingClassName =
     config.layout?.headingClassName ?? "text-2xl md:text-5xl";
   const scrollableOnMobile = config.layout?.scrollableOnMobile ?? false;
+  // Arrows show on phones for a mobile-only scroller, everywhere for a row.
+  const showArrows = isRow || scrollableOnMobile;
+  const arrowsClassName = isRow ? "flex" : "flex md:hidden";
+  const labelUnderline = config.layout?.labelUnderline ?? false;
+  // Tile width for the row: n tiles across, less the gaps between the
+  // whole ones in view (gap-4 on phones, gap-6 from md).
+  const rowStyle = isRow
+    ? ({
+        "--tile-w": `calc((100% - ${Math.ceil(tilesPerView) - 1} * 1.5rem) / ${tilesPerView})`,
+        "--tile-w-sm": "calc((100% - 2 * 1rem) / 2.2)",
+      } as CSSProperties)
+    : undefined;
   const headerAlign = config.layout?.headerAlign ?? "left";
   const backgroundColor = config.layout?.backgroundColor;
   const maxWidthClassName = config.layout?.maxWidthClassName ?? "max-w-[88rem]";
@@ -118,7 +133,11 @@ export function CategoryBrowserSection({
             room. */}
         <div className="absolute inset-0 flex flex-col items-start justify-end pb-3 pl-3 text-left md:pb-6 md:pl-4">
           <p
-            className={`font-heading text-white font-bold drop-shadow-sm ${labelClassName}`}
+            className={`font-heading text-white font-bold drop-shadow-sm ${labelClassName} ${
+              labelUnderline
+                ? "underline decoration-2 underline-offset-[6px]"
+                : ""
+            }`}
           >
             {item.name}
           </p>
@@ -134,8 +153,9 @@ export function CategoryBrowserSection({
   const scrollByTile = (direction: "left" | "right") => {
     const el = scrollerRef.current;
     if (!el) return;
+    const gap = parseFloat(getComputedStyle(el).columnGap) || 16;
     const tileWidth = el.firstElementChild
-      ? (el.firstElementChild as HTMLElement).offsetWidth + 16
+      ? (el.firstElementChild as HTMLElement).offsetWidth + gap
       : el.clientWidth / 2;
     el.scrollBy({
       left: direction === "left" ? -tileWidth : tileWidth,
@@ -199,8 +219,8 @@ export function CategoryBrowserSection({
                 </Link>
               ) : null}
 
-              {scrollableOnMobile ? (
-                <div className="flex items-center gap-2 md:hidden">
+              {showArrows ? (
+                <div className={`${arrowsClassName} items-center gap-2`}>
                   <button
                     type="button"
                     aria-label="Scroll left"
@@ -223,8 +243,10 @@ export function CategoryBrowserSection({
           </div>
         )}
 
-        {headerAlign === "center" && scrollableOnMobile ? (
-          <div className="mb-6 flex items-center justify-center gap-2 md:hidden">
+        {headerAlign === "center" && showArrows ? (
+          <div
+            className={`${arrowsClassName} mb-6 items-center justify-center gap-2`}
+          >
             <button
               type="button"
               aria-label="Scroll left"
@@ -244,7 +266,20 @@ export function CategoryBrowserSection({
           </div>
         ) : null}
 
-        {scrollableOnMobile ? (
+        {isRow ? (
+          <div
+            ref={scrollerRef}
+            style={rowStyle}
+            className="flex gap-4 overflow-x-auto scroll-smooth snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:gap-6"
+          >
+            {config.items.map((item) =>
+              renderTile(
+                item,
+                "w-(--tile-w-sm) shrink-0 snap-start md:w-(--tile-w)",
+              ),
+            )}
+          </div>
+        ) : scrollableOnMobile ? (
           <div
             ref={scrollerRef}
             className={`flex gap-4 overflow-x-auto scroll-smooth snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:grid md:gap-6 md:overflow-visible ${gridColsClass}`}

@@ -497,9 +497,21 @@ export type CategoryBrowserSectionV1 = {
   useLiveCategories?: boolean;
   /** Max categories to fetch when `useLiveCategories` is true. Default 6. */
   liveCategoriesLimit?: number;
+  /** With `useLiveCategories`: show exactly these categories, in this
+   * order, instead of the first hubs. Any category, top-level or not;
+   * slugs the store doesn't have (renamed, deleted) are skipped. Names
+   * and images still come live from the store. */
+  liveCategorySlugs?: string[];
 
   layout?: {
     columns?: 2 | 3 | 6; // default 6
+    /** Tiles visible across from md, as a horizontal row with scroll
+     * arrows instead of a grid: e.g. 4.5, where the half tile shows
+     * there's more to see. Phones show about 2.2. Overrides `columns`
+     * and `scrollableOnMobile`. Unset: the wrapping grid. */
+    tilesPerView?: number;
+    /** Underline each tile's name, so it reads as a link at a glance. */
+    labelUnderline?: boolean;
     /** Overrides the section's own max container width — default
      * "max-w-7xl". Pass a wider value to make all tiles read bigger while
      * keeping the same column count. */

@@ -1,5 +1,8 @@
 import type { CategoryBrowserSectionV1 } from "@/config/types/pages/Home/home-sections.types";
-import { listStorefrontCategories } from "@/features/Collections/actions/get-collections";
+import {
+  listStorefrontCategories,
+  type StorefrontCategory,
+} from "@/features/Collections/actions/get-collections";
 import { PRODUCT_IMAGE_PLACEHOLDER } from "@/shared/constants/images";
 import { CategoryBrowserSection } from "./category-browser";
 
@@ -25,20 +28,26 @@ export async function CategoryBrowserSectionLive({
   // has childless categories mixed into the first N results.
   const categories = await listStorefrontCategories();
 
-  // Only show real hubs — top-level categories that have children.
-  // Mirrors modave's product-category-grid.client.tsx isHub logic.
-  const hubCategories = categories
-    ?.filter((c) => !c.parentId && c.hasChildren)
-    .slice(0, displayLimit);
+  // The merchant's own picks, in their order, when set. Otherwise only
+  // real hubs — top-level categories that have children. Mirrors
+  // modave's product-category-grid.client.tsx isHub logic.
+  const isHub = (c: StorefrontCategory) => !c.parentId && c.hasChildren;
+  const picked = config.liveCategorySlugs?.length
+    ? config.liveCategorySlugs
+        .map((slug) => categories?.find((c) => c.slug === slug))
+        .filter((c): c is StorefrontCategory => Boolean(c))
+    : categories?.filter(isHub).slice(0, displayLimit);
 
-  if (!hubCategories?.length) {
+  if (!picked?.length) {
     return <CategoryBrowserSection config={config} />;
   }
 
-  const items = hubCategories.map((c) => ({
+  const items = picked.map((c) => ({
     id: c.id,
     name: c.name,
-    href: `/collections/hubs/${c.slug}`,
+    // A hub has its own landing page; any other category is a plain
+    // collection.
+    href: isHub(c) ? `/collections/hubs/${c.slug}` : `/collections/${c.slug}`,
     image: {
       src: c.imageUrl || FALLBACK_IMAGE,
       alt: c.imageAltText ?? c.name,

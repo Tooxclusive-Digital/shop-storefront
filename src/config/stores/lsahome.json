@@ -617,7 +617,10 @@
           "useLiveCategories": true,
           "layout": {
             "maxWidthClassName": "max-w-[88rem]",
-            "paddingClassName": "pt-6 pb-14 md:pt-8 md:pb-20"
+            "paddingClassName": "pt-6 pb-14 md:pt-8 md:pb-20",
+            "tilesPerView": 4.5,
+            "labelUnderline": true,
+            "labelClassName": "text-xl md:text-2xl"
           },
           "items": [
             {

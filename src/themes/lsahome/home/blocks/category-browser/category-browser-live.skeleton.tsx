@@ -1,10 +1,11 @@
+import type { CSSProperties } from "react";
 import { Skeleton } from "@/shared/ui/skeleton";
 import type { CategoryBrowserSectionV1 } from "@/config/types/pages/Home/home-sections.types";
 
 /**
- * Mirrors CategoryBrowserSection's default (non-scrollable) grid layout
- * so the tile count/aspect ratio don't visibly shift once real
- * categories replace this fallback.
+ * Mirrors CategoryBrowserSection's grid, or its row when
+ * layout.tilesPerView is set, so the tile count/aspect ratio don't
+ * visibly shift once real categories replace this fallback.
  */
 export function CategoryBrowserSectionLiveSkeleton({
   config,
@@ -22,7 +23,16 @@ export function CategoryBrowserSectionLiveSkeleton({
     config.layout?.aspectRatioClassName ?? "aspect-[3/4]";
   const paddingClassName = config.layout?.paddingClassName ?? "py-14 md:py-20";
   const maxWidthClassName = config.layout?.maxWidthClassName ?? "max-w-[88rem]";
-  const count = config.liveCategoriesLimit ?? 6;
+  const count =
+    config.liveCategorySlugs?.length || config.liveCategoriesLimit || 6;
+  const tilesPerView = config.layout?.tilesPerView;
+  const isRow = typeof tilesPerView === "number" && tilesPerView > 0;
+  const rowStyle = isRow
+    ? ({
+        "--tile-w": `calc((100% - ${Math.ceil(tilesPerView) - 1} * 1.5rem) / ${tilesPerView})`,
+        "--tile-w-sm": "calc((100% - 2 * 1rem) / 2.2)",
+      } as CSSProperties)
+    : undefined;
 
   return (
     <section className={`w-full bg-background ${paddingClassName}`}>
@@ -34,11 +44,22 @@ export function CategoryBrowserSectionLiveSkeleton({
           </div>
         </div>
 
-        <div className={`grid gap-4 md:gap-6 ${gridColsClass}`}>
+        <div
+          style={rowStyle}
+          className={
+            isRow
+              ? "flex gap-4 overflow-hidden md:gap-6"
+              : `grid gap-4 md:gap-6 ${gridColsClass}`
+          }
+        >
           {Array.from({ length: count }).map((_, idx) => (
             <div
               key={idx}
-              className={`relative w-full overflow-hidden rounded-xl ${aspectRatioClassName}`}
+              className={`relative overflow-hidden rounded-xl ${aspectRatioClassName} ${
+                isRow
+                  ? "w-(--tile-w-sm) shrink-0 md:w-(--tile-w)"
+                  : "w-full"
+              }`}
             >
               <Skeleton className="absolute inset-0" />
             </div>
