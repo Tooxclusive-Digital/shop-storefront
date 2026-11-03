@@ -18,6 +18,8 @@ export const dynamic = "force-dynamic";
 
 const IMAGE_HOSTS = [
   /^(centa-hr|salescenta)\.s3(\.[a-z0-9-]+)?\.amazonaws\.com$/,
+  // The CDN, under our own name and its CloudFront one.
+  /^cdn\.salescenta\.com$/,
   /^d12c1lxe8klbdd\.cloudfront\.net$/,
   /^cdn\.shopify\.com$/,
 ];
