@@ -2,7 +2,14 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import Image from "next/image";
 import { Maximize2, ChevronLeft, ChevronRight } from "lucide-react";
 import type { ProductGalleryProps } from "@/features/Products/types/products";
@@ -22,6 +29,11 @@ import {
   buildSlides,
 } from "@/features/Products/ui/ProductGallery/gallery-media";
 import { useAppSelector } from "@/store/hooks";
+
+/** How many of the first photos load in the background, one at a time,
+ * once the page's own images are in. Enough for most products; one with
+ * 40 photos doesn't fetch them all for a shopper who looks at two. */
+const WARM_AHEAD = 8;
 
 interface LsaHomeGalleryProps extends ProductGalleryProps {
   /** The currently-selected variant's own image, from any attribute
@@ -160,6 +172,76 @@ export function ProductGallery({
   const safeIndex = Math.min(activeIndex, slides.length - 1);
   const current = slides[safeIndex];
 
+  // Full-size photos the gallery has asked for, by src. Only one shows;
+  // the rest sit underneath at opacity 0, so a click finds its photo
+  // already downloaded. The strip's thumbnails are 64px copies, and each
+  // full-size copy is a separate request to the image resizer that takes
+  // most of a second the first time, so fetching it on click left the
+  // box empty after the crossfade had already run. Starts with the first
+  // photo so it still renders on the server, with priority.
+  const [warm, setWarm] = useState<Set<string>>(() =>
+    slides[0] && !slides[0].video ? new Set([slides[0].src]) : new Set(),
+  );
+  const [loaded, setLoaded] = useState<Set<string>>(() => new Set());
+  // What the box shows: the selected photo once it has loaded, until then
+  // the one before it, so a switch never fades into the empty box.
+  const [shownSrc, setShownSrc] = useState<string | null>(null);
+
+  const warmUp = useCallback((srcs: (string | null | undefined)[]) => {
+    setWarm((prev) => {
+      const add = srcs.filter((src): src is string => !!src && !prev.has(src));
+      return add.length ? new Set([...prev, ...add]) : prev;
+    });
+  }, []);
+
+  const markLoaded = (src: string) =>
+    setLoaded((prev) => (prev.has(src) ? prev : new Set(prev).add(src)));
+
+  // The selected photo and the ones either side, for the arrows.
+  useEffect(() => {
+    const photoAt = (i: number) => {
+      const slide = slides[(i + slides.length) % slides.length];
+      return slide && !slide.video ? slide.src : null;
+    };
+    warmUp([
+      photoAt(safeIndex),
+      photoAt(safeIndex + 1),
+      photoAt(safeIndex - 1),
+    ]);
+  }, [safeIndex, slides, warmUp]);
+
+  // Then the first few, one at a time while nothing else is loading. A
+  // phone has no hover to start a thumbnail early, so this is what makes
+  // a tap there feel instant.
+  useEffect(() => {
+    for (const src of warm) if (!loaded.has(src)) return;
+    const next = slides
+      .slice(0, WARM_AHEAD)
+      .find((slide) => !slide.video && !warm.has(slide.src));
+    if (next) warmUp([next.src]);
+  }, [warm, loaded, slides, warmUp]);
+
+  const currentPhoto = current.video ? null : current.src;
+  useEffect(() => {
+    if (currentPhoto && loaded.has(currentPhoto)) setShownSrc(currentPhoto);
+  }, [currentPhoto, loaded]);
+
+  // Until something has loaded (first paint), or when a colour change
+  // took the shown photo out of the gallery, the selected photo shows as
+  // it arrives.
+  const shownInGallery =
+    !!shownSrc && slides.some((slide) => slide.src === shownSrc);
+  const displaySrc =
+    currentPhoto && (loaded.has(currentPhoto) || !shownInGallery)
+      ? currentPhoto
+      : shownSrc;
+
+  // Hovering, focusing or pressing a thumbnail starts its photo before the
+  // click lands.
+  const warmSlide = (slide: (typeof slides)[number]) => {
+    if (!slide.video) warmUp([slide.src]);
+  };
+
   const goPrev = () => {
     setZoomed(false);
     setActiveIndex((i) => (i === 0 ? slides.length - 1 : i - 1));
@@ -227,6 +309,9 @@ export function ProductGallery({
                   key={slide.src}
                   type="button"
                   onClick={() => showImage(idx)}
+                  onPointerEnter={() => warmSlide(slide)}
+                  onPointerDown={() => warmSlide(slide)}
+                  onFocus={() => warmSlide(slide)}
                   aria-label={slide.video ? "Play video" : undefined}
                   className={`relative h-16 w-14 shrink-0 overflow-hidden border-2 transition-all lg:h-16 lg:w-16 ${
                     safeIndex === idx
@@ -278,35 +363,56 @@ export function ProductGallery({
           }}
           onMouseLeave={() => setZoomed(false)}
         >
-          {/* key on the src so switching thumbnails crossfades rather
-              than hard-cutting; the scale settles at the same time so the
-              new shot arrives with a little depth. group-hover zoom
-              signals the click-to-zoom affordance. */}
-          <motion.div
-            key={current.src}
-            className="absolute inset-0"
-            initial={{ opacity: 0, scale: 1.04 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.55, ease: EASE.out }}
-          >
-            {current.video ? (
+          {current.video ? (
+            <motion.div
+              key={current.src}
+              className="absolute inset-0"
+              initial={{ opacity: 0, scale: 1.04 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.55, ease: EASE.out }}
+            >
               <GalleryVideo src={current.src} label={`${product.name} video`} />
-            ) : (
-              <Image
-                src={current.src}
-                alt={product.name}
-                fill
-                // transform-origin follows the pointer, so zooming in on
-                // a corner shows that corner rather than the middle.
-                style={{ transformOrigin: `${origin.x}% ${origin.y}%` }}
-                className={`object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                  zoomed ? "scale-200" : "scale-100"
+            </motion.div>
+          ) : null}
+
+          {/* Every photo asked for so far, stacked; switching crossfades
+              to the selected one once it has loaded, with the same small
+              scale settle as before. group-hover zoom signals the
+              click-to-zoom affordance. */}
+          {slides.map((slide, idx) => {
+            if (slide.video || !warm.has(slide.src)) return null;
+            const visible = !current.video && slide.src === displaySrc;
+            return (
+              <div
+                key={slide.src}
+                aria-hidden={!visible}
+                className={`absolute inset-0 transition-[opacity,scale] duration-550 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  visible
+                    ? "scale-100 opacity-100"
+                    : "pointer-events-none scale-104 opacity-0"
                 }`}
-                sizes="(min-width: 1024px) 55vw, 100vw"
-                priority
-              />
-            )}
-          </motion.div>
+              >
+                <Image
+                  src={slide.src}
+                  alt={visible ? product.name : ""}
+                  fill
+                  onLoad={() => markLoaded(slide.src)}
+                  // transform-origin follows the pointer, so zooming in on
+                  // a corner shows that corner rather than the middle.
+                  style={
+                    visible
+                      ? { transformOrigin: `${origin.x}% ${origin.y}%` }
+                      : undefined
+                  }
+                  className={`object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    visible && zoomed ? "scale-200" : "scale-100"
+                  }`}
+                  sizes="(min-width: 1024px) 55vw, 100vw"
+                  priority={idx === 0}
+                />
+              </div>
+            );
+          })}
 
           {/* Top-right expand affordance with a tooltip on hover. The
               previous always-on "Click to zoom" pill sat over the image
