@@ -68,7 +68,12 @@ export function HomeSections({ sections }: { sections?: HomeSectionV1[] }) {
               if (section.enabled === false) return null;
               return (
                 <Suspense
-                  fallback={<ProductRailSkeleton count={section.limit ?? 8} />}
+                  fallback={
+                    <ProductRailSkeleton
+                      count={section.limit ?? 8}
+                      cardsPerRow={3}
+                    />
+                  }
                 >
                   <BestSellersProductsSection config={section} />
                 </Suspense>

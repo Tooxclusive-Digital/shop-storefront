@@ -26,21 +26,16 @@ export default async function BestSellersProductsSection({
 
   if (!products?.length) return null;
 
-  const filters = Array.from(
-    new Map(
-      (products as Product[])
-        .flatMap((p) => p.categories ?? [])
-        .map((c) => [c.slug, { label: c.name, slug: c.slug }] as const),
-    ).values(),
-  );
-
+  // No category pills: with a handful of bestsellers they listed nearly
+  // every category once (and the same name twice when two categories
+  // shared it), more noise than filter. Three across gives each card room.
   return (
     <ProductRail
       eyebrow={config?.eyebrow ?? "Most Loved"}
       title={config?.title ?? "Our Bestsellers"}
       subtitle={config?.subtitle ?? "Loved by our customers, again and again."}
       products={products as Product[]}
-      filters={filters}
+      cardsPerRow={3}
       sectionClassName={
         config.layout?.sectionClassName ?? "w-[95%] mx-auto max-w-[88rem] py-14 md:py-20"
       }

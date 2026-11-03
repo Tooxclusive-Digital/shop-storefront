@@ -677,6 +677,14 @@
           ]
         },
         {
+          "type": "bestSellersProducts",
+          "enabled": true,
+          "title": "Bestsellers",
+          "subtitle": "Loved by our customers, again and again.",
+          "limit": 8,
+          "windowDays": 30
+        },
+        {
           "type": "categoryBrowserSection",
           "enabled": true,
           "eyebrow": "Rooms & Spaces",
@@ -735,14 +743,6 @@
               }
             }
           ]
-        },
-        {
-          "type": "bestSellersProducts",
-          "enabled": true,
-          "title": "Bestsellers",
-          "subtitle": "Loved by our customers, again and again.",
-          "limit": 8,
-          "windowDays": 30
         },
         {
           "type": "editorialStorySection",
@@ -920,7 +920,7 @@
             ],
             "cta": {
               "label": "Read the Guide",
-              "href": "/fabric-guide"
+              "href": "/guides"
             }
           },
           "layout": {
