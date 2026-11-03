@@ -92,12 +92,14 @@ export function ProductDetails({
 
   const handleVariantChange = (next: ResolvedVariant) => {
     setResolved(next);
-    // The gallery follows the shopper's picks, not the defaults every
-    // option starts on: landing on a product shows all its photos from
-    // the main one, rather than jumping to (or narrowing to) whichever
-    // colour or size happens to be listed first.
+    // The gallery shows the selected colour's own photos from the first
+    // view, the colour the page opens on included, not every photo until
+    // the shopper clicks it again. A variant's own photo only takes over
+    // once the shopper picks something, so landing starts on that
+    // colour's first photo rather than jumping to whichever size happens
+    // to be listed first.
     onActiveVariantImageChange?.(next.touched ? next.variantOwnImage : null);
-    onActiveColourChange?.(next.colourChosen ? next.effectiveColor : null);
+    onActiveColourChange?.(next.effectiveColor);
     setQuantity((q) => {
       const cap = Math.min(10, Math.max(1, next.maxQty || 0));
       if (!next.isInStock || cap <= 0) return 1;
