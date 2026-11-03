@@ -21,15 +21,26 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: path.join(__dirname),
   },
+  // Next resizes photos to the size they're shown, so a card or
+  // thumbnail is ~20-100 KB instead of the original (LSA's are ~600 KB
+  // median, up to 3.7 MB). It was off ("unoptimized") from Dec 2025.
+  // Only these hosts are resized; any other host's image comes back
+  // broken in production (and throws in dev), so add a host here before
+  // using it. SVGs are always served as they are.
   images: {
-    unoptimized: true,
-    domains: [
-      "cdn.shopify.com",
-      "lsahome.co",
-      "www.brooklinen.com",
-      "lsahome.instawp.site",
-      "d12c1lxe8klbdd.cloudfront.net",
-      "centa-hr.s3.eu-west-3.amazonaws.com",
+    remotePatterns: [
+      // Our storage: both S3 hostname forms, and the CDN in front.
+      { protocol: "https", hostname: "centa-hr.s3.eu-west-3.amazonaws.com" },
+      { protocol: "https", hostname: "centa-hr.s3.amazonaws.com" },
+      { protocol: "https", hostname: "d12c1lxe8klbdd.cloudfront.net" },
+      // Theme demo photos.
+      { protocol: "https", hostname: "images.unsplash.com" },
+      // Imported from merchants' old sites, and merchants' own domains.
+      { protocol: "https", hostname: "cdn.shopify.com" },
+      { protocol: "https", hostname: "lsahome.co" },
+      { protocol: "https", hostname: "greysteed.com" },
+      { protocol: "https", hostname: "www.brooklinen.com" },
+      { protocol: "https", hostname: "lsahome.instawp.site" },
     ],
   },
 };
