@@ -200,54 +200,54 @@ export function ProductGallery({
     <>
       {/* items-stretch (the default) from lg, deliberately: the image
           is the only child with an intrinsic height — aspect-6/7 off its
-          own width — so it defines the row, and the strip stretches to
-          match. items-start was wrong here: it made the row take its
-          TALLEST child, which at ten thumbnails is the 712px strip, and
-          the strip's own h-full then resolved against that. Circular,
-          and the image grew to fill it. */}
+          own width — so it defines the row, and the strip's wrapper
+          stretches to match. */}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-stretch">
         {/* V3 is "Single image" — no strip at all. V1/V2 differ only in
             which side it sits on, which the existing order- classes
             already express. */}
         {slides.length > 1 && galleryVariant !== "V3" ? (
+          // From lg the strip is absolutely placed inside this wrapper,
+          // so the thumbnails add no height to the row: the wrapper is
+          // stretched to the image's height and the strip scrolls within
+          // it. In flow (min-h-0 alone), the row still grew to the
+          // strip's full height — 23 photos made it 1,650px and dragged
+          // the image box with it, far past its ratio.
           <div
-            style={{ scrollbarWidth: "none" }}
-            // min-h-0 is what stops the stretch becoming a push: a
-            // flex item's automatic minimum size is its content, so ten
-            // 64px thumbnails gave this a 712px floor that the row had
-            // to honour — dragging the image past its aspect ratio.
-            // With min-h-0 the strip can be shorter than its content
-            // and scrolls instead, leaving the image's ratio to set the
-            // height. No h-full needed; items-stretch does that.
-            className={`order-2 flex gap-2 overflow-x-auto lg:min-h-0 lg:w-16 lg:flex-col lg:overflow-y-auto [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden ${
+            className={`order-2 lg:relative lg:w-16 ${
               galleryVariant === "V2" ? "lg:order-2" : "lg:order-1"
             }`}
           >
-            {slides.map((slide, idx) => (
-              <button
-                key={slide.src}
-                type="button"
-                onClick={() => showImage(idx)}
-                aria-label={slide.video ? "Play video" : undefined}
-                className={`relative h-16 w-14 shrink-0 overflow-hidden border-2 transition-all lg:h-16 lg:w-16 ${
-                  safeIndex === idx
-                    ? "border-foreground opacity-100"
-                    : "border-transparent opacity-60 hover:opacity-90"
-                }`}
-              >
-                {slide.video ? (
-                  <VideoThumb src={slide.src} />
-                ) : (
-                  <Image
-                    src={slide.src}
-                    alt={`${product.name} view ${idx + 1}`}
-                    fill
-                    className="object-cover"
-                    sizes="64px"
-                  />
-                )}
-              </button>
-            ))}
+            <div
+              style={{ scrollbarWidth: "none" }}
+              className="flex gap-2 overflow-x-auto lg:absolute lg:inset-0 lg:flex-col lg:overflow-y-auto [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+            >
+              {slides.map((slide, idx) => (
+                <button
+                  key={slide.src}
+                  type="button"
+                  onClick={() => showImage(idx)}
+                  aria-label={slide.video ? "Play video" : undefined}
+                  className={`relative h-16 w-14 shrink-0 overflow-hidden border-2 transition-all lg:h-16 lg:w-16 ${
+                    safeIndex === idx
+                      ? "border-foreground opacity-100"
+                      : "border-transparent opacity-60 hover:opacity-90"
+                  }`}
+                >
+                  {slide.video ? (
+                    <VideoThumb src={slide.src} />
+                  ) : (
+                    <Image
+                      src={slide.src}
+                      alt={`${product.name} view ${idx + 1}`}
+                      fill
+                      className="object-cover"
+                      sizes="64px"
+                    />
+                  )}
+                </button>
+              ))}
+            </div>
           </div>
         ) : null}
 
