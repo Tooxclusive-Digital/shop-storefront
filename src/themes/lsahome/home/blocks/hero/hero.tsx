@@ -83,6 +83,10 @@ export function Hero({ hero }: { hero?: HeroConfigV1 }) {
                   alt={slide.alt ?? "Hero background"}
                   fill
                   priority={idx === 0}
+                  // The first slide is the page's largest paint. Next 16's
+                  // priority preloads it but no longer marks it high
+                  // priority, so the browser can queue it behind scripts.
+                  fetchPriority={idx === 0 ? "high" : undefined}
                   sizes="100vw"
                   className="object-cover object-center"
                 />
@@ -97,6 +101,7 @@ export function Hero({ hero }: { hero?: HeroConfigV1 }) {
             priority
             sizes="100vw"
             className="object-cover object-center"
+            fetchPriority="high"
           />
         )}
 
