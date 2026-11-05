@@ -96,15 +96,21 @@ export function ProductPageClient({
     config?.pages?.product?.bySlug?.[product.slug]?.sections ?? []
   ).some((s) => s.type === "specs");
 
+  // Only the product's own category, not its parents: Home › Shop All ›
+  // Throw Blanket › Amaris, not › Soft Furnishings › Throw Blanket ›.
   const breadcrumb = (
     <Breadcrumb
       items={[
         { label: "Home", href: "/" },
         { label: "Shop All", href: "/shop" },
-        ...categoryTrail.map((c) => ({
-          label: c.name,
-          href: getCategoryHref(c),
-        })),
+        ...(primaryCategory
+          ? [
+              {
+                label: primaryCategory.name,
+                href: getCategoryHref(primaryCategory),
+              },
+            ]
+          : []),
         { label: product.name },
       ]}
     />
