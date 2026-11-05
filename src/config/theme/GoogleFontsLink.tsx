@@ -1,6 +1,6 @@
 import type { ThemeConfigV1 } from "../types/theme-types";
 
-// Fonts pre-loaded via next/font/google in layout.tsx — never fetch these
+// Fonts self-hosted via next/font/local in layout.tsx — never fetch these
 // from the CDN even if a store's config happens to name one.
 const BUILT_IN_FONTS = new Set(["montserrat", "dosis"]);
 
