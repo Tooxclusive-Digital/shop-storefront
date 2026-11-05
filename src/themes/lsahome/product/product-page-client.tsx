@@ -96,23 +96,29 @@ export function ProductPageClient({
     config?.pages?.product?.bySlug?.[product.slug]?.sections ?? []
   ).some((s) => s.type === "specs");
 
+  const breadcrumb = (
+    <Breadcrumb
+      items={[
+        { label: "Home", href: "/" },
+        { label: "Shop All", href: "/shop" },
+        ...categoryTrail.map((c) => ({
+          label: c.name,
+          href: getCategoryHref(c),
+        })),
+        { label: product.name },
+      ]}
+    />
+  );
+
   return (
     <div className="w-full">
-      <div className="mx-auto w-[95%] max-w-352 pt-6">
-        <Breadcrumb
-          items={[
-            { label: "Home", href: "/" },
-            { label: "Shop All", href: "/shop" },
-            ...categoryTrail.map((c) => ({
-              label: c.name,
-              href: getCategoryHref(c),
-            })),
-            { label: product.name },
-          ]}
-        />
+      {/* Stacked (below lg) the trail leads the page. Side by side it moves
+          into the details column, so the gallery starts at the top. */}
+      <div className="mx-auto w-[95%] max-w-352 pt-6 lg:hidden">
+        {breadcrumb}
       </div>
 
-      <section className="w-full pb-6 pt-1 md:pb-10 md:pt-2">
+      <section className="w-full pb-6 pt-1 md:pb-10 md:pt-2 lg:pt-6">
         <div className="mx-auto w-[95%] max-w-352">
           {/* Stacked (below lg): what the product is comes before the
               photos, so what sits directly under them is the choice of
@@ -153,6 +159,7 @@ export function ProductPageClient({
             </div>
 
             <div className="w-full lg:w-[45%]">
+              <div className="hidden lg:block">{breadcrumb}</div>
               <ProductDetails
                 product={product}
                 categoryLabel={primaryCategory?.name}
