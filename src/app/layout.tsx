@@ -2,7 +2,7 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 import type { Metadata } from "next";
-import { Montserrat, Dosis } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { AppProviders } from "@/shared/providers/app-providers";
 import { AuthProvider } from "@/shared/providers/auth-provider";
@@ -24,16 +24,23 @@ import { SystemPageClient } from "@/features/not-found/store-not-found-client";
 import { DISPLAY_CURRENCY_COOKIE } from "@/features/display-currency/display-currency";
 import { buildMetadata } from "@/shared/seo/build-metadata";
 
-const montserrat = Montserrat({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700", "800", "900"],
+// Self-hosted (the variable latin files from Google Fonts, in ./fonts)
+// rather than next/font/google, which fetched them from Google at build
+// time: Turbopack couldn't always parse what Google sent back ("next/font/
+// google queries have exactly one entry"), failing CI and Railway builds
+// at random.
+const montserrat = localFont({
+  src: "./fonts/montserrat-latin-variable.woff2",
+  weight: "100 900",
   variable: "--font-montserrat",
+  display: "swap",
 });
 
-const dosis = Dosis({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700", "800"],
+const dosis = localFont({
+  src: "./fonts/dosis-latin-variable.woff2",
+  weight: "200 800",
   variable: "--font-dosis",
+  display: "swap",
 });
 
 /**
