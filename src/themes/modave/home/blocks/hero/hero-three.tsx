@@ -18,7 +18,14 @@ import {
 } from "./hero-style";
 import { CarouselControls } from "@/shared/ui/carousel-controls";
 
-export function HeroThree({ config }: { config: HeroThreeConfigV1 }) {
+export function HeroThree({
+  config,
+  textAtBottomOnPhones = false,
+}: {
+  config: HeroThreeConfigV1;
+  textAtBottomOnPhones?: boolean;
+}) {
+  const low = textAtBottomOnPhones;
   // Taller on a phone than it was (70vh): a portrait screen has the
   // height to spare, and the photo reads better near full-screen.
   const heightClass = config.layout?.heightClass ?? "h-[80svh] md:h-[85vh]";
@@ -75,7 +82,12 @@ export function HeroThree({ config }: { config: HeroThreeConfigV1 }) {
             const {
               content: slideContentAlign,
               container: slideContainerAlign,
-            } = heroAlignClasses(config.layout?.align, buttonOnly, rotates);
+            } = heroAlignClasses(
+              config.layout?.align,
+              buttonOnly,
+              rotates,
+              low,
+            );
 
             const alt = slide.image.alt ?? `Hero image ${i + 1}`;
             // One h1 per page: later slides use h2.
@@ -109,13 +121,15 @@ export function HeroThree({ config }: { config: HeroThreeConfigV1 }) {
                   className={`relative z-10 h-full px-6 md:px-10 flex ${slideContainerAlign}`}
                 >
                   <Stagger
-                    className={`w-full max-w-3xl flex flex-col justify-center ${slideContentAlign}`}
+                    className={`w-full max-w-3xl flex flex-col ${slideContentAlign}`}
                     delayChildren={0.05}
                     staggerChildren={0.08}
                   >
                     {content.eyebrow && (
                       <StaggerItem>
-                        <h3 className="text-sm md:text-base font-semibold tracking-wide text-white/90 uppercase mb-6 drop-shadow-lg">
+                        <h3
+                          className={`${low ? "mb-3 text-xs md:mb-6 md:text-base" : "mb-6 text-sm md:text-base"} font-semibold tracking-wide text-white/90 uppercase drop-shadow-lg`}
+                        >
                           {content.eyebrow}
                         </h3>
                       </StaggerItem>
@@ -124,7 +138,7 @@ export function HeroThree({ config }: { config: HeroThreeConfigV1 }) {
                     {content.heading && (
                       <StaggerItem y={14}>
                         <Heading
-                          className={`${heroHeadingClass(config.layout?.headingSize, "text-3xl md:text-6xl")} text-white drop-shadow-xl ${
+                          className={`${heroHeadingClass(config.layout?.headingSize, low ? "text-2xl md:text-6xl" : "text-3xl md:text-6xl", low)} text-white drop-shadow-xl ${
                             config.layout?.headingStyle === "display"
                               ? "font-heading font-normal leading-[0.98]"
                               : "font-bold capitalize"
@@ -138,7 +152,7 @@ export function HeroThree({ config }: { config: HeroThreeConfigV1 }) {
                     {content.description && (
                       <StaggerItem y={12}>
                         <p
-                          className={`mt-6 ${heroTextClass(config.layout?.textSize, "text-base md:text-xl")} text-white/90 drop-shadow font-medium`}
+                          className={`${low ? "mt-3 md:mt-6" : "mt-6"} ${heroTextClass(config.layout?.textSize, low ? "text-sm md:text-xl" : "text-base md:text-xl", low)} text-white/90 drop-shadow font-medium`}
                         >
                           {content.description}
                         </p>
@@ -147,7 +161,7 @@ export function HeroThree({ config }: { config: HeroThreeConfigV1 }) {
 
                     {content.cta?.label && (
                       <StaggerItem y={10}>
-                        <div className="mt-6">
+                        <div className={low ? "mt-5 md:mt-6" : "mt-6"}>
                           <HeroCta
                             cta={content.cta}
                             style={config.layout?.ctaStyle}

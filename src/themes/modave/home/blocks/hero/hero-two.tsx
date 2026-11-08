@@ -10,7 +10,14 @@ import {
   heroTextClass,
 } from "./hero-style";
 
-export function HeroTwo({ config }: { config: HeroTwoConfigV1 }) {
+export function HeroTwo({
+  config,
+  textAtBottomOnPhones = false,
+}: {
+  config: HeroTwoConfigV1;
+  textAtBottomOnPhones?: boolean;
+}) {
+  const low = textAtBottomOnPhones;
   // Taller on a phone than it was (70vh): a portrait screen has the
   // height to spare, and the photo reads better near full-screen.
   const heightClass = config.layout?.heightClass ?? "h-[80svh] md:h-[85vh]";
@@ -29,7 +36,7 @@ export function HeroTwo({ config }: { config: HeroTwoConfigV1 }) {
     !!config.content.cta?.label;
 
   const { content: contentAlignClass, container: containerAlignClass } =
-    heroAlignClasses(config.layout?.align, buttonOnly);
+    heroAlignClasses(config.layout?.align, buttonOnly, false, low);
 
   const stripEnabled = config.bottomStrip?.enabled ?? true;
   const stripClass =
@@ -62,13 +69,15 @@ export function HeroTwo({ config }: { config: HeroTwoConfigV1 }) {
         >
           {/* ✅ Wrap hero content in Stagger */}
           <Stagger
-            className={`w-full max-w-3xl flex flex-col justify-center ${contentAlignClass}`}
+            className={`w-full max-w-3xl flex flex-col ${contentAlignClass}`}
             delayChildren={0.05}
             staggerChildren={0.08}
           >
             {config.content.eyebrow ? (
               <StaggerItem>
-                <h3 className="text-sm md:text-base font-semibold tracking-wide text-white/90 uppercase mb-6 drop-shadow-lg">
+                <h3
+                  className={`${low ? "mb-3 text-xs md:mb-6 md:text-base" : "mb-6 text-sm md:text-base"} font-semibold tracking-wide text-white/90 uppercase drop-shadow-lg`}
+                >
                   {config.content.eyebrow}
                 </h3>
               </StaggerItem>
@@ -77,7 +86,7 @@ export function HeroTwo({ config }: { config: HeroTwoConfigV1 }) {
             {config.content.heading ? (
               <StaggerItem y={14}>
                 <h1
-                  className={`${heroHeadingClass(config.layout?.headingSize, "text-3xl md:text-6xl")} font-bold text-white drop-shadow-xl capitalize`}
+                  className={`${heroHeadingClass(config.layout?.headingSize, low ? "text-2xl md:text-6xl" : "text-3xl md:text-6xl", low)} font-bold text-white drop-shadow-xl capitalize`}
                 >
                   {config.content.heading}
                 </h1>
@@ -87,7 +96,7 @@ export function HeroTwo({ config }: { config: HeroTwoConfigV1 }) {
             {config.content.description ? (
               <StaggerItem y={12}>
                 <p
-                  className={`mt-6 ${heroTextClass(config.layout?.textSize, "text-base md:text-xl")} text-white/90 drop-shadow font-medium`}
+                  className={`${low ? "mt-3 md:mt-6" : "mt-6"} ${heroTextClass(config.layout?.textSize, low ? "text-sm md:text-xl" : "text-base md:text-xl", low)} text-white/90 drop-shadow font-medium`}
                 >
                   {config.content.description}
                 </p>
@@ -96,7 +105,7 @@ export function HeroTwo({ config }: { config: HeroTwoConfigV1 }) {
 
             {config.content.cta?.label ? (
               <StaggerItem y={10}>
-                <div className="mt-6 transition">
+                <div className={`${low ? "mt-5 md:mt-6" : "mt-6"} transition`}>
                   <HeroCta
                     cta={config.content.cta}
                     style={config.layout?.ctaStyle}
