@@ -626,7 +626,7 @@
           }
         },
         "layout": {
-          "heightClass": "h-[500px] md:h-[600px]",
+          "heightClass": "h-[80svh] md:h-[600px]",
           "align": "left"
         }
       },
