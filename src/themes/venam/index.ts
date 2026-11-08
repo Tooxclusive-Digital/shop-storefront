@@ -8,7 +8,10 @@
  * recently-viewed and the product page). Every path that renders a
  * product tile now reaches venam's card rather than modave's.
  *
- * Still modave's: Hero, the footer, and the shared PDP internals
+ * Hero is modave's, wrapped (src/themes/venam/home/blocks/hero/) so the
+ * text sits low and smaller on phones.
+ *
+ * Still modave's: the footer, and the shared PDP internals
  * (ProductGallery / ProductDetails) that carry cart-critical logic
  * rather than theme UI. Replace slots with real Venam components as
  * they're built:
@@ -23,7 +26,7 @@
  */
 import type { ThemeComponents } from "../registry";
 import { SiteHeaderSwitch, SiteFooterSwitch } from "./layout/site-chrome";
-import { Hero } from "../modave/home/blocks/hero/hero";
+import { Hero } from "./home/blocks/hero/hero";
 import { HomeSections } from "./home/blocks/home-sections";
 import { ContactSectionCompact } from "@/features/Contact/blocks/contact-form/contact-compact/contact-compact";
 
