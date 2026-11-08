@@ -265,6 +265,11 @@ export type HeroFiveConfigV1 = {
      * `src` a still from the video. The slide stays up for the video's
      * length instead of `autoplay.intervalMs`. */
     video?: HeroFiveVideoV1;
+    /** Where this slide's text sits on phones (under 768px). "bottom"
+     * keeps it off the subject, e.g. a video's: a smaller heading and
+     * the button only, at the foot of the slide. Default "center"; wider screens
+     * always show it all, centred. */
+    mobileContentPosition?: "center" | "bottom";
     /** Short name for this slide, shown under its segment in the
      * progress indicator (e.g. "Bedding"). Keep it to a word or two —
      * segments are narrow. Falls back to the slide's heading. */

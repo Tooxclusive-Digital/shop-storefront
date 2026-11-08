@@ -94,6 +94,13 @@ export function Hero({ hero }: { hero?: HeroConfigV1 }) {
   const containerAlignClass =
     align === "center" ? "justify-center" : "justify-start";
 
+  // On phones the text otherwise covers the middle of the slide. "bottom"
+  // drops it to the foot with just a smaller heading and the button, the
+  // button level with the pause control, so a video's subject stays in view.
+  const textAtBottomOnPhones =
+    slides?.[activeSlide]?.mobileContentPosition === "bottom";
+  const tabletUp = textAtBottomOnPhones ? "hidden md:block" : "";
+
   const activeContent = {
     ...hero.content,
     ...(slides ? slides[activeSlide]?.content : undefined),
@@ -236,17 +243,22 @@ export function Hero({ hero }: { hero?: HeroConfigV1 }) {
 
         <div
           // Bottom padding clears the progress indicator so a long
-          // heading can't run underneath it.
-          className={`relative z-10 h-full px-6 pb-28 md:px-10 md:pb-32 flex ${containerAlignClass}`}
+          // heading can't run underneath it. Text at the bottom on phones
+          // comes down beside the pause control, clear of the rail.
+          className={`relative z-10 h-full px-6 ${
+            textAtBottomOnPhones ? "pb-20" : "pb-28"
+          } md:px-10 md:pb-32 flex ${containerAlignClass}`}
         >
           <Stagger
             key={activeSlide}
-            className={`w-full max-w-2xl flex flex-col justify-center ${contentAlignClass}`}
+            className={`w-full max-w-2xl flex flex-col ${
+              textAtBottomOnPhones ? "justify-end md:justify-center" : "justify-center"
+            } ${contentAlignClass}`}
             delayChildren={0.05}
             staggerChildren={0.08}
           >
             {activeContent.eyebrow ? (
-              <StaggerItem>
+              <StaggerItem className={tabletUp}>
                 <p className="text-xs md:text-sm font-semibold tracking-widest text-white/90 uppercase mb-5">
                   {activeContent.eyebrow}
                 </p>
@@ -260,7 +272,9 @@ export function Hero({ hero }: { hero?: HeroConfigV1 }) {
               <TextReveal
                 as="h1"
                 trigger="mount"
-                className="font-heading text-4xl md:text-6xl font-semibold text-white"
+                className={`font-heading ${
+                  textAtBottomOnPhones ? "text-3xl" : "text-4xl"
+                } md:text-6xl font-semibold text-white`}
                 stagger={0.05}
               >
                 {activeContent.heading}
@@ -268,7 +282,7 @@ export function Hero({ hero }: { hero?: HeroConfigV1 }) {
             </StaggerItem>
 
             {activeContent.description ? (
-              <StaggerItem y={12}>
+              <StaggerItem y={12} className={tabletUp}>
                 <p className="mt-5 text-base md:text-lg text-white/90">
                   {activeContent.description}
                 </p>
