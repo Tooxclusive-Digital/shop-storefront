@@ -581,7 +581,8 @@
                   "type": "video/mp4"
                 }
               ]
-            }
+            },
+            "mobileContentPosition": "bottom"
           },
           {
             "src": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/stores/019efeca-7959-715e-9402-a26caf90cde0/media/hero/01a19e99-60c9-7347-ad32-3e76f53901a0-lsa-hero-living.webp",
