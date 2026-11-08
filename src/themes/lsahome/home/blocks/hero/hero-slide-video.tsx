@@ -36,6 +36,13 @@ export function useHeroVideoAllowed() {
   );
 }
 
+/**
+ * How long a video that should be playing may sit still, with the page in
+ * view, before it's started again; and, if it still hasn't moved after
+ * the same again, given up for the photo so the slideshow carries on.
+ */
+const STALL_MS = 4000;
+
 function typeOf(source: HeroVideoSourceV1) {
   if (source.type) return source.type;
   const path = source.src.split(/[?#]/)[0].toLowerCase();
@@ -143,11 +150,50 @@ export function HeroSlideVideo({
     };
     document.addEventListener("visibilitychange", resume);
     window.addEventListener("pageshow", resume);
+    window.addEventListener("focus", resume);
     return () => {
       document.removeEventListener("visibilitychange", resume);
       window.removeEventListener("pageshow", resume);
+      window.removeEventListener("focus", resume);
     };
   }, []);
+
+  // The events above don't always arrive (it depends on the iOS version
+  // and how the visitor left), and a video can stay frozen even after
+  // play(): paused by the browser, stuck buffering, or stuck on a frame.
+  // So while it should be playing and the page is in view, watch that it
+  // moves. Still for STALL_MS: start it again. Still for as long again:
+  // give up on it (onFail), and the slide carries on as a photo, so the
+  // slideshow never waits on a video for good.
+  useEffect(() => {
+    const el = ref.current;
+    if (!playing || !el) return;
+    let last = el.currentTime;
+    let stillFor = 0;
+    let retried = false;
+    const id = window.setInterval(() => {
+      if (document.visibilityState !== "visible" || el.ended) {
+        stillFor = 0;
+        return;
+      }
+      if (el.currentTime !== last) {
+        last = el.currentTime;
+        stillFor = 0;
+        retried = false;
+        return;
+      }
+      stillFor += 1000;
+      if (stillFor < STALL_MS) return;
+      stillFor = 0;
+      if (retried) {
+        onFailRef.current();
+      } else {
+        retried = true;
+        start(el);
+      }
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [playing]);
 
   return (
     <video
