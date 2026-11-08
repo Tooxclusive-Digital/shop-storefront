@@ -771,8 +771,8 @@
           "type": "editorialStorySection",
           "enabled": true,
           "image": {
-            "src": "https://images.unsplash.com/photo-1616594039964-ae9021a400a0?w=1600&h=1000&fit=crop&auto=format",
-            "alt": "Cozy living room styled with home essentials"
+            "src": "https://cdn.salescenta.com/companies/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/stores/019efeca-7959-715e-9402-a26caf90cde0/media/hero/01a19e99-5d53-798d-8e4c-4367f1c6a6bf-lsa-hero-sleep.webp",
+            "alt": "Someone asleep in crisp white bedding on an LSA Home bed"
           },
           "overlay": {
             "className": "bg-black/30"
