@@ -213,6 +213,17 @@ export type HeroFiveContentV1 = {
   cta?: { label: string; href: string };
 };
 
+/** One file of a hero video. `type` is worked out from .webm or .mp4. */
+export type HeroVideoSourceV1 = { src: string; type?: string };
+
+export type HeroFiveVideoV1 = {
+  /** The same video in one or more formats, best first: the browser plays
+   * the first it can (e.g. WebM, then MP4 for iPhones without WebM). */
+  sources: HeroVideoSourceV1[];
+  /** Used instead under 768px wide, e.g. a portrait cut. */
+  mobileSources?: HeroVideoSourceV1[];
+};
+
 export type HeroFiveConfigV1 = {
   variant: "V5";
 
@@ -246,6 +257,14 @@ export type HeroFiveConfigV1 = {
   images?: {
     src: string;
     alt?: string;
+    /** Optional — shown instead of src on small screens. */
+    mobileSrc?: string;
+    /** Optional muted background video for this slide, played over the
+     * photo. The photo shows until the video starts, and stays when it
+     * can't play (Low Power Mode, Data Saver, reduced motion), so make
+     * `src` a still from the video. The slide stays up for the video's
+     * length instead of `autoplay.intervalMs`. */
+    video?: HeroFiveVideoV1;
     /** Short name for this slide, shown under its segment in the
      * progress indicator (e.g. "Bedding"). Keep it to a word or two —
      * segments are narrow. Falls back to the slide's heading. */

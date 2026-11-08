@@ -23,22 +23,33 @@ export function SlideProgress({
   onSelect,
   intervalMs,
   isPlaying = true,
+  startAt = 0,
+  runId,
   className,
 }: {
   items: SlideProgressItem[];
   activeIndex: number;
   onSelect: (index: number) => void;
-  /** Autoplay interval; drives the travelling dot. Omit when not autoplaying. */
+  /** Autoplay interval; drives the travelling dot. Omit when not autoplaying,
+   * or, with isPlaying, while the slide's length isn't known yet (a video
+   * still loading): the segment then waits at `startAt`. */
   intervalMs?: number;
   /** False pauses the dot where it is (e.g. pointer over the hero). */
   isPlaying?: boolean;
+  /** How much of the slide has already run, 0 to 1: a video that resumes
+   * part-way through carries on from there over the `intervalMs` left. */
+  startAt?: number;
+  /** Change it to restart the run (e.g. a video re-synced after buffering). */
+  runId?: string | number;
   className?: string;
 }) {
   const reduce = useReducedMotion();
   // The dot animates from 0 only when it's genuinely a new slide, so
   // pausing doesn't restart the run. Keyed remount is what resets it.
-  const runKey = `${activeIndex}-${isPlaying}`;
+  const runKey = `${activeIndex}-${isPlaying}-${runId ?? ""}`;
   const animate = !reduce && isPlaying && !!intervalMs;
+  const waiting = !reduce && isPlaying && !intervalMs;
+  const from = Math.min(Math.max(startAt, 0), 1);
 
   return (
     <div className={className}>
@@ -64,8 +75,10 @@ export function SlideProgress({
                 <motion.div
                   key={`fill-${runKey}`}
                   className="absolute inset-y-0 left-0 bg-white origin-left"
-                  initial={{ scaleX: isPast ? 1 : isActive ? 0 : 0 }}
-                  animate={{ scaleX: isPast ? 1 : isActive ? 1 : 0 }}
+                  initial={{ scaleX: isPast ? 1 : isActive ? from : 0 }}
+                  animate={{
+                    scaleX: isPast ? 1 : isActive ? (waiting ? from : 1) : 0,
+                  }}
                   transition={
                     isActive && animate
                       ? { duration: intervalMs! / 1000, ease: "linear" }
@@ -79,9 +92,9 @@ export function SlideProgress({
                     key={`dot-${runKey}`}
                     aria-hidden
                     className="absolute top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-white shadow-[0_0_0_3px_rgba(0,0,0,0.12)]"
-                    initial={{ left: "0%", x: "-50%", opacity: 0 }}
+                    initial={{ left: `${from * 100}%`, x: "-50%", opacity: 0 }}
                     animate={{
-                      left: animate ? "100%" : "0%",
+                      left: animate ? "100%" : waiting ? `${from * 100}%` : "0%",
                       x: "-50%",
                       opacity: 1,
                     }}
@@ -127,18 +140,27 @@ export function SlideRingButton({
   intervalMs,
   activeIndex,
   isPlaying = true,
+  startAt = 0,
+  runId,
   className,
 }: {
   /** Toggles playback. */
   onClick: () => void;
+  /** As SlideProgress: omitted while playing, the ring waits at `startAt`. */
   intervalMs?: number;
   /** Remounts the ring so it restarts each slide. */
   activeIndex: number;
   isPlaying?: boolean;
+  /** As SlideProgress: how much of the slide has already run, 0 to 1. */
+  startAt?: number;
+  /** As SlideProgress: change it to restart the run. */
+  runId?: string | number;
   className?: string;
 }) {
   const reduce = useReducedMotion();
   const animate = !reduce && isPlaying && !!intervalMs;
+  const waiting = !reduce && isPlaying && !intervalMs;
+  const from = Math.min(Math.max(startAt, 0), 1);
 
   const R = 22;
   const CIRC = 2 * Math.PI * R;
@@ -160,7 +182,7 @@ export function SlideRingButton({
       >
         <circle cx="24" cy="24" r={R} fill="none" stroke="rgba(255,255,255,0.3)" strokeWidth="1" />
         <motion.circle
-          key={`${activeIndex}-${isPlaying}`}
+          key={`${activeIndex}-${isPlaying}-${runId ?? ""}`}
           cx="24"
           cy="24"
           r={R}
@@ -169,8 +191,10 @@ export function SlideRingButton({
           strokeWidth="1.5"
           strokeLinecap="round"
           strokeDasharray={CIRC}
-          initial={{ strokeDashoffset: CIRC }}
-          animate={{ strokeDashoffset: animate ? 0 : CIRC }}
+          initial={{ strokeDashoffset: CIRC * (1 - from) }}
+          animate={{
+            strokeDashoffset: animate ? 0 : waiting ? CIRC * (1 - from) : CIRC,
+          }}
           transition={
             animate
               ? { duration: intervalMs! / 1000, ease: "linear" }
