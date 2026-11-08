@@ -3,7 +3,14 @@
 import { HeroOneConfigV1 } from "@/config/types/pages/Hero/hero.types";
 import { HeroCta, heroHeadingClass, heroTextClass } from "./hero-style";
 
-export function HeroOne({ config }: { config: HeroOneConfigV1 }) {
+export function HeroOne({
+  config,
+  textAtBottomOnPhones = false,
+}: {
+  config: HeroOneConfigV1;
+  textAtBottomOnPhones?: boolean;
+}) {
+  const low = textAtBottomOnPhones;
   const heightClass = config.layout?.heightClass ?? "h-[70vh] md:h-[85vh]";
   const overlayClass = config.overlay?.className ?? "bg-black/30";
 
@@ -43,12 +50,14 @@ export function HeroOne({ config }: { config: HeroOneConfigV1 }) {
               config.layout?.contentClassName ??
               (buttonOnly
                 ? "relative z-10 flex h-full flex-col items-center justify-end text-center px-6 pb-12 md:pb-16"
-                : "relative z-10 flex h-full flex-col items-center justify-center text-center px-6")
+                : low
+                  ? "relative z-10 flex h-full flex-col items-center justify-end text-center px-6 pb-12 md:justify-center md:pb-0"
+                  : "relative z-10 flex h-full flex-col items-center justify-center text-center px-6")
             }
           >
             {config.content.heading ? (
               <h1
-                className={`${heroHeadingClass(config.layout?.headingSize, "text-4xl md:text-5xl")} font-bold text-white drop-shadow-xl`}
+                className={`${heroHeadingClass(config.layout?.headingSize, low ? "text-2xl md:text-5xl" : "text-4xl md:text-5xl", low)} font-bold text-white drop-shadow-xl`}
               >
                 {config.content.heading}
               </h1>
@@ -56,14 +65,14 @@ export function HeroOne({ config }: { config: HeroOneConfigV1 }) {
 
             {config.content.description ? (
               <p
-                className={`mt-4 max-w-lg ${heroTextClass(config.layout?.textSize, "text-xl md:text-4xl")} text-white/90 drop-shadow`}
+                className={`${low ? "mt-3 md:mt-4" : "mt-4"} max-w-lg ${heroTextClass(config.layout?.textSize, low ? "text-base md:text-4xl" : "text-xl md:text-4xl", low)} text-white/90 drop-shadow`}
               >
                 {config.content.description}
               </p>
             ) : null}
 
             {config.content.cta?.label ? (
-              <div className="mt-6 transition">
+              <div className={`${low ? "mt-5 md:mt-6" : "mt-6"} transition`}>
                 <HeroCta
                   cta={config.content.cta}
                   style={config.layout?.ctaStyle}
