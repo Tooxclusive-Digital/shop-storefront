@@ -100,9 +100,22 @@ export function HeroSlideVideo({
   );
 
   const onFailRef = useRef(onFail);
+  const playingRef = useRef(playing);
   useEffect(() => {
     onFailRef.current = onFail;
+    playingRef.current = playing;
   });
+
+  const start = (el: HTMLVideoElement) => {
+    // Set as a property too: React doesn't always write the attribute,
+    // and a phone won't start a video with sound on its own.
+    el.muted = true;
+    el.play().catch((err: unknown) => {
+      // Paused again before it got going: nothing wrong.
+      if (err instanceof DOMException && err.name === "AbortError") return;
+      onFailRef.current();
+    });
+  };
 
   const wasActive = useRef(false);
   useEffect(() => {
@@ -115,15 +128,26 @@ export function HeroSlideVideo({
       el.pause();
       return;
     }
-    // Set as a property too: React doesn't always write the attribute,
-    // and a phone won't start a video with sound on its own.
-    el.muted = true;
-    el.play().catch((err: unknown) => {
-      // Paused again before it got going: nothing wrong.
-      if (err instanceof DOMException && err.name === "AbortError") return;
-      onFailRef.current();
-    });
+    start(el);
   }, [active, playing]);
+
+  // A phone pauses the video when the page goes out of view (another app
+  // or tab, the screen locked, a link followed and Back pressed) and
+  // doesn't start it again on return, so the slideshow, waiting on the
+  // video, would stay on this slide. Carry on from where it stopped.
+  useEffect(() => {
+    const resume = () => {
+      const el = ref.current;
+      if (!el || document.visibilityState !== "visible") return;
+      if (playingRef.current && el.paused && !el.ended) start(el);
+    };
+    document.addEventListener("visibilitychange", resume);
+    window.addEventListener("pageshow", resume);
+    return () => {
+      document.removeEventListener("visibilitychange", resume);
+      window.removeEventListener("pageshow", resume);
+    };
+  }, []);
 
   return (
     <video
