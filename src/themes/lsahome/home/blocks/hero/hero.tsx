@@ -95,11 +95,9 @@ export function Hero({ hero }: { hero?: HeroConfigV1 }) {
     align === "center" ? "justify-center" : "justify-start";
 
   // On phones the text otherwise covers the middle of the slide. "bottom"
-  // drops it to the foot with just a smaller heading and the button, the
-  // button level with the pause control, so a video's subject stays in view.
-  const textAtBottomOnPhones =
-    slides?.[activeSlide]?.mobileContentPosition === "bottom";
-  const tabletUp = textAtBottomOnPhones ? "hidden md:block" : "";
+  // drops it to the foot, a size smaller with tighter gaps, the button
+  // level with the pause control, so a video's subject stays in view.
+  const low = slides?.[activeSlide]?.mobileContentPosition === "bottom";
 
   const activeContent = {
     ...hero.content,
@@ -246,20 +244,24 @@ export function Hero({ hero }: { hero?: HeroConfigV1 }) {
           // heading can't run underneath it. Text at the bottom on phones
           // comes down beside the pause control, clear of the rail.
           className={`relative z-10 h-full px-6 ${
-            textAtBottomOnPhones ? "pb-20" : "pb-28"
+            low ? "pb-20" : "pb-28"
           } md:px-10 md:pb-32 flex ${containerAlignClass}`}
         >
           <Stagger
             key={activeSlide}
             className={`w-full max-w-2xl flex flex-col ${
-              textAtBottomOnPhones ? "justify-end md:justify-center" : "justify-center"
+              low ? "justify-end md:justify-center" : "justify-center"
             } ${contentAlignClass}`}
             delayChildren={0.05}
             staggerChildren={0.08}
           >
             {activeContent.eyebrow ? (
-              <StaggerItem className={tabletUp}>
-                <p className="text-xs md:text-sm font-semibold tracking-widest text-white/90 uppercase mb-5">
+              <StaggerItem>
+                <p
+                  className={`text-xs md:text-sm font-semibold tracking-widest text-white/90 uppercase ${
+                    low ? "mb-3 md:mb-5" : "mb-5"
+                  }`}
+                >
                   {activeContent.eyebrow}
                 </p>
               </StaggerItem>
@@ -273,7 +275,7 @@ export function Hero({ hero }: { hero?: HeroConfigV1 }) {
                 as="h1"
                 trigger="mount"
                 className={`font-heading ${
-                  textAtBottomOnPhones ? "text-3xl" : "text-4xl"
+                  low ? "text-3xl" : "text-4xl"
                 } md:text-6xl font-semibold text-white`}
                 stagger={0.05}
               >
@@ -282,8 +284,12 @@ export function Hero({ hero }: { hero?: HeroConfigV1 }) {
             </StaggerItem>
 
             {activeContent.description ? (
-              <StaggerItem y={12} className={tabletUp}>
-                <p className="mt-5 text-base md:text-lg text-white/90">
+              <StaggerItem y={12}>
+                <p
+                  className={`${
+                    low ? "mt-3 text-sm md:mt-5" : "mt-5 text-base"
+                  } md:text-lg text-white/90`}
+                >
                   {activeContent.description}
                 </p>
               </StaggerItem>
@@ -291,7 +297,7 @@ export function Hero({ hero }: { hero?: HeroConfigV1 }) {
 
             {activeContent.cta ? (
               <StaggerItem y={10}>
-                <div className="mt-8">
+                <div className={low ? "mt-6 md:mt-8" : "mt-8"}>
                   <Magnetic className="inline-block" strength={0.3} radius={70}>
                     <Link href={activeContent.cta.href}>
                       <Button>{activeContent.cta.label}</Button>
