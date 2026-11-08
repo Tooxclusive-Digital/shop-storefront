@@ -10,6 +10,11 @@ import { TextReveal } from "@/shared/animations/text-reveal";
 import { Magnetic } from "@/shared/animations/magnetic";
 import { SlideProgress, SlideRingButton } from "@/shared/animations/slide-progress";
 import { Button } from "@/shared/ui/button";
+import {
+  HeroSlideVideo,
+  useHeroVideoAllowed,
+  type HeroVideoRun,
+} from "./hero-slide-video";
 
 /**
  * lsahome owns its hero end-to-end — no delegation to another theme's
@@ -28,15 +33,52 @@ export function Hero({ hero }: { hero?: HeroConfigV1 }) {
   const autoplayEnabled = (isV5 && hero.autoplay?.enabled) ?? true;
   const intervalMs = (isV5 && hero.autoplay?.intervalMs) || 6000;
 
+  // A video slide stays up for the video, not the interval. Its timing
+  // comes from the video each time it starts playing; until then the
+  // slide waits. A video that can't play leaves a photo slide.
+  const videoAllowed = useHeroVideoAllowed();
+  const [failedVideos, setFailedVideos] = useState<number[]>([]);
+  const [videoRun, setVideoRun] = useState<
+    (HeroVideoRun & { slide: number; id: number }) | null
+  >(null);
+  const playsVideo = (idx: number) =>
+    videoAllowed && !!slides?.[idx]?.video && !failedVideos.includes(idx);
+
+  const activeIsVideo = playsVideo(activeSlide);
+  const activeVideoRun =
+    activeIsVideo && videoRun?.slide === activeSlide ? videoRun : null;
+  // What's left of the active slide's dwell, and how much has gone. A
+  // paused or not-yet-started video leaves it undefined: the slide waits.
+  const runMs = activeIsVideo
+    ? activeVideoRun?.playing
+      ? activeVideoRun.ms || intervalMs
+      : undefined
+    : intervalMs;
+  const runFrom = activeVideoRun?.from ?? 0;
+  const runId = activeVideoRun?.id ?? (activeIsVideo ? "waiting" : "photo");
+  const slideCount = slides?.length ?? 0;
+  const advances = slideCount > 1 && autoplayEnabled;
+
+  // Each visit to a slide starts its timing afresh: a video's position
+  // from its last time round mustn't carry over.
+  const goTo = (idx: number) => {
+    setActiveSlide(idx);
+    setVideoRun(null);
+  };
+
   useEffect(() => {
-    if (!slides || slides.length < 2 || !autoplayEnabled || isPaused) return;
-    const timer = setInterval(() => {
-      setActiveSlide((i) => (i + 1) % slides.length);
-    }, intervalMs);
-    return () => clearInterval(timer);
-    // activeSlide restarts the interval on manual selection, so a click
+    if (!advances || isPaused || !runMs) return;
+    const timer = setTimeout(() => {
+      // Only from the slide it was set for: a video's own end can move
+      // the slideshow on a moment earlier, and must not be doubled.
+      setActiveSlide((i) => (i === activeSlide ? (i + 1) % slideCount : i));
+      setVideoRun(null);
+    }, runMs);
+    return () => clearTimeout(timer);
+    // activeSlide restarts the timer on manual selection, so a click
     // gives the new slide a full dwell rather than the stub of the old one.
-  }, [slides, autoplayEnabled, intervalMs, isPaused, activeSlide]);
+    // runId restarts it when a video resumes or recovers from buffering.
+  }, [advances, slideCount, runMs, runId, isPaused, activeSlide]);
 
   if (!isV5) return null;
 
@@ -88,9 +130,48 @@ export function Hero({ hero }: { hero?: HeroConfigV1 }) {
                   // priority, so the browser can queue it behind scripts.
                   fetchPriority={idx === 0 ? "high" : undefined}
                   sizes="100vw"
-                  className="object-cover object-center"
+                  className={`object-cover object-center ${
+                    slide.mobileSrc ? "hidden md:block" : ""
+                  }`}
                 />
+                {slide.mobileSrc ? (
+                  <Image
+                    src={slide.mobileSrc}
+                    alt={slide.alt ?? "Hero background"}
+                    fill
+                    priority={idx === 0}
+                    fetchPriority={idx === 0 ? "high" : undefined}
+                    sizes="100vw"
+                    className="object-cover object-center md:hidden"
+                  />
+                ) : null}
               </KenBurns>
+
+              {slide.video && playsVideo(idx) ? (
+                <HeroSlideVideo
+                  video={slide.video}
+                  active={idx === activeSlide}
+                  playing={idx === activeSlide && !isPaused}
+                  loop={!advances}
+                  onRun={(run) =>
+                    setVideoRun((prev) => ({
+                      ...run,
+                      slide: idx,
+                      id: (prev?.id ?? 0) + 1,
+                    }))
+                  }
+                  onEnded={() => {
+                    if (!advances) return;
+                    setActiveSlide((i) => (i === idx ? (i + 1) % slideCount : i));
+                    setVideoRun(null);
+                  }}
+                  onFail={() =>
+                    setFailedVideos((failed) =>
+                      failed.includes(idx) ? failed : [...failed, idx],
+                    )
+                  }
+                />
+              ) : null}
             </div>
           ))
         ) : (
@@ -124,8 +205,10 @@ export function Hero({ hero }: { hero?: HeroConfigV1 }) {
               <div className="mb-4 flex justify-end">
                 <SlideRingButton
                   activeIndex={activeSlide}
-                  intervalMs={autoplayEnabled ? intervalMs : undefined}
+                  intervalMs={autoplayEnabled ? runMs : undefined}
                   isPlaying={autoplayEnabled && !isPaused}
+                  startAt={runFrom}
+                  runId={runId}
                   onClick={() => setIsPaused((prev) => !prev)}
                 />
               </div>
@@ -139,9 +222,13 @@ export function Hero({ hero }: { hero?: HeroConfigV1 }) {
                     `Slide ${idx + 1}`,
                 }))}
                 activeIndex={activeSlide}
-                onSelect={setActiveSlide}
-                intervalMs={autoplayEnabled ? intervalMs : undefined}
+                onSelect={(idx) => {
+                  if (idx !== activeSlide) goTo(idx);
+                }}
+                intervalMs={autoplayEnabled ? runMs : undefined}
                 isPlaying={autoplayEnabled && !isPaused}
+                startAt={runFrom}
+                runId={runId}
               />
             </div>
           </div>

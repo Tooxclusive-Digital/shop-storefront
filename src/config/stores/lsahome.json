@@ -547,8 +547,9 @@
         },
         "images": [
           {
-            "src": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/stores/019efeca-7959-715e-9402-a26caf90cde0/media/hero/01a19e99-5d53-798d-8e4c-4367f1c6a6bf-lsa-hero-sleep.webp",
-            "alt": "Someone asleep in crisp white bedding on an LSA Home mattress",
+            "src": "https://cdn.salescenta.com/companies/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/stores/019efeca-7959-715e-9402-a26caf90cde0/media/hero/01a1ba91-302b-7447-8bc5-f9e6b9f2f2ff-lsa-hero-sleep-still.webp",
+            "mobileSrc": "https://cdn.salescenta.com/companies/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/stores/019efeca-7959-715e-9402-a26caf90cde0/media/hero/01a1ba91-302e-7c75-baaa-769f4b2658dc-lsa-hero-sleep-still-mobile.webp",
+            "alt": "A woman settling into crisp white bedding and grey pillows",
             "label": "Sleep",
             "content": {
               "eyebrow": "Rest, redefined.",
@@ -558,6 +559,28 @@
                 "label": "Shop Mattresses",
                 "href": "/collections/mattress"
               }
+            },
+            "video": {
+              "sources": [
+                {
+                  "src": "https://cdn.salescenta.com/companies/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/stores/019efeca-7959-715e-9402-a26caf90cde0/media/hero/01a1ba91-3031-7cf6-918a-17245983e39a-lsa-hero-sleep-video.webm",
+                  "type": "video/webm"
+                },
+                {
+                  "src": "https://cdn.salescenta.com/companies/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/stores/019efeca-7959-715e-9402-a26caf90cde0/media/hero/01a1ba91-3033-701e-bb09-71fe8239f123-lsa-hero-sleep-video.mp4",
+                  "type": "video/mp4"
+                }
+              ],
+              "mobileSources": [
+                {
+                  "src": "https://cdn.salescenta.com/companies/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/stores/019efeca-7959-715e-9402-a26caf90cde0/media/hero/01a1ba91-3036-779e-a8cc-195bd3120df7-lsa-hero-sleep-video-mobile.webm",
+                  "type": "video/webm"
+                },
+                {
+                  "src": "https://cdn.salescenta.com/companies/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/stores/019efeca-7959-715e-9402-a26caf90cde0/media/hero/01a1ba91-3039-7ee0-86b3-a29fd4682fc7-lsa-hero-sleep-video-mobile.mp4",
+                  "type": "video/mp4"
+                }
+              ]
             }
           },
           {
