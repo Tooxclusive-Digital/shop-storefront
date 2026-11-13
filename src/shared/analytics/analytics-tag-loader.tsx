@@ -3,6 +3,7 @@
 
 import { useEffect } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
+import { isWhatsAppChatUrl, trackWhatsAppClick } from "./whatsapp-click";
 
 declare global {
   interface Window {
@@ -54,6 +55,21 @@ export function AnalyticsTagLoader() {
     };
     requestAnimationFrame(fire);
   }, [routeKey]);
+
+  // 3) A click on any link to the store's WhatsApp, wherever it is on the
+  // page (contact blocks, the order page, themes' chat links), counts for
+  // the website stats. The floating chat button opens WhatsApp without a
+  // link and tracks itself.
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      const link = (e.target as Element | null)?.closest?.("a[href]");
+      if (link && isWhatsAppChatUrl(link.getAttribute("href"))) {
+        trackWhatsAppClick("link");
+      }
+    };
+    document.addEventListener("click", onClick, true);
+    return () => document.removeEventListener("click", onClick, true);
+  }, []);
 
   return null;
 }
