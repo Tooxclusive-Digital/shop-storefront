@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { HiOutlineXMark } from "react-icons/hi2";
 import { IoSend } from "react-icons/io5";
 import type { FooterConfigV1 } from "@/config/types/footer.types";
+import { trackWhatsAppClick } from "@/shared/analytics/whatsapp-click";
 
 /**
  * How long the "…" bubble shows before the greeting lands. Long enough to
@@ -100,6 +101,7 @@ export function WhatsAppPopup({
 
   const openWhatsApp = (phone: string, agentPrefill?: string) => {
     const text = message.trim() || agentPrefill || "";
+    trackWhatsAppClick("chat_button");
     window.open(makeHref(phone, text), "_blank", "noopener,noreferrer");
   };
 
