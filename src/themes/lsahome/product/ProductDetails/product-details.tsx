@@ -31,6 +31,7 @@ import {
 import { MonogramPdpPrompt } from "../../monogram/monogram-pdp-prompt";
 import { resolveMonogramKind } from "../../monogram/monogram-eligibility";
 import { StickyAddToCart } from "./sticky-add-to-cart";
+import { HelpMeChoose } from "@/features/chat/ui/help-me-choose";
 import { isColourOption } from "@/features/Products/lib/variant-options";
 
 function StarRating({ rating }: { rating: number }) {
@@ -421,6 +422,10 @@ export function ProductDetails({
               <SizeGuideAction />
             </SizeGuideModal>
           ) : null}
+
+          {/* Opens the store's chat about this product, when the
+              assistant is live on the website. */}
+          <HelpMeChoose productSlug={product.slug} productName={product.name} />
         </div>
 
         {!isInStock ? (
