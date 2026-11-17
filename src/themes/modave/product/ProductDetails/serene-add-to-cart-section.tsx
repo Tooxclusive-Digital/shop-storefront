@@ -10,6 +10,7 @@ import { useMemo } from "react";
 import { AddToCartButton } from "@/features/cart/add-to-cart-button";
 import { WishlistButton } from "@/features/Products/ui/ProductInfo/wishlist-button";
 import Link from "next/link";
+import { HelpMeChoose } from "@/features/chat/ui/help-me-choose";
 
 interface SereneAddToCartSectionProps {
   product: Product;
@@ -226,6 +227,10 @@ export function SereneAddToCartSection({
           {stockMessage.text}
         </p>
       )}
+
+      {/* Opens the store's chat about this product, when the assistant is
+          live on the website. */}
+      <HelpMeChoose productSlug={product.slug} productName={product.name} />
 
       <div className="flex items-start gap-3 rounded-lg bg-muted/60 px-3 py-2">
         <div className="mt-0.5 h-6 w-6 rounded-full bg-primary/10 shrink-0" />

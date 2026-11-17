@@ -16,6 +16,7 @@ import { ThemeProvider } from "@/config/theme/ThemeProvider";
 import { GoogleFontsLink } from "@/config/theme/GoogleFontsLink";
 import { getTheme } from "@/themes/registry";
 import { QuoteSheet } from "@/features/quote/ui/quote-sheet";
+import { StoreChat } from "@/features/chat/ui/store-chat";
 import { Toaster } from "@/shared/ui/sonner";
 import { RuntimeConfigHydrator } from "@/config/runtime/RuntimeConfigHydrator";
 import { getStorefrontAnalyticsIntegrations } from "@/features/integrations/actions/get-analytics-integrations";
@@ -97,6 +98,7 @@ export default async function RootLayout({
               )}
 
               {!isSystemPage && <QuoteSheet />}
+              {!isSystemPage && <StoreChat />}
               {!isSystemPage && <SiteHeaderSwitch config={config} />}
               <RuntimeConfigHydrator config={config} />
 
