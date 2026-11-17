@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Assistant avatar">
+  <!-- The neutral choice is the AI Assistant's own mark (admin
+       src/features/assistant/ui/assistant-mark.tsx), floating free, like the
+       woman and man friends. The mark's 100-unit grid is scaled to 72 and
+       centred. -->
+  <defs>
+    <radialGradient id="a-orb" cx="0.35" cy="0.3" r="0.75">
+      <stop offset="0" stop-color="#d9f0ff"/>
+      <stop offset="0.45" stop-color="#5aa9ff"/>
+      <stop offset="1" stop-color="#0b4a9a"/>
+    </radialGradient>
+  </defs>
+  <g transform="translate(24 24) scale(0.72)">
+    <path d="M50 50L18.02 50L38.98 38.98Z" fill="#b9e0ff"/>
+    <path d="M50 50L50 9L38.98 38.98Z" fill="#7cc0ff"/>
+    <path d="M50 50L50 9L61.02 38.98Z" fill="#3f93ea"/>
+    <path d="M50 50L81.98 50L61.02 38.98Z" fill="#2f86e0"/>
+    <path d="M50 50L18.02 50L38.98 61.02Z" fill="#1d6cc9"/>
+    <path d="M50 50L50 91L38.98 61.02Z" fill="#145fba"/>
+    <path d="M50 50L81.98 50L61.02 61.02Z" fill="#0b4a9a"/>
+    <path d="M50 50L50 91L61.02 61.02Z" fill="#073a7d"/>
+    <path d="M50 39.5L51.84 48.16L60.5 50L51.84 51.84L50 60.5L48.16 51.84L39.5 50L48.16 48.16Z" fill="#fff" opacity="0.9"/>
+    <circle cx="81.98" cy="18.02" r="6.97" fill="url(#a-orb)"/>
+  </g>
+</svg>
