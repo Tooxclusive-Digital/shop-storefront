@@ -30,12 +30,16 @@ export function WhatsAppPopup({
   onClose,
   storeName,
   storeLogoUrl,
+  placementClassName,
 }: {
   config: NonNullable<FooterConfigV1["whatsapp"]>;
   onClose: () => void;
   /** Falls back into the header title when the block sets no title of its own. */
   storeName?: string;
   storeLogoUrl?: string;
+  /** Where it sits, when it isn't over the WhatsApp button: the assistant
+   * opens it above its own (StoreChat). */
+  placementClassName?: string;
 }) {
   const [message, setMessage] = useState("");
 
@@ -116,7 +120,7 @@ export function WhatsAppPopup({
   return (
     <div
       // Just above the button (bottom-20 + its 3.5rem + a gap).
-      className={`fixed bottom-38 ${positionClass} z-50 w-88 max-w-[calc(100vw-3rem)] overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-black/5`}
+      className={`fixed ${placementClassName ?? `bottom-38 ${positionClass}`} z-50 w-88 max-w-[calc(100vw-3rem)] overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-black/5`}
       role="dialog"
       aria-label={`Chat with ${title} on WhatsApp`}
     >
