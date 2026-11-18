@@ -15,6 +15,7 @@ import { Minus, Plus, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { BundleSelectionsList } from "./bundle-selections-list";
+import { OneOrderLimit } from "./one-order-limit";
 import { usePathname, useRouter } from "next/navigation";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import {
@@ -337,6 +338,16 @@ export function CartDrawer({
                               <p className="mt-1 text-xs text-destructive">
                                 Out of stock
                               </p>
+                            ) : !isUnknownStock &&
+                              !item.bundleSelections &&
+                              safeQty >= rawMax! ? (
+                              <OneOrderLimit
+                                max={rawMax!}
+                                name={item.name}
+                                slug={item.slug}
+                                className="mt-1"
+                                onChat={() => dispatch(closeCart())}
+                              />
                             ) : !isUnknownStock && rawMax! <= 10 ? (
                               <p className="mt-1 text-[11px] text-muted-foreground">
                                 Only {rawMax} left
