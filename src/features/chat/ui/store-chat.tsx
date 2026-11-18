@@ -332,9 +332,17 @@ function AgentBubble({
   return (
     <div className="flex items-start gap-2">
       {team ? (
-        <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-muted text-[11px] font-semibold text-muted-foreground">
-          Team
-        </span>
+        // The shop's people: a generic support person with a headset.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src="/chat/team.svg"
+          alt="Team"
+          title="Team"
+          width={28}
+          height={28}
+          className="shrink-0 rounded-full"
+          style={{ width: 28, height: 28 }}
+        />
       ) : (
         <Face agent={agent} size={28} />
       )}
