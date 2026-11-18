@@ -43,6 +43,9 @@ function PhoneBookBar({ config }: { config: StorefrontConfigV1 }) {
   const whatsappUrl = storeWhatsAppUrl(config);
   return (
     <>
+      {/* The store assistant's button sits above this bar on a phone,
+          not on it (store-chat.tsx reads the variable). */}
+      <style>{`@media (max-width: 767px) { :root { --sf-chat-fab-bottom: 6rem; } }`}</style>
       <div className="h-21 md:hidden" aria-hidden="true" />
       <div className="fixed inset-x-0 bottom-0 z-40 flex gap-2.5 border-t border-border bg-background px-4 pt-3 pb-5 md:hidden">
         {whatsappUrl ? (
