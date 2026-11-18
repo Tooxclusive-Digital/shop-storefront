@@ -1,6 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { HiOutlineXMark, HiOutlinePaperAirplane } from "react-icons/hi2";
 import { FaWhatsapp } from "react-icons/fa";
 import type { ChatAgent } from "@/app/api/chat/agent/route";
@@ -8,8 +14,11 @@ import type { FooterConfigV1 } from "@/config/types/footer.types";
 import { WhatsAppPopup } from "@/shared/marketing/whats-app-popup";
 import type { ChatMessage, ChatMessages } from "@/app/api/chat/messages/route";
 import {
+  getChatPageProduct,
+  helpChooseText,
   loadChatAgent,
   OPEN_CHAT_EVENT,
+  subscribeChatPageProduct,
   type OpenChatDetail,
 } from "./chat-events";
 
@@ -17,13 +26,25 @@ import {
 const POLL_MS = 2000;
 const POLL_TYPING_MS = 900;
 
-// The button comes alive until it's opened once in a visit: a hop every
-// so often, and the greeting peeking out once, a few seconds in.
+// Visitors missed the round button (Tyler, 2026-11-18: "if I was a website
+// visitor I would totally miss it"). So it's labelled, in the store's own
+// button colour, and hops now and then until it's opened; and a greeting
+// waits for pop-ups to close, then stays until it's closed or the chat is
+// opened, with a "1" on the button while it's unread.
 const HOP_EVERY_MS = 12_000;
-const PEEK_AFTER_MS = 6_000;
-const PEEK_FOR_MS = 15_000;
+const GREET_AFTER_MS = 5_000;
+/** Closing the greeting keeps it away for a day. */
+const GREET_QUIET_MS = 24 * 60 * 60 * 1000;
+/** On a phone, scrolling this far tucks the greeting into the button. */
+const TUCK_AFTER_PX = 160;
 const OPENED_KEY = "sf-chat-opened";
-const PEEKED_KEY = "sf-chat-peeked";
+const TUCKED_KEY = "sf-chat-tucked";
+const GREET_CLOSED_KEY = "sf-chat-greet-closed";
+/** A window over the page (the newsletter, the cart, a menu): the greeting
+ * waits for it to go. Radix sheets and dialogs unmount when closed. */
+const OVERLAY =
+  '[role="dialog"]:not([data-store-chat]):not([data-state="closed"]),' +
+  '[role="alertdialog"]:not([data-state="closed"])';
 
 /** sessionStorage, which can throw (private windows, blocked storage). */
 function visitFlag(key: string, set = false): boolean {
@@ -35,6 +56,32 @@ function visitFlag(key: string, set = false): boolean {
   }
 }
 
+/** Whether the greeting was closed in the last day (localStorage). */
+function greetClosedRecently(): boolean {
+  try {
+    const at = Number(window.localStorage.getItem(GREET_CLOSED_KEY));
+    return at > 0 && Date.now() - at < GREET_QUIET_MS;
+  } catch {
+    return false;
+  }
+}
+
+function rememberGreetClosed() {
+  try {
+    window.localStorage.setItem(GREET_CLOSED_KEY, String(Date.now()));
+  } catch {
+    // Blocked storage: the greeting comes back next visit.
+  }
+}
+
+function overlayOpen() {
+  return !!document.querySelector(OVERLAY);
+}
+
+function onPhone() {
+  return !!window.matchMedia?.("(max-width: 639px)").matches;
+}
+
 function reducedMotion() {
   return (
     typeof window !== "undefined" &&
@@ -44,14 +91,17 @@ function reducedMotion() {
 
 type Live = Extract<ChatAgent, { live: true }>;
 type Shown = ChatMessage & { pending?: boolean };
+/** The greeting: waiting to show, on screen, tucked into the button (a
+ * phone scrolled on past it), or gone (closed, or the chat was opened). */
+type Greet = "waiting" | "shown" | "tucked" | "gone";
 
 /**
- * The store's assistant on its website: a bubble in the corner and a chat
- * panel. Shown only when the assistant is live here and can pay for its
- * replies; then it takes the place of the WhatsApp button, with WhatsApp
- * one tap away inside the chat (Tyler, 2026-11-18). The chat itself lives
- * on the backend; this keeps no token (the server routes hold it in a
- * cookie).
+ * The store's assistant on its website: a labelled button in the corner, a
+ * greeting above it and a chat panel. Shown only when the assistant is live
+ * here and can pay for its replies; then it takes the place of the WhatsApp
+ * button, with WhatsApp one tap away inside the chat (Tyler, 2026-11-18).
+ * The chat itself lives on the backend; this keeps no token (the server
+ * routes hold it in a cookie).
  */
 export function StoreChat({
   teamIcon = null,
@@ -77,13 +127,22 @@ export function StoreChat({
   const [contactSaved, setContactSaved] = useState(false);
   const [whatsAppOpen, setWhatsAppOpen] = useState(false);
   // The button's life until it's opened: hops (a key, so each replays) and
-  // the greeting's one peek.
+  // the greeting.
   const [hops, setHops] = useState(0);
-  const [peek, setPeek] = useState(false);
   // Read once on the client: the bubble renders nothing until the agent
   // is known, so there's no server markup to differ from.
-  const [openedThisVisit, setOpenedThisVisit] = useState(
-    () => typeof window !== "undefined" && visitFlag(OPENED_KEY),
+  const [greet, setGreet] = useState<Greet>(() => {
+    if (typeof window === "undefined") return "gone";
+    if (visitFlag(OPENED_KEY) || greetClosedRecently()) return "gone";
+    return visitFlag(TUCKED_KEY) ? "tucked" : "waiting";
+  });
+  const [overlay, setOverlay] = useState(false);
+  // A phone scrolling down the page: the button shrinks to its face.
+  const [shrunk, setShrunk] = useState(false);
+  const pageProduct = useSyncExternalStore(
+    subscribeChatPageProduct,
+    getChatPageProduct,
+    () => null,
   );
   const started = useRef(false);
   const lastId = useRef<string | null>(null);
@@ -118,9 +177,13 @@ export function StoreChat({
 
   const openChat = useCallback(() => {
     setOpen(true);
-    setPeek(false);
-    setOpenedThisVisit(true);
+    setGreet("gone");
     visitFlag(OPENED_KEY, true);
+  }, []);
+
+  const closeGreeting = useCallback(() => {
+    rememberGreetClosed();
+    setGreet("gone");
   }, []);
 
   const poll = useCallback(async () => {
@@ -156,28 +219,73 @@ export function StoreChat({
     bottom.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [messages, typing, open]);
 
-  // A hop every so often while it waits to be opened. None for visitors
-  // who ask for less motion.
+  // A hop every so often while it waits to be opened, until the greeting
+  // is closed. None for visitors who ask for less motion.
   useEffect(() => {
-    if (!agent || open || openedThisVisit || reducedMotion()) return;
+    if (!agent || open || greet === "gone" || reducedMotion()) return;
     const timer = setInterval(() => setHops((n) => n + 1), HOP_EVERY_MS);
     return () => clearInterval(timer);
-  }, [agent, open, openedThisVisit]);
+  }, [agent, open, greet]);
 
-  // The greeting peeks out once a visit, a few seconds in, then goes.
+  // The greeting comes a few seconds in, once nothing is over the page: a
+  // newsletter pop-up tends to open at the same moment.
   useEffect(() => {
-    if (!agent || openedThisVisit || visitFlag(PEEKED_KEY)) return;
-    let hide: ReturnType<typeof setTimeout>;
-    const show = setTimeout(() => {
-      visitFlag(PEEKED_KEY, true);
-      setPeek(true);
-      hide = setTimeout(() => setPeek(false), PEEK_FOR_MS);
-    }, PEEK_AFTER_MS);
-    return () => {
-      clearTimeout(show);
-      clearTimeout(hide);
+    if (!agent || greet !== "waiting") return;
+    let timer: ReturnType<typeof setTimeout>;
+    const check = () => {
+      if (overlayOpen()) timer = setTimeout(check, 1_000);
+      else setGreet("shown");
     };
-  }, [agent, openedThisVisit]);
+    timer = setTimeout(check, GREET_AFTER_MS);
+    return () => clearTimeout(timer);
+  }, [agent, greet]);
+
+  // On screen, it steps aside while a cart, menu or pop-up is open.
+  useEffect(() => {
+    if (greet !== "shown") return;
+    const check = () => setOverlay(overlayOpen());
+    check();
+    const timer = setInterval(check, 800);
+    return () => clearInterval(timer);
+  }, [greet]);
+
+  // On a phone the button shrinks to its face as the page scrolls down, so
+  // its label doesn't sit on what they're reading (or an Add to cart
+  // button), and grows back when they scroll up or reach the top.
+  useEffect(() => {
+    if (!agent) return;
+    let from = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (!onPhone() || y < 80) {
+        setShrunk(false);
+        from = y;
+      } else if (y - from > 24) {
+        setShrunk(true);
+        from = y;
+      } else if (from - y > 24) {
+        setShrunk(false);
+        from = y;
+      }
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [agent]);
+
+  // And scrolling on past the greeting tucks it into the button, where its
+  // "1" stays.
+  useEffect(() => {
+    if (greet !== "shown") return;
+    const from = window.scrollY;
+    const onScroll = () => {
+      if (onPhone() && Math.abs(window.scrollY - from) > TUCK_AFTER_PX) {
+        visitFlag(TUCKED_KEY, true);
+        setGreet("tucked");
+      }
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [greet]);
 
   const start = useCallback(async (productSlug?: string) => {
     if (started.current) return true;
@@ -234,15 +342,21 @@ export function StoreChat({
       if (detail.message) {
         send(detail.message, detail.productSlug);
       } else if (detail.productName) {
-        send(
-          `Can you help me choose? I'm looking at the ${detail.productName}.`,
-          detail.productSlug,
-        );
+        send(helpChooseText(detail.productName), detail.productSlug);
       }
     };
     window.addEventListener(OPEN_CHAT_EVENT, onOpen);
     return () => window.removeEventListener(OPEN_CHAT_EVENT, onOpen);
   }, [send, openChat]);
+
+  // A question from the greeting: open the chat and ask it.
+  const ask = useCallback(
+    (text: string, productSlug?: string) => {
+      openChat();
+      send(text, productSlug);
+    },
+    [openChat, send],
+  );
 
   if (!agent) return null;
 
@@ -261,11 +375,36 @@ export function StoreChat({
   const askForContact =
     agent.askContact && handledBy === "team" && !contactSaved;
 
+  // The greeting asks about the product on screen; elsewhere it's the
+  // store's own greeting. Each offers two questions to send in one tap.
+  const greetText = pageProduct
+    ? `Questions about the ${pageProduct.name}? I can check options, stock and delivery for you.`
+    : greeting;
+  const greetAsks = pageProduct
+    ? [
+        {
+          label: "Ask about this",
+          text: `Tell me more about the ${pageProduct.name}.`,
+        },
+        agent.helpMeChoose
+          ? { label: "Help me choose", text: helpChooseText(pageProduct.name) }
+          : { label: "Delivery fees", text: "Delivery fees" },
+      ]
+    : [
+        { label: "What's new?", text: "What's new?" },
+        { label: "Delivery fees", text: "Delivery fees" },
+      ];
+  const showGreeting = greet === "shown" && !overlay && !open && !whatsAppOpen;
+  const unread = (greet === "shown" || greet === "tucked") && !open;
+  // Just the face: open (it's the close button), or a phone scrolling down.
+  const compact = open || shrunk;
+
   return (
     <>
       {open && (
         <div
           role="dialog"
+          data-store-chat
           aria-label={`Chat with ${agent.name}`}
           className="fixed inset-0 z-[60] flex flex-col bg-background text-foreground sm:inset-auto sm:bottom-24 sm:right-6 sm:h-[560px] sm:max-h-[75vh] sm:w-[380px] sm:overflow-hidden sm:rounded-2xl sm:border sm:border-border sm:shadow-2xl"
         >
@@ -421,20 +560,49 @@ export function StoreChat({
         />
       )}
 
-      {/* The greeting, peeking out once a visit. */}
-      {peek && !open && !whatsAppOpen && (
-        <div className="fixed right-24 bottom-[calc(var(--sf-chat-fab-bottom,1rem)+0.5rem)] z-50 flex max-w-[min(15rem,calc(100vw-8rem))] items-start gap-1 rounded-2xl rounded-br-md bg-background py-2.5 pl-3.5 pr-1.5 text-sm text-foreground shadow-lg ring-1 ring-black/5 motion-safe:animate-chat-peek">
-          <button type="button" onClick={openChat} className="text-left">
-            Hi! I&apos;m {agent.name}. Can I help you find something?
-          </button>
+      {/* The greeting: it stays until it's closed or the chat is opened. */}
+      {showGreeting && (
+        <div className="fixed right-6 bottom-[calc(var(--sf-chat-fab-bottom,1rem)+4.5rem)] z-50 w-[min(22.5rem,calc(100vw-3rem))] rounded-2xl bg-background p-3.5 text-foreground shadow-xl ring-1 ring-black/5 motion-safe:animate-chat-peek">
+          <div className="flex items-center gap-2.5">
+            <Face agent={agent} size={32} />
+            <div className="min-w-0 flex-1 leading-tight">
+              <p className="truncate text-sm font-semibold">{agent.name}</p>
+              {storeName && (
+                <p className="truncate text-xs text-muted-foreground">
+                  {storeName}
+                </p>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={closeGreeting}
+              aria-label="Close message"
+              className="flex size-7 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-muted"
+            >
+              <HiOutlineXMark className="size-4" />
+            </button>
+          </div>
           <button
             type="button"
-            onClick={() => setPeek(false)}
-            aria-label="Dismiss"
-            className="flex size-6 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-muted"
+            onClick={openChat}
+            className="mt-2.5 block w-full text-left"
           >
-            <HiOutlineXMark className="size-4" />
+            <span className="line-clamp-4 text-sm leading-relaxed">
+              {greetText}
+            </span>
           </button>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {greetAsks.map((a) => (
+              <button
+                key={a.label}
+                type="button"
+                onClick={() => ask(a.text, pageProduct?.slug)}
+                className="rounded-full border border-border px-3 py-1.5 text-xs hover:bg-muted"
+              >
+                {a.label}
+              </button>
+            ))}
+          </div>
         </div>
       )}
 
@@ -445,28 +613,46 @@ export function StoreChat({
           if (open) setOpen(false);
           else openChat();
         }}
-        aria-label={open ? "Close chat" : `Chat with ${agent.name}`}
+        aria-label={
+          open
+            ? "Close chat"
+            : `Ask ${agent.name}${unread ? ", 1 new message" : ""}`
+        }
         // The bottom gives way to a theme's bar fixed along the bottom of
         // a phone (--sf-chat-fab-bottom, set by Clair).
-        className={`fixed bottom-[var(--sf-chat-fab-bottom,1rem)] right-6 z-50 flex size-14 items-center justify-center rounded-full bg-background shadow-lg ring-1 ring-black/5 transition-transform hover:scale-105 motion-safe:animate-chat-pop ${open ? "max-sm:hidden" : ""}`}
+        className={`fixed bottom-[var(--sf-chat-fab-bottom,1rem)] right-6 z-50 flex h-14 items-center rounded-full bg-primary pl-2 text-primary-foreground shadow-lg ring-1 ring-black/5 transition-[padding,filter] duration-300 hover:brightness-110 motion-safe:animate-chat-pop ${compact ? "pr-2" : "pr-5"} ${open ? "max-sm:hidden" : ""}`}
       >
-        {open ? (
-          <HiOutlineXMark className="size-6 text-foreground" />
-        ) : (
-          <>
-            <span
-              key={hops}
-              className={`flex ${hops > 0 ? "motion-safe:animate-chat-hop" : ""}`}
-            >
-              <Face agent={agent} size={44} />
+        <span
+          key={hops}
+          className={`relative flex size-10 shrink-0 items-center justify-center rounded-full ${open ? "" : "bg-white"} ${hops > 0 && !open ? "motion-safe:animate-chat-hop" : ""}`}
+        >
+          {open ? (
+            <HiOutlineXMark className="size-6" />
+          ) : (
+            <Face agent={agent} size={34} />
+          )}
+          {unread && (
+            <span className="absolute -right-1.5 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-rose-600 px-1 text-[11px] font-bold leading-none text-white ring-2 ring-primary">
+              1
             </span>
-            {/* Online, with a soft pulse. */}
-            <span className="absolute bottom-1 right-1 flex size-3">
-              <span className="absolute inset-0 rounded-full bg-emerald-400 opacity-60 motion-safe:animate-ping" />
-              <span className="relative size-3 rounded-full bg-emerald-500 ring-2 ring-white" />
+          )}
+        </span>
+        <span
+          aria-hidden
+          className={`flex flex-col items-start overflow-hidden whitespace-nowrap leading-tight transition-[max-width,margin,opacity] duration-300 ${compact ? "ml-0 max-w-0 opacity-0" : "ml-2.5 max-w-48 opacity-100"}`}
+        >
+          <span className="max-w-full truncate text-[15px] font-semibold">
+            Ask {agent.name}
+          </span>
+          {/* Online, with a soft pulse. */}
+          <span className="flex items-center gap-1.5 text-xs opacity-80">
+            <span className="relative flex size-1.5">
+              <span className="absolute inset-0 rounded-full bg-emerald-400 opacity-75 motion-safe:animate-ping" />
+              <span className="relative size-1.5 rounded-full bg-emerald-400" />
             </span>
-          </>
-        )}
+            Online now
+          </span>
+        </span>
       </button>
     </>
   );

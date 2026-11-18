@@ -18,6 +18,7 @@ import { buildMetadata } from "@/shared/seo/build-metadata";
 import { getStorefrontConfig as _getStorefrontConfig } from "@/config/runtime/get-storefront-config";
 import { HydrationLoading } from "@/shared/ui/hydration-loading";
 import { getRequestBaseUrl } from "@/shared/seo/get-request-base-url";
+import { ChatPageProduct } from "@/features/chat/ui/chat-page-product";
 
 // ✅ Memoize to avoid double DB hit from generateMetadata + page render
 const getProductBySlugWithVariations = cache(async (slug: string) => {
@@ -182,6 +183,7 @@ export default async function ProductPage({
           config={config}
           user={null}
         />
+        <ChatPageProduct slug={product.slug} name={product.name} />
       </>
     );
   }
@@ -231,6 +233,7 @@ export default async function ProductPage({
         reviews={reviews}
         config={config}
       />
+      <ChatPageProduct slug={product.slug} name={product.name} />
     </>
   );
 }
