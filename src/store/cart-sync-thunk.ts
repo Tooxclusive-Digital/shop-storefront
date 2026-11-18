@@ -4,6 +4,7 @@ import { trackEvent } from "@/shared/analytics/track";
 import { addToCart, updateCartQuantity, removeFromCart } from "./cartSlice";
 import { refreshCartAndHydrate } from "./cart-refresh-thunk";
 import { getBrowserQueryClient } from "@/shared/providers/query-client";
+import type { RootState } from "./store";
 
 // Checkout has already snapshotted its own line items from the cart, so
 // mutating the cart while on a checkout page (e.g. the "You may also like"
@@ -71,7 +72,14 @@ async function callApi(method: "POST" | "PATCH" | "DELETE", body: any) {
 
 export const addToCartAndSync = createAsyncThunk(
   "cart/addToCartAndSync",
-  async (input: CartUIPayload, { dispatch, rejectWithValue }) => {
+  async (input: CartUIPayload, { dispatch, getState, rejectWithValue }) => {
+    const line = { slug: input.slug, variantId: input.variantId ?? null };
+    const before =
+      (getState() as RootState).cart.items.find(
+        (it) =>
+          it.slug === line.slug && (it.variantId ?? null) === line.variantId,
+      )?.quantity ?? 0;
+
     // 1️⃣ optimistic add
     dispatch(addToCart(input));
 
@@ -93,12 +101,12 @@ export const addToCartAndSync = createAsyncThunk(
 
       return { ok: true };
     } catch (err: any) {
-      // 🔴 rollback optimistic add
+      // 🔴 rollback optimistic add: back to what the cart held, so a
+      // refused 2 more of something leaves the 3 already in it.
       dispatch(
-        removeFromCart({
-          slug: input.slug,
-          variantId: input.variantId ?? null,
-        }),
+        before > 0
+          ? updateCartQuantity({ ...line, quantity: before })
+          : removeFromCart(line),
       );
 
       return rejectWithValue({

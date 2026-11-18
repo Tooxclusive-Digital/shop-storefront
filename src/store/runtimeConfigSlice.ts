@@ -32,6 +32,9 @@ export type RuntimeConfigState = {
     quickViewEnabled: boolean;
     quickViewVariant: QuickViewVariant;
     quoteEnabled: boolean;
+    /** The store's first WhatsApp number, digits only, when its WhatsApp
+     *  chat is on: where "Chat with us" goes without the assistant. */
+    whatsappPhone: string | null;
   };
 
   ui: {
@@ -71,6 +74,7 @@ export const runtimeConfigInitialState: RuntimeConfigState = {
     quickViewEnabled: true,
     quickViewVariant: "V1",
     quoteEnabled: false,
+    whatsappPhone: null,
   },
   ui: {
     pricing: {

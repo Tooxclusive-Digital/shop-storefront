@@ -231,7 +231,9 @@ export function StoreChat({
     const onOpen = (e: Event) => {
       const detail = (e as CustomEvent<OpenChatDetail>).detail ?? {};
       openChat();
-      if (detail.productName) {
+      if (detail.message) {
+        send(detail.message, detail.productSlug);
+      } else if (detail.productName) {
         send(
           `Can you help me choose? I'm looking at the ${detail.productName}.`,
           detail.productSlug,
