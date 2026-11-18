@@ -19,7 +19,12 @@ type Shown = ChatMessage & { pending?: boolean };
  * website by the merchant). The chat itself lives on the backend; this
  * keeps no token (the server routes hold it in a cookie).
  */
-export function StoreChat() {
+export function StoreChat({
+  teamIcon = null,
+}: {
+  /** The store's icon, for its team's replies (teamIconOf). */
+  teamIcon?: string | null;
+}) {
   const [agent, setAgent] = useState<Live | null>(null);
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Shown[]>([]);
@@ -226,6 +231,7 @@ export function StoreChat() {
                   agent={agent}
                   text={m.body}
                   team={m.author === "staff"}
+                  teamIcon={teamIcon}
                 />
               ),
             )}
@@ -324,25 +330,17 @@ function AgentBubble({
   agent,
   text,
   team = false,
+  teamIcon = null,
 }: {
   agent: Live;
   text: string;
   team?: boolean;
+  teamIcon?: string | null;
 }) {
   return (
     <div className="flex items-start gap-2">
       {team ? (
-        // The shop's people: a generic support person with a headset.
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src="/chat/team.svg"
-          alt="Team"
-          title="Team"
-          width={28}
-          height={28}
-          className="shrink-0 rounded-full"
-          style={{ width: 28, height: 28 }}
-        />
+        <TeamFace icon={teamIcon} />
       ) : (
         <Face agent={agent} size={28} />
       )}
@@ -350,6 +348,44 @@ function AgentBubble({
         <Rich text={text} />
       </div>
     </div>
+  );
+}
+
+/**
+ * The team's avatar: the store's own icon on a white disc, or, without
+ * one (or if it fails to load), a support person with a headset.
+ */
+function TeamFace({ icon }: { icon: string | null }) {
+  const [broken, setBroken] = useState(false);
+  if (icon && !broken) {
+    return (
+      <span
+        title="Team"
+        className="flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white ring-1 ring-black/10"
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={icon}
+          alt="Team"
+          width={20}
+          height={20}
+          onError={() => setBroken(true)}
+          className="size-5 object-contain"
+        />
+      </span>
+    );
+  }
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src="/chat/team.svg"
+      alt="Team"
+      title="Team"
+      width={28}
+      height={28}
+      className="shrink-0 rounded-full"
+      style={{ width: 28, height: 28 }}
+    />
   );
 }
 
