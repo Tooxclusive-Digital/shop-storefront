@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { BundleSelectionsList } from "./bundle-selections-list";
+import { OneOrderLimit } from "./one-order-limit";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
@@ -220,6 +221,15 @@ export function CartPageClient({
                           <p className="mt-2 text-xs text-destructive">
                             Out of stock
                           </p>
+                        ) : !isUnknownStock &&
+                          !item.bundleSelections &&
+                          safeQty >= rawMax! ? (
+                          <OneOrderLimit
+                            max={rawMax!}
+                            name={item.name}
+                            slug={item.slug}
+                            className="mt-2"
+                          />
                         ) : !isUnknownStock && rawMax! <= 10 ? (
                           <p className="mt-2 text-[11px] text-muted-foreground">
                             Only {rawMax} left

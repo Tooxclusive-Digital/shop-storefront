@@ -23,6 +23,7 @@ export function buildRuntimeConfigPayload(
       quickViewEnabled: config?.ui?.quickView?.enabled !== false,
       quickViewVariant: config?.ui?.quickView?.detailsVariant ?? "V1",
       quoteEnabled: config?.header?.nav?.icons?.quote === true,
+      whatsappPhone: whatsappPhoneOf(config),
     },
     ui: {
       pricing: {
@@ -78,4 +79,11 @@ function buildDisplayCurrency(
       config?.header?.nav?.icons?.currency !== false,
     options,
   };
+}
+
+function whatsappPhoneOf(config: StorefrontConfigV1): string | null {
+  const whatsapp = config.footer?.whatsapp;
+  if (!whatsapp?.enabled) return null;
+  const phone = whatsapp.agents?.[0]?.phone?.replace(/\D/g, "");
+  return phone || null;
 }
