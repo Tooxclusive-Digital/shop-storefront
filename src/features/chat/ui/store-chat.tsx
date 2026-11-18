@@ -2,28 +2,70 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { HiOutlineXMark, HiOutlinePaperAirplane } from "react-icons/hi2";
+import { FaWhatsapp } from "react-icons/fa";
 import type { ChatAgent } from "@/app/api/chat/agent/route";
+import type { FooterConfigV1 } from "@/config/types/footer.types";
+import { WhatsAppPopup } from "@/shared/marketing/whats-app-popup";
 import type { ChatMessage, ChatMessages } from "@/app/api/chat/messages/route";
-import { loadChatAgent, OPEN_CHAT_EVENT, type OpenChatDetail } from "./chat-events";
+import {
+  loadChatAgent,
+  OPEN_CHAT_EVENT,
+  type OpenChatDetail,
+} from "./chat-events";
 
 // How often an open chat checks for replies: quicker while one is coming.
 const POLL_MS = 2000;
 const POLL_TYPING_MS = 900;
+
+// The button comes alive until it's opened once in a visit: a hop every
+// so often, and the greeting peeking out once, a few seconds in.
+const HOP_EVERY_MS = 12_000;
+const PEEK_AFTER_MS = 6_000;
+const PEEK_FOR_MS = 15_000;
+const OPENED_KEY = "sf-chat-opened";
+const PEEKED_KEY = "sf-chat-peeked";
+
+/** sessionStorage, which can throw (private windows, blocked storage). */
+function visitFlag(key: string, set = false): boolean {
+  try {
+    if (set) window.sessionStorage.setItem(key, "1");
+    return window.sessionStorage.getItem(key) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function reducedMotion() {
+  return (
+    typeof window !== "undefined" &&
+    !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+  );
+}
 
 type Live = Extract<ChatAgent, { live: true }>;
 type Shown = ChatMessage & { pending?: boolean };
 
 /**
  * The store's assistant on its website: a bubble in the corner and a chat
- * panel. Shown only when the assistant is live here (switched on for the
- * website by the merchant). The chat itself lives on the backend; this
- * keeps no token (the server routes hold it in a cookie).
+ * panel. Shown only when the assistant is live here and can pay for its
+ * replies; then it takes the place of the WhatsApp button, with WhatsApp
+ * one tap away inside the chat (Tyler, 2026-11-18). The chat itself lives
+ * on the backend; this keeps no token (the server routes hold it in a
+ * cookie).
  */
 export function StoreChat({
   teamIcon = null,
+  whatsapp,
+  storeName,
+  storeLogoUrl,
 }: {
   /** The store's icon, for its team's replies (teamIconOf). */
   teamIcon?: string | null;
+  /** The store's WhatsApp chat (Footer → WhatsApp): its way out of the
+   * assistant, when it's switched on. */
+  whatsapp?: FooterConfigV1["whatsapp"];
+  storeName?: string;
+  storeLogoUrl?: string;
 }) {
   const [agent, setAgent] = useState<Live | null>(null);
   const [open, setOpen] = useState(false);
@@ -33,6 +75,16 @@ export function StoreChat({
   const [draft, setDraft] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [contactSaved, setContactSaved] = useState(false);
+  const [whatsAppOpen, setWhatsAppOpen] = useState(false);
+  // The button's life until it's opened: hops (a key, so each replays) and
+  // the greeting's one peek.
+  const [hops, setHops] = useState(0);
+  const [peek, setPeek] = useState(false);
+  // Read once on the client: the bubble renders nothing until the agent
+  // is known, so there's no server markup to differ from.
+  const [openedThisVisit, setOpenedThisVisit] = useState(
+    () => typeof window !== "undefined" && visitFlag(OPENED_KEY),
+  );
   const started = useRef(false);
   const lastId = useRef<string | null>(null);
   const bottom = useRef<HTMLDivElement>(null);
@@ -62,6 +114,13 @@ export function StoreChat({
       return [...withoutPending, ...incoming.filter((m) => !known.has(m.id))];
     });
     lastId.current = incoming[incoming.length - 1].id;
+  }, []);
+
+  const openChat = useCallback(() => {
+    setOpen(true);
+    setPeek(false);
+    setOpenedThisVisit(true);
+    visitFlag(OPENED_KEY, true);
   }, []);
 
   const poll = useCallback(async () => {
@@ -96,6 +155,29 @@ export function StoreChat({
   useEffect(() => {
     bottom.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [messages, typing, open]);
+
+  // A hop every so often while it waits to be opened. None for visitors
+  // who ask for less motion.
+  useEffect(() => {
+    if (!agent || open || openedThisVisit || reducedMotion()) return;
+    const timer = setInterval(() => setHops((n) => n + 1), HOP_EVERY_MS);
+    return () => clearInterval(timer);
+  }, [agent, open, openedThisVisit]);
+
+  // The greeting peeks out once a visit, a few seconds in, then goes.
+  useEffect(() => {
+    if (!agent || openedThisVisit || visitFlag(PEEKED_KEY)) return;
+    let hide: ReturnType<typeof setTimeout>;
+    const show = setTimeout(() => {
+      visitFlag(PEEKED_KEY, true);
+      setPeek(true);
+      hide = setTimeout(() => setPeek(false), PEEK_FOR_MS);
+    }, PEEK_AFTER_MS);
+    return () => {
+      clearTimeout(show);
+      clearTimeout(hide);
+    };
+  }, [agent, openedThisVisit]);
 
   const start = useCallback(async (productSlug?: string) => {
     if (started.current) return true;
@@ -148,7 +230,7 @@ export function StoreChat({
   useEffect(() => {
     const onOpen = (e: Event) => {
       const detail = (e as CustomEvent<OpenChatDetail>).detail ?? {};
-      setOpen(true);
+      openChat();
       if (detail.productName) {
         send(
           `Can you help me choose? I'm looking at the ${detail.productName}.`,
@@ -158,9 +240,18 @@ export function StoreChat({
     };
     window.addEventListener(OPEN_CHAT_EVENT, onOpen);
     return () => window.removeEventListener(OPEN_CHAT_EVENT, onOpen);
-  }, [send]);
+  }, [send, openChat]);
 
   if (!agent) return null;
+
+  // WhatsApp stays one tap away: the store's own WhatsApp panel, opened
+  // from inside the chat.
+  const canWhatsApp =
+    !!whatsapp?.enabled && !!whatsapp.agents?.some((a) => a.phone?.trim());
+  const toWhatsApp = () => {
+    setOpen(false);
+    setWhatsAppOpen(true);
+  };
 
   const greeting =
     agent.greeting?.trim() ||
@@ -186,6 +277,17 @@ export function StoreChat({
                   : "AI assistant · replies in seconds"}
               </p>
             </div>
+            {canWhatsApp && (
+              <button
+                type="button"
+                onClick={toWhatsApp}
+                aria-label="Chat on WhatsApp"
+                title="Chat on WhatsApp"
+                className="flex size-9 items-center justify-center rounded-full text-[#25D366] hover:bg-muted"
+              >
+                <FaWhatsapp className="size-5" />
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setOpen(false)}
@@ -210,6 +312,16 @@ export function StoreChat({
                     {s}
                   </button>
                 ))}
+                {canWhatsApp && (
+                  <button
+                    type="button"
+                    onClick={toWhatsApp}
+                    className="flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-xs hover:bg-muted"
+                  >
+                    <FaWhatsapp className="size-3.5 text-[#25D366]" />
+                    Chat on WhatsApp
+                  </button>
+                )}
               </div>
             )}
             {messages.map((m) =>
@@ -222,7 +334,10 @@ export function StoreChat({
                   </p>
                 </div>
               ) : m.author === "system" ? (
-                <p key={m.id} className="text-center text-xs text-muted-foreground">
+                <p
+                  key={m.id}
+                  className="text-center text-xs text-muted-foreground"
+                >
                   {m.body}
                 </p>
               ) : (
@@ -238,7 +353,10 @@ export function StoreChat({
             {typing && handledBy === "agent" && (
               <div className="flex items-center gap-2">
                 <Face agent={agent} size={28} />
-                <span className="flex gap-1 rounded-2xl bg-muted px-3 py-2.5" aria-label={`${agent.name} is typing`}>
+                <span
+                  className="flex gap-1 rounded-2xl bg-muted px-3 py-2.5"
+                  aria-label={`${agent.name} is typing`}
+                >
                   {[0, 1, 2].map((i) => (
                     <span
                       key={i}
@@ -255,9 +373,7 @@ export function StoreChat({
             <div ref={bottom} />
           </div>
 
-          {error && (
-            <p className="px-4 pb-1 text-xs text-red-600">{error}</p>
-          )}
+          {error && <p className="px-4 pb-1 text-xs text-red-600">{error}</p>}
           <form
             className="flex items-end gap-2 border-t border-border p-3"
             onSubmit={(e) => {
@@ -292,18 +408,61 @@ export function StoreChat({
         </div>
       )}
 
+      {whatsAppOpen && whatsapp && (
+        <WhatsAppPopup
+          config={whatsapp}
+          onClose={() => setWhatsAppOpen(false)}
+          storeName={storeName}
+          storeLogoUrl={storeLogoUrl}
+          // Just above the assistant's button.
+          placementClassName="right-6 bottom-[calc(var(--sf-chat-fab-bottom,1rem)+4.5rem)]"
+        />
+      )}
+
+      {/* The greeting, peeking out once a visit. */}
+      {peek && !open && !whatsAppOpen && (
+        <div className="fixed right-24 bottom-[calc(var(--sf-chat-fab-bottom,1rem)+0.5rem)] z-50 flex max-w-[min(15rem,calc(100vw-8rem))] items-start gap-1 rounded-2xl rounded-br-md bg-background py-2.5 pl-3.5 pr-1.5 text-sm text-foreground shadow-lg ring-1 ring-black/5 motion-safe:animate-chat-peek">
+          <button type="button" onClick={openChat} className="text-left">
+            Hi! I&apos;m {agent.name}. Can I help you find something?
+          </button>
+          <button
+            type="button"
+            onClick={() => setPeek(false)}
+            aria-label="Dismiss"
+            className="flex size-6 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-muted"
+          >
+            <HiOutlineXMark className="size-4" />
+          </button>
+        </div>
+      )}
+
       <button
         type="button"
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => {
+          setWhatsAppOpen(false);
+          if (open) setOpen(false);
+          else openChat();
+        }}
         aria-label={open ? "Close chat" : `Chat with ${agent.name}`}
-        className={`fixed bottom-4 right-6 z-50 flex size-14 items-center justify-center rounded-full bg-background shadow-lg ring-1 ring-black/5 transition-transform hover:scale-105 ${open ? "max-sm:hidden" : ""}`}
+        // The bottom gives way to a theme's bar fixed along the bottom of
+        // a phone (--sf-chat-fab-bottom, set by Clair).
+        className={`fixed bottom-[var(--sf-chat-fab-bottom,1rem)] right-6 z-50 flex size-14 items-center justify-center rounded-full bg-background shadow-lg ring-1 ring-black/5 transition-transform hover:scale-105 motion-safe:animate-chat-pop ${open ? "max-sm:hidden" : ""}`}
       >
         {open ? (
           <HiOutlineXMark className="size-6 text-foreground" />
         ) : (
           <>
-            <Face agent={agent} size={44} />
-            <span className="absolute bottom-1 right-1 size-3 rounded-full bg-emerald-500 ring-2 ring-white" />
+            <span
+              key={hops}
+              className={`flex ${hops > 0 ? "motion-safe:animate-chat-hop" : ""}`}
+            >
+              <Face agent={agent} size={44} />
+            </span>
+            {/* Online, with a soft pulse. */}
+            <span className="absolute bottom-1 right-1 flex size-3">
+              <span className="absolute inset-0 rounded-full bg-emerald-400 opacity-60 motion-safe:animate-ping" />
+              <span className="relative size-3 rounded-full bg-emerald-500 ring-2 ring-white" />
+            </span>
           </>
         )}
       </button>
@@ -339,11 +498,7 @@ function AgentBubble({
 }) {
   return (
     <div className="flex items-start gap-2">
-      {team ? (
-        <TeamFace icon={teamIcon} />
-      ) : (
-        <Face agent={agent} size={28} />
-      )}
+      {team ? <TeamFace icon={teamIcon} /> : <Face agent={agent} size={28} />}
       <div className="max-w-[82%] space-y-2 rounded-2xl rounded-tl-md bg-muted px-3.5 py-2 text-sm">
         <Rich text={text} />
       </div>
@@ -400,7 +555,10 @@ function Rich({ text }: { text: string }) {
   const checkout = at >= 0 ? parts[at] : undefined;
   // The link becomes a button below, so "…here:" before it reads "…below."
   if (at > 0) {
-    parts[at - 1] = parts[at - 1].replace(/\s*(here|below)?\s*:\s*$/i, " below.");
+    parts[at - 1] = parts[at - 1].replace(
+      /\s*(here|below)?\s*:\s*$/i,
+      " below.",
+    );
   }
   return (
     <>

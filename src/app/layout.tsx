@@ -99,7 +99,14 @@ export default async function RootLayout({
               )}
 
               {!isSystemPage && <QuoteSheet />}
-              {!isSystemPage && <StoreChat teamIcon={teamIconOf(config)} />}
+              {!isSystemPage && (
+                <StoreChat
+                  teamIcon={teamIconOf(config)}
+                  whatsapp={config.footer?.whatsapp}
+                  storeName={config.store?.name}
+                  storeLogoUrl={config.theme?.assets?.logoUrl}
+                />
+              )}
               {!isSystemPage && <SiteHeaderSwitch config={config} />}
               <RuntimeConfigHydrator config={config} />
 
