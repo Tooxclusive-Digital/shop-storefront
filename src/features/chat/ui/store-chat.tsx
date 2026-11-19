@@ -406,16 +406,19 @@ export function StoreChat({
           role="dialog"
           data-store-chat
           aria-label={`Chat with ${agent.name}`}
-          className="fixed inset-0 z-[60] flex flex-col bg-background text-foreground sm:inset-auto sm:bottom-24 sm:right-6 sm:h-[560px] sm:max-h-[75vh] sm:w-[380px] sm:overflow-hidden sm:rounded-2xl sm:border sm:border-border sm:shadow-2xl"
+          className="fixed inset-0 z-[60] flex flex-col bg-background text-foreground sm:inset-auto sm:bottom-24 sm:right-6 sm:h-[560px] sm:max-h-[75vh] sm:w-[420px] sm:overflow-hidden sm:rounded-2xl sm:border sm:border-border sm:shadow-2xl"
         >
           <header className="flex items-center gap-3 border-b border-border px-4 py-3">
             <Face agent={agent} size={36} />
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold">{agent.name}</p>
+              {/* No "AI" here (Tyler, 2026-11-19: shoppers don't trust AI
+                  yet). "Shopping assistant" is what the agent calls itself,
+                  and it still says it's the shop's AI assistant if asked. */}
               <p className="text-xs text-muted-foreground">
                 {handledBy === "team"
                   ? "The team will reply here"
-                  : "AI assistant · replies in seconds"}
+                  : "Shopping assistant · replies in seconds"}
               </p>
             </div>
             {canWhatsApp && (
