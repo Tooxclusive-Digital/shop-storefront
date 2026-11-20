@@ -538,7 +538,9 @@ export function StoreChat({
               maxLength={2000}
               placeholder="Write a message"
               aria-label="Message"
-              className="max-h-28 min-h-10 flex-1 resize-none rounded-xl border border-border bg-background px-3 py-2 text-sm outline-none focus:border-primary"
+              // 16px exactly: iPhones and iPads zoom the page into any field
+              // with smaller text when it's tapped.
+              className="max-h-28 min-h-10 flex-1 resize-none rounded-xl border border-border bg-background px-3 py-2 text-[16px] outline-none focus:border-primary"
             />
             <button
               type="submit"
@@ -823,7 +825,8 @@ function ContactCard({ onSaved }: { onSaved: () => void }) {
           onChange={(e) => setValue(e.target.value)}
           placeholder="Phone or email"
           aria-label="Phone or email"
-          className="h-9 flex-1 rounded-lg border border-border bg-background px-3 text-sm outline-none focus:border-primary"
+          // 16px, like the message box: smaller text zooms iOS on tap.
+          className="h-9 flex-1 rounded-lg border border-border bg-background px-3 text-[16px] outline-none focus:border-primary"
         />
         <button
           type="button"
