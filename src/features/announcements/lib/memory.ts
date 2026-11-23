@@ -66,9 +66,23 @@ export function trackAnnouncement(
   announcementId: string,
 ) {
   if (typeof window === "undefined") return;
-  trackEvent(ANNOUNCEMENT_EVENTS[what], {
-    path: window.location.pathname + window.location.search,
-    title: document.title || "",
-    meta: { announcementId },
-  });
+  const send = () =>
+    trackEvent(ANNOUNCEMENT_EVENTS[what], {
+      path: window.location.pathname + window.location.search,
+      title: document.title || "",
+      meta: { announcementId },
+    });
+  whenTagReady(send);
+}
+
+/**
+ * The analytics tag loads after the page, and trackEvent drops what comes
+ * before it: a top bar's view is counted as the page appears. Wait for the
+ * tag, a few seconds at most.
+ */
+function whenTagReady(fn: () => void, tries = 20) {
+  const tag = (window as { __sfAnalytics?: { track?: unknown } })
+    .__sfAnalytics;
+  if (tag?.track) return fn();
+  if (tries > 0) window.setTimeout(() => whenTagReady(fn, tries - 1), 500);
 }
