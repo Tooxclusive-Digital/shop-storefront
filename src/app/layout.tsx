@@ -25,6 +25,9 @@ import AnalyticsScripts from "@/features/integrations/ui/analytics-scripts";
 import { SystemPageClient } from "@/features/not-found/store-not-found-client";
 import { DISPLAY_CURRENCY_COOKIE } from "@/features/display-currency/display-currency";
 import { buildMetadata } from "@/shared/seo/build-metadata";
+import { AnnouncementLayer } from "@/features/announcements/ui/announcement-layer";
+import { AnnouncementBar } from "@/features/announcements/ui/announcement-bar";
+import { THEMES_WITH_TOP_BAR } from "@/features/announcements/lib/announcements";
 
 // Self-hosted (the variable latin files from Google Fonts, in ./fonts)
 // rather than next/font/google, which fetched them from Google at build
@@ -74,7 +77,13 @@ export default async function RootLayout({
     (await cookies()).get(DISPLAY_CURRENCY_COOKIE)?.value ?? null;
 
   const isSystemPage = !!config.ui?.systemPage;
-  const { SiteHeaderSwitch, SiteFooterSwitch } = getTheme(config);
+  const theme = getTheme(config);
+  const { SiteHeaderSwitch, SiteFooterSwitch } = theme;
+  // Top bar messages from Announcements, for a theme without a bar.
+  const sharedBar =
+    !THEMES_WITH_TOP_BAR.has(theme.key) && config.header?.topBar?.fromAnnouncements
+      ? config.header.topBar.slides
+      : null;
 
   return (
     <html lang="en">
@@ -107,7 +116,18 @@ export default async function RootLayout({
                   storeLogoUrl={config.theme?.assets?.logoUrl}
                 />
               )}
+              {!isSystemPage && sharedBar && (
+                <AnnouncementBar slides={sharedBar} />
+              )}
               {!isSystemPage && <SiteHeaderSwitch config={config} />}
+              {!isSystemPage && (
+                <AnnouncementLayer
+                  announcements={config.ui?.announcements ?? []}
+                  themeNewsletter={config.pages?.newsletterPopup}
+                  logoUrl={config.theme?.assets?.logoUrl}
+                  storeName={config.store?.name}
+                />
+              )}
               <RuntimeConfigHydrator config={config} />
 
               <main className="flex-1">

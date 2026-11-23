@@ -110,8 +110,21 @@ export function HeaderComposition({ config }: Props) {
             </div>
 
             <div className="flex items-center gap-2 lg:col-start-2 lg:justify-self-center">
-              <Truck className="h-4 w-4 shrink-0" aria-hidden />
+              {/* A delivery truck suits the store's own line, not a
+                  sale from Announcements. */}
+              {!topBar?.fromAnnouncements && (
+                <Truck className="h-4 w-4 shrink-0" aria-hidden />
+              )}
               {firstSlide.text}
+              {firstSlide.link && (
+                <a
+                  href={firstSlide.link.href}
+                  data-announcement-id={firstSlide.announcementId}
+                  className="underline underline-offset-2 hover:opacity-80"
+                >
+                  {firstSlide.link.label}
+                </a>
+              )}
             </div>
 
             {/* Account links live here — the slot lsahome used for a

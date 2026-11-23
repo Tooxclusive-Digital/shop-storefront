@@ -1,6 +1,7 @@
 import type { GuidesPageConfigV1 } from "./pages/Guides/guides.types";
 import type { PoliciesPageConfigV1 } from "./pages/Policies/policies.types";
 import type { NewsletterPopupConfigV1 } from "./pages/Newsletter/newsletter-popup.types";
+import type { AnnouncementV1 } from "./announcements.types";
 import { FooterConfigV1 } from "./footer.types";
 import { HeaderConfigV1 } from "./header-types";
 import { AboutPageConfigV1 } from "./pages/About/about-page.types";
@@ -96,6 +97,9 @@ export type StorefrontConfigV1 = {
       about?: boolean;
       contact?: boolean;
     };
+    /** Offer and email popups and top bar messages. By the time a page
+     * renders, only the running ones (applyAnnouncements). */
+    announcements?: AnnouncementV1[];
   };
 
   /* ---------------------------------- */
