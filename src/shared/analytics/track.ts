@@ -2,7 +2,14 @@
 // Safe wrapper around the internal analytics tag (loaded by
 // AnalyticsTagLoader). No-ops when the tag isn't present.
 export function trackEvent(
-  event: "add_to_cart" | "begin_checkout" | "purchase" | "whatsapp_click",
+  event:
+    | "add_to_cart"
+    | "begin_checkout"
+    | "purchase"
+    | "whatsapp_click"
+    | "announcement_view"
+    | "announcement_click"
+    | "announcement_code_copy",
   extra?: Record<string, any>,
 ) {
   try {

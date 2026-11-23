@@ -12,38 +12,36 @@ import {
 import { Button } from "@/shared/ui/button";
 import { Checkbox } from "@/shared/ui/checkbox";
 import { useSubscribe } from "../lib/use-subscribe";
-import { useNewsletterPopupTrigger } from "../lib/use-newsletter-popup-trigger";
 
 /**
- * Newsletter capture, shown once a visitor has engaged.
+ * Newsletter capture on a computer or tablet: the email sign-up popup.
  *
- * Opens on scroll depth or exit intent — never on a timer, and never
- * before someone has seen anything. Dismissal is remembered for 30 days,
- * and subscribing suppresses it permanently.
- *
- * Deliberately no "do not show this again" checkbox: closing the dialog
- * is already that signal, and asking someone to tick a box to stop being
- * interrupted puts the work on the wrong party.
+ * The announcement layer (features/announcements) decides when it opens:
+ * on scroll depth or exit intent, never on a timer, never on checkout.
+ * Phones get the announcement card instead.
  */
 export function NewsletterPopup({
   config,
   logoUrl,
   storeName = "",
+  open,
+  onClose,
+  onSubscribed,
 }: {
-  config?: NewsletterPopupConfigV1;
+  config: NewsletterPopupConfigV1;
   /** Falls back to the eyebrow text when the theme has no logo. */
   logoUrl?: string;
   storeName?: string;
+  open: boolean;
+  /** `permanent` is the "Don't show this again" box. */
+  onClose: (permanent: boolean) => void;
+  /** Signed up: it stays open to say thanks. */
+  onSubscribed?: () => void;
 }) {
   const [email, setEmail] = useState("");
   const [neverShow, setNeverShow] = useState(false);
   const { subscribe, status, message, honeypotRef } = useSubscribe("popup");
-  const { open, close } = useNewsletterPopupTrigger({
-    enabled: config?.enabled === true,
-    scrollThreshold: config?.scrollThreshold ?? 0.5,
-  });
-
-  if (config?.enabled !== true) return null;
+  const close = (permanent = false) => onClose(permanent);
 
   const succeeded = status === "success";
 
@@ -106,7 +104,7 @@ export function NewsletterPopup({
                 className="mt-6 flex flex-col gap-3"
                 onSubmit={async (e) => {
                   e.preventDefault();
-                  await subscribe(email);
+                  if (await subscribe(email)) onSubscribed?.();
                 }}
               >
                 {/* Honeypot: hidden from people, filled by bots. */}
