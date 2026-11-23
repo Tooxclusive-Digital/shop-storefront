@@ -4,12 +4,16 @@ export type HeaderConfigV1 = {
   /* Promo / top bar */
   topBar?: {
     enabled: boolean;
+    /** Set when running top bar messages from Announcements fill it. */
+    fromAnnouncements?: boolean;
     autoplay?: {
       enabled: boolean;
       intervalMs?: number;
     };
     slides: Array<{
       text: string;
+      /** The announcement it came from, for counting clicks. */
+      announcementId?: string;
       link?: {
         label: string;
         href: string;

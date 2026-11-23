@@ -5,6 +5,7 @@ import {
   fetchRemoteStorefrontConfig,
   StorefrontConfigErrorCode,
 } from "./runtime-config";
+import { applyAnnouncements } from "@/features/announcements/lib/announcements";
 
 // Once per request: the layout, each generateMetadata and the page all ask
 // for the config, and without this every call was its own backend request.
@@ -23,7 +24,9 @@ async function loadStorefrontConfig(): Promise<StorefrontConfigV1> {
   const result = await fetchRemoteStorefrontConfig();
 
   if (result.ok) {
-    return result.data;
+    // Dated announcements are decided here, per request (the layout is
+    // dynamic): running ones only, with top bar messages in the bar.
+    return applyAnnouncements(result.data, new Date());
   }
 
   switch (result.code) {
