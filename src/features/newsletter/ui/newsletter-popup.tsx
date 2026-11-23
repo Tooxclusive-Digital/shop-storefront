@@ -26,6 +26,7 @@ export function NewsletterPopup({
   storeName = "",
   open,
   onClose,
+  onSubscribed,
 }: {
   config: NewsletterPopupConfigV1;
   /** Falls back to the eyebrow text when the theme has no logo. */
@@ -34,6 +35,8 @@ export function NewsletterPopup({
   open: boolean;
   /** `permanent` is the "Don't show this again" box. */
   onClose: (permanent: boolean) => void;
+  /** Signed up: it stays open to say thanks. */
+  onSubscribed?: () => void;
 }) {
   const [email, setEmail] = useState("");
   const [neverShow, setNeverShow] = useState(false);
@@ -101,7 +104,7 @@ export function NewsletterPopup({
                 className="mt-6 flex flex-col gap-3"
                 onSubmit={async (e) => {
                   e.preventDefault();
-                  await subscribe(email);
+                  if (await subscribe(email)) onSubscribed?.();
                 }}
               >
                 {/* Honeypot: hidden from people, filled by bots. */}

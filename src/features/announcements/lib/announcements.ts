@@ -15,6 +15,14 @@ export const ANNOUNCEMENT_EVENTS = {
   copy: "announcement_code_copy",
 } as const;
 
+/**
+ * Themes that draw header.topBar themselves. The rest get the shared
+ * AnnouncementBar for top bar messages from Announcements (and only for
+ * those: their own bar settings were never shown, and switching them on
+ * now would change stores nobody touched).
+ */
+export const THEMES_WITH_TOP_BAR = new Set(["modave", "venam", "lsahome"]);
+
 /** Never interrupt someone buying, signing in or reading a policy. */
 const QUIET_PREFIXES = [
   "/checkout",
