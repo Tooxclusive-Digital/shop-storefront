@@ -5,7 +5,7 @@ import { Minus, Plus, Star } from "lucide-react";
 import { Link as ScrollLink } from "react-scroll";
 import type { Product } from "@/features/Products/types/products";
 import type { GuideEntryV1 } from "@/config/types/pages/Guides/guides.types";
-import { RichText } from "@/shared/ui/rich-text";
+import { ClampedDescription } from "@/features/Products/ui/ProductIntro/clamped-description";
 import { Share } from "@/shared/ui/share";
 import {
   AddToCartButton,
@@ -308,22 +308,19 @@ export function ProductDetails({
               the mapper hardcodes '', so EVERY product was rendering its
               full description in the buy box — paragraphs between the
               price and the variant selector.
-              Nothing is hidden by the clamp: the accordion's "Why You'll
-              Love It" section falls back to the same product.description
-              (see product-sections.ts), so the full copy is a scroll
-              away. No "read more" link: the accordion renders in one of
-              two places depending on showInfoSections and has no scroll
-              target, so a link would have to guess which — and a link to
-              the wrong section is worse than none. Medium weight only:
-              the muted tone is dark enough in this theme that forcing
-              text-foreground would diverge from body copy elsewhere. */}
-          <RichText
+              "Read more" opens the rest in place, the same as the mobile
+              intro above the photos. It doesn't jump to the accordion:
+              that renders in one of two places depending on
+              showInfoSections and has no scroll target. Medium weight
+              only: the muted tone is dark enough in this theme that
+              forcing text-foreground would diverge from body copy
+              elsewhere. */}
+          <ClampedDescription
             html={product.description}
-            size="sm"
             // A notch past the plain size="sm" default (text-sm with no
             // desktop step) — text-sm/md:text-base, still short of
             // RichText's own size="base" scale.
-            className="line-clamp-3 prose-p:font-normal prose-p:text-sm prose-p:md:text-base prose-li:font-normal prose-li:text-sm prose-li:md:text-base"
+            className="prose-p:font-normal prose-p:text-sm prose-p:md:text-base prose-li:font-normal prose-li:text-sm prose-li:md:text-base"
           />
         </div>
       ) : null}
