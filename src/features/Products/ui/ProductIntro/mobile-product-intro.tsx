@@ -1,8 +1,5 @@
-"use client";
-
-import { useLayoutEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
-import { RichText } from "@/shared/ui/rich-text";
+import { ClampedDescription } from "./clamped-description";
 
 type MobileProductIntroProps = {
   /** The product's most specific category, when it has one. */
@@ -34,24 +31,6 @@ export function MobileProductIntro({
   nameClassName,
   descriptionClassName,
 }: MobileProductIntroProps) {
-  const [open, setOpen] = useState(false);
-  const [overflows, setOverflows] = useState(false);
-  const textRef = useRef<HTMLDivElement>(null);
-
-  // Whether the clamp is hiding anything, so "Read more" only appears
-  // when there is more. Measured while closed (open has nothing to cut).
-  // The observer reports once on observe(), then on every resize.
-  useLayoutEffect(() => {
-    if (open) return;
-    const el = textRef.current?.firstElementChild as HTMLElement | null;
-    if (!el) return;
-    const observer = new ResizeObserver(() =>
-      setOverflows(el.scrollHeight > el.clientHeight + 1),
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [open, description]);
-
   return (
     <div className={className}>
       {category ? (
@@ -60,23 +39,10 @@ export function MobileProductIntro({
       <h1 className={nameClassName}>{name}</h1>
       {description ? (
         <div className="mt-3">
-          <div ref={textRef}>
-            <RichText
-              html={description}
-              size="sm"
-              className={cn(!open && "line-clamp-3", descriptionClassName)}
-            />
-          </div>
-          {overflows || open ? (
-            <button
-              type="button"
-              onClick={() => setOpen((o) => !o)}
-              className="mt-1 cursor-pointer text-sm font-medium text-foreground underline underline-offset-4"
-              aria-expanded={open}
-            >
-              {open ? "Show less" : "Read more"}
-            </button>
-          ) : null}
+          <ClampedDescription
+            html={description}
+            className={descriptionClassName}
+          />
         </div>
       ) : null}
     </div>
