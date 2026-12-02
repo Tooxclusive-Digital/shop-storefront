@@ -39,9 +39,18 @@ export const refreshCartAndHydrate = createAsyncThunk(
         const rawMax = it?.maxQty ?? it?.availableQty ?? null;
         const maxQty = rawMax == null ? null : Number(rawMax);
 
+        // A bundle can sit on several lines (one per set of picks) that
+        // share its placeholder variant, so its lines are told apart by
+        // their own cart row id: "<variantId>#<cartItemId>". The cart API
+        // route reads the row id back out (findCartItemId).
+        const isBundleLine =
+          Array.isArray(it?.metadata?.bundleSelections) && it?.id;
+
         return {
           slug: String(it?.slug ?? ""),
-          variantId: it?.variantId ?? null,
+          variantId: isBundleLine
+            ? `${it.variantId}#${it.id}`
+            : (it?.variantId ?? null),
 
           name: String(it?.name ?? it?.slug ?? ""),
           image: it?.image ?? null,
