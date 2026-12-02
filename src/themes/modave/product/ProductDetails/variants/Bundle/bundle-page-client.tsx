@@ -12,8 +12,21 @@ import type {
 } from "@/features/Products/types/products";
 import {
   BundleComponentCard,
+  ColourSwatch,
+  OptionPill,
+  sharedOptionKey,
   type ComponentResolution,
 } from "./bundle-component-card";
+import {
+  isColourOption,
+  type OptionState,
+} from "@/features/Products/hooks/use-bundle-option-selection";
+import { normOption, optionOf } from "@/features/Products/lib/variant-options";
+import {
+  findSwatchHex,
+  resolveColorSwatch,
+} from "@/shared/constants/product-colors";
+import { useHydrated } from "@/shared/hooks/use-hydrated";
 import { BundleGallery } from "./bundle-gallery";
 import { Button } from "@/shared/ui/button";
 import { Share } from "@/shared/ui/share";
@@ -44,8 +57,9 @@ interface BundlePageClientProps {
 // Same cap as the regular product page's stepper.
 const MAX_QTY = 10;
 
-const itemDomId = (componentProductId: string) =>
-  `bundle-item-${componentProductId}`;
+const itemDomId = (unitId: string) =>
+  `bundle-item-${unitId.replace(/[^a-zA-Z0-9-]/g, "-")}`;
+const SHARED_DOM_ID = "bundle-shared-options";
 
 export function BundlePageClient({
   bundle,
@@ -69,6 +83,81 @@ export function BundlePageClient({
 
   const productUiConfig = config.ui?.product;
 
+  const hydrated = useHydrated();
+
+  // One pick per unit: an item that's ×2 is two units, each with its own
+  // card, so a pair of pillows can be two colours.
+  const units = useMemo(
+    () =>
+      bundle.components.flatMap((component) => {
+        const count = Math.max(1, component.quantity);
+        return Array.from({ length: count }, (_, i) => ({
+          unitId: `${component.componentProductId}:${i}`,
+          component,
+          card: { ...component, quantity: 1 },
+          label: count > 1 ? `${i + 1} of ${count}` : undefined,
+        }));
+      }),
+    [bundle.components],
+  );
+
+  // Options picked once for every item (e.g. Size), above the items.
+  const sharedOptions = useMemo(
+    () => bundle.sharedOptions ?? [],
+    [bundle.sharedOptions],
+  );
+  const sharedKeys = useMemo(
+    () => sharedOptions.map((o) => o.key),
+    [sharedOptions],
+  );
+  const [sharedPicks, setSharedPicks] = useState<Record<string, string>>({});
+
+  // Every value a shared option offers, and whether every item that has
+  // the option can take it in stock.
+  const sharedChoices = useMemo(
+    () =>
+      sharedOptions.map((option) => {
+        const holders = bundle.components.filter((c) =>
+          c.attributes.some((a) => sharedOptionKey(a.name) === option.key),
+        );
+        const values = new Map<string, string>();
+        const swatches: { value: string; hex: string }[] = [];
+        for (const c of holders) {
+          const attr = c.attributes.find(
+            (a) => sharedOptionKey(a.name) === option.key,
+          )!;
+          for (const v of attr.options) {
+            if (!values.has(normOption(v))) values.set(normOption(v), v);
+          }
+          for (const sw of attr.optionSwatches ?? []) {
+            if (sw.hex) swatches.push({ value: sw.value, hex: sw.hex });
+          }
+        }
+        const stateOf = (value: string): OptionState => {
+          let out = false;
+          for (const c of holders) {
+            const attr = c.attributes.find(
+              (a) => sharedOptionKey(a.name) === option.key,
+            )!;
+            const matching = c.variations.filter(
+              (v) => optionOf(v, attr.name) === normOption(value),
+            );
+            if (!matching.length) return "unavailable";
+            if (matching.every((v) => v.stock_status === "outofstock")) out = true;
+          }
+          return out ? "out" : "in";
+        };
+        return {
+          ...option,
+          colour: isColourOption(option.name),
+          values: [...values.values()],
+          swatches,
+          stateOf,
+        };
+      }),
+    [sharedOptions, bundle.components],
+  );
+
   const [resolutions, setResolutions] = useState<
     Record<string, ComponentResolution>
   >({});
@@ -81,25 +170,25 @@ export function BundlePageClient({
   // would open on the last item's photo.
   const lastImages = useRef<Record<string, string | null>>({});
   const handleResolution = useCallback(
-    (componentProductId: string, r: ComponentResolution) => {
-      const seen = componentProductId in lastImages.current;
-      if (seen && r.image && lastImages.current[componentProductId] !== r.image) {
+    (unitId: string, r: ComponentResolution) => {
+      const seen = unitId in lastImages.current;
+      if (seen && r.image && lastImages.current[unitId] !== r.image) {
         setFocusImage(r.image);
       }
-      lastImages.current[componentProductId] = r.image;
-      setResolutions((prev) => ({ ...prev, [componentProductId]: r }));
+      lastImages.current[unitId] = r.image;
+      setResolutions((prev) => ({ ...prev, [unitId]: r }));
     },
     [],
   );
   const onChangeById = useMemo(
     () =>
       Object.fromEntries(
-        bundle.components.map((c) => [
-          c.componentProductId,
-          (r: ComponentResolution) => handleResolution(c.componentProductId, r),
+        units.map((u) => [
+          u.unitId,
+          (r: ComponentResolution) => handleResolution(u.unitId, r),
         ]),
       ),
-    [bundle.components, handleResolution],
+    [units, handleResolution],
   );
 
   // The bundle's own photos first (the merchant's hero shot), then every
@@ -129,58 +218,90 @@ export function BundlePageClient({
     return out;
   }, [product.images, bundle.components]);
 
-  // The first item still stopping the sale, and why — in item order, so
-  // the shopper is walked through the list top to bottom.
+  // The first thing still stopping the sale, and why — shared options
+  // first, then the items in order, so the shopper is walked top to bottom.
   const blocker = useMemo(() => {
-    for (const c of bundle.components) {
-      const r = resolutions[c.componentProductId];
-      if (!r) return { component: c, message: null };
+    const unpicked = sharedOptions.find((o) => !sharedPicks[o.key]);
+    if (unpicked) {
+      return {
+        domId: SHARED_DOM_ID,
+        message: `Choose a ${unpicked.name.toLowerCase()} for the bundle`,
+      };
+    }
+    for (const u of units) {
+      const c = u.component;
+      const r = resolutions[u.unitId];
+      const domId = itemDomId(u.unitId);
+      if (!r) return { domId, message: null };
       if (r.missing.length) {
         return {
-          component: c,
+          domId,
           message: `Choose a ${r.missing[0].toLowerCase()} for ${c.name}`,
         };
       }
       if (r.unavailable) {
-        return {
-          component: c,
-          message: `${c.name} isn't available in that combination`,
-        };
+        return { domId, message: `${c.name} isn't available in that combination` };
       }
       if (r.outOfStock) {
-        return { component: c, message: `${c.name} is out of stock in that option` };
+        return { domId, message: `${c.name} is out of stock in that option` };
       }
     }
     return null;
-  }, [bundle.components, resolutions]);
+  }, [sharedOptions, sharedPicks, units, resolutions]);
 
   const ready = blocker === null;
+  const isFixedPrice = bundle.priceMode === "fixed" && bundle.fixedPrice != null;
 
-  // Priced as the backend prices it: each item's current price times how
-  // many are included, minus the bundle discount, to the kobo.
+  // Priced as the backend prices it: each unit's current price, less the
+  // bundle discount (to the kobo), or the bundle's one price for the set.
   const pricing = useMemo(() => {
     if (!ready) return null;
     let separately = 0;
-    for (const c of bundle.components) {
-      const r = resolutions[c.componentProductId];
-      separately += (r?.unitPrice ?? 0) * c.quantity;
-    }
-    const total =
-      Math.round(separately * (1 - bundle.discountPercent / 100) * 100) / 100;
+    for (const u of units) separately += resolutions[u.unitId]?.unitPrice ?? 0;
+    const total = isFixedPrice
+      ? Number(bundle.fixedPrice)
+      : Math.round(separately * (1 - bundle.discountPercent / 100) * 100) / 100;
     return { total, separately, saving: separately - total };
-  }, [ready, bundle.components, bundle.discountPercent, resolutions]);
+  }, [ready, units, resolutions, isFixedPrice, bundle.fixedPrice, bundle.discountPercent]);
+
+  // The picks, one entry per item and variant with units per bundle.
+  const selections = useMemo(() => {
+    const grouped = new Map<
+      string,
+      { componentProductId: string; variantId: string; quantity: number }
+    >();
+    for (const u of units) {
+      const variantId = resolutions[u.unitId]?.variantId;
+      if (!variantId) continue;
+      const key = `${u.component.componentProductId}:${variantId}`;
+      const entry = grouped.get(key) ?? {
+        componentProductId: u.component.componentProductId,
+        variantId,
+        quantity: 0,
+      };
+      entry.quantity += 1;
+      grouped.set(key, entry);
+    }
+    return [...grouped.values()];
+  }, [units, resolutions]);
 
   // How many whole bundles the stock allows; null when no item tracks stock.
   const maxBundles = useMemo(() => {
+    const need = new Map<string, number>();
+    const stock = new Map<string, number>();
+    for (const u of units) {
+      const r = resolutions[u.unitId];
+      if (!r?.variantId || r.stock == null) continue;
+      need.set(r.variantId, (need.get(r.variantId) ?? 0) + 1);
+      stock.set(r.variantId, r.stock);
+    }
     let max: number | null = null;
-    for (const c of bundle.components) {
-      const stock = resolutions[c.componentProductId]?.stock;
-      if (stock == null) continue;
-      const fits = Math.floor(stock / c.quantity);
+    for (const [variantId, n] of need) {
+      const fits = Math.floor((stock.get(variantId) ?? 0) / n);
       max = max == null ? fits : Math.min(max, fits);
     }
     return max;
-  }, [bundle.components, resolutions]);
+  }, [units, resolutions]);
 
   const qtyCap = Math.max(1, Math.min(MAX_QTY, maxBundles ?? MAX_QTY));
   const qty = Math.min(quantity, qtyCap);
@@ -210,7 +331,7 @@ export function BundlePageClient({
     if (!ready || !pricing) {
       if (blocker) {
         document
-          .getElementById(itemDomId(blocker.component.componentProductId))
+          .getElementById(blocker.domId)
           ?.scrollIntoView({ behavior: "smooth", block: "start" });
         if (blocker.message) toast.error(blocker.message);
       }
@@ -223,10 +344,7 @@ export function BundlePageClient({
         addBundleToCartAndSync({
           bundleProductId: bundle.id,
           quantity: qty,
-          selections: bundle.components.map((c) => ({
-            componentProductId: c.componentProductId,
-            variantId: resolutions[c.componentProductId]!.variantId!,
-          })),
+          selections,
         }),
       );
 
@@ -298,20 +416,27 @@ export function BundlePageClient({
                     {formatMoney(pricing.separately)}
                   </span>
                 )}
-                {bundle.discountPercent > 0 && (
+                {pricing && pricing.saving > 0 ? (
                   <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
-                    {pricing && pricing.saving > 0
-                      ? `Save ${priceGap(pricing.separately, pricing.total)}`
-                      : `Save ${bundle.discountPercent}%`}
+                    Save {priceGap(pricing.separately, pricing.total)}
                   </span>
+                ) : (
+                  !isFixedPrice &&
+                  bundle.discountPercent > 0 && (
+                    <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
+                      Save {bundle.discountPercent}%
+                    </span>
+                  )
                 )}
               </div>
 
               <p className="mt-1 text-xs text-muted-foreground">
                 {itemCount} item{itemCount === 1 ? "" : "s"}
-                {bundle.discountPercent > 0
-                  ? ` · ${bundle.discountPercent}% off when bought together`
-                  : " bought together"}
+                {isFixedPrice
+                  ? " · one price for the set"
+                  : bundle.discountPercent > 0
+                    ? ` · ${bundle.discountPercent}% off when bought together`
+                    : " bought together"}
               </p>
 
               {product.description && (
@@ -329,14 +454,73 @@ export function BundlePageClient({
               >
                 What&apos;s in the bundle
               </h2>
+              {sharedChoices.length > 0 && (
+                <div
+                  id={SHARED_DOM_ID}
+                  className="mb-4 scroll-mt-28 space-y-4 rounded-lg border border-border p-4"
+                >
+                  {sharedChoices.map((option) => (
+                    <div key={option.key} className="space-y-2">
+                      <div className="flex items-center gap-2 text-xs">
+                        <span className="font-medium uppercase tracking-wide text-muted-foreground">
+                          {option.name}
+                        </span>
+                        <span className="font-semibold">
+                          {sharedPicks[option.key] ?? ""}
+                        </span>
+                        <span className="text-muted-foreground">
+                          · for every item
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        {option.values.map((value) => {
+                          const selected =
+                            normOption(sharedPicks[option.key]) ===
+                            normOption(value);
+                          const pick = () =>
+                            setSharedPicks((prev) => ({
+                              ...prev,
+                              [option.key]: value,
+                            }));
+                          return option.colour ? (
+                            <ColourSwatch
+                              key={value}
+                              label={value}
+                              color={resolveColorSwatch(
+                                value,
+                                findSwatchHex(option.swatches, value),
+                                hydrated,
+                              )}
+                              selected={selected}
+                              state={option.stateOf(value)}
+                              onClick={pick}
+                            />
+                          ) : (
+                            <OptionPill
+                              key={value}
+                              label={value}
+                              selected={selected}
+                              state={option.stateOf(value)}
+                              onClick={pick}
+                            />
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
               <ol className="space-y-3">
-                {bundle.components.map((component, index) => (
+                {units.map((unit, index) => (
                   <BundleComponentCard
-                    key={component.componentProductId}
-                    id={itemDomId(component.componentProductId)}
-                    component={component}
+                    key={unit.unitId}
+                    id={itemDomId(unit.unitId)}
+                    component={unit.card}
                     step={index + 1}
-                    onChange={onChangeById[component.componentProductId]}
+                    unitLabel={unit.label}
+                    sharedKeys={sharedKeys}
+                    sharedPicks={sharedPicks}
+                    onChange={onChangeById[unit.unitId]}
                   />
                 ))}
               </ol>

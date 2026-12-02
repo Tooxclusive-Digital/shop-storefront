@@ -120,7 +120,12 @@ export const addToCartAndSync = createAsyncThunk(
 export type AddBundleToCartInput = {
   bundleProductId: string;
   quantity: number;
-  selections: { componentProductId: string; variantId: string }[];
+  /** `quantity`: units of that variant per bundle (one pick per unit). */
+  selections: {
+    componentProductId: string;
+    variantId: string;
+    quantity?: number;
+  }[];
 };
 
 async function callBundleApi(body: AddBundleToCartInput) {

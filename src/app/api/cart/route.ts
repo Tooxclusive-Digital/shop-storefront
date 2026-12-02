@@ -109,6 +109,13 @@ function findCartItemId(
   const items = cart?.items ?? [];
   const targetId = String(productOrVariantId);
 
+  // A bundle line comes as "<variantId>#<cartItemId>" (see
+  // cart-refresh-thunk): its row id is right there.
+  if (targetId.includes("#")) {
+    const rowId = targetId.split("#")[1];
+    return items.some((it: any) => String(it?.id) === rowId) ? rowId : null;
+  }
+
   const match = items.find((it: any) => {
     const itId = it?.variantId ?? it?.productId ?? it?.product?.id ?? it?.id;
     if (String(itId) !== targetId) return false;

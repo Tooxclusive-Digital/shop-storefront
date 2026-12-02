@@ -25,7 +25,10 @@ export function BundleSelectionsList({
         const name = sel.componentName ?? "Item";
 
         return (
-          <li key={sel.componentProductId} className="flex items-center gap-2">
+          <li
+            key={`${sel.componentProductId}:${(sel as { variantId?: string }).variantId ?? ""}`}
+            className="flex items-center gap-2"
+          >
             <span className="relative h-7 w-7 shrink-0 overflow-hidden rounded bg-muted">
               {sel.componentImage ? (
                 <Image
