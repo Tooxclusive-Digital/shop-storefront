@@ -218,6 +218,11 @@ export type BundleDetail = {
   name: string;
   slug: string;
   discountPercent: number;
+  /** "fixed": one price for the set (fixedPrice), whatever is picked. */
+  priceMode?: "discount" | "fixed";
+  fixedPrice?: number | null;
+  /** Options picked once for every item (e.g. Size). */
+  sharedOptions?: { key: string; name: string }[];
   priceRange: { min: number; max: number };
   valueTotal: number;
   components: BundleComponentDetail[];

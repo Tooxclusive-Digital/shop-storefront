@@ -19,7 +19,12 @@ import {
 } from "@/shared/constants/product-colors";
 import { useHydrated } from "@/shared/hooks/use-hydrated";
 import { useDisplayLineMoney } from "@/features/display-currency/hooks/use-display-money";
+import { normOption, optionOf } from "@/features/Products/lib/variant-options";
 import { cn } from "@/lib/utils";
+
+/** Option names compared loosely, as the backend does: "Colour" is "color". */
+export const sharedOptionKey = (name: string) =>
+  normOption(name).replace(/\s+/g, " ").replace(/^colour$/, "color");
 
 /** What one component contributes to the bundle, reported to the page. */
 export type ComponentResolution = {
@@ -46,25 +51,69 @@ export function BundleComponentCard({
   id,
   component,
   step,
+  unitLabel,
+  sharedKeys = [],
+  sharedPicks = {},
   onChange,
 }: {
   /** DOM id, so the page can scroll to an item that still needs a choice. */
   id?: string;
   component: BundleComponentDetail;
   step: number;
+  /** "1 of 2" when an item is ×2 or more and each unit is picked on its own. */
+  unitLabel?: string;
+  /** Options picked once for the whole bundle, above the items. */
+  sharedKeys?: string[];
+  sharedPicks?: Record<string, string>;
   onChange: (resolution: ComponentResolution) => void;
 }) {
   const lineMoney = useDisplayLineMoney();
   const hydrated = useHydrated();
+
+  // Shared options (Size) are picked above the items: this card offers only
+  // its own options, from the variants that match the shared picks.
+  const sharedAttrs = useMemo(
+    () =>
+      component.attributes.filter((a) =>
+        sharedKeys.includes(sharedOptionKey(a.name)),
+      ),
+    [component.attributes, sharedKeys],
+  );
+  const ownAttrs = useMemo(
+    () =>
+      component.attributes.filter(
+        (a) => !sharedKeys.includes(sharedOptionKey(a.name)),
+      ),
+    [component.attributes, sharedKeys],
+  );
+  const missingShared = sharedAttrs
+    .filter((a) => !sharedPicks[sharedOptionKey(a.name)])
+    .map((a) => a.name);
+  const sharedSig = JSON.stringify(
+    sharedAttrs.map((a) => sharedPicks[sharedOptionKey(a.name)] ?? null),
+  );
+  const variations = useMemo(() => {
+    if (!sharedAttrs.length) return component.variations;
+    const picked = JSON.parse(sharedSig) as (string | null)[];
+    if (picked.some((v) => !v)) return [];
+    return component.variations.filter((v) =>
+      sharedAttrs.every(
+        (a, i) => optionOf(v, a.name) === normOption(picked[i]),
+      ),
+    );
+  }, [component.variations, sharedAttrs, sharedSig]);
+
   const {
     pickers,
     picks,
-    missing,
-    activeVariation,
+    missing: ownMissing,
+    activeVariation: ownVariation,
     image,
     optionState,
     select,
-  } = useBundleOptionSelection(component.attributes, component.variations);
+  } = useBundleOptionSelection(ownAttrs, variations);
+  const missing = [...missingShared, ...ownMissing];
+  const activeVariation = missingShared.length ? null : ownVariation;
 
   const unavailable = missing.length === 0 && !activeVariation;
   const outOfStock = activeVariation?.stock_status === "outofstock";
@@ -100,12 +149,14 @@ export function BundleComponentCard({
     return prices.length ? Math.min(...prices) : null;
   }, [component.variations]);
 
-  const chosenLabel = pickers
-    .map((a) => picks[a.name])
+  const chosenLabel = [
+    ...sharedAttrs.map((a) => sharedPicks[sharedOptionKey(a.name)]),
+    ...pickers.map((a) => picks[a.name]),
+  ]
     .filter(Boolean)
     .join(" · ");
 
-  const status = !pickers.length
+  const status = !pickers.length && !sharedAttrs.length
     ? "Included"
     : missing.length
       ? `Choose a ${missing[0].toLowerCase()}`
@@ -153,10 +204,16 @@ export function BundleComponentCard({
               >
                 {component.name}
               </Link>
-              {component.quantity > 1 && (
+              {unitLabel ? (
                 <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium">
-                  ×{component.quantity}
+                  {unitLabel}
                 </span>
+              ) : (
+                component.quantity > 1 && (
+                  <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium">
+                    ×{component.quantity}
+                  </span>
+                )
               )}
             </div>
             <p
@@ -169,7 +226,7 @@ export function BundleComponentCard({
                     : "text-foreground",
               )}
             >
-              {!pickers.length && (
+              {!pickers.length && !sharedAttrs.length && (
                 <Check className="mr-1 inline h-3 w-3 align-[-2px]" />
               )}
               {status}
@@ -258,7 +315,7 @@ function Strike({ state }: { state: OptionState }) {
   );
 }
 
-function OptionPill({
+export function OptionPill({
   label,
   selected,
   state,
@@ -289,7 +346,7 @@ function OptionPill({
   );
 }
 
-function ColourSwatch({
+export function ColourSwatch({
   label,
   color,
   selected,
