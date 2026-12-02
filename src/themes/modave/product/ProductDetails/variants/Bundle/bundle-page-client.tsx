@@ -121,7 +121,7 @@ export function BundlePageClient({
           c.attributes.some((a) => sharedOptionKey(a.name) === option.key),
         );
         const values = new Map<string, string>();
-        const swatches: { value: string; hex: string | null }[] = [];
+        const swatches: { value: string; hex: string }[] = [];
         for (const c of holders) {
           const attr = c.attributes.find(
             (a) => sharedOptionKey(a.name) === option.key,
@@ -129,7 +129,9 @@ export function BundlePageClient({
           for (const v of attr.options) {
             if (!values.has(normOption(v))) values.set(normOption(v), v);
           }
-          for (const sw of attr.optionSwatches ?? []) swatches.push(sw);
+          for (const sw of attr.optionSwatches ?? []) {
+            if (sw.hex) swatches.push({ value: sw.value, hex: sw.hex });
+          }
         }
         const stateOf = (value: string): OptionState => {
           let out = false;
