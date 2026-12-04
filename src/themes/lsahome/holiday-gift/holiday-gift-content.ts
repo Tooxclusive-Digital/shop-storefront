@@ -11,10 +11,12 @@
 export const HOLIDAY_GIFT_COLLECTION_SLUG = "christmas-gift-set";
 
 /** The class the nav item's specialItems entry uses (see
- * workspace/scratch/lsahome-holiday-gift-nav.sql). Kept here so Tailwind
- * finds it in the source and builds it: the nav config lives in the
- * database, where the build never looks. */
-export const HOLIDAY_GIFT_NAV_CLASS = "font-semibold !text-accent hover:!text-accent/80";
+ * workspace/scratch/lsahome-holiday-gift-hero-and-red.sql): Sale's red,
+ * semibold. Kept here so Tailwind finds it in the source and builds it:
+ * the nav config lives in the database, where the build never looks.
+ * A colour here must sort after the nav link's own text-foreground and
+ * text-primary to show (text-rose-* does; text-accent didn't). */
+export const HOLIDAY_GIFT_NAV_CLASS = "font-semibold text-rose-600 hover:text-rose-700";
 
 export type GiftInterest = "scent" | "bath" | "sleep";
 
