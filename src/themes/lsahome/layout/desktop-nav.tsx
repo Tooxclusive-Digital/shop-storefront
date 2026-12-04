@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Flame, Tag, Percent, Sparkles } from "lucide-react";
+import { Flame, Tag, Percent, Sparkles, Gift } from "lucide-react";
 import type { NavItem, NavIconName } from "@/config/types/header-types";
 import { LSAHOME_SHOP_BY_ROOM } from "@/themes/lsahome/data/shop-by-room";
 
@@ -15,6 +15,7 @@ const NAV_ICONS: Record<NavIconName, React.ComponentType<{ className?: string }>
   tag: Tag,
   percent: Percent,
   sparkles: Sparkles,
+  gift: Gift,
 };
 
 function isSamePath(pathname: string, href: string) {

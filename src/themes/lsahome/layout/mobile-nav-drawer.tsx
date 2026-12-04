@@ -73,6 +73,7 @@ const CONFIG_ICON: Record<NavIconName, LucideIcon> = {
   tag: Tag,
   percent: Percent,
   sparkles: Sparkles,
+  gift: Gift,
 };
 
 /** A tile's soft background and the deeper shade of the same colour
