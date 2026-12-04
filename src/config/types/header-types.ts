@@ -106,7 +106,7 @@ export type NavItem =
  * explicit allowlist rather than any lucide export — a nav config typo
  * ("Flame2" instead of "Flame") should fail to compile, not silently
  * render nothing. */
-export type NavIconName = "flame" | "tag" | "percent" | "sparkles";
+export type NavIconName = "flame" | "tag" | "percent" | "sparkles" | "gift";
 
 export type NavSectionItem = {
   label: string;
