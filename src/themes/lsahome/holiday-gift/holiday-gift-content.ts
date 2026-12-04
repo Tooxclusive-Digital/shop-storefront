@@ -14,7 +14,7 @@ export const HOLIDAY_GIFT_COLLECTION_SLUG = "christmas-gift-set";
  * workspace/scratch/lsahome-holiday-gift-nav.sql). Kept here so Tailwind
  * finds it in the source and builds it: the nav config lives in the
  * database, where the build never looks. */
-export const HOLIDAY_GIFT_NAV_CLASS = "font-semibold text-accent hover:text-accent/80";
+export const HOLIDAY_GIFT_NAV_CLASS = "font-semibold !text-accent hover:!text-accent/80";
 
 export type GiftInterest = "scent" | "bath" | "sleep";
 

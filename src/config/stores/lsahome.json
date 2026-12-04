@@ -310,7 +310,7 @@
         },
         {
           "matchLabel": "Holiday Gift",
-          "className": "font-semibold text-accent hover:text-accent/80"
+          "className": "font-semibold !text-accent hover:!text-accent/80"
         }
       ]
     }

@@ -96,15 +96,16 @@ export function HolidayGiftPageClient({ boxes }: { boxes: HolidayGiftBox[] }) {
     <div>
       {/* ---------- Hero ----------
           Short enough that the filters show without scrolling: the
-          viewport less the promo strip, header, filter bar and a margin. */}
-      <section className="relative h-[clamp(380px,calc(100svh_-_196px),480px)] w-full overflow-hidden text-white">
+          viewport less the promo strip, the header (122px with its search
+          row below lg, 57px from lg), the filter bar and a margin. */}
+      <section className="relative h-[clamp(320px,calc(100svh_-_270px),480px)] w-full overflow-hidden text-white lg:h-[clamp(380px,calc(100svh_-_180px),480px)]">
         <Image
           src={HOLIDAY_GIFT_IMAGES.heroDesktop.src}
           alt={HOLIDAY_GIFT_IMAGES.heroDesktop.alt}
           fill
           priority
           fetchPriority="high"
-          sizes="100vw"
+          sizes="(min-width: 768px) 100vw, 1px"
           className="hidden object-cover object-[50%_62%] md:block"
         />
         <Image
@@ -112,10 +113,10 @@ export function HolidayGiftPageClient({ boxes }: { boxes: HolidayGiftBox[] }) {
           alt={HOLIDAY_GIFT_IMAGES.heroMobile.alt}
           fill
           priority
-          sizes="100vw"
+          sizes="(max-width: 767px) 100vw, 1px"
           className="object-cover object-center md:hidden"
         />
-        <div className="pointer-events-none absolute inset-0 bg-linear-to-b from-black/30 via-black/10 to-black/40 md:bg-linear-to-r md:from-black/60 md:via-black/25 md:to-transparent" />
+        <div className="pointer-events-none absolute inset-0 bg-linear-to-b from-black/35 via-black/40 to-black/45 md:bg-linear-to-r md:from-black/60 md:via-black/25 md:to-transparent" />
         <div className="relative mx-auto flex h-full w-[95%] max-w-[88rem] flex-col justify-center">
           <p className="text-xs font-semibold uppercase tracking-widest text-white/90">
             The Holiday Edit
@@ -143,11 +144,13 @@ export function HolidayGiftPageClient({ boxes }: { boxes: HolidayGiftBox[] }) {
       </section>
 
       {/* ---------- Filters ----------
-          Pinned just under the sticky nav row (h-12 / md:h-14, plus its
-          1px border). */}
+          Pinned under the header from lg, where the header is one 57px
+          row. Below lg the header carries a search row too (122–130px),
+          and pinning a two-row filter bar under it would cover a third of
+          a phone, so there it scrolls with the page. */}
       <div
         id="boxes"
-        className="sticky top-[49px] z-30 scroll-mt-[49px] border-b bg-background md:top-[57px] md:scroll-mt-[57px]"
+        className="z-30 scroll-mt-[132px] border-b bg-background lg:sticky lg:top-[57px] lg:scroll-mt-[57px]"
       >
         <div className="mx-auto flex w-[95%] max-w-[88rem] flex-col gap-2 py-3 md:flex-row md:items-center md:gap-9 md:py-4">
           <FilterGroup
@@ -214,7 +217,7 @@ export function HolidayGiftPageClient({ boxes }: { boxes: HolidayGiftBox[] }) {
         ))}
 
         {/* ---------- Luxus trunk ---------- */}
-        <section className="mt-20 grid gap-6 md:mt-28 md:grid-cols-[1fr_1fr_1fr_1.3fr] md:items-end">
+        <section className="mt-20 grid grid-cols-3 gap-3 md:mt-28 md:grid-cols-[1fr_1fr_1fr_1.3fr] md:items-end md:gap-6">
           {HOLIDAY_GIFT_IMAGES.trunks.map((t) => (
             <figure key={t.colour}>
               <div className="relative aspect-[9/10] overflow-hidden bg-muted">
@@ -222,14 +225,14 @@ export function HolidayGiftPageClient({ boxes }: { boxes: HolidayGiftBox[] }) {
                   src={t.src}
                   alt={`${t.colour} Luxus trunk, open`}
                   fill
-                  sizes="(min-width: 768px) 22vw, 95vw"
+                  sizes="(min-width: 768px) 22vw, 31vw"
                   className="object-cover"
                 />
               </div>
               <figcaption className="mt-2 text-sm text-muted-foreground">{t.colour}</figcaption>
             </figure>
           ))}
-          <ScrollReveal className="md:pl-6">
+          <ScrollReveal className="col-span-3 mt-4 md:col-span-1 md:mt-0 md:pl-6">
             <p className="text-xs font-semibold uppercase tracking-widest text-primary">
               The Luxus trunk
             </p>
@@ -251,7 +254,7 @@ export function HolidayGiftPageClient({ boxes }: { boxes: HolidayGiftBox[] }) {
       </div>
 
       {/* ---------- Corporate ---------- */}
-      <section id="corporate" className="mt-20 scroll-mt-[57px] bg-primary text-white md:mt-28">
+      <section id="corporate" className="mt-20 scroll-mt-[132px] bg-primary text-white md:mt-28 lg:scroll-mt-[57px]">
         <div className="mx-auto grid w-[95%] max-w-[88rem] items-center gap-10 md:grid-cols-2 md:gap-16">
           <div className="relative -mx-[2.5vw] h-72 md:mx-0 md:h-[460px]">
             <Image
