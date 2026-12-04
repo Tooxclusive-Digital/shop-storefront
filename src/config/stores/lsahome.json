@@ -57,6 +57,11 @@
       "variant": "V2",
       "items": [
         {
+          "label": "Holiday Gift",
+          "href": "/pages/holiday-gift",
+          "icon": "gift"
+        },
+        {
           "label": "Shop",
           "href": "/shop"
         },
@@ -302,6 +307,10 @@
         {
           "matchLabel": "Sale",
           "className": "text-rose-600 hover:text-rose-700"
+        },
+        {
+          "matchLabel": "Holiday Gift",
+          "className": "font-semibold !text-accent hover:!text-accent/80"
         }
       ]
     }
