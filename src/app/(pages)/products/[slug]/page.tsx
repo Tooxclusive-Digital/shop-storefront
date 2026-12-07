@@ -24,6 +24,8 @@ import {
   loadOtherGiftItems,
 } from "@/themes/lsahome/holiday-gift/other-gift-items";
 import { OtherGiftItems } from "@/themes/lsahome/holiday-gift/other-gift-items-section";
+import { LsahomeBundleRails } from "@/themes/lsahome/product/ProductRecommendations/bundle-rails";
+import { getTheme } from "@/themes/registry";
 
 // ✅ Memoize to avoid double DB hit from generateMetadata + page render
 const getProductBySlugWithVariations = cache(async (slug: string) => {
@@ -193,6 +195,14 @@ export default async function ProductPage({
           user={null}
           afterDetails={
             otherGifts.length ? <OtherGiftItems items={otherGifts} /> : null
+          }
+          recommendations={
+            getTheme(config).key === "lsahome" ? (
+              <LsahomeBundleRails
+                currentSlug={product.slug}
+                relatedProducts={relatedProducts}
+              />
+            ) : undefined
           }
         />
         <ChatPageProduct slug={product.slug} name={product.name} />
