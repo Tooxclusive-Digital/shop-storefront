@@ -62,6 +62,8 @@ interface BundlePageClientProps {
   /** A store's own section after the bundle's details, before the
    * recommendations: lsahome's "Other gift items" on a gift box. */
   afterDetails?: ReactNode;
+  /** A theme's own rails in place of modave's recommendations. */
+  recommendations?: ReactNode;
 }
 
 // Same cap as the regular product page's stepper.
@@ -79,6 +81,7 @@ export function BundlePageClient({
   config,
   user,
   afterDetails,
+  recommendations,
 }: BundlePageClientProps) {
   const formatMoney = useDisplayMoney();
   // The gap between the two prices as shown, not the saving converted on
@@ -633,14 +636,16 @@ export function BundlePageClient({
         <div className="mx-auto mt-24 w-[95%]">{afterDetails}</div>
       ) : null}
 
-      <div className="mx-auto w-[95%]">
-        <ProductRecommendations
-          product={product}
-          relatedProducts={relatedProducts}
-          config={productUiConfig}
-          className="mt-24"
-        />
-      </div>
+      {recommendations ?? (
+        <div className="mx-auto w-[95%]">
+          <ProductRecommendations
+            product={product}
+            relatedProducts={relatedProducts}
+            config={productUiConfig}
+            className="mt-24"
+          />
+        </div>
+      )}
 
       <WriteReviewDialog
         productId={product.id}
