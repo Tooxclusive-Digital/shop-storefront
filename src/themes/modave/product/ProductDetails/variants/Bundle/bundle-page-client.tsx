@@ -566,7 +566,10 @@ export function BundlePageClient({
                 </div>
 
                 {/* Stays tappable while a choice is missing: tapping takes
-                    the shopper to the item that needs it. */}
+                    the shopper to the item that needs it. flex-1, as the
+                    product page's AddToCartButton has: Button is shrink-0,
+                    so w-full alone kept it a full row wide beside the
+                    stepper and wishlist, past the screen's edge on a phone. */}
                 <Button
                   type="button"
                   size="lg"
@@ -574,7 +577,7 @@ export function BundlePageClient({
                   disabled={isAdding || soldOut}
                   aria-disabled={!ready}
                   className={[
-                    "h-11 w-full max-w-xs rounded-xs",
+                    "h-11 min-w-0 flex-1 max-w-xs rounded-xs",
                     ready ? "" : "opacity-60",
                   ].join(" ")}
                 >
