@@ -5,9 +5,9 @@ import { useChatAgent } from "@/features/chat/ui/use-chat-agent";
 import { openStoreChat } from "@/features/chat/ui/chat-events";
 
 /**
- * On a cart line at the most one order can send. An online order ships
- * from one shop, so the cart offers what the best one holds (the
- * backend's best-shop-stock.ts). For more, the shopper asks the shop: the
+ * On a cart line at the most that's in stock: the store's online
+ * locations added up (the backend's online-stock.ts; an order gathers its
+ * items where it ships from). For more, the shopper asks the shop: the
  * assistant when it's live here, otherwise WhatsApp, with the ask typed.
  */
 export function OneOrderLimit({
@@ -35,7 +35,7 @@ export function OneOrderLimit({
 
   return (
     <p className={`text-[11px] text-muted-foreground ${className}`}>
-      Only {max} can be sent in one order.
+      Only {max} available.
       {agent?.live ? (
         <>
           {" "}
