@@ -2,6 +2,7 @@
 "use client";
 
 import { useEffect, useMemo } from "react";
+import { useSearchParams } from "next/navigation";
 import type { Product } from "@/features/Products/types/products";
 import {
   findSwatchHex,
@@ -13,8 +14,11 @@ import {
   findVariation,
   normOption as norm,
   optionLabel,
+  optionOf,
   optionStock,
+  pickableOptions,
   pickedAttributes,
+  type Picks,
 } from "@/features/Products/lib/variant-options";
 
 /** Variant option values (e.g. colors, sizes) always render capitalized
@@ -59,8 +63,25 @@ interface VariantSelectorProps {
  * shared variant-options rules every theme uses; price and stock
  * derivation stay here. */
 export function VariantSelector({ product, onChange }: VariantSelectorProps) {
+  // A link to one variant (?variant=<id>, as the Holiday Gift page's
+  // design cards use) opens on that variant's options. An id this
+  // product doesn't have is ignored.
+  const variantId = useSearchParams()?.get("variant");
+  const initialPicks = useMemo<Picks | undefined>(() => {
+    if (!variantId) return undefined;
+    const v = (product?.variations ?? []).find(
+      (x: any) => String(x.id) === variantId,
+    );
+    if (!v) return undefined;
+    return Object.fromEntries(
+      pickableOptions(product?.attributes).map((a) => [
+        a.name,
+        optionOf(v, a.name) || null,
+      ]),
+    );
+  }, [variantId, product]);
   const { options, colourOption, others, picks, pick, pickedColour, touched } =
-    useOptionPicks(product?.attributes);
+    useOptionPicks(product?.attributes, undefined, initialPicks);
   const effectiveColor = pickedColour;
   // Gates resolveColorSwatch's CSS-keyword fallback — false during SSR
   // and the first client render, so the swatch color matches on both

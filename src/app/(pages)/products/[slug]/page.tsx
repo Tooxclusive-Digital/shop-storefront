@@ -19,6 +19,11 @@ import { getStorefrontConfig as _getStorefrontConfig } from "@/config/runtime/ge
 import { HydrationLoading } from "@/shared/ui/hydration-loading";
 import { getRequestBaseUrl } from "@/shared/seo/get-request-base-url";
 import { ChatPageProduct } from "@/features/chat/ui/chat-page-product";
+import {
+  isLsahomeGiftBox,
+  loadOtherGiftItems,
+} from "@/themes/lsahome/holiday-gift/other-gift-items";
+import { OtherGiftItems } from "@/themes/lsahome/holiday-gift/other-gift-items-section";
 
 // ✅ Memoize to avoid double DB hit from generateMetadata + page render
 const getProductBySlugWithVariations = cache(async (slug: string) => {
@@ -126,7 +131,11 @@ export default async function ProductPage({
   ]);
 
   if (product.type === "bundle") {
-    const bundle = await getBundleDetailBySlug(slug);
+    // lsahome's gift boxes carry its "Other gift items" (Holiday Gift).
+    const [bundle, otherGifts] = await Promise.all([
+      getBundleDetailBySlug(slug),
+      isLsahomeGiftBox(product, config) ? loadOtherGiftItems() : [],
+    ]);
     if (!bundle) return notFound();
 
     const bundleBaseUrl = await getRequestBaseUrl();
@@ -182,6 +191,9 @@ export default async function ProductPage({
           relatedProducts={relatedProducts}
           config={config}
           user={null}
+          afterDetails={
+            otherGifts.length ? <OtherGiftItems items={otherGifts} /> : null
+          }
         />
         <ChatPageProduct slug={product.slug} name={product.name} />
       </>

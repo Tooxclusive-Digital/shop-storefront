@@ -17,6 +17,7 @@ import {
   PACKAGING_LABEL,
   type GiftBoxCopy,
 } from "./holiday-gift-content";
+import { OtherGiftItems, type OtherGiftItem } from "./other-gift-items-section";
 
 /** What the page needs of each box, picked out on the server so the
  * client gets a small, plain payload rather than whole products. */
@@ -68,7 +69,13 @@ function matches(box: HolidayGiftBox, budget: BudgetId, interest: InterestId) {
  * header. Same container, eyebrow and heading styles as the Concierge and
  * Stores pages.
  */
-export function HolidayGiftPageClient({ boxes }: { boxes: HolidayGiftBox[] }) {
+export function HolidayGiftPageClient({
+  boxes,
+  otherGifts,
+}: {
+  boxes: HolidayGiftBox[];
+  otherGifts: OtherGiftItem[];
+}) {
   const money = useMoney();
   const [budget, setBudget] = useState<BudgetId>("all");
   const [interest, setInterest] = useState<InterestId>("all");
@@ -215,6 +222,10 @@ export function HolidayGiftPageClient({ boxes }: { boxes: HolidayGiftBox[] }) {
             ))}
           </section>
         ))}
+
+        {/* ---------- Other gift items ----------
+            Outside the filters: those choose between boxes. */}
+        <OtherGiftItems items={otherGifts} className="mt-16 md:mt-24" />
 
         {/* ---------- Luxus trunk ---------- */}
         <section className="mt-20 grid grid-cols-3 gap-3 md:mt-28 md:grid-cols-[1fr_1fr_1fr_1.3fr] md:items-end md:gap-6">
