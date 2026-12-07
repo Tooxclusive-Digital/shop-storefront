@@ -13,6 +13,7 @@ import {
   HOLIDAY_GIFT_COLLECTION_SLUG,
   HOLIDAY_GIFT_IMAGES,
 } from "@/themes/lsahome/holiday-gift/holiday-gift-content";
+import { loadOtherGiftItems } from "@/themes/lsahome/holiday-gift/other-gift-items";
 
 // lsahome's page only: its copy is about LSA's own gift boxes.
 async function lsahomeConfigOrNotFound() {
@@ -58,14 +59,17 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function HolidayGiftPage() {
   await lsahomeConfigOrNotFound();
 
-  const { products } = await listCollectionProducts(HOLIDAY_GIFT_COLLECTION_SLUG, {
-    perPage: 48,
-    includeChildren: false,
-  });
+  const [{ products }, otherGifts] = await Promise.all([
+    listCollectionProducts(HOLIDAY_GIFT_COLLECTION_SLUG, {
+      perPage: 48,
+      includeChildren: false,
+    }),
+    loadOtherGiftItems(),
+  ]);
 
   const boxes = (products ?? [])
     .map((p: WooProduct) => toGiftBox(p))
     .filter((b): b is HolidayGiftBox => b != null);
 
-  return <HolidayGiftPageClient boxes={boxes} />;
+  return <HolidayGiftPageClient boxes={boxes} otherGifts={otherGifts} />;
 }
