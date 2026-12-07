@@ -4,7 +4,6 @@
 import { useCallback, useMemo, useState } from "react";
 import axios from "axios";
 import { useDropzone } from "react-dropzone";
-import { putToS3 } from "../helper/evidence";
 import { Button } from "@/shared/ui/button";
 
 type Props = {
@@ -12,13 +11,6 @@ type Props = {
   onClose: () => void;
   paymentId: string;
   onUploaded?: () => void; // e.g. refetch order
-};
-
-type PresignResp = {
-  data?: {
-    upload?: { key: string; uploadUrl: string; url?: string };
-  };
-  upload?: { key: string; uploadUrl: string; url?: string };
 };
 
 export function UploadPaymentEvidenceModal({
@@ -72,22 +64,24 @@ export function UploadPaymentEvidenceModal({
       const fileName = file.name || `evidence-${Date.now()}`;
       const mimeType = file.type || "application/octet-stream";
 
-      // 1) presign (Next.js route)
-      const presign = await axios.post<PresignResp>(
-        "/api/payments/evidence/presign",
-        { paymentId, fileName, mimeType }
-      );
-
-      const upload = presign.data?.data?.upload ?? presign.data.upload;
-
-      if (!upload?.uploadUrl || !upload?.key) {
-        throw new Error("No presigned upload returned");
+      // 1) upload through the store's own site, which puts it in storage
+      //    (the browser can't send it to storage on a store's own domain)
+      const form = new FormData();
+      form.append("paymentId", paymentId);
+      form.append("file", file, fileName);
+      const res = await fetch("/api/payments/evidence/upload", {
+        method: "POST",
+        body: form,
+      });
+      const uploaded = await res.json().catch(() => null);
+      const upload = uploaded?.upload as
+        | { key: string; url?: string }
+        | undefined;
+      if (!res.ok || !upload?.key) {
+        throw new Error(uploaded?.error ?? "Upload failed. Try again.");
       }
 
-      // 2) PUT to S3
-      await putToS3(upload.uploadUrl, file);
-
-      // 3) finalize (Next.js route)
+      // 2) finalize (Next.js route)
       await axios.post("/api/payments/evidence/finalize", {
         paymentId,
         key: upload.key,
