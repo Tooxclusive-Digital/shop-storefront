@@ -13,18 +13,20 @@ import {
  * A product page's option picks, by option name, each starting on its
  * first value. The colour can be held by the page instead (the gallery
  * follows it): pass `colour` with an `onChange` and picks of the colour
- * option go there.
+ * option go there. `initial` starts some options elsewhere, as if picked
+ * (a link to one variant); it's read once, when the page opens.
  */
 export function useOptionPicks<A extends OptionAttribute>(
   attributes: A[] | null | undefined,
   colour?: { value?: string | null; onChange?: (value: string) => void },
+  initial?: Picks,
 ) {
   const options = useMemo(() => pickableOptions(attributes), [attributes]);
   const { colour: colourOption, others } = useMemo(
     () => splitOptions(options),
     [options],
   );
-  const [chosen, setChosen] = useState<Picks>({});
+  const [chosen, setChosen] = useState<Picks>(() => initial ?? {});
   const colourHeld = !!colour?.onChange;
 
   const picks = useMemo(() => {

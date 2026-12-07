@@ -1,6 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { useRouter } from "next/navigation";
 import { Element } from "react-scroll";
 import { toast } from "sonner";
@@ -52,6 +59,9 @@ interface BundlePageClientProps {
   relatedProducts: Product[];
   config: StorefrontConfigV1;
   user?: { name: string; email: string } | null;
+  /** A store's own section after the bundle's details, before the
+   * recommendations: lsahome's "Other gift items" on a gift box. */
+  afterDetails?: ReactNode;
 }
 
 // Same cap as the regular product page's stepper.
@@ -68,6 +78,7 @@ export function BundlePageClient({
   relatedProducts,
   config,
   user,
+  afterDetails,
 }: BundlePageClientProps) {
   const formatMoney = useDisplayMoney();
   // The gap between the two prices as shown, not the saving converted on
@@ -614,6 +625,10 @@ export function BundlePageClient({
           />
         </Element>
       </div>
+
+      {afterDetails ? (
+        <div className="mx-auto mt-24 w-[95%]">{afterDetails}</div>
+      ) : null}
 
       <div className="mx-auto w-[95%]">
         <ProductRecommendations

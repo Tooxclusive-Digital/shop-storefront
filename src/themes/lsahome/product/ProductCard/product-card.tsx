@@ -69,6 +69,9 @@ export interface ProductCardProps {
   name: string;
   slug?: string;
   permalink?: string;
+  /** Where the card links, when not the product page itself: e.g. one
+   * variant of it (/products/<slug>?variant=<id>). */
+  href?: string;
   imageSrc?: string | null;
   /** Second gallery image — shown as a crossfade on hover, e.g. an
    * alternate angle. Omit to keep the single-image behavior. */
@@ -108,6 +111,7 @@ export function ProductCard({
   id,
   name,
   slug,
+  href: hrefProp,
   imageSrc,
   hoverImageSrc,
   priceHtml,
@@ -122,7 +126,7 @@ export function ProductCard({
   categoryLabel,
   imageAspectClassName = "aspect-[4/5]",
 }: ProductCardProps) {
-  const href = slug ? `/products/${slug}` : "#";
+  const href = hrefProp ?? (slug ? `/products/${slug}` : "#");
   const [quickViewOpen, setQuickViewOpen] = useState(false);
   const dispatch = useAppDispatch();
   const formatPrice = usePriceDisplay();

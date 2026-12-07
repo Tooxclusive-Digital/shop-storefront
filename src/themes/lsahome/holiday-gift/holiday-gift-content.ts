@@ -113,6 +113,25 @@ export const GIFT_BOX_COPY: Record<string, GiftBoxCopy> = {
   },
 };
 
+/**
+ * "Other gift items": under the boxes on this page, and on each box's
+ * own page, in this order, as the store chose them (7 December 2026). Each is a
+ * product by slug; one with a `colour` is just that colour (a design) of
+ * the product, as a card of its own that opens on it. Name, price, photo
+ * and stock come live. An item with no photo yet, or no longer on sale,
+ * stays hidden until it has one.
+ */
+export const OTHER_GIFT_ITEMS: { slug: string; colour?: string }[] = [
+  { slug: "mielas-bathrobe-set" },
+  { slug: "vaperse-luxury-bathrobe-set", colour: "Ace Of Spades" },
+  { slug: "vaperse-luxury-bathrobe-set", colour: "Flash" },
+  { slug: "vaperse-luxury-bathrobe-set", colour: "Starlight" },
+  { slug: "vaperse-luxury-bathrobe-set", colour: "Hearts" },
+  { slug: "cosmito-towel-set" },
+  { slug: "archipelago-cranberry-st-germaine-gift-set" },
+  { slug: "amahle-still-scent-machine" },
+];
+
 export const PACKAGING_LABEL: Record<GiftPackaging, string> = {
   "gift-box": "In the red gift box",
   "luxus-small": "Small Luxus trunk · red, black or green",
