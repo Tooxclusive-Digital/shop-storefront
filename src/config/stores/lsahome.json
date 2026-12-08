@@ -706,6 +706,14 @@
           "ctaLabel": "Explore All",
           "ctaHref": "/collections",
           "useLiveCategories": true,
+          "liveCategorySlugs": [
+            "sleep",
+            "mattress",
+            "bath",
+            "living",
+            "fragrance",
+            "dine"
+          ],
           "layout": {
             "maxWidthClassName": "max-w-[88rem]",
             "paddingClassName": "pt-6 pb-14 md:pt-8 md:pb-20"

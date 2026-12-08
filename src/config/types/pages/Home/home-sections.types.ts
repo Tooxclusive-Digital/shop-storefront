@@ -497,6 +497,11 @@ export type CategoryBrowserSectionV1 = {
   useLiveCategories?: boolean;
   /** Max categories to fetch when `useLiveCategories` is true. Default 6. */
   liveCategoriesLimit?: number;
+  /** Exact collections to show when `useLiveCategories` is true, by slug
+   * and in this order, at any level. Replaces the default (top-level
+   * collections that hold other collections) and `liveCategoriesLimit`.
+   * Slugs that are hidden or don't exist are skipped. */
+  liveCategorySlugs?: string[];
 
   layout?: {
     columns?: 2 | 3 | 6; // default 6

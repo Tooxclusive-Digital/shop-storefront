@@ -22,7 +22,8 @@ export function CategoryBrowserSectionLiveSkeleton({
     config.layout?.aspectRatioClassName ?? "aspect-[3/4]";
   const paddingClassName = config.layout?.paddingClassName ?? "py-14 md:py-20";
   const maxWidthClassName = config.layout?.maxWidthClassName ?? "max-w-[88rem]";
-  const count = config.liveCategoriesLimit ?? 6;
+  const count =
+    config.liveCategorySlugs?.length || (config.liveCategoriesLimit ?? 6);
 
   return (
     <section className={`w-full bg-background ${paddingClassName}`}>
