@@ -190,12 +190,12 @@
                   "href": "/collections/bathrobes"
                 },
                 {
-                  "label": "Bath Mat / Rugs",
-                  "href": "/collections/bath-mat-rugs"
-                },
-                {
                   "label": "Towel & Bathrobe Sets",
                   "href": "/collections/towel-bathrobe-sets"
+                },
+                {
+                  "label": "Bath Mat / Rugs",
+                  "href": "/collections/bath-mat-rugs"
                 }
               ]
             },
