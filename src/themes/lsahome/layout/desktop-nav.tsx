@@ -273,9 +273,19 @@ function MegaPanel({
                       heading above them, and lsahome sets "" for that.
                       Other stores keep theirs. */}
                   {section.title ? (
-                    <p className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                      {section.title}
-                    </p>
+                    section.href ? (
+                      <Link
+                        href={section.href}
+                        onClick={onNavigate}
+                        className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-primary"
+                      >
+                        {section.title}
+                      </Link>
+                    ) : (
+                      <p className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                        {section.title}
+                      </p>
+                    )
                   ) : null}
                   {/* grid-flow-col with a fixed 4 rows: the default row-major
                       flow put item 1 and item 2 side by side, so two
