@@ -57,85 +57,68 @@
       "variant": "V2",
       "items": [
         {
-          "label": "Holiday Gift",
           "href": "/pages/holiday-gift",
-          "icon": "gift"
+          "icon": "gift",
+          "label": "Holiday Gift"
         },
         {
-          "label": "Shop",
-          "href": "/shop"
+          "href": "/shop",
+          "label": "Shop"
         },
         {
-          "label": "Mattress",
           "href": "/collections/hubs/mattress",
+          "type": "mega",
+          "label": "Mattress",
+          "feature": {
+            "href": "/collections/hubs/mattress",
+            "image": {
+              "alt": "Sublime and Signature mattresses",
+              "src": "https://cdn.salescenta.com/companies/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/stores/019efeca-7959-715e-9402-a26caf90cde0/media/nav/01a1a0c8-7626-7dc5-886f-2b9938228596-lsa-nav-mattress.webp"
+            },
+            "label": "Shop Mattress"
+          },
+          "sections": [
+            {
+              "items": [
+                {
+                  "href": "/products/signature-hybrid-mattress",
+                  "label": "Signature Mattress"
+                },
+                {
+                  "href": "/products/sublime-memory-foam-mattress",
+                  "label": "Sublime Mattress"
+                },
+                {
+                  "href": "/collections/mattress-toppers-protectors",
+                  "label": "Mattress Topper & Protectors"
+                }
+              ],
+              "title": ""
+            }
+          ]
+        },
+        {
+          "label": "Sleep",
+          "href": "/collections/hubs/sleep",
           "type": "mega",
           "sections": [
             {
-              "title": "",
+              "title": "Mattress",
+              "href": "/collections/hubs/mattress",
               "items": [
                 {
-                  "label": "Signature Mattress",
-                  "href": "/products/signature-hybrid-mattress"
+                  "label": "Mattress",
+                  "href": "/collections/mattress-sub"
                 },
                 {
-                  "label": "Sublime Mattress",
-                  "href": "/products/sublime-memory-foam-mattress"
-                },
-                {
-                  "label": "Mattress Toppers & Protectors",
+                  "label": "Mattress Topper & Protectors",
                   "href": "/collections/mattress-toppers-protectors"
                 }
               ]
-            }
-          ],
-          "feature": {
-            "label": "Shop Mattress",
-            "href": "/collections/hubs/mattress",
-            "image": {
-              "src": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/stores/019efeca-7959-715e-9402-a26caf90cde0/media/nav/01a1a0c8-7626-7dc5-886f-2b9938228596-lsa-nav-mattress.webp",
-              "alt": "Sublime and Signature mattresses"
-            }
-          }
-        },
-        {
-          "label": "Bath",
-          "href": "/collections/hubs/bath-linen",
-          "type": "mega",
-          "sections": [
+            },
             {
-              "title": "",
-              "items": [
-                {
-                  "label": "Towels",
-                  "href": "/collections/towels"
-                },
-                {
-                  "label": "Bathrobes",
-                  "href": "/collections/bathrobes"
-                },
-                {
-                  "label": "Bath Mat / Rugs",
-                  "href": "/collections/bath-mat-rugs"
-                }
-              ]
-            }
-          ],
-          "feature": {
-            "label": "Shop Bath",
-            "href": "/collections/hubs/bath-linen",
-            "image": {
-              "src": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/stores/019efeca-7959-715e-9402-a26caf90cde0/media/files/tmp/01a0028b-bbfb-743c-ae69-45c3f2d9bb15-towel.webp",
-              "alt": "Bath linens"
-            }
-          }
-        },
-        {
-          "label": "Bedding",
-          "href": "/collections/hubs/bed-linen",
-          "type": "mega",
-          "sections": [
-            {
-              "title": "",
+              "title": "Bedding Basics",
+              "href": "/collections/hubs/bedding-basics",
               "items": [
                 {
                   "label": "Duvets",
@@ -144,7 +127,13 @@
                 {
                   "label": "Pillows",
                   "href": "/collections/pillows"
-                },
+                }
+              ]
+            },
+            {
+              "title": "Bed Linen",
+              "href": "/collections/hubs/bed-linen",
+              "items": [
                 {
                   "label": "Sheets & Duvet Cover Sets",
                   "href": "/collections/sheets-duvet-cover-sets"
@@ -158,35 +147,68 @@
                   "href": "/collections/comforters-quilts-blankets"
                 },
                 {
-                  "label": "Kids Bedding",
+                  "label": "Kids Beddings",
                   "href": "/collections/kids-bedding"
+                }
+              ]
+            },
+            {
+              "title": "Furniture",
+              "href": "/collections/hubs/furniture",
+              "items": [
+                {
+                  "label": "Bedframe",
+                  "href": "/collections/bedframe"
                 }
               ]
             }
           ],
           "feature": {
-            "label": "Shop Bedding",
-            "href": "/collections/hubs/bed-linen",
+            "label": "Shop Sleep",
+            "href": "/collections/hubs/sleep",
             "image": {
-              "src": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/stores/019efeca-7959-715e-9402-a26caf90cde0/media/nav/01a1a0c8-7882-7aa8-830c-7de1dab9e3f1-lsa-nav-bedding.webp",
-              "alt": "A stack of patterned pillowcases"
+              "alt": "A stack of patterned pillowcases",
+              "src": "https://cdn.salescenta.com/companies/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/stores/019efeca-7959-715e-9402-a26caf90cde0/media/nav/01a1a0c8-7882-7aa8-830c-7de1dab9e3f1-lsa-nav-bedding.webp"
             }
           }
         },
         {
-          "label": "Accessories",
-          "href": "/collections/hubs/accessories",
+          "label": "Bath",
+          "href": "/collections/hubs/bath",
           "type": "mega",
           "sections": [
             {
-              "title": "",
+              "title": "Bath Linen",
+              "href": "/collections/hubs/bath-linen",
+              "items": [
+                {
+                  "label": "Towels",
+                  "href": "/collections/towels"
+                },
+                {
+                  "label": "Bathrobes",
+                  "href": "/collections/bathrobes"
+                },
+                {
+                  "label": "Towel & Bathrobe Sets",
+                  "href": "/collections/towel-bathrobe-sets"
+                },
+                {
+                  "label": "Bath Mat / Rugs",
+                  "href": "/collections/bath-mat-rugs"
+                }
+              ]
+            },
+            {
+              "title": "Bathroom Accessories",
+              "href": "/collections/hubs/accessories",
               "items": [
                 {
                   "label": "Bathroom Set",
                   "href": "/collections/bathroom-set"
                 },
                 {
-                  "label": "Curtains & Mats",
+                  "label": "Curtain & Mats",
                   "href": "/collections/curtains-mats"
                 },
                 {
@@ -194,24 +216,53 @@
                   "href": "/collections/hangers-hooks"
                 }
               ]
+            },
+            {
+              "title": "Personal Care",
+              "href": "/collections/hubs/personal-care",
+              "items": [
+                {
+                  "label": "Body & Hand Care",
+                  "href": "/collections/body-hand-care"
+                },
+                {
+                  "label": "Brushes",
+                  "href": "/collections/brushes"
+                }
+              ]
             }
           ],
           "feature": {
-            "label": "Shop Accessories",
-            "href": "/collections/hubs/accessories",
+            "label": "Shop Bath",
+            "href": "/collections/hubs/bath",
             "image": {
-              "src": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/stores/019efeca-7959-715e-9402-a26caf90cde0/media/files/tmp/01a0028b-bbfb-743c-ae69-45c3f2d9bb15-towel.webp",
-              "alt": "Bath linens"
+              "alt": "Bath linens",
+              "src": "https://cdn.salescenta.com/companies/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/stores/019efeca-7959-715e-9402-a26caf90cde0/media/files/tmp/01a0028b-bbfb-743c-ae69-45c3f2d9bb15-towel.webp"
             }
           }
         },
         {
-          "label": "Home",
-          "href": "/collections/hubs/storage-organization",
+          "label": "Living",
+          "href": "/collections/hubs/living",
           "type": "mega",
           "sections": [
             {
-              "title": "",
+              "title": "Soft Furnishing",
+              "href": "/collections/hubs/soft-furnishings",
+              "items": [
+                {
+                  "label": "Throw Blankets",
+                  "href": "/collections/throw-blanket"
+                },
+                {
+                  "label": "Throw Pillows",
+                  "href": "/collections/throw-pillow"
+                }
+              ]
+            },
+            {
+              "title": "Storage & Organization",
+              "href": "/collections/hubs/storage-and-organization",
               "items": [
                 {
                   "label": "Baskets",
@@ -222,65 +273,72 @@
                   "href": "/collections/bins"
                 },
                 {
-                  "label": "Throw Blanket",
-                  "href": "/collections/throw-blanket"
+                  "label": "Boxes",
+                  "href": "/collections/boxes"
                 }
               ]
-            }
-          ],
-          "feature": {
-            "label": "Shop Home",
-            "href": "/collections/hubs/storage-organization",
-            "image": {
-              "src": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/stores/019efeca-7959-715e-9402-a26caf90cde0/media/nav/01a1a0c8-7a39-7d61-9334-a8a9e1d76084-lsa-nav-home.webp",
-              "alt": "Knitted storage baskets"
-            }
-          }
-        },
-        {
-          "label": "Fragrance",
-          "href": "/collections/hubs/fragrance",
-          "type": "mega",
-          "sections": [
+            },
             {
-              "title": "",
+              "title": "Fragrance",
+              "href": "/collections/hubs/fragrance",
               "items": [
                 {
-                  "label": "Scented Candle",
-                  "href": "/collections/scented-candle"
-                },
-                {
-                  "label": "Reed Diffuser",
+                  "label": "Reed Diffusers",
                   "href": "/collections/reed-diffuser"
                 },
                 {
-                  "label": "Car Fragrance",
-                  "href": "/collections/car-fragrance"
+                  "label": "Scented Candles",
+                  "href": "/collections/scented-candle"
                 },
                 {
-                  "label": "Aroma Diffuser",
-                  "href": "/collections/aroma-diffuser"
+                  "label": "Scent Machine & Oils",
+                  "href": "/collections/scent-machine-and-fragrance-oils"
                 },
                 {
-                  "label": "Fragrance Oil",
-                  "href": "/collections/fragrance-oil"
+                  "label": "Fragrance Accessories",
+                  "href": "/collections/fragrance-accessories"
+                },
+                {
+                  "label": "Gift Sets",
+                  "href": "/collections/gift-sets"
                 }
               ]
             }
           ],
           "feature": {
-            "label": "Shop Fragrance",
-            "href": "/collections/hubs/fragrance",
+            "label": "Shop Living",
+            "href": "/collections/hubs/living",
             "image": {
-              "src": "https://centa-hr.s3.eu-west-3.amazonaws.com/companies/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/stores/019efeca-7959-715e-9402-a26caf90cde0/media/nav/01a1a0c8-71dc-770f-892f-220a045b928c-lsa-nav-fragrance.webp",
-              "alt": "Archipelago jar candles on a rattan tray"
+              "alt": "Knitted storage baskets",
+              "src": "https://cdn.salescenta.com/companies/019bbc22-ee74-7bfa-a6af-0a801a3d2e24/stores/019efeca-7959-715e-9402-a26caf90cde0/media/nav/01a1a0c8-7a39-7d61-9334-a8a9e1d76084-lsa-nav-home.webp"
             }
           }
         },
         {
-          "label": "Sale",
+          "label": "Kitchen & Dining",
+          "href": "/collections/hubs/dine",
+          "type": "mega",
+          "sections": [
+            {
+              "title": "Table Linen",
+              "href": "/collections/hubs/table-linen",
+              "items": [
+                {
+                  "label": "Table Mat",
+                  "href": "/collections/table-mat"
+                },
+                {
+                  "label": "Table Cover",
+                  "href": "/collections/table-cover"
+                }
+              ]
+            }
+          ]
+        },
+        {
           "href": "/shop",
-          "icon": "flame"
+          "icon": "flame",
+          "label": "Sale"
         }
       ],
       "icons": {
@@ -333,20 +391,20 @@
             "href": "/collections/hubs/mattress"
           },
           {
-            "label": "Bedding",
-            "href": "/collections/hubs/bedding"
+            "label": "Sleep",
+            "href": "/collections/hubs/sleep"
           },
           {
             "label": "Bath",
             "href": "/collections/hubs/bath"
           },
           {
-            "label": "Fragrances",
-            "href": "/collections/hubs/fragrances"
+            "label": "Living",
+            "href": "/collections/hubs/living"
           },
           {
-            "label": "Decor",
-            "href": "/collections/hubs/decor"
+            "label": "Kitchen & Dining",
+            "href": "/collections/hubs/dine"
           }
         ]
       },
