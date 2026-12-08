@@ -104,7 +104,7 @@ type TileArt = { icon: LucideIcon; tone: Tone };
  */
 const ART_BY_WORD: Array<[RegExp, TileArt]> = [
   [/mattress/i, { icon: BedDouble, tone: "violet" }],
-  [/bedding|bed|duvet|sheet|pillow|bedroom/i, { icon: Bed, tone: "sky" }],
+  [/bedding|bed|duvet|sheet|pillow|bedroom|sleep/i, { icon: Bed, tone: "sky" }],
   [/bath|towel|bathroom/i, { icon: Bath, tone: "teal" }],
   [/kitchen|cook/i, { icon: CookingPot, tone: "orange" }],
   [/dining|tableware/i, { icon: UtensilsCrossed, tone: "amber" }],
@@ -469,16 +469,37 @@ export function MobileNavDrawer({
                       tone="sale"
                     />
                   ) : null}
-                  {current.item.sections.map((section) =>
-                    section.items.map((sub: NavSectionItem) => (
-                      <ListRow
-                        key={sub.href}
-                        href={sub.href}
-                        label={sub.label}
-                        onNavigate={navigate}
-                      />
-                    )),
-                  )}
+                  {current.item.sections.map((section, idx) => (
+                    <React.Fragment key={section.title || idx}>
+                      {/* A titled section (Sleep's Bed Linen, Furniture…)
+                          gets its heading, so the rows read as groups
+                          rather than one long list. Blank titles, the
+                          one-section menus, show no heading as before. */}
+                      {section.title ? (
+                        section.href ? (
+                          <Link
+                            href={section.href}
+                            onClick={navigate}
+                            className="block px-4 pt-4 pb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+                          >
+                            {section.title}
+                          </Link>
+                        ) : (
+                          <p className="px-4 pt-4 pb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                            {section.title}
+                          </p>
+                        )
+                      ) : null}
+                      {section.items.map((sub: NavSectionItem) => (
+                        <ListRow
+                          key={sub.href}
+                          href={sub.href}
+                          label={sub.label}
+                          onNavigate={navigate}
+                        />
+                      ))}
+                    </React.Fragment>
+                  ))}
                 </div>
               </>
             ) : null}
