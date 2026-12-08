@@ -180,6 +180,9 @@ function MegaPanel({
   onNavigate: () => void;
 }) {
   const sections = item.sections ?? [];
+  // Several titled sections sit side by side as columns; one keeps the
+  // original single list.
+  const asColumns = sections.length > 1;
   const features = item.features ?? (item.feature ? [item.feature] : []);
 
   // Anchored to the sticky <header> (its nearest positioned ancestor) via
@@ -218,7 +221,7 @@ function MegaPanel({
                 Shop all {item.label} →
               </Link>
 
-              {sections.length > 1 ? (
+              {asColumns ? (
                 // Several sections (a department with its categories as
                 // headings, e.g. Sleep > Bed Linen > Pillowcases): one
                 // column per heading, side by side. Stacked, four headings
@@ -260,7 +263,7 @@ function MegaPanel({
                 </div>
               ) : null}
 
-              {sections.length > 1 ? null : sections.map((section, idx) => (
+              {(asColumns ? [] : sections).map((section, idx) => (
                 // Index, not title: titles are blank for lsahome (see
                 // below), so keying on them would give every section the
                 // same key the moment a menu has more than one.
