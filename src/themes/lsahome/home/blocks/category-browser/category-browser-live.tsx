@@ -7,7 +7,8 @@ const FALLBACK_IMAGE = PRODUCT_IMAGE_PLACEHOLDER;
 
 /**
  * Server wrapper for the real "Shop by Category" section — fetches actual
- * storefront categories and renders them via CategoryBrowserSection,
+ * storefront categories (or the ones `liveCategorySlugs` pins) and renders
+ * them via CategoryBrowserSection,
  * falling back to the config's static `items` if none come back. Only
  * used when `config.useLiveCategories` is set (the homepage's real
  * category section) — "Shop by Room" and other fixed tile sets skip this
@@ -25,20 +26,28 @@ export async function CategoryBrowserSectionLive({
   // has childless categories mixed into the first N results.
   const categories = await listStorefrontCategories();
 
-  // Only show real hubs — top-level categories that have children.
-  // Mirrors modave's product-category-grid.client.tsx isHub logic.
-  const hubCategories = categories
-    ?.filter((c) => !c.parentId && c.hasChildren)
-    .slice(0, displayLimit);
+  // A pinned list picks exact collections, in its order, at any level.
+  // Otherwise only show real hubs — top-level categories that have
+  // children. Mirrors modave's product-category-grid.client.tsx isHub logic.
+  const pinnedSlugs = config.liveCategorySlugs ?? [];
+  const tileCategories = pinnedSlugs.length
+    ? pinnedSlugs.flatMap(
+        (slug) => categories?.find((c) => c.slug === slug) ?? [],
+      )
+    : categories
+        ?.filter((c) => !c.parentId && c.hasChildren)
+        .slice(0, displayLimit);
 
-  if (!hubCategories?.length) {
+  if (!tileCategories?.length) {
     return <CategoryBrowserSection config={config} />;
   }
 
-  const items = hubCategories.map((c) => ({
+  const items = tileCategories.map((c) => ({
     id: c.id,
     name: c.name,
-    href: `/collections/hubs/${c.slug}`,
+    href: c.hasChildren
+      ? `/collections/hubs/${c.slug}`
+      : `/collections/${c.slug}`,
     image: {
       src: c.imageUrl || FALLBACK_IMAGE,
       alt: c.imageAltText ?? c.name,
