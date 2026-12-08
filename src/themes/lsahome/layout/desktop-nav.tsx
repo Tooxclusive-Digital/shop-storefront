@@ -218,7 +218,49 @@ function MegaPanel({
                 Shop all {item.label} →
               </Link>
 
-              {sections.map((section, idx) => (
+              {sections.length > 1 ? (
+                // Several sections (a department with its categories as
+                // headings, e.g. Sleep > Bed Linen > Pillowcases): one
+                // column per heading, side by side. Stacked, four headings
+                // made the panel taller than the screen. A heading with an
+                // href links to that category's page.
+                <div className="flex flex-wrap gap-x-10 gap-y-6">
+                  {sections.map((section, idx) => (
+                    <div key={section.title || idx} className="min-w-0">
+                      {section.title ? (
+                        section.href ? (
+                          <Link
+                            href={section.href}
+                            onClick={onNavigate}
+                            className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-muted-foreground hover:text-primary"
+                          >
+                            {section.title}
+                          </Link>
+                        ) : (
+                          <p className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                            {section.title}
+                          </p>
+                        )
+                      ) : null}
+                      <ul className="grid gap-y-1.5">
+                        {section.items.map((link) => (
+                          <li key={link.href}>
+                            <Link
+                              href={link.href}
+                              onClick={onNavigate}
+                              className="block py-0.5 text-sm font-semibold text-foreground hover:text-primary"
+                            >
+                              {link.label}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              ) : null}
+
+              {sections.length > 1 ? null : sections.map((section, idx) => (
                 // Index, not title: titles are blank for lsahome (see
                 // below), so keying on them would give every section the
                 // same key the moment a menu has more than one.
