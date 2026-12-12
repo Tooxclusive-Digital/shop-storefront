@@ -114,6 +114,8 @@ export function ProductPageClient({
   const showInfoSections =
     productUiConfig?.productDetails?.showInfoSections ?? true;
   const siteName = config.store.name;
+  // The Reviews plugin: off, no stars, reviews or review form.
+  const showReviews = config.meta?.reviews !== false;
 
   return (
     <section className="py-8">
@@ -156,17 +158,20 @@ export function ProductPageClient({
         </div>
       </div>
 
-      <div className="mt-24 bg-gray-50 px-10 py-8">
-        <Element name="reviews-section">
-          <ProductDetailsUnderArea
-            product={product}
-            showInfoSections={showInfoSections}
-            defaultTab="description"
-            reviews={reviews}
-            onWriteReview={handleWriteReview}
-          />
-        </Element>
-      </div>
+      {(showReviews || !showInfoSections) && (
+        <div className="mt-24 bg-gray-50 px-10 py-8">
+          <Element name="reviews-section">
+            <ProductDetailsUnderArea
+              showReviews={showReviews}
+              product={product}
+              showInfoSections={showInfoSections}
+              defaultTab="description"
+              reviews={reviews}
+              onWriteReview={handleWriteReview}
+            />
+          </Element>
+        </div>
+      )}
 
       <div className="mx-auto w-[95%]">
         <ProductRecommendations

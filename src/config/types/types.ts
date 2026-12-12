@@ -138,5 +138,7 @@ export type StorefrontConfigV1 = {
     themeKey?: string | null;
     /** Whether the store has any active product (absent from older backends). */
     hasProducts?: boolean;
+    /** The Reviews plugin: false hides stars, reviews and the review form. */
+    reviews?: boolean;
   };
 };

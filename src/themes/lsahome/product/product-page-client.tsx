@@ -245,18 +245,21 @@ export function ProductPageClient({
           convention modave and venam already use — same name, same
           react-scroll mechanism, so one Rating component works across
           every theme. */}
-      <Element name="reviews-section">
-        <ScrollReveal>
-          <ProductReviews
-            productId={product.id}
-            slug={product.slug}
-            reviews={reviews}
-            rating={rating}
-            count={reviewCount}
-            user={user}
-          />
-        </ScrollReveal>
-      </Element>
+      {/* Off when the store hasn't turned on the Reviews plugin. */}
+      {config?.meta?.reviews !== false && (
+        <Element name="reviews-section">
+          <ScrollReveal>
+            <ProductReviews
+              productId={product.id}
+              slug={product.slug}
+              reviews={reviews}
+              rating={rating}
+              count={reviewCount}
+              user={user}
+            />
+          </ScrollReveal>
+        </Element>
+      )}
     </div>
   );
 }

@@ -164,17 +164,17 @@ export interface QuickViewDialogProps {
 
 // src/types/products.ts
 
+/** An approved review, as the storefront API returns it (never the email). */
 export type ProductReview = {
   id: number | string;
-  product_id: number;
+  product_id: string | null;
+  service_id?: string | null;
   review: string; // the text content
   rating: number; // 1–5
   reviewer: string; // name
-  reviewer_email?: string; // optional
   date_created: string;
-  date_created_gmt: string;
-  verified: boolean; // "verified owner" in Woo
-  status: string; // e.g. "approved"
+  /** Written from a review link sent after a real order or booking. */
+  verified: boolean;
 };
 
 export type StorefrontProduct = {

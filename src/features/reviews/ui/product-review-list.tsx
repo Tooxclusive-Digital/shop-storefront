@@ -78,9 +78,7 @@ export function ProductReviewList({ reviews }: ProductReviewListProps) {
                 {formattedName}
               </p>
               {review.verified && (
-                <p className="text-[11px] text-emerald-600">
-                  Verified purchase
-                </p>
+                <p className="text-[11px] text-emerald-600">Verified buyer</p>
               )}
             </div>
           </li>

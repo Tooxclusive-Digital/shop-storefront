@@ -15,14 +15,22 @@ interface ProductReviewsProps {
   user?: { name: string; email: string } | null;
 }
 
-function StarRating({ rating, size = "h-3.5 w-3.5" }: { rating: number; size?: string }) {
+function StarRating({
+  rating,
+  size = "h-3.5 w-3.5",
+}: {
+  rating: number;
+  size?: string;
+}) {
   return (
     <div className="flex gap-0.5">
       {[1, 2, 3, 4, 5].map((s) => (
         <Star
           key={s}
           className={`${size} ${
-            s <= rating ? "fill-primary text-primary" : "text-muted-foreground/30"
+            s <= rating
+              ? "fill-primary text-primary"
+              : "text-muted-foreground/30"
           }`}
         />
       ))}
@@ -60,7 +68,9 @@ export function ProductReviews({
             {count > 0 ? (
               <div className="mt-3 flex items-center gap-2">
                 <StarRating rating={Math.round(rating)} />
-                <span className="text-sm text-foreground">{rating.toFixed(1)}</span>
+                <span className="text-sm text-foreground">
+                  {rating.toFixed(1)}
+                </span>
                 <span className="text-sm text-muted-foreground">
                   ({count} {count === 1 ? "review" : "reviews"})
                 </span>
@@ -99,12 +109,15 @@ export function ProductReviews({
                       {review.reviewer}
                     </p>
                     <p className="text-[10px] text-muted-foreground">
-                      {new Date(review.date_created).toLocaleDateString("en-US", {
-                        month: "short",
-                        day: "numeric",
-                        year: "numeric",
-                      })}
-                      {review.verified ? " · Verified Purchase" : ""}
+                      {new Date(review.date_created).toLocaleDateString(
+                        "en-US",
+                        {
+                          month: "short",
+                          day: "numeric",
+                          year: "numeric",
+                        },
+                      )}
+                      {review.verified ? " · Verified buyer" : ""}
                     </p>
                   </div>
                 </div>
