@@ -1,13 +1,35 @@
 import { HiMiniStar, HiOutlineStar } from "react-icons/hi2";
 import { Link } from "react-scroll";
+import { BoughtBy } from "./bought-by";
 
 export function Rating({
   rating,
   reviews,
+  boughtBy,
 }: {
   rating: number;
   reviews: number;
+  /** "Bought by 120+ customers" beside the stars (Bought by plugin). */
+  boughtBy?: number | null;
 }) {
+  const hasRating = rating > 0 && reviews > 0;
+  if (!hasRating) return boughtBy ? <BoughtBy count={boughtBy} /> : null;
+  return (
+    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+      <Stars rating={rating} reviews={reviews} />
+      {boughtBy ? (
+        <>
+          <span aria-hidden className="text-[11px] text-muted-foreground">
+            ·
+          </span>
+          <BoughtBy count={boughtBy} />
+        </>
+      ) : null}
+    </div>
+  );
+}
+
+function Stars({ rating, reviews }: { rating: number; reviews: number }) {
   // Nothing to show, and nowhere to scroll to: a product with no reviews
   // rendered "0.0 (0)" against five empty stars, which reads as a bad
   // score rather than an absence. Guarded here rather than at each call

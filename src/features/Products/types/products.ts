@@ -98,6 +98,8 @@ export type WooProductApi = {
 
   average_rating: string;
   rating_count: number;
+  /** "Bought by 120+ customers": a rounded count, or null (Bought by plugin). */
+  bought_by?: number | null;
 
   images: { id: number; src: string; alt: string }[];
   image: string;
