@@ -1,5 +1,6 @@
 "use client";
 
+import { BoughtBy } from "@/features/reviews/ui/bought-by";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { Minus, Plus, Star } from "lucide-react";
 import { Link as ScrollLink } from "react-scroll";
@@ -271,6 +272,15 @@ export function ProductDetails({
               ({reviewCount} reviews)
             </span>
           </ScrollLink>
+          {product.bought_by ? (
+            <span className="ml-2 text-sm text-muted-foreground">
+              · <BoughtBy count={product.bought_by} className="" />
+            </span>
+          ) : null}
+        </div>
+      ) : product.bought_by ? (
+        <div className="mt-3 text-sm text-muted-foreground">
+          <BoughtBy count={product.bought_by} className="" />
         </div>
       ) : null}
 

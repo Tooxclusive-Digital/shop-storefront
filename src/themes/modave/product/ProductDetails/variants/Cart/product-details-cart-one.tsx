@@ -200,7 +200,11 @@ export function ProductDetailsCartOne({
       </header>
 
       <div className="flex flex-col gap-4 pb-6">
-        <Rating rating={rating} reviews={reviews} />
+        <Rating
+          rating={rating}
+          reviews={reviews}
+          boughtBy={product.bought_by}
+        />
 
         <VariantSelectors
           colourOption={colourOption}
