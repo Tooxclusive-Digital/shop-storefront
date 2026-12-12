@@ -128,13 +128,9 @@ export function ProductJsonLd({
     };
   }
 
-  // Reviews (only approved / no-status)
+  // Reviews: the storefront API only returns approved ones.
   if (reviews?.length) {
-    const approvedReviews = reviews.filter(
-      (r) => r.status === "approved" || !r.status,
-    );
-
-    const mapped = approvedReviews
+    const mapped = reviews
       .filter(
         (r) => Boolean(r.review) && Boolean(r.reviewer) && Boolean(r.rating),
       )

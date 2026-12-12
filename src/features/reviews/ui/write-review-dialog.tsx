@@ -14,7 +14,6 @@ import { Label } from "@/shared/ui/label";
 import { Input } from "@/shared/ui/input";
 import { Textarea } from "@/shared/ui/textarea";
 import { HiMiniStar, HiOutlineStar } from "react-icons/hi2";
-import { useRouter } from "next/navigation";
 import { getStorefrontErrorMessage } from "@/shared/api/storefront-error";
 import { useCreateReview } from "../hooks/create-review";
 
@@ -48,7 +47,6 @@ export function WriteReviewDialog({
   user,
   slug,
 }: WriteReviewDialogProps) {
-  const router = useRouter();
   const isLoggedIn = !!user;
   const [rating, setRating] = useState<number>(0);
   const [hoverRating, setHoverRating] = useState<number | null>(null);
@@ -89,7 +87,11 @@ export function WriteReviewDialog({
         slug,
       });
 
-      setSuccess("Thank you! Your review has been submitted.");
+      // Held for the store to approve, so nothing new to show yet: say
+      // so, rather than closing on a page that looks unchanged.
+      setSuccess(
+        "Thank you! Your review will show here once the store has approved it.",
+      );
       setReview("");
       setRating(0);
 
@@ -97,12 +99,7 @@ export function WriteReviewDialog({
         setName("");
         setEmail("");
       }
-
-      // ✅ ensures the server-rendered reviews + rating summary updates immediately
-      router.refresh();
-      setSuccess("");
       onSubmitted?.();
-      onOpenChange(false);
     } catch (err) {
       const msg = getStorefrontErrorMessage(err);
       setError(msg || "An error occurred while submitting your review.");
@@ -114,115 +111,140 @@ export function WriteReviewDialog({
   const displayRating = hoverRating ?? rating;
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) {
+          setSuccess(null);
+          setError(null);
+        }
+        onOpenChange(next);
+      }}
+    >
       <DialogContent className="w-[90%] sm:max-w-xl">
         <DialogHeader>
           <DialogTitle>Share your thoughts</DialogTitle>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-5">
-          {isLoggedIn && (
-            <div className="rounded-md bg-muted px-3 py-2 text-xs text-muted-foreground">
-              You are logged in as{" "}
-              <span className="font-medium">{user?.name}</span>{" "}
-              {user?.email && (
-                <>
-                  (<span className="font-mono">{user.email}</span>)
-                </>
-              )}
-              .
-            </div>
-          )}
-
-          <div className="space-y-2">
-            <Label className="text-sm font-medium">
-              Rate your experience <span className="text-red-500">*</span>
-            </Label>
-            <div className="flex items-center gap-2">
-              <div className="flex">
-                {Array.from({ length: 5 }).map((_, i) => {
-                  const index = i + 1;
-                  const active = index <= displayRating;
-                  const Icon = active ? HiMiniStar : HiOutlineStar;
-
-                  return (
-                    <button
-                      key={index}
-                      type="button"
-                      className="p-1"
-                      onMouseEnter={() => setHoverRating(index)}
-                      onMouseLeave={() => setHoverRating(null)}
-                      onClick={() => setRating(index)}
-                    >
-                      <Icon className="h-8 w-8 text-yellow-400" />
-                    </button>
-                  );
-                })}
-              </div>
-              {rating > 0 && (
-                <span className="text-xs text-muted-foreground">
-                  {rating} / 5
-                </span>
-              )}
-            </div>
+        {success ? (
+          <div className="space-y-5">
+            <p className="text-sm text-muted-foreground">{success}</p>
+            <DialogFooter>
+              <Button
+                type="button"
+                onClick={() => {
+                  setSuccess(null);
+                  onOpenChange(false);
+                }}
+              >
+                Close
+              </Button>
+            </DialogFooter>
           </div>
-
-          <div className="space-y-1.5">
-            <Label className="text-sm font-medium">
-              Write a review <span className="text-red-500">*</span>
-            </Label>
-            <Textarea
-              value={review}
-              onChange={(e) => setReview(e.target.value)}
-              placeholder="Tell us what you like or dislike"
-              className="min-h-30"
-            />
-          </div>
-
-          {!isLoggedIn && (
-            <>
-              <div className="space-y-1.5">
-                <Label className="text-sm font-medium">
-                  Your name <span className="text-red-500">*</span>
-                </Label>
-                <Input
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="How should we display your name?"
-                />
+        ) : (
+          <form onSubmit={handleSubmit} className="space-y-5">
+            {isLoggedIn && (
+              <div className="rounded-md bg-muted px-3 py-2 text-xs text-muted-foreground">
+                You are logged in as{" "}
+                <span className="font-medium">{user?.name}</span>{" "}
+                {user?.email && (
+                  <>
+                    (<span className="font-mono">{user.email}</span>)
+                  </>
+                )}
+                .
               </div>
+            )}
 
-              <div className="space-y-1.5">
-                <Label className="text-sm font-medium">
-                  Your email address <span className="text-red-500">*</span>
-                </Label>
-                <Input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="We'll use this for moderation/contact if needed."
-                />
+            <div className="space-y-2">
+              <Label className="text-sm font-medium">
+                Rate your experience <span className="text-red-500">*</span>
+              </Label>
+              <div className="flex items-center gap-2">
+                <div className="flex">
+                  {Array.from({ length: 5 }).map((_, i) => {
+                    const index = i + 1;
+                    const active = index <= displayRating;
+                    const Icon = active ? HiMiniStar : HiOutlineStar;
+
+                    return (
+                      <button
+                        key={index}
+                        type="button"
+                        className="p-1"
+                        onMouseEnter={() => setHoverRating(index)}
+                        onMouseLeave={() => setHoverRating(null)}
+                        onClick={() => setRating(index)}
+                      >
+                        <Icon className="h-8 w-8 text-yellow-400" />
+                      </button>
+                    );
+                  })}
+                </div>
+                {rating > 0 && (
+                  <span className="text-xs text-muted-foreground">
+                    {rating} / 5
+                  </span>
+                )}
               </div>
-            </>
-          )}
+            </div>
 
-          {error && <p className="text-xs text-red-500">{error}</p>}
-          {success && <p className="text-xs text-emerald-600">{success}</p>}
+            <div className="space-y-1.5">
+              <Label className="text-sm font-medium">
+                Write a review <span className="text-red-500">*</span>
+              </Label>
+              <Textarea
+                value={review}
+                onChange={(e) => setReview(e.target.value)}
+                placeholder="Tell us what you like or dislike"
+                className="min-h-30"
+              />
+            </div>
 
-          <DialogFooter className="mt-4">
-            <Button
-              type="button"
-              variant="clean"
-              onClick={() => onOpenChange(false)}
-              disabled={submitting}
-            >
-              Cancel
-            </Button>
-            <Button type="submit" disabled={submitting}>
-              {submitting ? "Submitting..." : "Submit review"}
-            </Button>
-          </DialogFooter>
-        </form>
+            {!isLoggedIn && (
+              <>
+                <div className="space-y-1.5">
+                  <Label className="text-sm font-medium">
+                    Your name <span className="text-red-500">*</span>
+                  </Label>
+                  <Input
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="How should we display your name?"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label className="text-sm font-medium">
+                    Your email address <span className="text-red-500">*</span>
+                  </Label>
+                  <Input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="Only the store sees this."
+                  />
+                </div>
+              </>
+            )}
+
+            {error && <p className="text-xs text-red-500">{error}</p>}
+
+            <DialogFooter className="mt-4">
+              <Button
+                type="button"
+                variant="clean"
+                onClick={() => onOpenChange(false)}
+                disabled={submitting}
+              >
+                Cancel
+              </Button>
+              <Button type="submit" disabled={submitting}>
+                {submitting ? "Submitting..." : "Submit review"}
+              </Button>
+            </DialogFooter>
+          </form>
+        )}
       </DialogContent>
     </Dialog>
   );

@@ -12,15 +12,14 @@ import { ProductSpecBlocks } from "@/features/Products/ui/ProductInfo/product-sp
 import { specGroupsWithDiagram } from "@/features/Products/ui/ProductInfo/dimensions-diagram";
 import { ProductReviews } from "@/features/reviews/ui/product-reviews";
 
-// Replace this with your real reviews component
-// import { ProductReviews } from "@/features/reviews/ui/product-reviews";
-
 interface ProductDetailsUnderAreaProps {
   product: Product;
   showInfoSections: boolean;
   defaultTab?: "description" | "reviews";
   reviews: ProductReview[]; // ✅ now passed in from the page
   onWriteReview?: () => void;
+  /** The Reviews plugin is on (config.meta.reviews). Off: no reviews tab. */
+  showReviews?: boolean;
 }
 
 export function ProductDetailsUnderArea({
@@ -29,7 +28,25 @@ export function ProductDetailsUnderArea({
   defaultTab,
   reviews,
   onWriteReview: handleWriteReview,
+  showReviews = true,
 }: ProductDetailsUnderAreaProps) {
+  const description = (
+    <>
+      <ProductInfoSections product={product} />
+      {/* Only renders when the product has specs. */}
+      <ProductSpecBlocks
+        specs={specGroupsWithDiagram(product.specs, product.dimensions_image)}
+        dimensionsImage={product.dimensions_image}
+      />
+    </>
+  );
+
+  // Reviews off: just the description, or nothing if it's shown above.
+  if (!showReviews) {
+    if (showInfoSections) return null;
+    return <section className="space-y-10">{description}</section>;
+  }
+
   // If info sections are shown elsewhere, we only show reviews here.
   if (showInfoSections) {
     return (
@@ -64,15 +81,7 @@ export function ProductDetailsUnderArea({
         </TabsList>
 
         <TabsContent value="description" className="mt-8 space-y-10">
-          <ProductInfoSections product={product} />
-          {/* Only renders when the product has specs. */}
-          <ProductSpecBlocks
-            specs={specGroupsWithDiagram(
-              product.specs,
-              product.dimensions_image,
-            )}
-            dimensionsImage={product.dimensions_image}
-          />
+          {description}
         </TabsContent>
 
         <TabsContent value="reviews" className="mt-8">

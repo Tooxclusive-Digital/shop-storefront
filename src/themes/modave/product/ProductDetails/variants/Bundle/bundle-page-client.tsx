@@ -96,6 +96,8 @@ export function BundlePageClient({
   const handleReviewSubmitted = () => router.refresh();
 
   const productUiConfig = config.ui?.product;
+  // The Reviews plugin: off, no stars, reviews or review form.
+  const showReviews = config.meta?.reviews !== false;
 
   const hydrated = useHydrated();
 
@@ -157,7 +159,8 @@ export function BundlePageClient({
               (v) => optionOf(v, attr.name) === normOption(value),
             );
             if (!matching.length) return "unavailable";
-            if (matching.every((v) => v.stock_status === "outofstock")) out = true;
+            if (matching.every((v) => v.stock_status === "outofstock"))
+              out = true;
           }
           return out ? "out" : "in";
         };
@@ -254,7 +257,10 @@ export function BundlePageClient({
         };
       }
       if (r.unavailable) {
-        return { domId, message: `${c.name} isn't available in that combination` };
+        return {
+          domId,
+          message: `${c.name} isn't available in that combination`,
+        };
       }
       if (r.outOfStock) {
         return { domId, message: `${c.name} is out of stock in that option` };
@@ -264,7 +270,8 @@ export function BundlePageClient({
   }, [sharedOptions, sharedPicks, units, resolutions]);
 
   const ready = blocker === null;
-  const isFixedPrice = bundle.priceMode === "fixed" && bundle.fixedPrice != null;
+  const isFixedPrice =
+    bundle.priceMode === "fixed" && bundle.fixedPrice != null;
 
   // Priced as the backend prices it: each unit's current price, less the
   // bundle discount (to the kobo), or the bundle's one price for the set.
@@ -276,7 +283,14 @@ export function BundlePageClient({
       ? Number(bundle.fixedPrice)
       : Math.round(separately * (1 - bundle.discountPercent / 100) * 100) / 100;
     return { total, separately, saving: separately - total };
-  }, [ready, units, resolutions, isFixedPrice, bundle.fixedPrice, bundle.discountPercent]);
+  }, [
+    ready,
+    units,
+    resolutions,
+    isFixedPrice,
+    bundle.fixedPrice,
+    bundle.discountPercent,
+  ]);
 
   // The picks, one entry per item and variant with units per bundle.
   const selections = useMemo(() => {
@@ -606,7 +620,10 @@ export function BundlePageClient({
                 <p className="text-xs text-muted-foreground">
                   {blocker.message}
                 </p>
-              ) : ready && maxBundles != null && maxBundles > 0 && maxBundles <= 10 ? (
+              ) : ready &&
+                maxBundles != null &&
+                maxBundles > 0 &&
+                maxBundles <= 10 ? (
                 <p className="text-[11px] text-muted-foreground">
                   Only {maxBundles} left
                 </p>
@@ -623,6 +640,7 @@ export function BundlePageClient({
       <div className="mt-24 bg-gray-50 px-10 py-8">
         <Element name="reviews-section">
           <ProductDetailsUnderArea
+            showReviews={showReviews}
             product={product}
             showInfoSections={false}
             defaultTab="description"
