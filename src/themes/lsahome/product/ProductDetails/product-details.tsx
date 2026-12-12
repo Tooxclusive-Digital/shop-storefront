@@ -274,13 +274,13 @@ export function ProductDetails({
           </ScrollLink>
           {product.bought_by ? (
             <span className="ml-2 text-sm text-muted-foreground">
-              · <BoughtBy count={product.bought_by} className="" />
+              · <BoughtBy count={product.bought_by} className="text-sm" />
             </span>
           ) : null}
         </div>
       ) : product.bought_by ? (
         <div className="mt-3 text-sm text-muted-foreground">
-          <BoughtBy count={product.bought_by} className="" />
+          <BoughtBy count={product.bought_by} className="text-sm" />
         </div>
       ) : null}
 
