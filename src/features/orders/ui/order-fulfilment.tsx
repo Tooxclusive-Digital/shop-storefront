@@ -1,6 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
 import type { StorefrontOrder } from "../types/storefront-order";
 import { tidyPlaceName } from "../helper/format";
+import { TrackingNumbers } from "./tracking-numbers";
 
 /** Where the order goes: the pickup location, or the delivery address. */
 export function OrderFulfilment({ order }: { order: StorefrontOrder }) {
@@ -86,6 +87,11 @@ export function OrderFulfilment({ order }: { order: StorefrontOrder }) {
           <p className="mt-3 text-sm text-muted-foreground">
             {order.shippingMethodLabel}
           </p>
+        ) : null}
+        {order.delivery?.trackingCode ? (
+          <div className="mt-5 border-t border-border pt-4">
+            <TrackingNumbers delivery={order.delivery} />
+          </div>
         ) : null}
       </section>
     );
