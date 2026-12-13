@@ -46,9 +46,11 @@ export function TrackResult({ code }: { code: string }) {
   const { title, message, steps, tracked } = describeTracked(order);
   const delivery = order.delivery;
 
+  const count = order.items.reduce((n, it) => n + it.quantity, 0);
+
   return (
-    <div className="mx-auto max-w-2xl px-4 py-10 md:py-14">
-      <header>
+    <div className="mx-auto max-w-6xl px-4 py-10 md:py-14">
+      <header className="max-w-2xl">
         <p className="text-sm text-muted-foreground">
           Order {order.orderNumber}
           {order.placedAt ? ` · ${formatOrderDate(order.placedAt)}` : null}
@@ -61,101 +63,128 @@ export function TrackResult({ code }: { code: string }) {
         ) : null}
       </header>
 
-      <div className="mt-10 flex flex-col gap-8">
-        {delivery.canConfirm ? (
-          <GotIt
-            onConfirm={async () => {
-              const failed = await confirmReceivedByCode(code);
-              if (!failed) {
-                toast.success("Thanks for letting us know.");
-                await qc.invalidateQueries({ queryKey: ["track", code] });
-              }
-              return failed;
-            }}
-          />
-        ) : null}
-
-        {steps ? (
-          tracked ? (
-            <DeliveryTimeline steps={steps} />
-          ) : (
-            <OrderProgress steps={steps} />
-          )
-        ) : null}
-
-        <section className="rounded-xl border border-border p-5 md:p-6">
-          {order.area ? (
-            <>
-              <h2 className="text-sm text-muted-foreground">Delivering to</h2>
-              <p className="mt-1.5 text-sm font-medium">{order.area}</p>
-            </>
+      {/* The tracking on the left; from lg, the delivery's details in a
+          sticky column beside it, as the order page does its summary. On
+          phones they follow the steps. */}
+      <div className="mt-10 flex flex-col gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start lg:gap-14">
+        <div className="flex flex-col gap-8">
+          {delivery.canConfirm ? (
+            <GotIt
+              onConfirm={async () => {
+                const failed = await confirmReceivedByCode(code);
+                if (!failed) {
+                  toast.success("Thanks for letting us know.");
+                  await qc.invalidateQueries({ queryKey: ["track", code] });
+                }
+                return failed;
+              }}
+            />
           ) : null}
-          <div className={order.area ? "mt-5 border-t border-border pt-4" : ""}>
-            <TrackingNumbers delivery={delivery} />
-          </div>
-        </section>
 
-        {order.items.length ? (
-          <section aria-labelledby="track-items-heading">
-            <h2
-              id="track-items-heading"
-              className="font-heading text-base font-semibold"
+          {steps ? (
+            tracked ? (
+              <DeliveryTimeline steps={steps} />
+            ) : (
+              <OrderProgress steps={steps} />
+            )
+          ) : null}
+        </div>
+
+        <aside
+          aria-label="Delivery details"
+          className="divide-y divide-border rounded-2xl bg-muted/60 p-5 md:p-6 lg:sticky lg:top-24"
+        >
+          {order.area ? (
+            <div className="pb-5 last:pb-0">
+              <h2 className="text-sm text-muted-foreground">Delivering to</h2>
+              <p className="mt-1 font-heading text-lg font-semibold">
+                {order.area}
+              </p>
+            </div>
+          ) : null}
+
+          {delivery.trackingCode ? (
+            <div className="py-5 first:pt-0 last:pb-0">
+              <TrackingNumbers delivery={delivery} />
+            </div>
+          ) : null}
+
+          {order.items.length ? (
+            <section
+              aria-labelledby="track-items-heading"
+              className="pt-5 first:pt-0"
             >
-              In this order
-            </h2>
-            <ul className="mt-4 space-y-4">
-              {order.items.map((it, i) => (
-                <li key={`${i}-${it.name}`} className="flex items-center gap-4">
-                  <div className="relative size-14 shrink-0 overflow-hidden rounded-lg border border-border bg-muted">
-                    {it.imageUrl ? (
-                      <Image
-                        src={it.imageUrl}
-                        alt=""
-                        fill
-                        sizes="56px"
-                        className="object-cover"
-                      />
-                    ) : null}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="line-clamp-2 text-sm font-medium">
-                      {it.name}
-                    </p>
-                    {it.detail ? (
-                      <p className="mt-0.5 text-sm text-muted-foreground">
-                        {it.detail}
+              <div className="flex items-baseline justify-between">
+                <h2
+                  id="track-items-heading"
+                  className="font-heading text-base font-semibold"
+                >
+                  In this order
+                </h2>
+                <p className="text-sm text-muted-foreground">
+                  {count} item{count === 1 ? "" : "s"}
+                </p>
+              </div>
+              <ul className="mt-5 space-y-5">
+                {order.items.map((it, i) => (
+                  <li key={`${i}-${it.name}`} className="flex gap-4">
+                    <div className="relative size-16 shrink-0">
+                      <div className="relative size-full overflow-hidden rounded-lg border border-border bg-muted">
+                        {it.imageUrl ? (
+                          <Image
+                            src={it.imageUrl}
+                            alt=""
+                            fill
+                            sizes="64px"
+                            className="object-cover"
+                          />
+                        ) : null}
+                      </div>
+                      <span className="absolute -top-2 -right-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-foreground/75 px-1.5 text-[11px] font-semibold text-background tabular-nums">
+                        <span className="sr-only">Quantity </span>
+                        {it.quantity}
+                      </span>
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="line-clamp-2 text-sm font-medium">
+                        {it.name}
                       </p>
-                    ) : null}
-                  </div>
-                  <p className="text-sm text-muted-foreground tabular-nums">
-                    × {it.quantity}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
-
-        <p className="border-t border-border pt-6 text-sm text-muted-foreground">
-          <Link
-            href="/track"
-            className="font-medium text-foreground underline underline-offset-4"
-          >
-            Track another order
-          </Link>
-        </p>
+                      {it.detail ? (
+                        <p className="mt-0.5 text-sm text-muted-foreground">
+                          {it.detail}
+                        </p>
+                      ) : null}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+        </aside>
       </div>
+
+      <p className="mt-10 border-t border-border pt-6 text-sm text-muted-foreground">
+        <Link
+          href="/track"
+          className="font-medium text-foreground underline underline-offset-4"
+        >
+          Track another order
+        </Link>
+      </p>
     </div>
   );
 }
 
 function TrackSkeleton() {
   return (
-    <div className="mx-auto max-w-2xl px-4 py-10 md:py-14" aria-busy>
+    <div className="mx-auto max-w-6xl px-4 py-10 md:py-14" aria-busy>
       <Skeleton className="h-4 w-56" />
       <Skeleton className="mt-4 h-9 w-80 max-w-full" />
       <Skeleton className="mt-3 h-5 w-96 max-w-full" />
-      <Skeleton className="mt-10 h-64 w-full rounded-xl" />
+      <div className="mt-10 flex flex-col gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-14">
+        <Skeleton className="h-64 w-full rounded-xl" />
+        <Skeleton className="h-80 w-full rounded-2xl" />
+      </div>
     </div>
   );
 }
