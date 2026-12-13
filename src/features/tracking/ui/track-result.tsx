@@ -50,44 +50,46 @@ export function TrackResult({ code }: { code: string }) {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 md:py-14">
-      <header className="max-w-2xl">
-        <p className="text-sm text-muted-foreground">
-          Order {order.orderNumber}
-          {order.placedAt ? ` · ${formatOrderDate(order.placedAt)}` : null}
-        </p>
-        <h1 className="mt-2 font-heading text-3xl font-semibold tracking-tight text-balance md:text-4xl">
-          {title}
-        </h1>
-        {message ? (
-          <p className="mt-2 text-base text-muted-foreground">{message}</p>
-        ) : null}
-      </header>
+      {/* The tracking on the left, under its headline; from lg, the
+          delivery's details in a sticky column beside it, level with the
+          headline. On phones they follow the steps. */}
+      <div className="flex flex-col gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start lg:gap-14">
+        <div className="flex flex-col gap-10">
+          <header className="max-w-2xl">
+            <p className="text-sm text-muted-foreground">
+              Order {order.orderNumber}
+              {order.placedAt ? ` · ${formatOrderDate(order.placedAt)}` : null}
+            </p>
+            <h1 className="mt-2 font-heading text-3xl font-semibold tracking-tight text-balance md:text-4xl">
+              {title}
+            </h1>
+            {message ? (
+              <p className="mt-2 text-base text-muted-foreground">{message}</p>
+            ) : null}
+          </header>
 
-      {/* The tracking on the left; from lg, the delivery's details in a
-          sticky column beside it, as the order page does its summary. On
-          phones they follow the steps. */}
-      <div className="mt-10 flex flex-col gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start lg:gap-14">
-        <div className="flex flex-col gap-8">
-          {delivery.canConfirm ? (
-            <GotIt
-              onConfirm={async () => {
-                const failed = await confirmReceivedByCode(code);
-                if (!failed) {
-                  toast.success("Thanks for letting us know.");
-                  await qc.invalidateQueries({ queryKey: ["track", code] });
-                }
-                return failed;
-              }}
-            />
-          ) : null}
+          <div className="flex flex-col gap-8">
+            {delivery.canConfirm ? (
+              <GotIt
+                onConfirm={async () => {
+                  const failed = await confirmReceivedByCode(code);
+                  if (!failed) {
+                    toast.success("Thanks for letting us know.");
+                    await qc.invalidateQueries({ queryKey: ["track", code] });
+                  }
+                  return failed;
+                }}
+              />
+            ) : null}
 
-          {steps ? (
-            tracked ? (
-              <DeliveryTimeline steps={steps} />
-            ) : (
-              <OrderProgress steps={steps} />
-            )
-          ) : null}
+            {steps ? (
+              tracked ? (
+                <DeliveryTimeline steps={steps} />
+              ) : (
+                <OrderProgress steps={steps} />
+              )
+            ) : null}
+          </div>
         </div>
 
         <aside
@@ -178,11 +180,13 @@ export function TrackResult({ code }: { code: string }) {
 function TrackSkeleton() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 md:py-14" aria-busy>
-      <Skeleton className="h-4 w-56" />
-      <Skeleton className="mt-4 h-9 w-80 max-w-full" />
-      <Skeleton className="mt-3 h-5 w-96 max-w-full" />
-      <div className="mt-10 flex flex-col gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-14">
-        <Skeleton className="h-64 w-full rounded-xl" />
+      <div className="flex flex-col gap-8 lg:grid lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start lg:gap-14">
+        <div>
+          <Skeleton className="h-4 w-56" />
+          <Skeleton className="mt-4 h-9 w-80 max-w-full" />
+          <Skeleton className="mt-3 h-5 w-96 max-w-full" />
+          <Skeleton className="mt-10 h-64 w-full rounded-xl" />
+        </div>
         <Skeleton className="h-80 w-full rounded-2xl" />
       </div>
     </div>
