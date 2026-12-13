@@ -42,6 +42,66 @@ export type StorefrontOrderPayment = {
   evidenceCount: number;
 };
 
+/** A step of a delivery, as the backend's ShopperStep. */
+export type StorefrontDeliveryStep = {
+  step:
+    | "packed"
+    | "out"
+    | "in_transit"
+    | "out_for_delivery"
+    | "delivered"
+    | "failed"
+    | "returned"
+    | "note";
+  at: string;
+  /** Out: who carries it. A courier update: its own words. */
+  text: string | null;
+  place: string | null;
+  /** Failed: why. */
+  reason: string | null;
+  /** Delivered: the shopper confirmed it themselves. */
+  byCustomer: boolean;
+};
+
+/** Who has the order now: the rider's first name, or the courier. */
+export type StorefrontDeliveryCarrier =
+  | { kind: "rider"; name: string | null }
+  | { kind: "courier"; name: string; ref: string | null };
+
+/** The delivery block on the order and the Track page (backend:
+ * delivery-tracking.service.ts). Null where the store doesn't use
+ * Deliveries or the order isn't for delivery. */
+export type StorefrontDelivery = {
+  /** Shown 7KQ4-M9XP. */
+  trackingCode: string | null;
+  /** waiting, ready, out, delivered, failed or cancelled; null before the
+   * store starts the delivery. */
+  status: string | null;
+  carrier: StorefrontDeliveryCarrier | null;
+  steps: StorefrontDeliveryStep[];
+  /** "I've got it": out, and the store isn't waiting on a code. */
+  canConfirm: boolean;
+};
+
+/** GET /storefront/track/:code. Anyone with the number can open it, so no
+ * amounts, contact details, street or name. */
+export type TrackedOrder = {
+  orderNumber: string;
+  status: string;
+  placedAt: string | null;
+  paidAt: string | null;
+  paymentMethodType: string | null;
+  /** City and state only. */
+  area: string | null;
+  items: {
+    name: string;
+    detail: string | null;
+    quantity: number;
+    imageUrl: string | null;
+  }[];
+  delivery: StorefrontDelivery;
+};
+
 export type StorefrontOrder = {
   id: string;
   orderNumber: string;
@@ -68,4 +128,5 @@ export type StorefrontOrder = {
   alreadyPaidMinor: number;
   remainingMinor: number;
   amountDueNowMinor: number;
+  delivery?: StorefrontDelivery | null;
 };

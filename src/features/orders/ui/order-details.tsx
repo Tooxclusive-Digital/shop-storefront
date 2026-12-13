@@ -10,12 +10,15 @@ import { Skeleton } from "@/shared/ui/skeleton";
 import { useMoney } from "@/shared/hooks/use-money";
 import { usePaymentMethods } from "@/features/checkout/hooks/use-payment-methods";
 import { useStorefrontOrder } from "../hooks/use-order";
+import { confirmOrderReceived } from "../actions/orders";
 import type { StorefrontOrder } from "../types/storefront-order";
 import { describeOrder, isOrderPaid } from "../helper/describe-order";
 import { formatOrderDate, formatOrderTime } from "../helper/format";
 import { BankDetails, BankTransferCard } from "./bank-transfer-card";
 import { BankTransferEvidenceSection } from "./BankTransferEvidenceSection";
 import { OrderProgress } from "./order-progress";
+import { DeliveryTimeline } from "./delivery-timeline";
+import { GotIt } from "./got-it";
 import { OrderSummary } from "./order-summary";
 import { OrderFulfilment } from "./order-fulfilment";
 
@@ -106,7 +109,7 @@ export function OrderDetails({ orderId, whatsappPhone }: Props) {
 
   const paid = isOrderPaid(order);
   const ended = ENDED.includes(order.status);
-  const { title, message, steps } = describeOrder(order, money);
+  const { title, message, steps, tracked } = describeOrder(order, money);
   const owesTransfer =
     order.paymentMethodType === "bank_transfer" && !paid && !ended;
   const method = paymentLabel(order);
@@ -145,12 +148,31 @@ export function OrderDetails({ orderId, whatsappPhone }: Props) {
         <div className="contents lg:flex lg:flex-col lg:gap-8">
           {steps ? (
             <div className="order-1 lg:order-0">
-              <OrderProgress steps={steps} />
+              {tracked ? (
+                <DeliveryTimeline steps={steps} />
+              ) : (
+                <OrderProgress steps={steps} />
+              )}
             </div>
           ) : null}
 
           {!ended ? (
             <div className="order-2 flex flex-col gap-4 lg:order-0">
+              {order.delivery?.canConfirm ? (
+                <GotIt
+                  onConfirm={async () => {
+                    const failed = await confirmOrderReceived(orderId);
+                    if (!failed) {
+                      toast.success("Thanks for letting us know.");
+                      await qc.invalidateQueries({
+                        queryKey: ["storefront-order", orderId],
+                      });
+                    }
+                    return failed;
+                  }}
+                />
+              ) : null}
+
               {owesTransfer ? (
                 paymentMethodsLoading ? (
                   <Skeleton className="h-72 w-full rounded-xl" />

@@ -1,10 +1,11 @@
 import type { StorefrontOrder } from "../types/storefront-order";
+import {
+  deliverySteps,
+  describeDelivery,
+  type OrderStep,
+} from "./delivery-steps";
 
-export type OrderStep = {
-  label: string;
-  at: string | null;
-  done: boolean;
-};
+export type { OrderStep } from "./delivery-steps";
 
 export type OrderDescription = {
   title: string;
@@ -13,25 +14,62 @@ export type OrderDescription = {
   /** Null once the order has left the normal path (cancelled, refunded,
    * paying in instalments), where a progress line would mislead. */
   steps: OrderStep[] | null;
+  /** The steps come from the delivery (Packed, Out, Delivered), shown as
+   * a timeline rather than the three-step line. */
+  tracked: boolean;
 };
 
-const PAID = ["paid", "awaiting_dispatch", "fulfilled", "completed"];
-const DONE = ["fulfilled", "completed"];
+export const PAID = ["paid", "awaiting_dispatch", "fulfilled", "completed"];
+export const DONE = ["fulfilled", "completed"];
 
 export function isOrderPaid(order: StorefrontOrder) {
   return PAID.includes(order.status) || Boolean(order.paidAt);
 }
 
 /**
- * What the order page leads with, from the order's status: one headline
- * for the state it's in, rather than a status pill the customer has to
- * interpret. "Fulfilled" means handed over — collected for a pickup,
- * dispatched for a delivery (nothing records a delivery itself).
+ * What the order page leads with: one headline for the state it's in,
+ * rather than a status pill the customer has to interpret. At stores
+ * using Deliveries, the delivery tells the story once it's under way
+ * (Packed, Out with Tunde, Delivered). Otherwise it's the order's status:
+ * "Fulfilled" means handed over, collected for a pickup or dispatched for
+ * a delivery.
  */
 export function describeOrder(
   order: StorefrontOrder,
   money: (amount: number) => string,
 ): OrderDescription {
+  const told = describeOrderStatus(order, money);
+  if (!told.steps) return { ...told, tracked: false };
+
+  const paid = isOrderPaid(order);
+  const cash = order.paymentMethodType === "cash";
+  const timeline = deliverySteps(
+    {
+      placedAt: order.createdAt,
+      paidAt: order.paidAt,
+      paid,
+      cash,
+      handedOver: DONE.includes(order.status),
+    },
+    order.delivery,
+  );
+  if (!timeline) return { ...told, tracked: false };
+
+  // Paying first comes first: until it's paid, the payment headline.
+  const said =
+    paid || cash
+      ? describeDelivery(order.delivery!, {
+          owesCash: cash && !paid,
+          cashDue: money(order.amountDueNowMinor / 100),
+        })
+      : null;
+  return { ...told, ...(said ?? {}), steps: timeline, tracked: true };
+}
+
+function describeOrderStatus(
+  order: StorefrontOrder,
+  money: (amount: number) => string,
+): Omit<OrderDescription, "tracked"> {
   const status = order.status;
   const isPickup = order.deliveryMethodType === "pickup";
   const method = order.paymentMethodType;
