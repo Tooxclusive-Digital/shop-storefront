@@ -138,18 +138,23 @@ export function deliverySteps(
       at: packed?.at ?? null,
       done: packed !== null || status !== "waiting",
     },
-    {
-      label: outLabel,
-      at: isOut ? (lastOut?.at ?? null) : null,
-      done: isOut,
-      details: updates,
-      // Out again after a missed try: say what happened, until it's
-      // delivered. While it's failed or waiting, the headline says it.
-      note:
-        status === "out" && failed && lastOut && failed.at < lastOut.at
-          ? missedSentence(failed)
-          : null,
-    },
+    // Handed over without going out (at the shop, say): no Out step.
+    ...(delivered && !lastOut
+      ? []
+      : [
+          {
+            label: outLabel,
+            at: isOut ? (lastOut?.at ?? null) : null,
+            done: isOut,
+            details: updates,
+            // Out again after a missed try: say what happened, until it's
+            // delivered. While it's failed or waiting, the headline says it.
+            note:
+              status === "out" && failed && lastOut && failed.at < lastOut.at
+                ? missedSentence(failed)
+                : null,
+          },
+        ]),
     {
       label: "Delivered",
       at: delivered ? (deliveredAt?.at ?? null) : null,
