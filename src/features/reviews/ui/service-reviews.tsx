@@ -1,5 +1,6 @@
 import { HiMiniStar, HiOutlineStar } from "react-icons/hi2";
 import type { ProductReview } from "@/features/Products/types/products";
+import { VerifiedBuyer } from "./verified-buyer";
 
 function Stars({ value, className }: { value: number; className?: string }) {
   return (
@@ -63,10 +64,10 @@ export function ServiceReviews({ reviews }: { reviews: ProductReview[] }) {
                 {r.review}
               </p>
             ) : null}
-            <p className="text-xs text-muted-foreground">
-              {shortName(r.reviewer)}
-              {r.verified ? " · Verified buyer" : ""}
-            </p>
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+              <span>{shortName(r.reviewer)}</span>
+              {r.verified ? <VerifiedBuyer /> : null}
+            </div>
           </li>
         ))}
       </ul>
