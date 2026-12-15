@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { VerifiedBuyer } from "./verified-buyer";
 
 export interface ProductReviewItem {
   id: number;
@@ -73,13 +74,11 @@ export function ProductReviewList({ reviews }: ProductReviewListProps) {
             </div>
 
             {/* Name + verified under review */}
-            <div className="pt-4">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-4">
               <p className="text-sm font-medium text-foreground">
                 {formattedName}
               </p>
-              {review.verified && (
-                <p className="text-[11px] text-emerald-600">Verified buyer</p>
-              )}
+              {review.verified && <VerifiedBuyer />}
             </div>
           </li>
         );

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Star } from "lucide-react";
 import type { ProductReview } from "@/features/Products/types/products";
 import { Button } from "@/shared/ui/button";
+import { VerifiedBuyer } from "@/features/reviews/ui/verified-buyer";
 import { WriteReviewDialog } from "@/features/reviews/ui/write-review-dialog";
 
 interface ProductReviewsProps {
@@ -105,9 +106,12 @@ export function ProductReviews({
                     </span>
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-foreground">
-                      {review.reviewer}
-                    </p>
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                      <p className="text-xs font-medium text-foreground">
+                        {review.reviewer}
+                      </p>
+                      {review.verified ? <VerifiedBuyer /> : null}
+                    </div>
                     <p className="text-[10px] text-muted-foreground">
                       {new Date(review.date_created).toLocaleDateString(
                         "en-US",
@@ -117,7 +121,6 @@ export function ProductReviews({
                           year: "numeric",
                         },
                       )}
-                      {review.verified ? " · Verified buyer" : ""}
                     </p>
                   </div>
                 </div>

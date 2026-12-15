@@ -9,6 +9,7 @@ import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { Textarea } from "@/shared/ui/textarea";
 import type { ReviewRequestView } from "../types/review-request";
+import { VerifiedBuyer } from "./verified-buyer";
 
 type Draft = { rating: number; review: string };
 
@@ -255,8 +256,8 @@ export function ReviewRequestClient({
             onChange={(e) => setName(e.target.value)}
             placeholder="As it should show with your review"
           />
-          <p className="text-xs text-muted-foreground">
-            Shown with your review, marked Verified buyer.
+          <p className="flex flex-wrap items-center gap-x-1 text-xs text-muted-foreground">
+            Shown with your review, marked <VerifiedBuyer />
           </p>
         </div>
 
