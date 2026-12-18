@@ -4,7 +4,6 @@
 import { useId, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useWatch } from "react-hook-form";
-import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useDisplayCurrency } from "@/features/display-currency/hooks/use-display-currency";
 import { CartItemRow } from "./cart-item-row";
@@ -223,16 +222,37 @@ export function CheckoutTotals({
   );
 }
 
+/** Bank transfer: says where the bank details are. In the order column
+ *  under the button; on a phone, at the end of the form, which keeps the
+ *  pay bar short. */
+function CheckoutBankNote({ form }: { form: CheckoutFormInstance }) {
+  const selectedValue = useWatch({
+    control: form.control,
+    name: "paymentMethod",
+  });
+  if (selectedValue !== "bank") return null;
+  return (
+    <p className="text-sm text-muted-foreground">
+      The bank details and your order reference are on the next page.
+    </p>
+  );
+}
+
 /** The button that places the order, saying what it's about to do, with
- *  the consent line under it. */
+ *  the consent line under it. `bar`: phones, where it stays at the bottom
+ *  of the screen while the shopper fills in the form (Tyler, 2026-12-18).
+ *  It must be a direct child of the column that holds the form: a sticky
+ *  element only sticks while its parent is on screen. */
 export function CheckoutPlaceOrder({
   form,
   totals,
   isSubmitting = false,
+  bar = false,
 }: {
   form: CheckoutFormInstance;
   totals: CheckoutTotalsData;
   isSubmitting?: boolean;
+  bar?: boolean;
 }) {
   const { data, isLoading: isLoadingMethods } = usePaymentMethods();
   const methods: ApiPaymentMethod[] = useMemo(() => {
@@ -266,12 +286,22 @@ export function CheckoutPlaceOrder({
         : "Pay now";
 
   return (
-    <div className="space-y-3">
+    <div
+      className={cn(
+        "space-y-3",
+        // Sticky rather than fixed: it rides the bottom of the screen
+        // while the form scrolls, then settles under the order summary
+        // at the end, so it never covers the footer.
+        bar &&
+          "sticky bottom-0 z-30 -mx-4 mt-5 space-y-2 border-t bg-background px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden",
+      )}
+    >
       <Button
         type="submit"
         form="checkout-form"
         className={cn(
-          "h-14 w-full text-base font-semibold",
+          "w-full text-base font-semibold",
+          bar ? "h-12" : "h-14",
           isWhatsApp &&
             "bg-[#25D366] text-white hover:bg-[#1ebe5a] focus-visible:ring-[#25D366]",
         )}
@@ -281,16 +311,17 @@ export function CheckoutPlaceOrder({
         {label}
       </Button>
 
-      {isBank ? (
-        <p className="text-sm text-muted-foreground">
-          The bank details and your order reference are on the next page.
-        </p>
-      ) : null}
+      {bar ? null : <CheckoutBankNote form={form} />}
 
       {/* Kept unconditional: a consent line is a legal requirement at
           checkout, not decoration, so it must not disappear for a store
           that has not configured its policy pages. */}
-      <p className="text-xs text-muted-foreground">
+      <p
+        className={cn(
+          "text-muted-foreground",
+          bar ? "text-center text-[11px] leading-snug" : "text-xs",
+        )}
+      >
         By placing your order, you agree to our{" "}
         <Link href="/policies/terms-of-service" className="underline">
           Terms of Service
@@ -372,58 +403,60 @@ export function CheckoutOrderSummary({
   );
 }
 
-/** Phones: the order folded into a bar under the header, showing the
- *  total, so the form comes first and the cart is a tap away. */
-export function CheckoutMobileSummary({
+/** Phones: the order, open, at the end of the form and right above the
+ *  pay bar, the way the order column sits above the button from md up.
+ *  It used to be folded into a bar under the header, away from the
+ *  button (Tyler, 2026-12-18). */
+export function CheckoutPhoneSummary({
   form,
   items,
   totals,
   discount,
-  relatedProducts = [],
-}: Omit<CheckoutOrderSummaryProps, "isSubmitting">) {
-  const [open, setOpen] = useState(false);
-  const panelId = useId();
+  className,
+}: Omit<CheckoutOrderSummaryProps, "isSubmitting" | "relatedProducts"> & {
+  className?: string;
+}) {
+  const count = itemCount(items);
 
   return (
-    <div className="border-b bg-muted/40 md:hidden">
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls={panelId}
-        onClick={() => setOpen((o) => !o)}
-        className="flex h-14 w-full items-center justify-between gap-3 px-4"
-      >
-        <span className="flex items-center gap-1.5 text-sm font-medium">
-          {open ? "Hide order summary" : "Show order summary"}
-          <ChevronDown
-            className={cn("size-4 transition-transform", open && "rotate-180")}
-            aria-hidden
-          />
-        </span>
-        <span className="text-base font-semibold tabular-nums">
-          {totals.formattedTotal}
-        </span>
-      </button>
+    <div className={cn("space-y-5 border-t pt-6 md:hidden", className)}>
+      <div className="flex items-baseline justify-between">
+        <h2 className="text-lg font-semibold tracking-tight">Order summary</h2>
+        {count > 0 ? (
+          <span className="text-sm text-muted-foreground">
+            {count} item{count === 1 ? "" : "s"}
+          </span>
+        ) : null}
+      </div>
 
-      {open ? (
-        <div id={panelId} className="space-y-5 px-4 pb-6">
-          <OrderLines items={items} />
-          <div className="border-t pt-5">
-            <DiscountCode discount={discount} />
-          </div>
-          <div className="border-t pt-5">
-            <CheckoutTotals form={form} totals={totals} />
-          </div>
-          {relatedProducts.length > 0 && (
-            <div className="border-t pt-5">
-              <CartUpsellRail
-                title="You may also like"
-                products={relatedProducts}
-              />
-            </div>
-          )}
-        </div>
-      ) : null}
+      <OrderLines items={items} />
+
+      <div className="border-t pt-5">
+        <DiscountCode discount={discount} />
+      </div>
+
+      <div className="border-t pt-5">
+        <CheckoutTotals form={form} totals={totals} />
+      </div>
+
+      <CheckoutBankNote form={form} />
+    </div>
+  );
+}
+
+/** Phones: "You may also like", under the pay bar, as it sits under the
+ *  button from md up. */
+export function CheckoutPhoneUpsell({
+  products,
+  className,
+}: {
+  products: Product[];
+  className?: string;
+}) {
+  if (products.length === 0) return null;
+  return (
+    <div className={cn("border-t pt-5 md:hidden", className)}>
+      <CartUpsellRail title="You may also like" products={products} />
     </div>
   );
 }
