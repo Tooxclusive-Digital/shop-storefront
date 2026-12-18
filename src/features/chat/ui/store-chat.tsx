@@ -7,6 +7,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { usePathname } from "next/navigation";
 import { HiOutlineXMark, HiOutlinePaperAirplane } from "react-icons/hi2";
 import { FaWhatsapp } from "react-icons/fa";
 import type { ChatAgent } from "@/app/api/chat/agent/route";
@@ -95,6 +96,37 @@ type Shown = ChatMessage & { pending?: boolean };
  * phone scrolled on past it), or gone (closed, or the chat was opened). */
 type Greet = "waiting" | "shown" | "tucked" | "gone";
 
+type StoreChatProps = {
+  /** The store's icon, for its team's replies (teamIconOf). */
+  teamIcon?: string | null;
+  /** The store's WhatsApp chat (Footer → WhatsApp): its way out of the
+   * assistant, when it's switched on. */
+  whatsapp?: FooterConfigV1["whatsapp"];
+  storeName?: string;
+  storeLogoUrl?: string;
+};
+
+/** Checkout and payment links: the same pages the themes give a minimal
+ * header and footer (site-chrome.tsx). */
+function isCheckoutPath(pathname: string | null) {
+  return (
+    !!pathname &&
+    (pathname.startsWith("/checkout") || pathname.startsWith("/pay"))
+  );
+}
+
+/**
+ * The store's assistant, kept off checkout and payment pages, where the
+ * shopper is paying and the button sat over the pay bar (Tyler,
+ * 2026-12-18). Unmounted there, so it stops checking for replies; the
+ * chat lives on the backend, so it's all still there on the next page.
+ */
+export function StoreChat(props: StoreChatProps) {
+  const pathname = usePathname();
+  if (isCheckoutPath(pathname)) return null;
+  return <StoreChatPanel {...props} />;
+}
+
 /**
  * The store's assistant on its website: a labelled button in the corner, a
  * greeting above it and a chat panel. Shown only when the assistant is live
@@ -103,20 +135,12 @@ type Greet = "waiting" | "shown" | "tucked" | "gone";
  * The chat itself lives on the backend; this keeps no token (the server
  * routes hold it in a cookie).
  */
-export function StoreChat({
+function StoreChatPanel({
   teamIcon = null,
   whatsapp,
   storeName,
   storeLogoUrl,
-}: {
-  /** The store's icon, for its team's replies (teamIconOf). */
-  teamIcon?: string | null;
-  /** The store's WhatsApp chat (Footer → WhatsApp): its way out of the
-   * assistant, when it's switched on. */
-  whatsapp?: FooterConfigV1["whatsapp"];
-  storeName?: string;
-  storeLogoUrl?: string;
-}) {
+}: StoreChatProps) {
   const [agent, setAgent] = useState<Live | null>(null);
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Shown[]>([]);

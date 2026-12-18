@@ -10,10 +10,10 @@ import { CheckoutContactSection } from "@/features/checkout/ui/checkout-contact-
 import { CheckoutShippingSection } from "@/features/checkout/ui/checkout-shipping-section";
 import { CheckoutPaymentSection } from "@/features/checkout/ui/checkout-payment-section";
 import {
-  CheckoutMobileSummary,
   CheckoutOrderSummary,
+  CheckoutPhoneSummary,
+  CheckoutPhoneUpsell,
   CheckoutPlaceOrder,
-  CheckoutTotals,
   type CheckoutTotalsData,
 } from "@/features/checkout/ui/checkout-order-summary";
 
@@ -117,14 +117,6 @@ export function CheckoutClient({
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <CheckoutMobileSummary
-        form={form}
-        items={items}
-        totals={totals}
-        discount={discount}
-        relatedProducts={relatedProducts}
-      />
-
       {/* Two continuous panels from md up: a white form side and a grey
           order side meeting at one seam, so the page reads as a single
           surface split in two.
@@ -157,8 +149,11 @@ export function CheckoutClient({
             <section className="min-w-0 px-4 pb-12 pt-6 md:basis-7/12 md:px-10 md:py-12">
               {/* Full column width, so the form's left edge lines up
                   with the header's (Secure checkout) and the order
-                  column's right edge with the cart icon. */}
-              <div className="space-y-10">
+                  column's right edge with the cart icon. No space-y: the
+                  phone's pay bar must be a direct child of this column
+                  to stay sticky the whole way down, so the pieces under
+                  the form carry their own margins. */}
+              <div>
                 <form
                   id="checkout-form"
                   onSubmit={form.handleSubmit(onSubmit)}
@@ -191,17 +186,28 @@ export function CheckoutClient({
                   />
                 </form>
 
-                {/* Phones: the total and the button end the form, where
-                    the shopper finishes. From md up they're in the order
-                    column instead. */}
-                <div className="space-y-5 border-t pt-6 md:hidden">
-                  <CheckoutTotals form={form} totals={totals} />
-                  <CheckoutPlaceOrder
-                    form={form}
-                    totals={totals}
-                    isSubmitting={isSubmitting}
-                  />
-                </div>
+                {/* Phones: the order summary ends the form, open, with
+                    the pay button under it. The button stays at the
+                    bottom of the screen while the form scrolls and
+                    settles under the summary at the end. From md up all
+                    of this is in the order column instead. */}
+                <CheckoutPhoneSummary
+                  form={form}
+                  items={items}
+                  totals={totals}
+                  discount={discount}
+                  className="mt-10"
+                />
+                <CheckoutPlaceOrder
+                  form={form}
+                  totals={totals}
+                  isSubmitting={isSubmitting}
+                  bar
+                />
+                <CheckoutPhoneUpsell
+                  products={relatedProducts}
+                  className="mt-6"
+                />
               </div>
             </section>
 
