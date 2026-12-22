@@ -1,8 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import { RotateCw, SearchX, Wrench } from "lucide-react";
 import type { StorefrontConfigV1 } from "@/config/types/types";
+import { SalesCentaLogo } from "@/shared/ui/salescenta-logo";
 
 type SystemKind = "store-not-found" | "maintenance";
 
@@ -118,16 +118,10 @@ export function SystemPageClient({ config, kinds }: Props) {
           href="https://salescenta.com"
           target="_blank"
           rel="noopener"
-          aria-label="Salescenta — visit salescenta.com"
+          aria-label="SalesCenta — visit salescenta.com"
           className="inline-flex items-center rounded focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <Image
-            src="/images/logo/salescenta-logo.png"
-            alt="Salescenta"
-            width={90}
-            height={20}
-            className="h-4 w-auto object-contain opacity-80 transition hover:opacity-100"
-          />
+          <SalesCentaLogo className="h-3 w-auto text-foreground opacity-80 transition hover:opacity-100" />
         </a>
       </div>
     </div>

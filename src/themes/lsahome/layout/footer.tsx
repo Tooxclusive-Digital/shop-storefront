@@ -8,6 +8,7 @@ import type { StorefrontConfigV1 } from "@/config/types/types";
 import type { FooterConfigV1 } from "@/config/types/footer.types";
 import { Button } from "@/shared/ui/button";
 import { useSubscribe } from "@/features/newsletter/lib/use-subscribe";
+import { SalesCentaLogo } from "@/shared/ui/salescenta-logo";
 
 type Props = { config: StorefrontConfigV1; footer?: FooterConfigV1 };
 
@@ -228,16 +229,10 @@ export function Footer({ config, footer }: Props) {
                 href="https://salescenta.com"
                 target="_blank"
                 rel="noopener"
-                aria-label="Salescenta — visit salescenta.com"
+                aria-label="SalesCenta — visit salescenta.com"
                 className="inline-flex items-center rounded-xs focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
               >
-                <Image
-                  src="/images/logo/salescenta-logo.png"
-                  alt="Salescenta"
-                  width={90}
-                  height={20}
-                  className="h-4 w-auto object-contain opacity-80 transition hover:opacity-100"
-                />
+                <SalesCentaLogo className="h-3 w-auto text-primary opacity-80 transition hover:opacity-100" />
               </a>
             </div>
           </div>
