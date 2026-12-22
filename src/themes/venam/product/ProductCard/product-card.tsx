@@ -246,9 +246,10 @@ export function ProductCard({
           </Link>
 
           {/* Wishlist on the image, shown on hover (and keyboard focus),
-              so it stays out of the way of the name and price. */}
+              so it stays out of the way of the name and price. Always
+              there on phones and tablets, which have no hover. */}
           {showWishlistButton && (
-            <div className="absolute right-3 top-3 z-10 opacity-0 transition-opacity duration-300 group-hover:opacity-100 focus-within:opacity-100">
+            <div className="absolute right-3 top-3 z-10 opacity-0 transition-opacity duration-300 group-hover:opacity-100 focus-within:opacity-100 touch:opacity-100">
               <WishlistButton
                 size="size-9"
                 className="bg-background/95 shadow-md hover:bg-background"
@@ -274,24 +275,26 @@ export function ProductCard({
 
           {/* Quick view: appears with the card's hover state showing its
               full label, then collapses to just the eye once the pointer
-              is on the button itself. */}
+              is on the button itself. Phones and tablets have no hover, so
+              there it's always just the eye, in the corner: the full pill
+              would cover the photo on a small card. */}
           {hasQuickView && (
-            <div className="absolute inset-x-0 bottom-3 z-10 flex justify-center opacity-0 transition-opacity duration-300 group-hover:opacity-100 focus-within:opacity-100">
+            <div className="absolute inset-x-0 bottom-3 z-10 flex justify-center opacity-0 transition-opacity duration-300 group-hover:opacity-100 focus-within:opacity-100 touch:left-auto touch:right-3 touch:opacity-100">
               <button
                 type="button"
                 onClick={() => setQuickViewOpen(true)}
                 aria-label="Quick view"
-                className="group/qv flex h-10 cursor-pointer items-center justify-center rounded-full bg-background/95 px-5 text-foreground shadow-md transition-[background-color,color,padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-primary hover:px-4 hover:text-primary-foreground"
+                className="group/qv flex h-10 cursor-pointer items-center justify-center rounded-full bg-background/95 px-5 text-foreground shadow-md transition-[background-color,color,padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-primary hover:px-4 hover:text-primary-foreground touch:size-9 touch:px-0 touch:shadow"
               >
                 {/* Label and icon share one grid cell and cross-fade, so
                     the pill resizes around the wider of the two rather
                     than jumping when the content swaps. */}
                 <span className="grid place-items-center">
-                  <span className="col-start-1 row-start-1 whitespace-nowrap text-sm font-medium transition-opacity duration-200 group-hover/qv:opacity-0">
+                  <span className="col-start-1 row-start-1 whitespace-nowrap text-sm font-medium transition-opacity duration-200 group-hover/qv:opacity-0 touch:hidden">
                     Quick view
                   </span>
                   <Eye
-                    className="col-start-1 row-start-1 h-4 w-4 opacity-0 transition-opacity duration-200 group-hover/qv:opacity-100"
+                    className="col-start-1 row-start-1 h-4 w-4 opacity-0 transition-opacity duration-200 group-hover/qv:opacity-100 touch:opacity-100"
                     aria-hidden
                   />
                 </span>

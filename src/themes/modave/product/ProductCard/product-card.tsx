@@ -212,6 +212,8 @@ export function ProductCard({
             />
           </Link>
 
+          {/* Slides up on hover. Phones and tablets have no hover, so there
+              it's a small round button that's always in the corner. */}
           {hasQuickView && (
             <div
               className="
@@ -219,6 +221,9 @@ export function ProductCard({
                 opacity-0 translate-y-full
                 transition
                 group-hover:opacity-100 group-hover:translate-y-0
+                touch:left-auto touch:right-3
+                touch:bottom-3 touch:rounded-full
+                touch:opacity-100 touch:translate-y-0
               "
             >
               <Button
@@ -233,13 +238,16 @@ export function ProductCard({
                   cursor-pointer
                   gap-2
                   border-none
+                  touch:size-9 touch:p-0
+                  touch:rounded-full touch:shadow
                 "
                 variant="clean"
                 type="button"
+                aria-label="Quick view"
                 onClick={() => setQuickViewOpen(true)}
               >
                 <FaPlus />
-                Quick view
+                <span className="touch:hidden">Quick view</span>
               </Button>
             </div>
           )}
