@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import type { StorefrontConfigV1 } from "@/config/types/types";
 import { withoutEmptyShop } from "@/themes/calla/layout/shop-links";
+import { SalesCentaLogo } from "@/shared/ui/salescenta-logo";
 
 type Props = {
   config: StorefrontConfigV1;
@@ -107,13 +107,7 @@ export function Footer({ config, footer }: Props) {
               aria-label="SalesCenta — visit salescenta.com"
               className="inline-flex items-center"
             >
-              <Image
-                src="/images/logo/salescenta-logo.png"
-                alt="SalesCenta"
-                width={90}
-                height={20}
-                className="h-4 w-auto object-contain"
-              />
+              <SalesCentaLogo plain className="h-3 w-auto" />
             </a>
           </p>
         </div>

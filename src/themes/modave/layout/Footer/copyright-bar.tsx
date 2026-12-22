@@ -12,6 +12,7 @@ import {
 import { MdOutlineAccountBalance } from "react-icons/md";
 import { IconType } from "react-icons";
 import Image from "next/image";
+import { SalesCentaLogo } from "@/shared/ui/salescenta-logo";
 const VERVE_WEBP_SRC =
   "https://centa-hr.s3.amazonaws.com/019b40f4-a8f1-7b26-84d0-45069767fa8c/verve_payment_method_icon_142696.webp";
 
@@ -101,12 +102,9 @@ export const CopyrightBar = ({
               aria-label="SalesCenta — visit salescenta.com"
               className="inline-flex items-center rounded transition hover:opacity-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary/50"
             >
-              <Image
-                src="/images/logo/salescenta-logo.png"
-                alt="SalesCenta"
-                width={90}
-                height={20}
-                className="h-4 w-auto object-contain opacity-80 transition hover:opacity-100"
+              <SalesCentaLogo
+                plain
+                className="h-3 w-auto text-secondary opacity-80 transition hover:opacity-100"
               />
             </a>
           </div>
