@@ -456,7 +456,7 @@ export function ProductGallery({
                   e.stopPropagation();
                   goPrev();
                 }}
-                className="absolute left-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/90 text-foreground backdrop-blur-sm transition-opacity lg:opacity-0 lg:group-hover:opacity-100"
+                className="absolute left-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/90 text-foreground backdrop-blur-sm transition-opacity lg:opacity-0 lg:group-hover:opacity-100 touch:opacity-100"
                 aria-label="Previous image"
               >
                 <ChevronLeft className="h-4 w-4" />
@@ -468,7 +468,7 @@ export function ProductGallery({
                   e.stopPropagation();
                   goNext();
                 }}
-                className="absolute right-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/90 text-foreground backdrop-blur-sm transition-opacity lg:opacity-0 lg:group-hover:opacity-100"
+                className="absolute right-3 top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-background/90 text-foreground backdrop-blur-sm transition-opacity lg:opacity-0 lg:group-hover:opacity-100 touch:opacity-100"
                 aria-label="Next image"
               >
                 <ChevronRight className="h-4 w-4" />

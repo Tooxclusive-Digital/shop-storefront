@@ -294,28 +294,50 @@ export function ProductCardHoverActions({
             </motion.div>
           )}
 
-          {/* Touch devices get a always-visible quick view trigger instead
-              of the hover-revealed cluster above. */}
-          {!hasHover && hasQuickView && (
-            <button
-              type="button"
-              aria-label="Quick view"
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                setQuickViewOpen(true);
-              }}
-              className="
-                absolute bottom-3 right-3 z-20
-                flex items-center justify-center
-                h-9 w-9 rounded-full
-                bg-background/90 shadow
-                text-foreground text-lg font-semibold
-                pointer-events-auto
-              "
-            >
-              +
-            </button>
+          {/* Touch devices get always-visible wishlist and quick view buttons
+              instead of the hover-revealed cluster above. They stack in the
+              bottom corner, clear of the badges along the top. */}
+          {!hasHover && (showWishListButton || hasQuickView) && (
+            <div className="absolute bottom-3 right-3 z-20 flex flex-col gap-2">
+              {showWishListButton && (
+                <WishlistButton
+                  size="size-9"
+                  className="bg-background/90 shadow hover:bg-background"
+                  item={{
+                    id,
+                    slug,
+                    name,
+                    regularPrice,
+                    salePrice,
+                    onSale,
+                    priceHtml,
+                    image: imageSrc ?? null,
+                    rating: averageRating,
+                    reviews: ratingCount,
+                  }}
+                />
+              )}
+
+              {hasQuickView && (
+                <button
+                  type="button"
+                  aria-label="Quick view"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    setQuickViewOpen(true);
+                  }}
+                  className="
+                    flex items-center justify-center
+                    h-9 w-9 rounded-full
+                    bg-background/90 shadow
+                    text-foreground text-lg font-semibold
+                  "
+                >
+                  +
+                </button>
+              )}
+            </div>
           )}
         </div>
 
