@@ -27,6 +27,7 @@ const nextConfig: NextConfig = {
     // "render-blocking requests", ~630 ms). The cost is ~33 KB gzipped
     // more on each full page load, since one stylesheet holds every
     // theme's styles; moving between pages in the app is unaffected.
+    // Link previews get the page without it (src/app/api/share-page).
     inlineCss: true,
   },
   // Next resizes photos to the size they're shown, so a card or

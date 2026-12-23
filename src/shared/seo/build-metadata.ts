@@ -117,6 +117,8 @@ export async function buildMetadata({
       title,
       description: seo.description ?? globalSeo?.description,
       siteName,
+      // This page's own address. WhatsApp asks for it beside the title.
+      ...(base ? { url: "./" } : {}),
       ...(ogImageUrl
         ? {
             images: [
