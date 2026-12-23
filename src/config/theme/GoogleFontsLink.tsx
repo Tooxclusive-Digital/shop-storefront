@@ -30,6 +30,15 @@ const SYSTEM_FONTS = new Set([
   "blinkmacsystemfont",
 ]);
 
+/**
+ * What to ask of a family beyond the five usual weights. Archivo is
+ * variable, and Balogun sets its headings narrower and heavier.
+ */
+const AXES: Record<string, string> = {
+  archivo: "wdth,wght@85..100,300..800",
+};
+const USUAL_AXES = "wght@300;400;500;600;700";
+
 // Google picks the font format from the user agent; this one gets woff2,
 // what every current browser uses. Without it the CSS names TTF files.
 const WOFF2_USER_AGENT =
@@ -146,7 +155,10 @@ export async function GoogleFontsLink({
   if (families.length === 0) return null;
 
   const familyParams = families
-    .map((f) => `family=${encodeURIComponent(f)}:wght@300;400;500;600;700`)
+    .map(
+      (f) =>
+        `family=${encodeURIComponent(f)}:${AXES[f.toLowerCase()] ?? USUAL_AXES}`,
+    )
     .join("&");
 
   const href = `https://fonts.googleapis.com/css2?${familyParams}&display=swap`;

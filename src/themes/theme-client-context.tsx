@@ -16,6 +16,7 @@ import type { CollectionsHubPageClient } from "@/themes/modave/collections/colle
 import type { CartPageProps } from "@/features/cart/ui/cart-page-client";
 import type { CartItemRowProps } from "@/features/checkout/ui/cart-item-row";
 import type { CollectionsGridProps } from "@/features/Collections/ui/collections-grid.client";
+import type { SearchPageProps } from "@/features/Search/ui/search-page-client";
 import type { ShopPageProps } from "@/features/Shop/ui/shop-page-client";
 
 /**
@@ -57,6 +58,7 @@ export type FacadeComponents = {
   ShopPageClient?: React.ComponentType<ShopPageProps>;
   CollectionsGridClient?: React.ComponentType<CollectionsGridProps>;
   WishlistClient?: React.ComponentType;
+  SearchPageClient?: React.ComponentType<SearchPageProps>;
   /** One product in the checkout's order summary. */
   CheckoutItem?: React.ComponentType<CartItemRowProps>;
   /** How the theme writes an amount the checkout has formatted. */

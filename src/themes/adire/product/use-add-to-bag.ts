@@ -36,6 +36,8 @@ export function useAddToBag() {
     attributes?: Record<string, string>,
     /** How many; the fewest the shop sells at once by default. */
     quantity?: number,
+    /** Leave the bag closed, for going straight on to somewhere else. */
+    quiet?: boolean,
   ): Promise<boolean> => {
     setAdding(true);
     try {
@@ -46,7 +48,7 @@ export function useAddToBag() {
         const res = await fetch(
           `/api/products/${encodeURIComponent(product.slug)}`,
         );
-        if (!res.ok) throw new Error("Unable to add this to your bag");
+        if (!res.ok) throw new Error("Unable to add this");
         full = (await res.json()) as Product;
         if (
           full.type === "bundle" ||
@@ -68,6 +70,7 @@ export function useAddToBag() {
           unitPrice: priceOf(line ?? full),
           maxQty: stockOf(line ?? full),
           attributes,
+          quiet,
         }),
       );
 
@@ -79,9 +82,7 @@ export function useAddToBag() {
       }
       return true;
     } catch (err) {
-      toast.error(
-        err instanceof Error ? err.message : "Unable to add this to your bag",
-      );
+      toast.error(err instanceof Error ? err.message : "Unable to add this");
       return false;
     } finally {
       setAdding(false);

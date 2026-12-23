@@ -1,0 +1,19 @@
+/*
+ * The shop's colour, for words, icons and outlines on the page itself. A
+ * header can be bright yellow; "In stock" in that yellow can't be read, so
+ * here a light colour is taken darker, and lighter on a dark page. One that
+ * already reads well is left as it is.
+ */
+:root {
+  --brand-ink: var(--primary);
+}
+
+@supports (color: oklch(from red l c h)) {
+  :root {
+    --brand-ink: oklch(from var(--primary) min(l, 0.5) c h);
+  }
+
+  .dark {
+    --brand-ink: oklch(from var(--primary) max(l, 0.74) c h);
+  }
+}

@@ -17,9 +17,13 @@ import { useReturnFocus } from "../lib/use-return-focus";
 export function SizeGuide({
   product,
   guide,
+  linkClassName = textLink,
+  titleClassName = "font-heading text-[28px] font-normal",
 }: {
   product: Product;
   guide?: ProductPageExtrasV1["sizeGuide"];
+  linkClassName?: string;
+  titleClassName?: string;
 }) {
   const focus = useReturnFocus();
   const [open, setOpen] = useState(false);
@@ -39,7 +43,7 @@ export function SizeGuide({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className={`${textLink} -my-2 cursor-pointer py-2`}
+        className={`${linkClassName} -my-2 cursor-pointer py-2`}
       >
         Size guide
       </button>
@@ -51,7 +55,7 @@ export function SizeGuide({
           className="w-full max-w-none gap-0 border-0 bg-background text-[16px] text-foreground sm:max-w-[560px] lg:text-[17px]"
         >
           <div className="flex items-center justify-between py-3 pr-2 pl-4 lg:pl-6">
-            <SheetTitle className="font-heading text-[28px] leading-tight font-normal">
+            <SheetTitle className={`leading-tight ${titleClassName}`}>
               Size guide
             </SheetTitle>
             <SheetClose className={iconButton} aria-label="Close">

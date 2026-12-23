@@ -12,6 +12,7 @@ import {
   FaHouse,
 } from "react-icons/fa6";
 import { NotFoundPage as AdireNotFound } from "@/themes/adire/not-found-page";
+import { NotFoundPage as BalogunNotFound } from "@/themes/balogun/not-found-page";
 import { ProductSearchPanel } from "@/features/Products/ui/ProductSearch/product-search-panel";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -41,6 +42,7 @@ export default async function NotFound() {
   const config = await getStorefrontConfig();
   const storeName = config.store?.name ?? "Store";
   if (config.meta?.themeKey === "adire") return <AdireNotFound />;
+  if (config.meta?.themeKey === "balogun") return <BalogunNotFound />;
 
   return (
     <section className="mx-auto w-[95%] py-14 md:py-20">

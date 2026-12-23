@@ -16,12 +16,12 @@ export const REVIEWS_ID = "reviews";
 const FIRST = 6;
 
 /** "Amara Okafor" is shown as "Amara O". */
-const shortName = (name: string) => {
+export const shortName = (name: string) => {
   const [first, second] = name.trim().split(/\s+/);
   return second ? `${first} ${second[0].toUpperCase()}` : first;
 };
 
-const when = (date: string) =>
+export const when = (date: string) =>
   new Intl.DateTimeFormat("en-GB", {
     day: "numeric",
     month: "long",

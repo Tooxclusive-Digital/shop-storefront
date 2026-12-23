@@ -6,30 +6,15 @@ import type {
   ProductTabsSectionV1,
 } from "@/config/types/pages/Home/home-sections.types";
 import { listStorefrontCategories } from "@/features/Collections/actions/get-collections";
-import {
-  listBestSellerProducts,
-  listOnSaleProducts,
-} from "@/features/Products/actions/product-discovery";
 import { listProducts } from "@/features/Products/actions/products";
 import type { Product } from "@/features/Products/types/products";
 import { categoryHref } from "../../lib/categories";
 import { isSaleName } from "../../lib/names";
 import { ProductRow, ProductTabs } from "../../parts";
+import { bestSellers, latest, onSale, tabbedProducts } from "../home-products";
 
 const LIMIT = 8;
 const everything = { label: "See everything", href: "/shop" };
-
-/**
- * Newest first, from the shop's own list: the same products as the
- * "latest" one, but with their colours and sizes.
- */
-const latest = (limit: number) => listProducts({ limit });
-
-/** The backend sends more best sellers than it is asked for. */
-const bestSellers = async (limit: number, windowDays = 30) =>
-  (await listBestSellerProducts({ limit, windowDays })).slice(0, limit);
-
-const onSale = (limit: number) => listOnSaleProducts({ limit });
 
 export async function LatestProducts({
   config,
@@ -116,23 +101,8 @@ export async function TabbedProducts({
 }: {
   config: ProductTabsSectionV1;
 }) {
-  const tabs = await Promise.all(
-    (config.tabs ?? []).map(async (tab) => {
-      const limit = tab.limit ?? LIMIT;
-      const products =
-        tab.key === "onSale"
-          ? await onSale(limit)
-          : tab.key === "bestSellers"
-            ? await bestSellers(limit, tab.windowDays)
-            : await latest(limit);
-      return { label: tab.label, products: products as Product[] };
-    }),
-  );
+  const tabs = await tabbedProducts(config, LIMIT);
   return (
-    <ProductTabs
-      title={config.title}
-      subtitle={config.subtitle}
-      tabs={tabs.filter((t) => t.products.length)}
-    />
+    <ProductTabs title={config.title} subtitle={config.subtitle} tabs={tabs} />
   );
 }

@@ -121,6 +121,7 @@ const cartSlice = createSlice({
         attributes,
         description = null,
         weightKg,
+        quiet = false,
       } = action.payload;
 
       const key = buildKey(slug, variantId);
@@ -167,7 +168,7 @@ const cartSlice = createSlice({
         }
       }
 
-      state.isOpen = true;
+      if (!quiet) state.isOpen = true;
     },
 
     removeFromCart(

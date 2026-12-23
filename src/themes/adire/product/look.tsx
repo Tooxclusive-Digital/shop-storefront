@@ -5,26 +5,15 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ShopTheLookSectionV1 } from "@/config/types/pages/Home/home-sections.types";
 import type { Product } from "@/features/Products/types/products";
-import {
-  findVariation,
-  pickableOptions,
-  pickedAttributes,
-  type Picks,
-} from "@/features/Products/lib/variant-options";
 import { useDisplayLinesTotal } from "@/features/display-currency/hooks/use-display-money";
 import { PRODUCT_IMAGE_PLACEHOLDER } from "@/shared/constants/images";
-import { useCanSeePrice } from "@/shared/hooks/use-can-see-price";
 import { isProductInStock } from "@/shared/utils/product-stock";
-import { useAppSelector } from "@/store/hooks";
 import { priceNow } from "../lib/price";
 import { solidButton } from "../lib/styles";
+import { LookPhoto, type LookItem } from "./look-photo";
 import { ProductChoices } from "./product-choices";
 import { ProductPrice, wholeAmounts } from "./product-price";
-import { useAddToBag } from "./use-add-to-bag";
-
-export type LookItem = ShopTheLookSectionV1["items"][number] & {
-  product: Product;
-};
+import { canBeInLook, useLook } from "./use-look";
 
 const NUMBERS = [
   "",
@@ -54,113 +43,37 @@ export function Look({
   items: LookItem[];
   bundle?: Product | null;
 }) {
-  const [picks, setPicks] = useState<Record<string, Picks>>({});
   const [active, setActive] = useState<string | null>(null);
-  const [missing, setMissing] = useState(false);
   const rows = useRef<HTMLUListElement | null>(null);
-  const { add, adding } = useAddToBag();
-  const { canSee } = useCanSeePrice();
+  const look = useLook();
+  const { sells, missing, adding } = look;
   const total = useDisplayLinesTotal();
-  const ui = useAppSelector((s) => s.runtimeConfig.ui.product);
-  const sells = canSee && (ui.productDetails?.context ?? "CART") === "CART";
 
-  const picksOf = (item: LookItem) => picks[item.product.slug] ?? {};
-  const toChoose = (item: LookItem) =>
-    pickableOptions(item.product.attributes).filter(
-      (o) => !picksOf(item)[o.name],
-    );
-  const variationOf = (item: LookItem) =>
-    item.product.variations?.length && !toChoose(item).length
-      ? findVariation(item.product.variations, picksOf(item))
-      : null;
-
-  const buyable = items.filter(
-    (i) => i.product.type !== "bundle" && isProductInStock(i.product),
-  );
-  const sum = wholeAmounts(
-    total(
-      buyable.map((i) => ({
-        unitPrice: priceNow(variationOf(i) ?? i.product),
-        quantity: 1,
-      })),
-    ),
-  );
+  const buyable = items.map((i) => i.product).filter(canBeInLook);
+  const sum = look.sumOf(buyable);
   const howMany =
     buyable.length === items.length
       ? (NUMBERS[buyable.length] ?? `all ${buyable.length}`)
       : `the ${buyable.length} in stock`;
 
   const addAll = async () => {
-    if (buyable.some((i) => toChoose(i).length)) {
-      setMissing(true);
+    if ((await look.addAll(buyable)) === "unpicked")
       rows.current
         ?.querySelector<HTMLSelectElement>("select[data-unset]")
         ?.focus();
-      return;
-    }
-    for (const item of buyable) {
-      const options = pickableOptions(item.product.attributes);
-      const ok = await add(
-        item.product,
-        variationOf(item),
-        pickedAttributes(options, picksOf(item)),
-      );
-      if (!ok) return;
-    }
-    setMissing(false);
   };
 
-  const unfinished = missing && buyable.some((i) => toChoose(i).length);
+  const unfinished = look.unfinished(buyable);
 
   return (
     <section className="bg-secondary text-foreground">
       <div className="mx-auto grid max-w-[1920px] lg:grid-cols-2">
-        <div className="@container-[size] relative h-[430px] overflow-hidden lg:h-auto lg:min-h-[720px] xl:min-h-[820px]">
-          {/* The photo keeps its own shape and is wide or tall enough to
-              cover the box, so a dot placed on it stays on its product
-              however the box crops it. */}
-          <div
-            className={
-              image.ratio
-                ? "absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/4"
-                : "absolute inset-0"
-            }
-            style={
-              image.ratio
-                ? {
-                    aspectRatio: image.ratio,
-                    width: `max(100cqw, calc(100cqh * ${image.ratio}))`,
-                  }
-                : undefined
-            }
-          >
-            <Image
-              src={image.src}
-              alt={image.alt ?? ""}
-              fill
-              sizes="(min-width: 1024px) 60vw, 120vw"
-              className="object-cover object-[50%_25%]"
-            />
-            {items.map(({ product, x, y }) =>
-              typeof x === "number" && typeof y === "number" ? (
-                <Link
-                  key={product.slug}
-                  href={`/products/${product.slug}`}
-                  aria-label={product.name}
-                  title={product.name}
-                  onMouseEnter={() => setActive(product.slug)}
-                  onMouseLeave={() => setActive(null)}
-                  onFocus={() => setActive(product.slug)}
-                  onBlur={() => setActive(null)}
-                  style={{ left: `${x}%`, top: `${y}%` }}
-                  className="absolute grid size-11 -translate-1/2 place-items-center rounded-full bg-background/35 transition-colors hover:bg-background/60 focus-visible:outline-2 focus-visible:outline-background dark:bg-foreground/35 dark:hover:bg-foreground/60 dark:focus-visible:outline-foreground"
-                >
-                  <span className="size-4 rounded-full bg-background dark:bg-foreground" />
-                </Link>
-              ) : null,
-            )}
-          </div>
-        </div>
+        <LookPhoto
+          image={image}
+          items={items}
+          onActive={setActive}
+          className="h-[430px] lg:h-auto lg:min-h-[720px] xl:min-h-[820px]"
+        />
 
         <div className="flex flex-col justify-center px-4 py-8 md:px-8 lg:px-12 lg:py-16 xl:px-18">
           {title ? (
@@ -228,16 +141,10 @@ export function Look({
                     ) : sells && !bundle && product.type !== "bundle" ? (
                       <ProductChoices
                         product={product}
-                        picks={picksOf(item)}
+                        picks={look.picksOf(product)}
                         missing={missing}
                         onPick={(option, value) =>
-                          setPicks((all) => ({
-                            ...all,
-                            [product.slug]: {
-                              ...all[product.slug],
-                              [option]: value,
-                            },
-                          }))
+                          look.pick(product, option, value)
                         }
                       />
                     ) : null}

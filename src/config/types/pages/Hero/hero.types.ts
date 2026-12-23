@@ -20,6 +20,15 @@ type HeroBaseConfigV1 = {
    * Default: true (if omitted)
    */
   enabled?: boolean;
+  /**
+   * Balogun: what stands beside the words. Products are the picked ones, or
+   * the shop's newest when none are. Unset, a hero that has photos shows
+   * them.
+   */
+  band?: {
+    show?: "products" | "photos";
+    products?: { productSlug: string }[];
+  };
 };
 
 export type HeroConfigV1 =
@@ -58,7 +67,7 @@ export type HeroTwoConfigV1 = {
     /** Optional — shown instead of src on small screens. */
     mobileSrc?: string;
     mobileAlt?: string;
-    /** Adire: the product in the photo, by slug. */
+    /** Adire and Balogun: the product in the photo, by slug. */
     productSlug?: string;
   };
   overlay?: {
@@ -102,8 +111,8 @@ export type HeroThreeConfigV1 = {
       cta?: { label: string; href: string };
     };
 
-    /** Adire: the product in this photo, by slug. Its name and price sit
-     * on the photo and link to it. */
+    /** The product in this photo, by slug. Adire puts its name and price on
+     * the photo; Balogun shows the product itself. */
     productSlug?: string;
   }[];
 

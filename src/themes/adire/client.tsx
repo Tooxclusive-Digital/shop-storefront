@@ -12,6 +12,7 @@ import {
 } from "../theme-client-context";
 import { CollectionsHubPageClient } from "../modave/collections/collections-hub-page-client";
 import { QuickViewDialog } from "../modave/product/ProductQuickView/quick-view-modal";
+import "./headings.css";
 import "./shared-pages.css";
 import { BagPage } from "./bag/bag-page";
 import { AllCategories } from "./category/all-categories";

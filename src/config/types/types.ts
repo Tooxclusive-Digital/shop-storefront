@@ -86,7 +86,7 @@ export type StorefrontConfigV1 = {
       };
       showWishlistButton?: boolean;
       productCardVariant?: "DEFAULT" | "HOVER_ACTIONS";
-      /** What the shop adds to its product pages (Adire). */
+      /** What the shop adds to its product pages (Adire and Balogun). */
       page?: ProductPageExtrasV1;
     };
     account?: {
@@ -94,6 +94,11 @@ export type StorefrontConfigV1 = {
         showRewardIcon?: boolean;
         showWishlistIcon?: boolean;
         showOurStoresIcon?: boolean;
+        /** Balogun: a short line in the header, "Deliver to Lagos". */
+        place?: { text?: string; href?: string };
+        /** Balogun: false when the logo already shows on the shop's own
+         *  colour, and needs no light plate behind it. */
+        logoPlate?: boolean;
       };
     };
     headerMenu?: {

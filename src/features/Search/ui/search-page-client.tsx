@@ -4,11 +4,23 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import type { StorefrontCategory } from "@/features/Collections/actions/get-collections";
+import { useThemeComponents } from "@/themes/theme-client-context";
 import { searchProductsPageAction } from "../actions/search-products-page";
 import { ProductRail } from "../../Products/ui/ProductRail/product-rail";
 import { ProductGridSkeleton } from "../../Products/ui/ProductGrid/product-grid-skeleton";
 
-export function SearchPageClient() {
+export type SearchPageProps = {
+  /** Given to a theme with a category page of its own. */
+  categories?: StorefrontCategory[];
+};
+
+export function SearchPageClient(props: SearchPageProps) {
+  const Own = useThemeComponents()?.SearchPageClient;
+  return Own ? <Own {...props} /> : <SharedSearchPage />;
+}
+
+function SharedSearchPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
 

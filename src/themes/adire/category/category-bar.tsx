@@ -150,7 +150,7 @@ export function CategoryBar({
 }
 
 /** The device's own list, laid invisibly over the words. */
-function SortSelect({
+export function SortSelect({
   sort,
   className,
   children,

@@ -6,11 +6,12 @@ import { useEffect, useRef } from "react";
 const UNDER_HEADER = 96;
 
 /**
- * The half with everything needed to buy. It stays in view while longer
- * photos scroll past; when it is taller than the screen, it stops at its
- * own end rather than its start, so the button is never out of reach.
+ * For a sticky column with everything needed to buy. It stays in view
+ * while longer photos scroll past; when it is taller than the screen, it
+ * stops at its own end rather than its start, so the button is never out
+ * of reach.
  */
-export function BuyColumn({ children }: { children: React.ReactNode }) {
+export function useStaysInView(under: number) {
   const column = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -18,7 +19,7 @@ export function BuyColumn({ children }: { children: React.ReactNode }) {
     if (!el) return;
     const place = () => {
       const room = window.innerHeight - el.offsetHeight - 24;
-      el.style.top = `${Math.min(UNDER_HEADER, room)}px`;
+      el.style.top = `${Math.min(under, room)}px`;
     };
     place();
     const size = new ResizeObserver(place);
@@ -28,8 +29,14 @@ export function BuyColumn({ children }: { children: React.ReactNode }) {
       size.disconnect();
       window.removeEventListener("resize", place);
     };
-  }, []);
+  }, [under]);
 
+  return column;
+}
+
+/** The half of the page beside the photos. */
+export function BuyColumn({ children }: { children: React.ReactNode }) {
+  const column = useStaysInView(UNDER_HEADER);
   return (
     <div
       ref={column}

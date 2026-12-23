@@ -26,6 +26,7 @@ export const THEME_MAX_WIDTH: Record<string, string> = {
   // away from the chrome on wide screens.
   venam: "max-w-[88rem]",
   adire: "max-w-[100rem]",
+  balogun: "max-w-[100rem]",
 };
 
 export const FALLBACK_MAX_WIDTH = "max-w-7xl";
@@ -47,7 +48,14 @@ const BLOG_MAX_WIDTH: Record<string, string> = {
 export const ADIRE_CONTAINER =
   "mx-auto w-full max-w-[100rem] px-4 md:px-8 lg:px-12";
 
-const FULL_CONTAINER: Record<string, string> = { adire: ADIRE_CONTAINER };
+/** The same for Balogun, which keeps closer to a phone's edges. */
+export const BALOGUN_CONTAINER =
+  "mx-auto w-full max-w-[100rem] px-3.5 md:px-6 lg:px-10";
+
+const FULL_CONTAINER: Record<string, string> = {
+  adire: ADIRE_CONTAINER,
+  balogun: BALOGUN_CONTAINER,
+};
 
 const containerClass = (max: string) =>
   max === "none" ? "mx-auto w-[95%]" : `mx-auto w-[95%] ${max}`;

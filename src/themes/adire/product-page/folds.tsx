@@ -18,7 +18,7 @@ export const wordsOf = (html?: string | null) =>
     .trim();
 
 export const richText =
-  "[&_a]:underline [&_a]:underline-offset-4 [&_li]:mt-1 [&_ol]:list-decimal [&_ol]:pl-5 [&_p+p]:mt-3 [&_strong]:font-medium [&_ul]:list-disc [&_ul]:pl-5";
+  "[&_a]:underline [&_a]:underline-offset-4 [&_li]:mt-1 [&_ol]:list-decimal [&_ol]:pl-5 [&_p+p]:mt-3 [&_strong]:font-medium [&_ul]:list-disc [&_ul]:pl-5 [&_:is(h1,h2,h3,h4)]:mt-5 [&_:is(h1,h2,h3,h4)]:mb-1.5 [&_:is(h1,h2,h3,h4)]:font-medium [&_:is(h1,h2,h3,h4)]:text-foreground [&>:first-child]:mt-0";
 
 function Fold({
   title,
@@ -46,19 +46,21 @@ function Fold({
   );
 }
 
-/** Everything written about the product, folded, the first one open. */
-export function Folds({
-  product,
-  description,
-  shown,
-}: {
+type Written = {
   product: Product;
   /** What the top of the page already says, so it isn't said twice. */
   shown?: string;
   /** The description in full, when only its start is shown at the top. */
   description?: string | null;
-}) {
-  const parts: { title: string; body: React.ReactNode }[] = [];
+};
+
+/** Everything written about the product, under its own headings. */
+export function writtenParts({ product, description, shown }: Written) {
+  const parts: {
+    title: string;
+    body: React.ReactNode;
+    group?: string | null;
+  }[] = [];
   if (description)
     parts.push({
       title: "Description",
@@ -88,6 +90,7 @@ export function Folds({
   ))
     parts.push({
       title: groupTitle(group.group),
+      group: group.group,
       body: (
         <ProductSpecBlocks
           specs={[group]}
@@ -96,6 +99,12 @@ export function Folds({
         />
       ),
     });
+  return parts;
+}
+
+/** The same, folded, the first one open. */
+export function Folds(props: Written) {
+  const parts = writtenParts(props);
   if (!parts.length) return null;
 
   return (
