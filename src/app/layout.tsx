@@ -15,6 +15,7 @@ import { getStorefrontConfig } from "@/config/runtime/get-storefront-config";
 import { ThemeProvider } from "@/config/theme/ThemeProvider";
 import { GoogleFontsLink } from "@/config/theme/GoogleFontsLink";
 import { getTheme } from "@/themes/registry";
+import { ThemeClient } from "@/themes/theme-client";
 import { QuoteSheet } from "@/features/quote/ui/quote-sheet";
 import { StoreChat } from "@/features/chat/ui/store-chat";
 import { teamIconOf } from "@/features/chat/team-icon";
@@ -98,45 +99,47 @@ export default async function RootLayout({
         <AuthProvider>
           <AppProviders config={config} displayCurrency={displayCurrency}>
             <QueryProvider>
-              {!isSystemPage && (
-                <Suspense fallback={null}>
-                  <AnalyticsTagLoader />
-                </Suspense>
-              )}
-              {!isSystemPage && (
-                <AnalyticsScripts integrations={integrations} />
-              )}
+              <ThemeClient themeKey={theme.key}>
+                {!isSystemPage && (
+                  <Suspense fallback={null}>
+                    <AnalyticsTagLoader />
+                  </Suspense>
+                )}
+                {!isSystemPage && (
+                  <AnalyticsScripts integrations={integrations} />
+                )}
 
-              {!isSystemPage && <QuoteSheet />}
-              {!isSystemPage && (
-                <StoreChat
-                  teamIcon={teamIconOf(config)}
-                  whatsapp={config.footer?.whatsapp}
-                  storeName={config.store?.name}
-                  storeLogoUrl={config.theme?.assets?.logoUrl}
-                />
-              )}
-              {!isSystemPage && sharedBar && (
-                <AnnouncementBar slides={sharedBar} />
-              )}
-              {!isSystemPage && <SiteHeaderSwitch config={config} />}
-              {!isSystemPage && (
-                <AnnouncementLayer
-                  announcements={config.ui?.announcements ?? []}
-                  themeNewsletter={config.pages?.newsletterPopup}
-                  logoUrl={config.theme?.assets?.logoUrl}
-                  storeName={config.store?.name}
-                />
-              )}
-              <RuntimeConfigHydrator config={config} />
+                {!isSystemPage && <QuoteSheet />}
+                {!isSystemPage && (
+                  <StoreChat
+                    teamIcon={teamIconOf(config)}
+                    whatsapp={config.footer?.whatsapp}
+                    storeName={config.store?.name}
+                    storeLogoUrl={config.theme?.assets?.logoUrl}
+                  />
+                )}
+                {!isSystemPage && sharedBar && (
+                  <AnnouncementBar slides={sharedBar} />
+                )}
+                {!isSystemPage && <SiteHeaderSwitch config={config} />}
+                {!isSystemPage && (
+                  <AnnouncementLayer
+                    announcements={config.ui?.announcements ?? []}
+                    themeNewsletter={config.pages?.newsletterPopup}
+                    logoUrl={config.theme?.assets?.logoUrl}
+                    storeName={config.store?.name}
+                  />
+                )}
+                <RuntimeConfigHydrator config={config} />
 
-              <main className="flex-1">
-                <ScrollToTop />
-                {isSystemPage ? <SystemPageClient config={config} /> : children}
-              </main>
+                <main className="flex-1">
+                  <ScrollToTop />
+                  {isSystemPage ? <SystemPageClient config={config} /> : children}
+                </main>
 
-              {!isSystemPage && <SiteFooterSwitch config={config} />}
-              <Toaster position="top-right" />
+                {!isSystemPage && <SiteFooterSwitch config={config} />}
+                <Toaster position="top-right" />
+              </ThemeClient>
             </QueryProvider>
           </AppProviders>
         </AuthProvider>

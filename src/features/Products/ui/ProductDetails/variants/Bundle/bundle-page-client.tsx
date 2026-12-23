@@ -3,6 +3,7 @@
 // Theme-dispatching facade — see ../../../ProductRail/product-rail.tsx for the pattern.
 import * as React from "react";
 import { useThemeKey } from "@/themes/use-theme-key";
+import { useThemeComponents } from "@/themes/theme-client-context";
 import { BundlePageClient as ModaveBundlePageClient } from "@/themes/modave/product/ProductDetails/variants/Bundle/bundle-page-client";
 
 const BY_THEME: Record<
@@ -16,6 +17,7 @@ export function BundlePageClient(
   props: React.ComponentProps<typeof ModaveBundlePageClient>,
 ) {
   const key = useThemeKey();
-  const Impl = BY_THEME[key] ?? BY_THEME.modave;
+  const own = useThemeComponents();
+  const Impl = own?.BundlePageClient ?? BY_THEME[key] ?? BY_THEME.modave;
   return <Impl {...props} />;
 }

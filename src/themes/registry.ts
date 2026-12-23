@@ -25,6 +25,11 @@ import { ContactSectionCompact } from "@/features/Contact/blocks/contact-form/co
  *    Theme implementations must never import the facades (cycle) — within
  *    a theme, import theme-local components directly.
  *
+ * Both halves import every theme, so each one adds to every shop's
+ * JavaScript. A theme can load on demand instead, on its own shops only:
+ * list it in theme-client.tsx, give it a client.tsx and a parts.tsx, and
+ * skip the facade maps (serene and greysteed are the examples).
+ *
  * HomeContactSection is the homepage's "get in touch" block (distinct
  * from the standalone /contact page, which isn't theme-dispatched).
  * Default is the shared ContactSectionCompact (form + side image); a
@@ -53,6 +58,8 @@ import { andrea } from "./andrea";
 import { lsahome } from "./lsahome";
 import { calla } from "./calla";
 import { clair } from "./clair";
+import { serene } from "./serene";
+import { greysteed } from "./greysteed";
 
 const THEMES: Record<string, ThemeComponents> = {
   modave,
@@ -61,6 +68,9 @@ const THEMES: Record<string, ThemeComponents> = {
   lsahome,
   calla,
   clair,
+  // One shop each. Their browser code loads on demand: see theme-client.tsx.
+  "serene-v1": serene,
+  "greysteed-v1": greysteed,
 };
 
 export { DEFAULT_THEME_KEY } from "./theme-keys";

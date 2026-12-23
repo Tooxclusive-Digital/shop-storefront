@@ -9,6 +9,7 @@
  */
 import * as React from "react";
 import { useThemeKey } from "@/themes/use-theme-key";
+import { useThemeComponents } from "@/themes/theme-client-context";
 import { ProductRail as ModaveProductRail } from "@/themes/modave/product/ProductRail/product-rail";
 import { ProductRail as LsaHomeProductRail } from "@/themes/lsahome/product/ProductRail/product-rail";
 import { ProductRail as VenamProductRail } from "@/themes/venam/product/ProductRail/product-rail";
@@ -26,6 +27,7 @@ export function ProductRail(
   props: React.ComponentProps<typeof ModaveProductRail>,
 ) {
   const key = useThemeKey();
-  const Impl = BY_THEME[key] ?? BY_THEME.modave;
+  const own = useThemeComponents();
+  const Impl = own?.ProductRail ?? BY_THEME[key] ?? BY_THEME.modave;
   return <Impl {...props} />;
 }

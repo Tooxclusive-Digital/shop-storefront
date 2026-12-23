@@ -5,7 +5,7 @@ import { BlogPostHeroTwo } from "@/features/Blog/ui/bloghero.tsx/blog-post-hero-
 import { BlogPostBody } from "@/features/Blog/ui/blogpost/blog-post-body";
 import { BlogPostHeroThree } from "../bloghero.tsx/blog-post-hero-three";
 import { getTheme } from "@/themes/registry";
-import { themeContainerClass } from "@/themes/theme-container";
+import { blogContainerClass } from "@/themes/theme-container";
 
 export function BlogPostRenderer({
   post,
@@ -38,7 +38,7 @@ export function BlogPostRenderer({
   // so the share bar sits beside the text instead of being fixed to the
   // window's edge over the title.
   if (variant !== "V2" && variant !== "V3") {
-    const container = themeContainerClass(getTheme(config).key);
+    const container = blogContainerClass(getTheme(config).key);
     return (
       <article>
         <BlogPostHero post={post} container={container} />
