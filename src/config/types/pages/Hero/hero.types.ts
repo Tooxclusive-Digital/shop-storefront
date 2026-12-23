@@ -58,6 +58,8 @@ export type HeroTwoConfigV1 = {
     /** Optional — shown instead of src on small screens. */
     mobileSrc?: string;
     mobileAlt?: string;
+    /** Adire: the product in the photo, by slug. */
+    productSlug?: string;
   };
   overlay?: {
     className?: string; // e.g. "bg-black/30"
@@ -99,6 +101,10 @@ export type HeroThreeConfigV1 = {
       description?: string;
       cta?: { label: string; href: string };
     };
+
+    /** Adire: the product in this photo, by slug. Its name and price sit
+     * on the photo and link to it. */
+    productSlug?: string;
   }[];
 
   overlay?: {

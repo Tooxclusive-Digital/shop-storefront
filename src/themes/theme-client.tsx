@@ -27,6 +27,7 @@ const ON_DEMAND: Record<
   "greysteed-v1": dynamic(() =>
     import("./greysteed/client").then((m) => m.GreysteedClient),
   ),
+  adire: dynamic(() => import("./adire/client").then((m) => m.AdireClient)),
 };
 
 export function ThemeClient({

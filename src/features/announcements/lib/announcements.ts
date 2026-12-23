@@ -27,6 +27,7 @@ export const THEMES_WITH_TOP_BAR = new Set([
   "lsahome",
   "serene-v1",
   "greysteed-v1",
+  "adire",
 ]);
 
 /** Never interrupt someone buying, signing in or reading a policy. */

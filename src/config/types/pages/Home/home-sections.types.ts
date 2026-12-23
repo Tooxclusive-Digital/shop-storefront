@@ -37,7 +37,9 @@ export type HomeSectionV1 =
   | TeamSectionV1
   | WorkGallerySectionV1
   | VisitSectionV1
-  | PoliciesSectionV1;
+  | PoliciesSectionV1
+  | ShopTheLookSectionV1
+  | TextColumnsSectionV1;
 
 /* ------------------------------------------------------------------ */
 /* Booking themes (Calla, Clair de Lune). The live data (services,    */
@@ -178,6 +180,49 @@ export type FeatureShowcaseSectionV1 = {
   background?: {
     className?: string; // e.g. "bg-muted", "bg-background", "bg-black text-white"
   };
+
+  /** Adire: a product to show beside the photo, by slug. */
+  productSlug?: string;
+};
+
+/**
+ * One photo with the products in it beside it (Adire). Names, prices and
+ * stock come from the products; this only says which ones, and where each
+ * sits in the photo.
+ */
+export type ShopTheLookSectionV1 = {
+  type: "shopTheLook";
+  id?: string;
+  enabled?: boolean;
+
+  title?: string;
+  subtitle?: string;
+
+  /** `ratio` is the photo's width over its height. With it, dots are
+   * placed on the photo itself, however a screen crops it. */
+  image: { src: string; alt?: string; ratio?: number };
+
+  items: {
+    productSlug: string;
+    /** A few words under the name, e.g. "Three colours". */
+    note?: string;
+    /** Where its dot sits, in percent from the left and top. No dot
+     * without both. */
+    x?: number;
+    y?: number;
+  }[];
+
+  /** A bundle of the same products, by slug: the button sells that
+   * instead, at its own price. */
+  bundleSlug?: string;
+};
+
+/** Two to four short texts in a row: delivery, returns, visiting (Adire). */
+export type TextColumnsSectionV1 = {
+  type: "textColumns";
+  enabled?: boolean;
+  title?: string;
+  items: { title: string; text: string; cta?: CtaConfig }[];
 };
 
 export type FeaturedProductSectionV1 = {

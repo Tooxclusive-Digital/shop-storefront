@@ -148,6 +148,9 @@ export type StorefrontCategory = {
   imageAltText?: string | null;
   parentId?: string | null;
   hasChildren: boolean;
+  /** Products on sale in the shop under it, its own categories included.
+   * Older APIs leave it out. */
+  productCount?: number;
 };
 
 export async function listStorefrontCategories(params?: { limit?: number }) {
