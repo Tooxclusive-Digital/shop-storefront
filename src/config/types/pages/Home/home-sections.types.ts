@@ -40,7 +40,14 @@ export type HomeSectionV1 =
   | PoliciesSectionV1
   | ShopTheLookSectionV1
   | TextColumnsSectionV1
-  | ShopByPriceSectionV1;
+  | ShopByPriceSectionV1
+  | BedSizeSectionV1
+  | BedLayersSectionV1
+  | BeddingSetsSectionV1
+  | MattressPairSectionV1
+  | TowelWallSectionV1
+  | RoomTilesSectionV1
+  | HomeStoresSectionV1;
 
 /* ------------------------------------------------------------------ */
 /* Booking themes (Calla, Clair de Lune). The live data (services,    */
@@ -782,4 +789,160 @@ export type BlogTeaserSectionV1 = {
   layout?: {
     columns?: 2 | 3; // default 3
   };
+};
+
+// ─────────────────────────────────────────────────────────────────────────
+// lsahome theme — the homepage that follows the size of the shopper's bed.
+//
+// These hold the words, the pictures and which products to show. Prices,
+// sizes, colours and stock always come from the products themselves.
+// "{size}" in a text becomes the size picked ("King").
+// ─────────────────────────────────────────────────────────────────────────
+
+export type HomePictureV1 = { src: string; alt?: string };
+
+/** A colour of a product, by the name the product gives it. */
+export type HomeColorV1 = {
+  name: string;
+  /** The dot's colour. The merchant's own swatch when left out. */
+  hex?: string;
+  /** This colour's picture. A layer without one is tinted from `hex`. */
+  src?: string;
+};
+
+/** Pick a bed size: a bed that resizes beside a measuring tape. */
+export type BedSizeSectionV1 = {
+  type: "bedSizeSection";
+  enabled?: boolean;
+  title: string;
+  text?: string;
+  /** The bed from straight above; it is cropped to the size picked. */
+  image: HomePictureV1;
+  /** Goes to the layers below. */
+  buttonLabel?: string;
+  link?: { label: string; href: string };
+};
+
+export type BedLayerV1 = {
+  id: string;
+  /** The product's slug. */
+  product: string;
+  /** Instead of the product's own name. */
+  name?: string;
+  note?: string;
+  /**
+   * The layer on its own, cut out, all drawn from the same angle. `shift`
+   * moves it up (minus) or down to meet its line, in % of its width.
+   */
+  image: HomePictureV1 & { shift?: number };
+  /** The layer on a real bed. */
+  photo: HomePictureV1;
+  /** What the photo shows, where that isn't the colour picked: "in white". */
+  photoNote?: string;
+  colors?: HomeColorV1[];
+  /**
+   * What a bed takes, by bed size, where that isn't one of the same size:
+   * two King pillows, or a Queen duvet for a Full bed.
+   */
+  fits?: Record<string, { size?: string; quantity?: number }>;
+  /** Unticked to start with. */
+  optional?: boolean;
+};
+
+/** The bed taken apart: tick the layers wanted, add them all at once. */
+export type BedLayersSectionV1 = {
+  type: "bedLayersSection";
+  enabled?: boolean;
+  title: string;
+  text?: string;
+  /** From the top of the bed down. */
+  layers: BedLayerV1[];
+  buttonLabel?: string;
+  help?: { text?: string; label: string; href: string };
+};
+
+/** Bedding sets standing on a shelf, priced in the size picked. */
+export type BeddingSetsSectionV1 = {
+  type: "beddingSetsSection";
+  enabled?: boolean;
+  title: string;
+  /** `collection` adds how many it holds: "See all 15". */
+  link?: { label: string; href: string; collection?: string };
+  sets: {
+    product: string;
+    name?: string;
+    colors: (HomeColorV1 & { src: string })[];
+  }[];
+};
+
+/** Two mattresses pulled apart, with what each layer does. */
+export type MattressPairSectionV1 = {
+  type: "mattressPairSection";
+  enabled?: boolean;
+  title: string;
+  text?: string;
+  mattresses: {
+    product: string;
+    name: string;
+    image: HomePictureV1 & { width: number; height: number };
+    /** How it feels, under the drawing of a ball resting on it. */
+    feel: string;
+    /** How far that ball sinks, from 0 (not at all) to 1. */
+    sink?: number;
+    text?: string;
+    /** From the top down, with where each sits on the picture, in %. */
+    layers: { name: string; text: string; x: number; y: number }[];
+    linkLabel?: string;
+  }[];
+  quote?: { text: string; by: string };
+};
+
+/** Every colour of one towel, hung side by side. */
+export type TowelWallSectionV1 = {
+  type: "towelWallSection";
+  enabled?: boolean;
+  title: string;
+  product: string;
+  /** `towels` white towels side by side in one see-through picture. */
+  image: HomePictureV1 & { towels: number };
+  colors: HomeColorV1[];
+  sizes: {
+    /** The size as the product names it. */
+    name: string;
+    label: string;
+    measure: string;
+    /** In cm. Drawn to scale when both are given. */
+    width?: number;
+    height?: number;
+  }[];
+  /** "{colour}" becomes the colour picked. */
+  buttonLabel?: string;
+  photo?: HomePictureV1 & { caption?: string };
+};
+
+/** One large tile and four small ones, each a collection. */
+export type RoomTilesSectionV1 = {
+  type: "roomTilesSection";
+  enabled?: boolean;
+  title: string;
+  tiles: {
+    name: string;
+    href: string;
+    /** Shows how many products this collection (by slug) holds. */
+    collection?: string;
+    image: HomePictureV1;
+    /** Shows the whole picture instead of filling the tile. */
+    contain?: boolean;
+  }[];
+};
+
+/** Who runs the shop and where to find it. */
+export type HomeStoresSectionV1 = {
+  type: "homeStoresSection";
+  enabled?: boolean;
+  title: string;
+  text?: string;
+  image: HomePictureV1;
+  stores: { name: string; address: string; phone?: string; mapsHref?: string }[];
+  hours?: string;
 };
