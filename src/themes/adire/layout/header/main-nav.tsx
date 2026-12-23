@@ -20,12 +20,60 @@ const isCurrent = (pathname: string, href: string) => {
 };
 
 /**
- * Whether the links fit beside a centred logo. Counted from their letters,
- * so the header is laid out the same on the server and never jumps.
+ * The screens the header is laid out for, narrowest first: from how wide, the
+ * room left of a centred logo there, and the classes that switch at that width.
  */
-export function fitsBesideLogo(items: NavItem[]) {
+const SCREENS = [
+  { room: 390, beside: "lg:block", under: "", roomy: "lg:gap-x-7" },
+  {
+    room: 488,
+    beside: "xl:block",
+    under: "lg:block xl:hidden",
+    roomy: "xl:gap-x-7",
+  },
+  {
+    room: 528,
+    beside: "min-[85rem]:block",
+    under: "lg:block min-[85rem]:hidden",
+    roomy: "min-[85rem]:gap-x-7",
+  },
+  {
+    room: 568,
+    beside: "min-[90rem]:block",
+    under: "lg:block min-[90rem]:hidden",
+    roomy: "min-[90rem]:gap-x-7",
+  },
+  {
+    room: 616,
+    beside: "2xl:block",
+    under: "lg:block 2xl:hidden",
+    roomy: "2xl:gap-x-7",
+  },
+  {
+    room: 648,
+    beside: "min-[100rem]:block",
+    under: "lg:block min-[100rem]:hidden",
+    roomy: "min-[100rem]:gap-x-7",
+  },
+];
+
+/**
+ * Where the links go: beside the logo from the first screen they fit on, and
+ * on a line under it on anything narrower. Counted from their letters, so the
+ * header is laid out the same on the server and never jumps.
+ */
+export function navPlaces(items: NavItem[]) {
   const letters = items.reduce((n, i) => n + i.label.length, 0);
-  return letters * 8.6 + Math.max(0, items.length - 1) * 20 <= 390;
+  const from = (gap: number) =>
+    SCREENS.find(
+      (s) => letters * 8.6 + Math.max(0, items.length - 1) * gap <= s.room,
+    );
+  const fits = from(20);
+  return {
+    beside: fits?.beside,
+    under: fits ? fits.under : "lg:block",
+    roomy: from(28)?.roomy ?? "",
+  };
 }
 
 const linkClass = (item: NavItem, current: boolean) =>
@@ -37,9 +85,11 @@ const linkClass = (item: NavItem, current: boolean) =>
 export function MainNav({
   items,
   className = "",
+  listClassName = "",
 }: {
   items: NavItem[];
   className?: string;
+  listClassName?: string;
 }) {
   const pathname = clean(usePathname() ?? "/");
   const [open, setOpen] = useState<string | null>(null);
@@ -66,7 +116,9 @@ export function MainNav({
       onKeyDown={(e) => e.key === "Escape" && setOpen(null)}
       className={className}
     >
-      <ul className="flex flex-wrap items-center gap-x-5 gap-y-1 text-[17px] xl:gap-x-7">
+      <ul
+        className={`flex flex-wrap items-center gap-x-5 gap-y-1 text-[17px] ${listClassName}`}
+      >
         {items.map((item) =>
           item.type === "mega" ? (
             <li key={`${item.label}:${item.href}`}>
