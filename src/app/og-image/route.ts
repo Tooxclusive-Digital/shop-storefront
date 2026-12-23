@@ -11,7 +11,7 @@ import { getStorefrontConfig } from "@/config/runtime/get-storefront-config";
  * here: the source converted to a JPEG of at most 1200px, and the store's
  * logo instead whenever the source can't be loaded.
  *
- * Only our own image hosts and the store's own domain are fetched, so this
+ * Only the image hosts below and the store's own domain are fetched, so this
  * can't be used to proxy arbitrary URLs.
  */
 export const dynamic = "force-dynamic";
@@ -22,6 +22,8 @@ const IMAGE_HOSTS = [
   /^cdn\.salescenta\.com$/,
   /^d12c1lxe8klbdd\.cloudfront\.net$/,
   /^cdn\.shopify\.com$/,
+  // Stock photos, which a store can show anywhere else on its site.
+  /^images\.unsplash\.com$/,
 ];
 const MAX_BYTES = 15 * 1024 * 1024;
 
