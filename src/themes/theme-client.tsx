@@ -28,6 +28,9 @@ const ON_DEMAND: Record<
     import("./greysteed/client").then((m) => m.GreysteedClient),
   ),
   adire: dynamic(() => import("./adire/client").then((m) => m.AdireClient)),
+  balogun: dynamic(() =>
+    import("./balogun/client").then((m) => m.BalogunClient),
+  ),
 };
 
 export function ThemeClient({

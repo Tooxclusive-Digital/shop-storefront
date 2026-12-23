@@ -1,13 +1,14 @@
 /*
- * Adire's look for the pages every theme shares: checkout, signing in, the
- * account, the blog, contact. Loaded with ./client.tsx, so only Adire's
- * shops have it. Nothing here hides or moves anything; it is type, fields
+ * The look of the pages the themes share: checkout, signing in, the
+ * account, the blog, contact. Adire and Balogun both load it with their
+ * client.tsx, so only their shops have it. Nothing here hides or moves anything; it is type, fields
  * and corners. The rules sit outside Tailwind's layers, which is what lets
  * them win over the classes in the shared files.
  */
 
-/* Headings in Adire are large and light. Its own pages say so themselves. */
-main :is(h1, h2):is(.font-semibold, .font-bold, .font-extrabold, .font-medium) {
+/* The checkout's headings, on every theme that uses these styles. */
+:is([data-page="checkout"], [data-page="order"])
+  :is(h1, h2):is(.font-semibold, .font-bold, .font-extrabold, .font-medium) {
   font-weight: 400;
   letter-spacing: -0.015em;
 }

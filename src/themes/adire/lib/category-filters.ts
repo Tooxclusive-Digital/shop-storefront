@@ -76,6 +76,14 @@ const isMixed = (name: string) =>
     name,
   );
 
+/** The one shade that shows a colour, or nothing when no single one does. */
+export function shadeOf(name: string, own?: string | null) {
+  if (own) return resolveColorSwatch(name, own);
+  if (isMixed(name)) return undefined;
+  const shade = resolveColorSwatch(name);
+  return shade === NO_SHADE ? undefined : shade;
+}
+
 /** The options these products come in, the most used first. */
 export function optionFilters(products: Product[]): OptionFilter[] {
   const groups = new Map<

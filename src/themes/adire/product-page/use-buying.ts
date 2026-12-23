@@ -147,11 +147,12 @@ export function useBuying(product: Product) {
     });
   };
 
-  /** Adds it. False when something is still to be picked. */
-  const buy = async (): Promise<boolean> => {
+  const put = async (
+    quiet?: boolean,
+  ): Promise<"added" | "unpicked" | "failed"> => {
     if (unset.length) {
       setAsked(true);
-      return false;
+      return "unpicked";
     }
     if (quotes) {
       dispatch(
@@ -169,11 +170,13 @@ export function useBuying(product: Product) {
         }),
       );
       track();
-      return true;
+      return "added";
     }
-    if (!exists || !inStock) return true;
-    if (await add(product, variation, attributes, quantity)) track();
-    return true;
+    if (!exists || !inStock) return "failed";
+    if (!(await add(product, variation, attributes, quantity, quiet)))
+      return "failed";
+    track();
+    return "added";
   };
 
   return {
@@ -194,7 +197,10 @@ export function useBuying(product: Product) {
     setQuantity,
     quotes,
     adding,
-    buy,
+    /** Adds it. False when something is still to be picked. */
+    buy: async () => (await put()) !== "unpicked",
+    /** Adds it with the bag left closed, on the way to checkout. */
+    buyNow: () => put(true),
     /** "Plum, M" */
     summary: options
       .map((o) => (o.options.length > 1 ? picks[o.name] : null))

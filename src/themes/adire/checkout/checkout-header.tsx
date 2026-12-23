@@ -7,7 +7,14 @@ import type { StorefrontConfigV1 } from "@/config/types/types";
 import { Logo } from "../layout/logo";
 
 /** The logo, the way back to the bag, and nothing else to wander to. */
-export function CheckoutHeader({ config }: { config: StorefrontConfigV1 }) {
+export function CheckoutHeader({
+  config,
+  back = "Back to your bag",
+}: {
+  config: StorefrontConfigV1;
+  /** What the way back is called: the theme's word for the bag. */
+  back?: string;
+}) {
   // A payment link has no bag behind it.
   const hasBag = usePathname()?.startsWith("/checkout");
 
@@ -17,11 +24,11 @@ export function CheckoutHeader({ config }: { config: StorefrontConfigV1 }) {
         {hasBag ? (
           <Link
             href="/cart"
-            aria-label="Back to your bag"
+            aria-label={back}
             className="-ml-2 inline-flex min-h-11 items-center gap-1 justify-self-start underline-offset-[6px] hover:underline"
           >
             <ChevronLeft className="size-6" strokeWidth={1.5} aria-hidden />
-            <span className="hidden sm:inline">Back to your bag</span>
+            <span className="hidden sm:inline">{back}</span>
           </Link>
         ) : (
           <span />

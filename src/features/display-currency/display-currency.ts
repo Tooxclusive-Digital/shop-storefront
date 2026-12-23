@@ -20,7 +20,13 @@ export type DisplayCurrencyOption = {
 export const DISPLAY_CURRENCY_COOKIE = "display_currency";
 
 /** Themes whose headers carry the selector. lsahome deliberately doesn't. */
-export const DISPLAY_CURRENCY_THEMES = new Set(["modave", "venam", "andrea"]);
+export const DISPLAY_CURRENCY_THEMES = new Set([
+  "modave",
+  "venam",
+  "andrea",
+  "adire",
+  "balogun",
+]);
 
 /**
  * The currency a shopper's time zone suggests, for a first visit with no

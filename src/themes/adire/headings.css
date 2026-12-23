@@ -1,0 +1,6 @@
+/* Headings in Adire are large and light. Its own pages say so themselves;
+ * this is for the pages it shares with the other themes. */
+main :is(h1, h2):is(.font-semibold, .font-bold, .font-extrabold, .font-medium) {
+  font-weight: 400;
+  letter-spacing: -0.015em;
+}

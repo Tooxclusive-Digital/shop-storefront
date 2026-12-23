@@ -4,6 +4,8 @@ import { ProductPageSkeleton } from "./product-page.skeleton";
 import { ShopPageSkeleton } from "./shop-page.skeleton";
 import { ProductPageSkeleton as AdireProductPageSkeleton } from "@/themes/adire/product-page/product-page-skeleton";
 import { CategorySkeleton as AdireCategorySkeleton } from "@/themes/adire/category/category-skeleton";
+import { ProductPageSkeleton as BalogunProductPageSkeleton } from "@/themes/balogun/product-page/product-page-skeleton";
+import { CategorySkeleton as BalogunCategorySkeleton } from "@/themes/balogun/category/category-skeleton";
 import { CollectionPageSkeleton as LsaHomeCollectionPageSkeleton } from "@/themes/lsahome/collections/collection-page.skeleton";
 
 /**
@@ -13,6 +15,7 @@ import { CollectionPageSkeleton as LsaHomeCollectionPageSkeleton } from "@/theme
  */
 export function collectionPageSkeletonFor(themeKey: string | null | undefined) {
   if (themeKey === "adire") return <AdireCategorySkeleton />;
+  if (themeKey === "balogun") return <BalogunCategorySkeleton />;
   return themeKey === "lsahome" ? (
     <LsaHomeCollectionPageSkeleton />
   ) : (
@@ -23,6 +26,7 @@ export function collectionPageSkeletonFor(themeKey: string | null | undefined) {
 /** The hub's loading state: lsahome's hub has its sidebar-and-grid frame. */
 export function collectionsHubSkeletonFor(themeKey: string | null | undefined) {
   if (themeKey === "adire") return <AdireCategorySkeleton />;
+  if (themeKey === "balogun") return <BalogunCategorySkeleton />;
   return themeKey === "lsahome" ? (
     <LsaHomeCollectionPageSkeleton />
   ) : (
@@ -31,17 +35,13 @@ export function collectionsHubSkeletonFor(themeKey: string | null | undefined) {
 }
 
 export function shopPageSkeletonFor(themeKey: string | null | undefined) {
-  return themeKey === "adire" ? (
-    <AdireCategorySkeleton />
-  ) : (
-    <ShopPageSkeleton />
-  );
+  if (themeKey === "adire") return <AdireCategorySkeleton />;
+  if (themeKey === "balogun") return <BalogunCategorySkeleton />;
+  return <ShopPageSkeleton />;
 }
 
 export function productPageSkeletonFor(themeKey: string | null | undefined) {
-  return themeKey === "adire" ? (
-    <AdireProductPageSkeleton />
-  ) : (
-    <ProductPageSkeleton />
-  );
+  if (themeKey === "adire") return <AdireProductPageSkeleton />;
+  if (themeKey === "balogun") return <BalogunProductPageSkeleton />;
+  return <ProductPageSkeleton />;
 }

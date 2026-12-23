@@ -26,11 +26,19 @@ export function useCategoryProducts(
   all: boolean,
   /** How many the page asked for; fewer means there are no more. */
   firstSize = CATEGORY_PAGE_SIZE,
+  /** Only what matches these words. The page arrives with none of it. */
+  search?: string,
 ) {
-  const more = first.length >= firstSize;
+  const more = search !== undefined || first.length >= firstSize;
   const { data, hasNextPage, isFetching, isError, fetchNextPage } =
     useInfiniteQuery({
-      queryKey: ["adire-category", slug, first.length, first.at(-1)?.id],
+      queryKey: [
+        "adire-category",
+        slug,
+        search,
+        first.length,
+        first.at(-1)?.id,
+      ],
       initialPageParam: first.length,
       queryFn: async ({ pageParam }): Promise<Product[]> => {
         const res = await storefrontAxios.get(
@@ -41,7 +49,8 @@ export function useCategoryProducts(
             params: {
               limit: CATEGORY_PAGE_SIZE,
               offset: pageParam,
-              ...(slug === null ? {} : { order: "category" }),
+              ...(search ? { search } : {}),
+              ...(slug === null || search ? {} : { order: "category" }),
             },
             headers: { ...(await getStoreHostHeader()) },
           },

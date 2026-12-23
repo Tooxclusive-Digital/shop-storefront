@@ -6,7 +6,7 @@
  * categories come with it, and one that holds others shows all of theirs
  * instead of a separate hub.
  */
-const OWN_CATEGORY_PAGE = new Set(["adire"]);
+const OWN_CATEGORY_PAGE = new Set(["adire", "balogun"]);
 
 export const hasOwnCategoryPage = (themeKey?: string | null) =>
   !!themeKey && OWN_CATEGORY_PAGE.has(themeKey);

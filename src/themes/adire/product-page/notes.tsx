@@ -64,9 +64,30 @@ function Line({ note }: { note: ProductNoteV1 }) {
 }
 
 /**
+ * The merchant's lines, and one to the returns policy for a shop that has
+ * written one without setting anything here.
+ */
+export function productNotes(config: StorefrontConfigV1): ProductNoteV1[] {
+  const notes = savedNotes(config.ui?.product?.page);
+  if (
+    notes.some((n) => n.icon === "returns") ||
+    !hasPolicyContent("refund", config)
+  )
+    return notes;
+  return [
+    ...notes,
+    {
+      icon: "returns",
+      title: "Returns and refunds",
+      text: "Read how they work",
+      href: "/policies/refund-policy",
+    },
+  ];
+}
+
+/**
  * What a shopper wants to know before buying: delivery, pickup and
- * returns, in the shop's own words, and a way to ask. A shop that has
- * written a returns policy gets a line to it without setting anything.
+ * returns, in the shop's own words, and a way to ask.
  */
 export function Notes({
   config,
@@ -77,17 +98,7 @@ export function Notes({
 }) {
   const extras = config.ui?.product?.page;
   const ask = useAskShop();
-  const notes = savedNotes(extras);
-  if (
-    !notes.some((n) => n.icon === "returns") &&
-    hasPolicyContent("refund", config)
-  )
-    notes.push({
-      icon: "returns",
-      title: "Returns and refunds",
-      text: "Read how they work",
-      href: "/policies/refund-policy",
-    });
+  const notes = productNotes(config);
   const asks = extras?.askShop !== false && !!ask;
   if (!notes.length && !asks) return null;
 

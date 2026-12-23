@@ -5,16 +5,8 @@ import { getProductBySlugWithVariations } from "@/features/Products/actions/prod
 import { PRODUCT_IMAGE_PLACEHOLDER } from "@/shared/constants/images";
 import { container, sectionTitle, textLink } from "../../lib/styles";
 import { ProductBuy, ProductPrice } from "../../parts";
+import { plainWords } from "../section-data";
 import { SectionHead } from "../section-head";
-
-/** The words of a description, without its formatting. */
-const plain = (html?: string | null) =>
-  (html ?? "")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/\s+/g, " ")
-    .trim();
 
 /** One product, large, ready to buy without leaving the page. */
 export async function FeaturedProduct({
@@ -26,7 +18,8 @@ export async function FeaturedProduct({
   const product = await getProductBySlugWithVariations(config.slug);
   if (!product) return null;
 
-  const about = plain(product.short_description) || plain(product.description);
+  const about =
+    plainWords(product.short_description) || plainWords(product.description);
   const photos = (product.images ?? []).slice(0, 2);
   const photoLast = config.layout?.imagePosition === "right";
 

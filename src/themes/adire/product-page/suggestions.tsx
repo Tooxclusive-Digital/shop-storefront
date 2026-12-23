@@ -1,7 +1,6 @@
 "use client";
 
 import type { ProductPageExtrasV1 } from "@/config/types/pages/Product/product-page.types";
-import { useLinkedProductsQuery } from "@/features/Products/hooks/use-upsell-products";
 import type { Product } from "@/features/Products/types/products";
 import { getCategoryHref } from "@/shared/utils/getCategoryHref";
 import { productCategoryTrail } from "@/shared/utils/category-trail";
@@ -10,6 +9,7 @@ import { useHydrated } from "@/shared/hooks/use-hydrated";
 import { useAppSelector } from "@/store/hooks";
 import { selectRecentlyViewedItems } from "@/store/recentlyViewedSlice";
 import { ProductRow } from "../product/product-row";
+import { usePaired } from "./use-paired";
 
 const MOST = 8;
 
@@ -25,11 +25,7 @@ export function GoesWellWith({
   title?: string;
   skip?: string[];
 }) {
-  const { data: paired = [] } = useLinkedProductsQuery(
-    product.id,
-    "cross_sell",
-    true,
-  );
+  const paired = usePaired(product.id);
   const seen = new Set([product.slug, ...skip]);
   const all = [...paired, ...related].filter(
     (p) => p?.slug && !seen.has(p.slug) && seen.add(p.slug),
@@ -54,13 +50,13 @@ export function GoesWellWith({
   );
 }
 
-/** What the shopper opened before this. */
-export function RecentlyViewed({ slug }: { slug: string }) {
+/** What the shopper opened before this one, the latest first. */
+export function useLastViewed(slug: string): Product[] {
   const hydrated = useHydrated();
   const items = useAppSelector(selectRecentlyViewedItems);
-  if (!hydrated) return null;
+  if (!hydrated) return [];
 
-  const products = items
+  return items
     .filter((i) => i.slug && i.slug !== slug)
     .slice(0, MOST)
     .map(
@@ -81,6 +77,10 @@ export function RecentlyViewed({ slug }: { slug: string }) {
           categories: [],
         }) as unknown as Product,
     );
+}
+
+function RecentlyViewed({ slug }: { slug: string }) {
+  const products = useLastViewed(slug);
   // One on its own is a row with a hole in it.
   if (products.length < 2) return null;
   return <ProductRow title="You looked at" products={products} />;

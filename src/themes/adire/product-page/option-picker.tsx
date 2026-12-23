@@ -47,7 +47,7 @@ const focus =
   "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-foreground";
 
 /** Left and right move between the values, as in any set of radio buttons. */
-const onArrows = (e: React.KeyboardEvent<HTMLDivElement>) => {
+export const onArrows = (e: React.KeyboardEvent<HTMLDivElement>) => {
   const step =
     e.key === "ArrowRight" || e.key === "ArrowDown"
       ? 1

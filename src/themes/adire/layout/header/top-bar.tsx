@@ -36,7 +36,17 @@ function Message({
  * The strip above the header. A laptop has room for two messages, one at
  * each end. More than that, or two on a phone, take turns.
  */
-export function TopBar({ topBar }: { topBar: HeaderConfigV1["topBar"] }) {
+export function TopBar({
+  topBar,
+  className = "bg-primary text-primary-foreground",
+  within = container,
+}: {
+  topBar: HeaderConfigV1["topBar"];
+  /** Its colours. */
+  className?: string;
+  /** Its side margins. */
+  within?: string;
+}) {
   const slides = (topBar?.slides ?? []).filter((s) => s.text?.trim());
   const [shown, setShown] = useState(0);
   const [held, setHeld] = useState(false);
@@ -55,13 +65,13 @@ export function TopBar({ topBar }: { topBar: HeaderConfigV1["topBar"] }) {
 
   return (
     <div
-      className="bg-primary text-primary-foreground"
+      className={className}
       onMouseEnter={() => setHeld(true)}
       onMouseLeave={() => setHeld(false)}
       onFocus={() => setHeld(true)}
       onBlur={() => setHeld(false)}
     >
-      <div className={container}>
+      <div className={within}>
         <Message
           slide={current}
           className={`py-[7px] text-center text-[14px] leading-[1.5] lg:py-2 lg:text-[15px] ${pair ? "lg:hidden" : ""}`}

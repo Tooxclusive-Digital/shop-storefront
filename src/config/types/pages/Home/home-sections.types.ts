@@ -39,7 +39,8 @@ export type HomeSectionV1 =
   | VisitSectionV1
   | PoliciesSectionV1
   | ShopTheLookSectionV1
-  | TextColumnsSectionV1;
+  | TextColumnsSectionV1
+  | ShopByPriceSectionV1;
 
 /* ------------------------------------------------------------------ */
 /* Booking themes (Calla, Clair de Lune). The live data (services,    */
@@ -181,12 +182,12 @@ export type FeatureShowcaseSectionV1 = {
     className?: string; // e.g. "bg-muted", "bg-background", "bg-black text-white"
   };
 
-  /** Adire: a product to show beside the photo, by slug. */
+  /** Adire and Balogun: a product to show beside the photo, by slug. */
   productSlug?: string;
 };
 
 /**
- * One photo with the products in it beside it (Adire). Names, prices and
+ * One photo with the products in it beside it (Adire and Balogun). Names, prices and
  * stock come from the products; this only says which ones, and where each
  * sits in the photo.
  */
@@ -217,12 +218,27 @@ export type ShopTheLookSectionV1 = {
   bundleSlug?: string;
 };
 
-/** Two to four short texts in a row: delivery, returns, visiting (Adire). */
+/** Two to four short texts in a row: delivery, returns, visiting (Adire and
+ * Balogun). */
 export type TextColumnsSectionV1 = {
   type: "textColumns";
   enabled?: boolean;
   title?: string;
   items: { title: string; text: string; cta?: CtaConfig }[];
+};
+
+/** The shop's products in groups by price, one group at a time (Balogun). */
+export type ShopByPriceSectionV1 = {
+  type: "shopByPrice";
+  enabled?: boolean;
+  title?: string;
+  subtitle?: string;
+  /** Where one group ends and the next starts, in the shop's currency:
+   * 15000, 30000 and 60000 make four. Worked out from the shop's own
+   * prices when empty. */
+  steps?: number[];
+  /** Products shown in each group. */
+  limit?: number;
 };
 
 export type FeaturedProductSectionV1 = {

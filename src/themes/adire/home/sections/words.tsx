@@ -9,9 +9,9 @@ import type {
   TestimonialsSectionV1,
   TextColumnsSectionV1,
 } from "@/config/types/pages/Home/home-sections.types";
-import { listServices } from "@/features/Services/actions/services";
 import { formatServicePrice } from "@/features/Services/ui/service-card";
 import { container, outlineButton, textLink } from "../../lib/styles";
+import { pickedServices } from "../section-data";
 import { SectionHead } from "../section-head";
 
 const columns = (n: number) =>
@@ -249,12 +249,7 @@ export async function Services({
 }: {
   config: FeaturedServicesSectionV1;
 }) {
-  if (!config.services?.length) return null;
-  const byId = new Map((await listServices()).map((s) => [s.id, s]));
-  const picked = config.services.flatMap((p) => {
-    const service = byId.get(p.serviceId);
-    return service?.isActive ? [service] : [];
-  });
+  const picked = await pickedServices(config);
   if (!picked.length) return null;
 
   return (

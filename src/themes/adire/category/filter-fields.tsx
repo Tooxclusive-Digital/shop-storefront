@@ -143,7 +143,7 @@ function Field({
   );
 }
 
-function Values({
+export function Values({
   option,
   picked,
   onPick,
@@ -211,11 +211,19 @@ function Values({
 }
 
 /** The colour itself, or for a print a small piece of the product's photo. */
-function Shade({ value }: { value: FilterValue }) {
+export function Shade({
+  value,
+  small,
+}: {
+  value: FilterValue;
+  small?: boolean;
+}) {
   return (
     <span
       aria-hidden
-      className="relative size-[22px] shrink-0 overflow-hidden rounded-full bg-secondary ring-1 ring-foreground/25"
+      className={`relative shrink-0 overflow-hidden rounded-full bg-secondary ring-1 ring-foreground/25 ${
+        small ? "size-[18px]" : "size-[22px]"
+      }`}
       style={value.hex ? { backgroundColor: value.hex } : undefined}
     >
       {!value.hex && value.photo ? (
@@ -231,21 +239,30 @@ function Shade({ value }: { value: FilterValue }) {
   );
 }
 
-function Check({
+export function Check({
   label,
   count,
   checked,
   onChange,
   shade,
+  dense,
 }: {
   label: string;
   count?: number;
   checked: boolean;
   onChange: () => void;
   shade?: React.ReactNode;
+  /** Closer together, for a long column beside the products. */
+  dense?: boolean;
 }) {
   return (
-    <label className="flex min-h-10 min-w-0 cursor-pointer items-center gap-2.5 text-[16px] max-lg:min-h-11">
+    <label
+      className={`flex min-w-0 cursor-pointer items-center gap-2.5 max-lg:min-h-11 ${
+        dense
+          ? "min-h-[34px] text-[15px] touch:min-h-11"
+          : "min-h-10 text-[16px]"
+      }`}
+    >
       <input
         type="checkbox"
         checked={checked}
@@ -269,14 +286,14 @@ function Check({
 // Only the handles take the pointer, so one slider doesn't cover the other.
 const slider = [
   "pointer-events-none absolute inset-x-0 top-0 h-6 w-full appearance-none bg-transparent focus-visible:outline-none",
-  "[&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:size-6 [&::-webkit-slider-thumb]:cursor-grab [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-foreground [&::-webkit-slider-thumb]:bg-background",
-  "[&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:box-border [&::-moz-range-thumb]:size-6 [&::-moz-range-thumb]:cursor-grab [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-foreground [&::-moz-range-thumb]:bg-background",
+  "[&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:size-6 [&::-webkit-slider-thumb]:cursor-grab [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-current [&::-webkit-slider-thumb]:bg-background",
+  "[&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:box-border [&::-moz-range-thumb]:size-6 [&::-moz-range-thumb]:cursor-grab [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-current [&::-moz-range-thumb]:bg-background",
   "focus-visible:[&::-webkit-slider-thumb]:outline-2 focus-visible:[&::-webkit-slider-thumb]:outline-offset-2 focus-visible:[&::-webkit-slider-thumb]:outline-foreground",
   "focus-visible:[&::-moz-range-thumb]:outline-2 focus-visible:[&::-moz-range-thumb]:outline-offset-2 focus-visible:[&::-moz-range-thumb]:outline-foreground",
 ].join(" ");
 
 /** Two handles on one line. The products change when a handle is let go. */
-function PriceRange({
+export function PriceRange({
   bounds,
   min,
   max,
@@ -327,7 +344,7 @@ function PriceRange({
       <div className="relative h-6">
         <div className="absolute inset-x-0 top-[11px] h-0.5 bg-foreground/20" />
         <div
-          className="absolute top-[11px] h-0.5 bg-foreground"
+          className="absolute top-[11px] h-0.5 bg-current"
           style={{ left: `${at(low)}%`, right: `${100 - at(high)}%` }}
         />
         <input
@@ -354,7 +371,7 @@ function PriceRange({
           className={slider}
         />
       </div>
-      <div className="mt-2 flex justify-between text-[16px]">
+      <div className="mt-2 flex justify-between text-[16px] text-foreground">
         <span>{money(low)}</span>
         <span>{money(high)}</span>
       </div>

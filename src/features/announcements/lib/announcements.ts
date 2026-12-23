@@ -28,6 +28,7 @@ export const THEMES_WITH_TOP_BAR = new Set([
   "serene-v1",
   "greysteed-v1",
   "adire",
+  "balogun",
 ]);
 
 /** Never interrupt someone buying, signing in or reading a policy. */

@@ -47,6 +47,8 @@ export type CartUIPayload = {
   attributes?: Record<string, any>;
   description?: string | null;
   weightKg?: number;
+  /** Leaves the cart panel closed. */
+  quiet?: boolean;
 };
 
 async function callApi(method: "POST" | "PATCH" | "DELETE", body: any) {

@@ -12,17 +12,29 @@ import { SetPieces } from "./set-pieces";
 import type { BagItem } from "./use-bag";
 
 /**
- * "Linen Trousers" from "Linen Trousers - Mustard / XS": the basket names
- * a line by its options too, and those are written underneath already.
+ * A line's name, and what was picked. The basket names a line by both,
+ * "Linen Trousers - Mustard / XS", and only the browser that added it also
+ * holds the picks on their own; without them they are read from the name.
  */
-const nameWithoutOptions = (name: string, options: string[]) => {
-  const at = name.lastIndexOf(" - ");
-  if (at < 1 || !options.length) return name;
-  const tail = name.slice(at + 3).split(" / ");
-  return tail.every((t) => options.includes(t.trim()))
-    ? name.slice(0, at)
-    : name;
-};
+export function lineWords(item: BagItem) {
+  const full = item.name ?? item.slug;
+  const picked = Object.values(
+    (item.attributes ?? {}) as Record<string, string | null>,
+  ).filter((value): value is string => !!value);
+  const at = full.lastIndexOf(" - ");
+  if (at < 1) return { name: full, options: picked };
+
+  const tail = full
+    .slice(at + 3)
+    .split(" / ")
+    .map((t) => t.trim());
+  const isPicks = picked.length
+    ? tail.every((t) => picked.includes(t))
+    : !!item.variantId && !item.bundleSelections;
+  return isPicks
+    ? { name: full.slice(0, at), options: picked.length ? picked : tail }
+    : { name: full, options: picked };
+}
 
 /** One product in the bag: how many, what it comes to, and taking it out. */
 export function BagLine({
@@ -44,10 +56,7 @@ export function BagLine({
   const quantity = Math.max(1, Number(item.quantity ?? 1));
   const max = typeof item.maxQty === "number" ? item.maxQty : null;
   const soldOut = max !== null && max <= 0;
-  const options = Object.values(
-    (item.attributes ?? {}) as Record<string, string | null>,
-  ).filter((value): value is string => !!value);
-  const name = nameWithoutOptions(item.name ?? item.slug, options);
+  const { name, options } = lineWords(item);
   const href = `/products/${item.slug}`;
 
   return (

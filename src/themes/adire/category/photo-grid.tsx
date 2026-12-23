@@ -116,7 +116,13 @@ export function PhotoGrid({
 }
 
 /** Asks for more products a couple of screens before the last of them. */
-function More({ failed, onMore }: { failed: boolean; onMore: () => void }) {
+export function More({
+  failed,
+  onMore,
+}: {
+  failed: boolean;
+  onMore: () => void;
+}) {
   const mark = useRef<HTMLDivElement | null>(null);
   const ask = useEffectEvent(onMore);
 
