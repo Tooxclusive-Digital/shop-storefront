@@ -17,7 +17,7 @@ export function HomeStoresSection({ config }: { config: HomeStoresSectionV1 }) {
             alt={config.image.alt ?? ""}
             fill
             sizes="(min-width: 1024px) 52vw, 100vw"
-            className="object-cover object-[50%_40%]"
+            className="object-cover object-[50%_12%]"
           />
         </div>
         <div>
