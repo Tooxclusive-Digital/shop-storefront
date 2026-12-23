@@ -165,7 +165,8 @@ function Page({ product, relatedProducts, reviews, config, user }: Props) {
     rating,
     reviews: product.rating_count ?? 0,
   };
-  const delivery = savedNotes(extras).find((n) => n.icon === "delivery")?.title;
+  const note = savedNotes(extras).find((n) => n.icon === "delivery");
+  const delivery = [note?.title, note?.text].filter(Boolean).join(": ");
 
   return (
     <>

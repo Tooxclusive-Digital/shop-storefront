@@ -17,6 +17,7 @@ import { BagLine } from "../../bag/bag-line";
 import { useBag } from "../../bag/use-bag";
 import { iconButton, solidButton, textLink } from "../../lib/styles";
 import { wholeAmounts } from "../../product/product-price";
+import { useReturnFocus } from "../../lib/use-return-focus";
 
 /** The Bag button in the header: words on a laptop, an icon on a phone. */
 export function BagButton() {
@@ -64,6 +65,7 @@ export function BagButton() {
 
 /** What is in the bag, over the page. */
 export function BagPanel() {
+  const focus = useReturnFocus();
   const dispatch = useAppDispatch();
   const pathname = usePathname();
   const isOpen = useAppSelector(selectCartIsOpen);
@@ -81,6 +83,7 @@ export function BagPanel() {
       onOpenChange={(open) => dispatch(open ? openCart() : closeCart())}
     >
       <SheetContent
+        {...focus}
         hideClose
         aria-describedby={undefined}
         className="w-full max-w-none gap-0 border-0 bg-background text-[16px] text-foreground sm:max-w-[460px] lg:text-[17px]"

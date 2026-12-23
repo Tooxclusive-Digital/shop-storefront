@@ -2,6 +2,9 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
+import { refreshCartAndHydrate } from "@/store/cart-refresh-thunk";
+import { openCart } from "@/store/cartSlice";
+import { useAppDispatch } from "@/store/hooks";
 import type { BundlePageClient } from "@/themes/modave/product/ProductDetails/variants/Bundle/bundle-page-client";
 import { useBundle } from "@/features/Products/hooks/use-bundle";
 import { normOption } from "@/features/Products/lib/variant-options";
@@ -41,6 +44,7 @@ function Page({
   afterDetails,
   recommendations,
 }: Props) {
+  const dispatch = useAppDispatch();
   const money = useDisplayMoney();
   const gap = useDisplayPriceDifference();
   const set = useBundle(bundle, product);
@@ -70,7 +74,13 @@ function Page({
       return;
     }
     const failed = await set.addToBag();
-    if (failed) toast.error(failed);
+    if (failed) {
+      toast.error(failed);
+      return;
+    }
+    // One product opens the bag by itself; a set is only known to the server.
+    await dispatch(refreshCartAndHydrate());
+    dispatch(openCart());
   };
 
   const price = pricing ? (

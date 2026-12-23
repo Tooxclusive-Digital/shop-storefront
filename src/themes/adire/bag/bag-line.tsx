@@ -3,12 +3,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Minus, Plus } from "lucide-react";
-import { BundleSelectionsList } from "@/features/cart/ui/bundle-selections-list";
 import { OneOrderLimit } from "@/features/cart/ui/one-order-limit";
 import { useDisplayLineMoney } from "@/features/display-currency/hooks/use-display-money";
 import { PRODUCT_IMAGE_PLACEHOLDER } from "@/shared/constants/images";
 import { iconButton, textLink } from "../lib/styles";
 import { wholeAmounts } from "../product/product-price";
+import { SetPieces } from "./set-pieces";
 import type { BagItem } from "./use-bag";
 
 /**
@@ -83,10 +83,7 @@ export function BagLine({
               <p className="text-muted-foreground">{options.join(", ")}</p>
             ) : null}
             {item.bundleSelections ? (
-              <BundleSelectionsList
-                selections={item.bundleSelections}
-                onNavigate={onLeave}
-              />
+              <SetPieces pieces={item.bundleSelections} onLeave={onLeave} />
             ) : null}
             {soldOut ? (
               <p className="text-destructive">Sold out</p>

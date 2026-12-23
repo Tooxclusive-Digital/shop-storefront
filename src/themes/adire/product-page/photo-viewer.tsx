@@ -6,6 +6,7 @@ import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import * as Dialog from "@radix-ui/react-dialog";
 import type { ProductPhoto } from "../lib/product-photos";
 import { iconButton } from "../lib/styles";
+import { useReturnFocus } from "../lib/use-return-focus";
 
 /** The photos whole and as large as the screen, one at a time. */
 export function PhotoViewer({
@@ -19,6 +20,7 @@ export function PhotoViewer({
   name: string;
   onClose: () => void;
 }) {
+  const focus = useReturnFocus();
   const [track, setTrack] = useState<HTMLDivElement | null>(null);
   const [at, setAt] = useState(Math.min(start, photos.length - 1));
 
@@ -34,6 +36,7 @@ export function PhotoViewer({
     <Dialog.Root open onOpenChange={(open) => !open && onClose()}>
       <Dialog.Portal>
         <Dialog.Content
+          {...focus}
           aria-describedby={undefined}
           onKeyDown={(e) => {
             if (e.key === "ArrowRight") go(at + 1);

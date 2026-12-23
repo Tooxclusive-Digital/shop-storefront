@@ -8,6 +8,7 @@ import { specGroupsWithDiagram } from "@/features/Products/ui/ProductInfo/dimens
 import { ProductSpecBlocks } from "@/features/Products/ui/ProductInfo/product-spec-blocks";
 import { Sheet, SheetClose, SheetContent, SheetTitle } from "@/shared/ui/sheet";
 import { iconButton, textLink } from "../lib/styles";
+import { useReturnFocus } from "../lib/use-return-focus";
 
 /**
  * "Size guide" beside the sizes: the product's own measurements where it
@@ -20,6 +21,7 @@ export function SizeGuide({
   product: Product;
   guide?: ProductPageExtrasV1["sizeGuide"];
 }) {
+  const focus = useReturnFocus();
   const [open, setOpen] = useState(false);
   const measures = specGroupsWithDiagram(
     product.specs,
@@ -43,6 +45,7 @@ export function SizeGuide({
       </button>
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent
+          {...focus}
           hideClose
           aria-describedby={undefined}
           className="w-full max-w-none gap-0 border-0 bg-background text-[16px] text-foreground sm:max-w-[560px] lg:text-[17px]"
