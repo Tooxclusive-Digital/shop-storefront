@@ -6,7 +6,7 @@ import type {
 } from "@/config/types/pages/Home/home-sections.types";
 import { listStorefrontCategories } from "@/features/Collections/actions/get-collections";
 import { CATEGORY_IMAGE_PLACEHOLDER } from "@/shared/constants/images";
-import { categoryHref } from "../../lib/categories";
+import { categoryHref, mainCategories } from "../../lib/categories";
 import { isSaleName } from "../../lib/names";
 import { container, saleText } from "../../lib/styles";
 import { SectionHead } from "../section-head";
@@ -17,7 +17,7 @@ export async function CategoryNames({
 }: {
   config: TopCategoriesSectionV1;
 }) {
-  const categories = await listStorefrontCategories({ limit: 12 });
+  const categories = mainCategories(await listStorefrontCategories(), 12);
   if (!categories.length) return null;
 
   return (
@@ -63,7 +63,7 @@ export async function CategoryPhotos({
 }: {
   config: ProductCategoryGridSectionV1;
 }) {
-  const categories = await listStorefrontCategories({ limit: 8 });
+  const categories = mainCategories(await listStorefrontCategories(), 8);
   if (!categories.length) return null;
   // Rows that come out even: four across, or three when that fits better.
   const three = categories.length % 4 !== 0 && categories.length % 3 === 0;
