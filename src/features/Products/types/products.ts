@@ -150,6 +150,8 @@ export type WooProductApi = {
 // ✅ App-wide product type used in components
 export type Product = Omit<WooProductApi, "variations"> & {
   variations?: WooVariation[];
+  /** When it was added. The category lists send it; older APIs do not. */
+  date_created?: string | null;
 };
 
 // ✅ Props for gallery & other components

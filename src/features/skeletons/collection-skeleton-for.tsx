@@ -1,5 +1,6 @@
 import { CollectionPageSkeleton } from "./collection-page.skeleton";
 import { CollectionsHubSkeleton } from "./collections-hub.skeleton";
+import { CategorySkeleton as AdireCategorySkeleton } from "@/themes/adire/category/category-skeleton";
 import { CollectionPageSkeleton as LsaHomeCollectionPageSkeleton } from "@/themes/lsahome/collections/collection-page.skeleton";
 
 /**
@@ -8,6 +9,7 @@ import { CollectionPageSkeleton as LsaHomeCollectionPageSkeleton } from "@/theme
  * one skeleton rather than a logo screen and then a skeleton.
  */
 export function collectionPageSkeletonFor(themeKey: string | null | undefined) {
+  if (themeKey === "adire") return <AdireCategorySkeleton />;
   return themeKey === "lsahome" ? (
     <LsaHomeCollectionPageSkeleton />
   ) : (
@@ -17,6 +19,7 @@ export function collectionPageSkeletonFor(themeKey: string | null | undefined) {
 
 /** The hub's loading state: lsahome's hub has its sidebar-and-grid frame. */
 export function collectionsHubSkeletonFor(themeKey: string | null | undefined) {
+  if (themeKey === "adire") return <AdireCategorySkeleton />;
   return themeKey === "lsahome" ? (
     <LsaHomeCollectionPageSkeleton />
   ) : (

@@ -10,13 +10,13 @@ import {
   ThemeClientProvider,
   type FacadeComponents,
 } from "../theme-client-context";
-// Adire's own product, category and bundle pages are next. Until then it
+// Adire's own product and bundle pages are next. Until then it
 // borrows Modave's, which every shop downloads already.
-import { CollectionPageClient } from "../modave/collections/collection-page-client";
 import { CollectionsHubPageClient } from "../modave/collections/collections-hub-page-client";
 import { BundlePageClient } from "../modave/product/ProductDetails/variants/Bundle/bundle-page-client";
 import { QuickViewDialog } from "../modave/product/ProductQuickView/quick-view-modal";
 import { ProductPageClient } from "../modave/product/product-page-client";
+import { CategoryPage } from "./category/category-page";
 import { SiteFooterSwitch, SiteHeaderSwitch } from "./layout/site-chrome";
 import { Look } from "./product/look";
 import { ProductBuy } from "./product/product-buy";
@@ -38,7 +38,7 @@ const facades = {
   ProductRailSkeleton,
   QuickViewDialog,
   BundlePageClient,
-  CollectionPageClient,
+  CollectionPageClient: CategoryPage,
   CollectionsHubPageClient,
 } satisfies FacadeComponents;
 

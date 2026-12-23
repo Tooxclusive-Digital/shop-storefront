@@ -5,10 +5,17 @@ import { notFound } from "next/navigation";
 import { getStorefrontConfig } from "@/config/runtime/get-storefront-config";
 import { buildMetadata } from "@/shared/seo/build-metadata";
 import { getRequestBaseUrl } from "@/shared/seo/get-request-base-url";
-import { listCollectionProducts } from "@/features/Collections/actions/get-collections";
+import {
+  listCollectionProducts,
+  listStorefrontCategories,
+} from "@/features/Collections/actions/get-collections";
 import { CollectionPageClient } from "@/features/Collections/ui/collection-page-client";
 import { collectionPageSkeletonFor } from "@/features/skeletons/collection-skeleton-for";
 import { CollectionJsonLd } from "@/shared/seo/collection-json-ld";
+import {
+  CATEGORY_PAGE_SIZE,
+  hasOwnCategoryPage,
+} from "@/themes/category-pages";
 
 type PageProps = {
   params: Promise<{ slug: string }>;
@@ -18,8 +25,11 @@ type PageProps = {
 async function loadCollectionPage(slug: string) {
   const config = await getStorefrontConfig();
   const data = await listCollectionProducts(slug, {
-    perPage: 50,
+    perPage: CATEGORY_PAGE_SIZE,
     includeChildren: true,
+    ...(hasOwnCategoryPage(config.meta?.themeKey) && {
+      order: "category" as const,
+    }),
   });
   return { config, data };
 }
@@ -92,7 +102,12 @@ async function CollectionPageContent({ slug }: { slug: string }) {
 
   if (!data?.category) return notFound();
 
-  const baseUrl = await getRequestBaseUrl();
+  const [baseUrl, categories] = await Promise.all([
+    getRequestBaseUrl(),
+    hasOwnCategoryPage(config.meta?.themeKey)
+      ? listStorefrontCategories()
+      : undefined,
+  ]);
 
   const category = data.category as any;
   const categorySlug = (category?.slug ?? slug).toLowerCase();
@@ -121,6 +136,7 @@ async function CollectionPageContent({ slug }: { slug: string }) {
         category={category}
         products={data.products}
         collectionsConfig={config.pages?.collections} // UI-only (optional)
+        categories={categories}
       />
     </>
   );

@@ -7,7 +7,10 @@
  */
 import * as React from "react";
 import { useThemeKey } from "@/themes/use-theme-key";
-import { useThemeComponents } from "@/themes/theme-client-context";
+import {
+  useThemeComponents,
+  type FacadeComponents,
+} from "@/themes/theme-client-context";
 import { CollectionPageClient as ModaveCollectionPageClient } from "@/themes/modave/collections/collection-page-client";
 import { CollectionPageClient as LsaHomeCollectionPageClient } from "@/themes/lsahome/collections/collection-page-client";
 
@@ -20,7 +23,7 @@ const BY_THEME: Record<
 };
 
 export function CollectionPageClient(
-  props: React.ComponentProps<typeof ModaveCollectionPageClient>,
+  props: React.ComponentProps<FacadeComponents["CollectionPageClient"]>,
 ) {
   const key = useThemeKey();
   const own = useThemeComponents();

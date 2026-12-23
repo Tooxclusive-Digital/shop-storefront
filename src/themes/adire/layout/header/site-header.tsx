@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { FileText, Search } from "lucide-react";
@@ -43,6 +43,20 @@ export function SiteHeader({ config }: { config: StorefrontConfigV1 }) {
     [nav?.items, config.ui?.headerMenu],
   );
 
+  // How tall the header is, for what stays under it as the page scrolls.
+  const measure = useCallback((el: HTMLElement | null) => {
+    if (!el) return;
+    const root = document.documentElement.style;
+    const watch = new ResizeObserver(() =>
+      root.setProperty("--adire-header", `${el.offsetHeight}px`),
+    );
+    watch.observe(el);
+    return () => {
+      watch.disconnect();
+      root.removeProperty("--adire-header");
+    };
+  }, []);
+
   const beside = fitsBesideLogo(items);
   const showSearch = icons?.search !== false;
   const showBag = icons?.cart !== false;
@@ -52,7 +66,10 @@ export function SiteHeader({ config }: { config: StorefrontConfigV1 }) {
     <>
       <TopBar topBar={config.header?.topBar} />
       {nav?.enabled === false ? null : (
-        <header className="sticky top-0 z-40 border-b border-border bg-background text-[17px] text-foreground">
+        <header
+          ref={measure}
+          className="sticky top-0 z-40 border-b border-border bg-background text-[17px] text-foreground"
+        >
           <div className="mx-auto grid h-15 max-w-[100rem] grid-cols-[96px_minmax(0,1fr)_96px] items-center px-2 md:px-6 lg:h-20 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:gap-6 lg:px-12">
             <div className="flex items-center">
               <MobileMenu items={items} config={config} />
