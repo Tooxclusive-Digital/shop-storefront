@@ -161,6 +161,21 @@ function shippingAddressFrom(
   };
 }
 
+/**
+ * The cart's row behind a line in the checkout. Two rows can hold the same
+ * set with different picks, so a set is matched by its picks too.
+ */
+function findCartLine(cartItems: any[], item: any) {
+  const picks = (it: any) =>
+    JSON.stringify(it?.metadata?.bundleSelections ?? null);
+  const same = cartItems.filter((it) =>
+    item.variantId
+      ? it.variantId === item.variantId
+      : it.productId === item.productId && !it.variantId,
+  );
+  return same.find((it) => picks(it) === picks(item)) ?? null;
+}
+
 export function useCheckoutController(checkoutId: string) {
   const router = useRouter();
   const form = useCheckoutForm();
@@ -540,6 +555,57 @@ export function useCheckoutController(checkoutId: string) {
       await syncCheckoutAfterDiscount();
     },
     onError: async (err: any) => {
+      toast.error(getErrMsg(err));
+    },
+  });
+
+  // -----------------------------
+  // Mutation: take a product out of the order
+  // -----------------------------
+  // The checkout copies its lines from the cart, so the product leaves the
+  // cart and the checkout is brought up to date from it, which prices the
+  // discount and the delivery again too.
+  const removeItemMutation = useMutation({
+    mutationFn: async (item: any) => {
+      const cart = await fetchJson("/api/cart");
+      if (!cart?.cartId || cart.cartId !== checkout?.cartId) {
+        throw new Error(
+          "This order was started somewhere else. Open your cart to change it.",
+        );
+      }
+      const line = findCartLine(cart.items ?? [], item);
+      // Not there any more (removed in another tab): nothing to remove,
+      // and the checkout only has to catch up.
+      if (line) {
+        await fetchJson("/api/cart", {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            // "<product>#<cart row>": exactly this line.
+            productOrVariantId: `${line.variantId ?? line.productId}#${line.id}`,
+          }),
+        });
+      }
+      return fetchJson(`/api/checkout/${checkoutId}/sync`, { method: "POST" });
+    },
+    onSuccess: (updated: any) => {
+      dispatch(refreshCartAndHydrate());
+      if (!updated?.items?.length) {
+        // The last one: there is no order left to place.
+        router.replace("/cart");
+        return;
+      }
+      qc.setQueryData(["checkout", checkoutId], updated);
+      qc.invalidateQueries({ queryKey: ["shippingOptions", checkoutId] });
+    },
+    onError: async (err: any) => {
+      if (isExpiredCheckout(err)) {
+        await refreshCheckout(checkoutId);
+        return;
+      }
+      // It may have left the cart before this failed.
+      dispatch(refreshCartAndHydrate());
+      qc.invalidateQueries({ queryKey: ["checkout", checkoutId] });
       toast.error(getErrMsg(err));
     },
   });
@@ -1172,6 +1238,12 @@ export function useCheckoutController(checkoutId: string) {
     isApplyingDiscountCode: applyDiscountCodeMutation.isPending,
     removeDiscountCode: removeDiscountCodeMutation.mutateAsync,
     isRemovingDiscountCode: removeDiscountCodeMutation.isPending,
+
+    // taking a product out of the order
+    removeItem: (item: any) => removeItemMutation.mutate(item),
+    removingItemId: removeItemMutation.isPending
+      ? (removeItemMutation.variables?.id ?? null)
+      : null,
 
     // actions
     onSubmit,

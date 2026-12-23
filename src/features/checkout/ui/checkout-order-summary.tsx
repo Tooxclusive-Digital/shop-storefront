@@ -55,7 +55,15 @@ function itemCount(items: any[]) {
   return items.reduce((sum, it) => sum + Number(it.quantity ?? 0), 0);
 }
 
-function OrderLines({ items }: { items: any[] }) {
+type CheckoutLines = {
+  items: any[];
+  /** Takes one product out of the order. Left out while paying. */
+  onRemoveItem?: (item: any) => void;
+  /** The one being taken out. */
+  removingItemId?: string | null;
+};
+
+function OrderLines({ items, onRemoveItem, removingItemId }: CheckoutLines) {
   if (items.length === 0) {
     return <p className="text-sm text-muted-foreground">Your cart is empty.</p>;
   }
@@ -67,6 +75,10 @@ function OrderLines({ items }: { items: any[] }) {
         <CartItemRow
           key={`${item.id}-${JSON.stringify(item.attributes)}`}
           item={item}
+          onRemove={onRemoveItem && (() => onRemoveItem(item))}
+          isRemoving={removingItemId === item.id}
+          // One at a time: each changes what the next one is priced with.
+          removeDisabled={!!removingItemId}
         />
       ))}
     </div>
@@ -336,9 +348,8 @@ export function CheckoutPlaceOrder({
   );
 }
 
-interface CheckoutOrderSummaryProps {
+interface CheckoutOrderSummaryProps extends CheckoutLines {
   form: CheckoutFormInstance;
-  items: any[];
   totals: CheckoutTotalsData;
   discount: CheckoutDiscountControls;
   relatedProducts?: Product[];
@@ -349,6 +360,8 @@ interface CheckoutOrderSummaryProps {
 export function CheckoutOrderSummary({
   form,
   items,
+  onRemoveItem,
+  removingItemId,
   totals,
   discount,
   relatedProducts = [],
@@ -373,7 +386,11 @@ export function CheckoutOrderSummary({
         {/* Capped so a long cart can't push the button out of the
             sticky column's reach. */}
         <div className="max-h-88 overflow-y-auto">
-          <OrderLines items={items} />
+          <OrderLines
+            items={items}
+            onRemoveItem={onRemoveItem}
+            removingItemId={removingItemId}
+          />
         </div>
 
         <div className="border-t pt-5">
@@ -410,6 +427,8 @@ export function CheckoutOrderSummary({
 export function CheckoutPhoneSummary({
   form,
   items,
+  onRemoveItem,
+  removingItemId,
   totals,
   discount,
   className,
@@ -429,7 +448,11 @@ export function CheckoutPhoneSummary({
         ) : null}
       </div>
 
-      <OrderLines items={items} />
+      <OrderLines
+        items={items}
+        onRemoveItem={onRemoveItem}
+        removingItemId={removingItemId}
+      />
 
       <div className="border-t pt-5">
         <DiscountCode discount={discount} />
