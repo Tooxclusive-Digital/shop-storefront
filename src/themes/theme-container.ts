@@ -25,6 +25,7 @@ export const THEME_MAX_WIDTH: Record<string, string> = {
   // `w-[95%] max-w-[88rem]`, so shared pages have to match or they pull
   // away from the chrome on wide screens.
   venam: "max-w-[88rem]",
+  adire: "max-w-[100rem]",
 };
 
 export const FALLBACK_MAX_WIDTH = "max-w-7xl";
@@ -39,11 +40,22 @@ const BLOG_MAX_WIDTH: Record<string, string> = {
   "greysteed-v1": "none",
 };
 
+/**
+ * Themes whose side margins are fixed steps rather than 95% of the
+ * screen. Adire's own header, footer and home sections use the same class.
+ */
+export const ADIRE_CONTAINER =
+  "mx-auto w-full max-w-[100rem] px-4 md:px-8 lg:px-12";
+
+const FULL_CONTAINER: Record<string, string> = { adire: ADIRE_CONTAINER };
+
 const containerClass = (max: string) =>
   max === "none" ? "mx-auto w-[95%]" : `mx-auto w-[95%] ${max}`;
 
 /** The full container: centred, 95% wide, capped to the theme's width. */
 export function themeContainerClass(themeKey: string | null | undefined) {
+  const own = themeKey && FULL_CONTAINER[themeKey];
+  if (own) return own;
   return containerClass(
     (themeKey && THEME_MAX_WIDTH[themeKey]) || FALLBACK_MAX_WIDTH,
   );
