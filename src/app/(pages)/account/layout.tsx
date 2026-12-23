@@ -32,7 +32,7 @@ export default async function AccountLayout({
   }
 
   return (
-    <div className="bg-gray-100 min-h-screen">
+    <div data-page="account" className="bg-gray-100 min-h-screen">
       <AccountClient config={config.pages?.account?.pages?.account}>
         {children}
       </AccountClient>

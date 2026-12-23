@@ -108,3 +108,19 @@ main [data-slot="button"] {
   background-color: var(--primary);
   background-image: none;
 }
+
+/* The account: its panels outlined on the page's own colour. */
+[data-page="account"] {
+  background-color: var(--background);
+}
+
+[data-page="account"] :is(.bg-white, .bg-card):not(button, a) {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background-color: var(--background);
+  box-shadow: none;
+}
+
+[data-page="account"] :is(.font-semibold, .font-bold):not(h1, h2) {
+  font-weight: 500;
+}
