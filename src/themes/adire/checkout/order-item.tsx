@@ -1,7 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import type { CartItemRowProps } from "@/features/checkout/ui/cart-item-row";
+import {
+  RemoveItemButton,
+  type CartItemRowProps,
+} from "@/features/checkout/ui/cart-item-row";
 import { useDisplayLineMoney } from "@/features/display-currency/hooks/use-display-money";
 import { PRODUCT_IMAGE_PLACEHOLDER } from "@/shared/constants/images";
 import { wholeAmounts } from "../product/product-price";
@@ -24,7 +27,8 @@ const split = (name: string) => {
 };
 
 /** One product in the checkout's summary, as the bag shows it. */
-export function OrderItem({ item }: CartItemRowProps) {
+export function OrderItem(props: CartItemRowProps) {
+  const { item } = props;
   const lineMoney = useDisplayLineMoney();
   const picked = Object.values(item.attributes ?? {}).filter(Boolean);
   const { title, options } = picked.length
@@ -48,6 +52,7 @@ export function OrderItem({ item }: CartItemRowProps) {
         {item.quantity > 1 ? (
           <p className="text-muted-foreground">Quantity {item.quantity}</p>
         ) : null}
+        <RemoveItemButton {...props} className="text-[15px]" />
       </div>
       <p>{wholeAmounts(lineMoney(item.unitPrice, item.quantity))}</p>
     </div>

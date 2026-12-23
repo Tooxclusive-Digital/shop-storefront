@@ -62,6 +62,8 @@ export function CheckoutClient({
     isApplyingDiscountCode,
     removeDiscountCode,
     isRemovingDiscountCode,
+    removeItem,
+    removingItemId,
     storeNotAcceptingOrders,
   } = useCheckoutController(checkoutId);
   const amount = useThemeAmount();
@@ -115,6 +117,13 @@ export function CheckoutClient({
     isApplying: isApplyingDiscountCode,
     onRemove: removeDiscountCode,
     isRemoving: isRemovingDiscountCode,
+  };
+
+  // Not once the shopper is paying: the amount is settled by then.
+  const lines = {
+    items,
+    onRemoveItem: isSubmitting ? undefined : removeItem,
+    removingItemId,
   };
 
   return (
@@ -198,7 +207,7 @@ export function CheckoutClient({
                     of this is in the order column instead. */}
                 <CheckoutPhoneSummary
                   form={form}
-                  items={items}
+                  {...lines}
                   totals={totals}
                   discount={discount}
                   className="mt-10"
@@ -218,7 +227,7 @@ export function CheckoutClient({
 
             <CheckoutOrderSummary
               form={form}
-              items={items}
+              {...lines}
               totals={totals}
               discount={discount}
               relatedProducts={relatedProducts}
