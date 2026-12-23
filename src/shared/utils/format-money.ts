@@ -68,3 +68,11 @@ export function currencySign(code: string) {
     return code;
   }
 }
+
+/** ₦35,000 rather than ₦35,000.00, unless some amount has real kobo. */
+export function wholeAmounts(text: string) {
+  const decimals = text.match(/[.,]\d{2}(?!\d)/g) ?? [];
+  return decimals.every((d) => d.endsWith("00"))
+    ? text.replace(/[.,]00(?!\d)/g, "")
+    : text;
+}

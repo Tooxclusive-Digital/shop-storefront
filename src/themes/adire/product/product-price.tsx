@@ -7,7 +7,10 @@ import {
 } from "@/features/display-currency/hooks/use-display-money";
 import { useCanSeePrice } from "@/shared/hooks/use-can-see-price";
 import { cleanPriceHtml } from "@/shared/utils/cleanPriceHtml";
+import { wholeAmounts } from "@/shared/utils/format-money";
 import { saleText, textLink } from "../lib/styles";
+
+export { wholeAmounts };
 
 export type PriceFields = {
   regularPrice?: string | null;
@@ -15,14 +18,6 @@ export type PriceFields = {
   onSale?: boolean;
   priceHtml?: string | null;
 };
-
-/** ₦35,000 rather than ₦35,000.00, unless some amount has real kobo. */
-export function wholeAmounts(text: string) {
-  const decimals = text.match(/[.,]\d{2}(?!\d)/g) ?? [];
-  return decimals.every((d) => d.endsWith("00"))
-    ? text.replace(/[.,]00(?!\d)/g, "")
-    : text;
-}
 
 /**
  * A product's price as the shop shows it: the sale price first, then what

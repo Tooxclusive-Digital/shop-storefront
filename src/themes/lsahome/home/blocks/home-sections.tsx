@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Fragment, Suspense } from "react";
 import type { HomeSectionV1 } from "@/config/types/pages/Home/home-sections.types";
 import { ScrollReveal } from "@/shared/animations/scroll-reveal";
 import { CategoryBrowserSection } from "./category-browser/category-browser";
@@ -12,6 +12,7 @@ import { FabricGuideTeaserSection } from "./fabric-guide-teaser/fabric-guide-tea
 import { BlogTeaserSection } from "./blog-teaser/blog-teaser";
 import BestSellersProductsSection from "./product-rails/best-sellers-products/best-sellers-products";
 import { ProductRailSkeleton } from "../../product/ProductRail/product-rail-skeleton";
+import { BED_HOME, bedHomeSection } from "../bed/bed-home";
 
 /**
  * lsahome's own section dispatcher — renders only the section types this
@@ -79,7 +80,7 @@ export function HomeSections({ sections }: { sections?: HomeSectionV1[] }) {
                 </Suspense>
               );
             default:
-              return null;
+              return bedHomeSection(section);
           }
         })();
 
@@ -91,6 +92,12 @@ export function HomeSections({ sections }: { sections?: HomeSectionV1[] }) {
         const selfAnimating =
           section.type === "editorialStorySection" ||
           section.type === "fabricGuideTeaserSection";
+
+        // These move only when the shopper picks something, and their
+        // backgrounds meet edge to edge.
+        if (BED_HOME.has(section.type)) {
+          return <Fragment key={key}>{content}</Fragment>;
+        }
 
         return (
           <ScrollReveal
