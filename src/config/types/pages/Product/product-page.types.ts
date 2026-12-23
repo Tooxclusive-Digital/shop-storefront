@@ -15,3 +15,35 @@ export type ProductPageConfigV1 = {
   version: 1;
   bySlug?: Record<string, { sections: ProductSectionV1[] }>;
 };
+
+/** The picture beside a line under the Add to bag button. */
+export type ProductNoteIcon =
+  "delivery" | "pickup" | "returns" | "payment" | "gift" | "info";
+
+/** One line under the Add to bag button: delivery times, pickup, returns. */
+export type ProductNoteV1 = {
+  icon?: ProductNoteIcon;
+  title?: string;
+  text?: string;
+  /** Where the line leads, if anywhere. */
+  href?: string;
+};
+
+/**
+ * The words a shop adds to every product page. All of it is the
+ * merchant's own: with nothing set, nothing is shown.
+ */
+export type ProductPageExtrasV1 = {
+  notes?: ProductNoteV1[];
+  /** "Ask the shop" under the notes. On unless switched off, and only
+   *  where the shop has WhatsApp or the assistant to answer. */
+  askShop?: boolean;
+  sizeGuide?: {
+    image?: { src?: string; alt?: string };
+    text?: string;
+  };
+  /** The heading over the suggested products. */
+  suggestionsTitle?: string;
+  /** What the shopper looked at before. On unless switched off. */
+  recentlyViewed?: boolean;
+};

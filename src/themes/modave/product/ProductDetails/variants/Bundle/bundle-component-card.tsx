@@ -1,58 +1,32 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Check } from "lucide-react";
-import type {
-  BundleComponentDetail,
-  WooVariation,
-} from "@/features/Products/types/products";
+import type { BundleComponentDetail } from "@/features/Products/types/products";
 import {
   isColourOption,
-  useBundleOptionSelection,
   type OptionState,
 } from "@/features/Products/hooks/use-bundle-option-selection";
+import {
+  sharedOptionKey,
+  useBundleItem,
+  type ComponentResolution,
+} from "@/features/Products/hooks/use-bundle";
 import {
   findSwatchHex,
   resolveColorSwatch,
 } from "@/shared/constants/product-colors";
 import { useHydrated } from "@/shared/hooks/use-hydrated";
 import { useDisplayLineMoney } from "@/features/display-currency/hooks/use-display-money";
-import { normOption, optionOf } from "@/features/Products/lib/variant-options";
 import { cn } from "@/lib/utils";
-
-/** Option names compared loosely, as the backend does: "Colour" is "color". */
-export const sharedOptionKey = (name: string) =>
-  normOption(name).replace(/\s+/g, " ").replace(/^colour$/, "color");
-
-/** What one component contributes to the bundle, reported to the page. */
-export type ComponentResolution = {
-  variantId: string | null;
-  /** Option names still to choose, e.g. ["Size"]. */
-  missing: string[];
-  /** Everything is picked, but no variant has that combination. */
-  unavailable: boolean;
-  outOfStock: boolean;
-  /** The chosen variant's current price, per unit. */
-  unitPrice: number | null;
-  /** Its price before any sale, per unit. */
-  regularUnitPrice: number | null;
-  stock: number | null;
-  image: string | null;
-};
-
-// `price` is the effective price the backend charges; sale_price alone
-// can be set without being in effect.
-const effectivePrice = (v: WooVariation) =>
-  Number(v.price || v.regular_price || 0);
 
 export function BundleComponentCard({
   id,
   component,
   step,
   unitLabel,
-  sharedKeys = [],
+  sharedKeys,
   sharedPicks = {},
   onChange,
 }: {
@@ -70,84 +44,19 @@ export function BundleComponentCard({
   const lineMoney = useDisplayLineMoney();
   const hydrated = useHydrated();
 
-  // Shared options (Size) are picked above the items: this card offers only
-  // its own options, from the variants that match the shared picks.
-  const sharedAttrs = useMemo(
-    () =>
-      component.attributes.filter((a) =>
-        sharedKeys.includes(sharedOptionKey(a.name)),
-      ),
-    [component.attributes, sharedKeys],
-  );
-  const ownAttrs = useMemo(
-    () =>
-      component.attributes.filter(
-        (a) => !sharedKeys.includes(sharedOptionKey(a.name)),
-      ),
-    [component.attributes, sharedKeys],
-  );
-  const missingShared = sharedAttrs
-    .filter((a) => !sharedPicks[sharedOptionKey(a.name)])
-    .map((a) => a.name);
-  const sharedSig = JSON.stringify(
-    sharedAttrs.map((a) => sharedPicks[sharedOptionKey(a.name)] ?? null),
-  );
-  const variations = useMemo(() => {
-    if (!sharedAttrs.length) return component.variations;
-    const picked = JSON.parse(sharedSig) as (string | null)[];
-    if (picked.some((v) => !v)) return [];
-    return component.variations.filter((v) =>
-      sharedAttrs.every(
-        (a, i) => optionOf(v, a.name) === normOption(picked[i]),
-      ),
-    );
-  }, [component.variations, sharedAttrs, sharedSig]);
-
   const {
+    sharedAttrs,
     pickers,
     picks,
-    missing: ownMissing,
-    activeVariation: ownVariation,
-    image,
-    optionState,
-    select,
-  } = useBundleOptionSelection(ownAttrs, variations);
-  const missing = [...missingShared, ...ownMissing];
-  const activeVariation = missingShared.length ? null : ownVariation;
-
-  const unavailable = missing.length === 0 && !activeVariation;
-  const outOfStock = activeVariation?.stock_status === "outofstock";
-  const ready = !!activeVariation && !outOfStock;
-
-  const resolution: ComponentResolution = {
-    variantId: activeVariation ? String(activeVariation.id) : null,
     missing,
     unavailable,
     outOfStock,
-    unitPrice: activeVariation ? effectivePrice(activeVariation) : null,
-    regularUnitPrice: activeVariation
-      ? Number(activeVariation.regular_price || activeVariation.price || 0)
-      : null,
-    stock:
-      activeVariation?.manage_stock && activeVariation.stock_quantity != null
-        ? Number(activeVariation.stock_quantity)
-        : null,
-    image: image ?? component.image?.src ?? null,
-  };
-
-  // Report up only when something the page uses actually changed.
-  const resolutionKey = JSON.stringify(resolution);
-  useEffect(() => {
-    onChange(JSON.parse(resolutionKey) as ComponentResolution);
-  }, [resolutionKey, onChange]);
-
-  const fromPrice = useMemo(() => {
-    const prices = component.variations
-      .filter((v) => v.stock_status !== "outofstock")
-      .map(effectivePrice)
-      .filter((n) => n > 0);
-    return prices.length ? Math.min(...prices) : null;
-  }, [component.variations]);
+    ready,
+    resolution,
+    fromPrice,
+    optionState,
+    select,
+  } = useBundleItem({ component, sharedKeys, sharedPicks, onChange });
 
   const chosenLabel = [
     ...sharedAttrs.map((a) => sharedPicks[sharedOptionKey(a.name)]),
@@ -156,15 +65,16 @@ export function BundleComponentCard({
     .filter(Boolean)
     .join(" · ");
 
-  const status = !pickers.length && !sharedAttrs.length
-    ? "Included"
-    : missing.length
-      ? `Choose a ${missing[0].toLowerCase()}`
-      : unavailable
-        ? "Not available in this combination"
-        : outOfStock
-          ? `Out of stock in ${chosenLabel}`
-          : chosenLabel;
+  const status =
+    !pickers.length && !sharedAttrs.length
+      ? "Included"
+      : missing.length
+        ? `Choose a ${missing[0].toLowerCase()}`
+        : unavailable
+          ? "Not available in this combination"
+          : outOfStock
+            ? `Out of stock in ${chosenLabel}`
+            : chosenLabel;
 
   const thumbnail = resolution.image;
 
@@ -309,7 +219,9 @@ function Strike({ state }: { state: OptionState }) {
         className="pointer-events-none absolute left-0 top-1/2 h-0.5 w-full rotate-45 bg-current opacity-70"
       />
       <span className="sr-only">
-        {state === "out" ? "(out of stock)" : "(not available with your other choices)"}
+        {state === "out"
+          ? "(out of stock)"
+          : "(not available with your other choices)"}
       </span>
     </>
   );

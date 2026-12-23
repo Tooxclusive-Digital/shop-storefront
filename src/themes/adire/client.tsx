@@ -13,9 +13,7 @@ import {
 // Adire's own product and bundle pages are next. Until then it
 // borrows Modave's, which every shop downloads already.
 import { CollectionsHubPageClient } from "../modave/collections/collections-hub-page-client";
-import { BundlePageClient } from "../modave/product/ProductDetails/variants/Bundle/bundle-page-client";
 import { QuickViewDialog } from "../modave/product/ProductQuickView/quick-view-modal";
-import { ProductPageClient } from "../modave/product/product-page-client";
 import { CategoryPage } from "./category/category-page";
 import { SiteFooterSwitch, SiteHeaderSwitch } from "./layout/site-chrome";
 import { Look } from "./product/look";
@@ -28,16 +26,18 @@ import {
   ProductRailSkeleton,
 } from "./product/product-skeletons";
 import { ProductTabs } from "./product/product-tabs";
+import { BundlePage } from "./product-page/bundle-page";
+import { ProductPage } from "./product-page/product-page";
 
 const facades = {
-  ProductPageClient,
+  ProductPageClient: ProductPage,
   ProductCard,
   ProductCardSwitch: ProductCard,
   ProductCardSkeleton,
   ProductRail,
   ProductRailSkeleton,
   QuickViewDialog,
-  BundlePageClient,
+  BundlePageClient: BundlePage,
   CollectionPageClient: CategoryPage,
   CollectionsHubPageClient,
 } satisfies FacadeComponents;

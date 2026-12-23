@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Element } from "react-scroll";
 import { toast } from "sonner";
@@ -21,14 +14,9 @@ import {
   BundleComponentCard,
   ColourSwatch,
   OptionPill,
-  sharedOptionKey,
-  type ComponentResolution,
 } from "./bundle-component-card";
-import {
-  isColourOption,
-  type OptionState,
-} from "@/features/Products/hooks/use-bundle-option-selection";
-import { normOption, optionOf } from "@/features/Products/lib/variant-options";
+import { useBundle } from "@/features/Products/hooks/use-bundle";
+import { normOption } from "@/features/Products/lib/variant-options";
 import {
   findSwatchHex,
   resolveColorSwatch,
@@ -41,8 +29,7 @@ import {
   useDisplayMoney,
   useDisplayPriceDifference,
 } from "@/features/display-currency/hooks/use-display-money";
-import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import { addBundleToCartAndSync } from "@/store/cart-sync-thunk";
+import { useAppSelector } from "@/store/hooks";
 import { gaEvent } from "@/features/integrations/config/ga";
 import { WishlistButton } from "@/features/Products/ui/ProductInfo/wishlist-button";
 import { ProductDetailsUnderArea } from "../../product-details-under-area";
@@ -66,9 +53,6 @@ interface BundlePageClientProps {
   recommendations?: ReactNode;
 }
 
-// Same cap as the regular product page's stepper.
-const MAX_QTY = 10;
-
 const itemDomId = (unitId: string) =>
   `bundle-item-${unitId.replace(/[^a-zA-Z0-9-]/g, "-")}`;
 const SHARED_DOM_ID = "bundle-shared-options";
@@ -87,7 +71,6 @@ export function BundlePageClient({
   // The gap between the two prices as shown, not the saving converted on
   // its own (which would round up to .99 and overstate it).
   const priceGap = useDisplayPriceDifference();
-  const dispatch = useAppDispatch();
   const router = useRouter();
   const storeCurrency = useAppSelector((s) => s.runtimeConfig.currency.code);
 
@@ -101,238 +84,26 @@ export function BundlePageClient({
 
   const hydrated = useHydrated();
 
-  // One pick per unit: an item that's ×2 is two units, each with its own
-  // card, so a pair of pillows can be two colours.
-  const units = useMemo(
-    () =>
-      bundle.components.flatMap((component) => {
-        const count = Math.max(1, component.quantity);
-        return Array.from({ length: count }, (_, i) => ({
-          unitId: `${component.componentProductId}:${i}`,
-          component,
-          card: { ...component, quantity: 1 },
-          label: count > 1 ? `${i + 1} of ${count}` : undefined,
-        }));
-      }),
-    [bundle.components],
-  );
-
-  // Options picked once for every item (e.g. Size), above the items.
-  const sharedOptions = useMemo(
-    () => bundle.sharedOptions ?? [],
-    [bundle.sharedOptions],
-  );
-  const sharedKeys = useMemo(
-    () => sharedOptions.map((o) => o.key),
-    [sharedOptions],
-  );
-  const [sharedPicks, setSharedPicks] = useState<Record<string, string>>({});
-
-  // Every value a shared option offers, and whether every item that has
-  // the option can take it in stock.
-  const sharedChoices = useMemo(
-    () =>
-      sharedOptions.map((option) => {
-        const holders = bundle.components.filter((c) =>
-          c.attributes.some((a) => sharedOptionKey(a.name) === option.key),
-        );
-        const values = new Map<string, string>();
-        const swatches: { value: string; hex: string }[] = [];
-        for (const c of holders) {
-          const attr = c.attributes.find(
-            (a) => sharedOptionKey(a.name) === option.key,
-          )!;
-          for (const v of attr.options) {
-            if (!values.has(normOption(v))) values.set(normOption(v), v);
-          }
-          for (const sw of attr.optionSwatches ?? []) {
-            if (sw.hex) swatches.push({ value: sw.value, hex: sw.hex });
-          }
-        }
-        const stateOf = (value: string): OptionState => {
-          let out = false;
-          for (const c of holders) {
-            const attr = c.attributes.find(
-              (a) => sharedOptionKey(a.name) === option.key,
-            )!;
-            const matching = c.variations.filter(
-              (v) => optionOf(v, attr.name) === normOption(value),
-            );
-            if (!matching.length) return "unavailable";
-            if (matching.every((v) => v.stock_status === "outofstock"))
-              out = true;
-          }
-          return out ? "out" : "in";
-        };
-        return {
-          ...option,
-          colour: isColourOption(option.name),
-          values: [...values.values()],
-          swatches,
-          stateOf,
-        };
-      }),
-    [sharedOptions, bundle.components],
-  );
-
-  const [resolutions, setResolutions] = useState<
-    Record<string, ComponentResolution>
-  >({});
-  const [focusImage, setFocusImage] = useState<string | null>(null);
-  const [quantity, setQuantity] = useState(1);
-  const [isAdding, setIsAdding] = useState(false);
-
-  // Bring an item's picture forward when the shopper changes its options —
-  // but not for the first report each card makes on mount, or the page
-  // would open on the last item's photo.
-  const lastImages = useRef<Record<string, string | null>>({});
-  const handleResolution = useCallback(
-    (unitId: string, r: ComponentResolution) => {
-      const seen = unitId in lastImages.current;
-      if (seen && r.image && lastImages.current[unitId] !== r.image) {
-        setFocusImage(r.image);
-      }
-      lastImages.current[unitId] = r.image;
-      setResolutions((prev) => ({ ...prev, [unitId]: r }));
-    },
-    [],
-  );
-  const onChangeById = useMemo(
-    () =>
-      Object.fromEntries(
-        units.map((u) => [
-          u.unitId,
-          (r: ComponentResolution) => handleResolution(u.unitId, r),
-        ]),
-      ),
-    [units, handleResolution],
-  );
-
-  // The bundle's own photos first (the merchant's hero shot), then every
-  // item's, then their variants' — deduped.
-  const galleryImages = useMemo(() => {
-    const seen = new Set<string>();
-    const out: string[] = [];
-    const push = (src?: string | null) => {
-      if (!src || seen.has(src)) return;
-      seen.add(src);
-      out.push(src);
-    };
-
-    for (const img of product.images ?? []) push(img?.src);
-    for (const c of bundle.components) {
-      push(c.image?.src);
-      for (const attr of c.attributes ?? []) {
-        for (const o of attr.optionImages ?? []) {
-          for (const img of o.images) push(img.src);
-        }
-      }
-      for (const v of c.variations) {
-        push(v.image?.src);
-        for (const img of v.images ?? []) push(img?.src);
-      }
-    }
-    return out;
-  }, [product.images, bundle.components]);
-
-  // The first thing still stopping the sale, and why — shared options
-  // first, then the items in order, so the shopper is walked top to bottom.
-  const blocker = useMemo(() => {
-    const unpicked = sharedOptions.find((o) => !sharedPicks[o.key]);
-    if (unpicked) {
-      return {
-        domId: SHARED_DOM_ID,
-        message: `Choose a ${unpicked.name.toLowerCase()} for the bundle`,
-      };
-    }
-    for (const u of units) {
-      const c = u.component;
-      const r = resolutions[u.unitId];
-      const domId = itemDomId(u.unitId);
-      if (!r) return { domId, message: null };
-      if (r.missing.length) {
-        return {
-          domId,
-          message: `Choose a ${r.missing[0].toLowerCase()} for ${c.name}`,
-        };
-      }
-      if (r.unavailable) {
-        return {
-          domId,
-          message: `${c.name} isn't available in that combination`,
-        };
-      }
-      if (r.outOfStock) {
-        return { domId, message: `${c.name} is out of stock in that option` };
-      }
-    }
-    return null;
-  }, [sharedOptions, sharedPicks, units, resolutions]);
-
-  const ready = blocker === null;
-  const isFixedPrice =
-    bundle.priceMode === "fixed" && bundle.fixedPrice != null;
-
-  // Priced as the backend prices it: each unit's current price, less the
-  // bundle discount (to the kobo), or the bundle's one price for the set.
-  const pricing = useMemo(() => {
-    if (!ready) return null;
-    let separately = 0;
-    for (const u of units) separately += resolutions[u.unitId]?.unitPrice ?? 0;
-    const total = isFixedPrice
-      ? Number(bundle.fixedPrice)
-      : Math.round(separately * (1 - bundle.discountPercent / 100) * 100) / 100;
-    return { total, separately, saving: separately - total };
-  }, [
-    ready,
+  const {
     units,
-    resolutions,
+    sharedKeys,
+    sharedChoices,
+    sharedPicks,
+    pickShared,
+    onChangeById,
+    focusImage,
+    galleryImages,
+    blocker,
+    ready,
     isFixedPrice,
-    bundle.fixedPrice,
-    bundle.discountPercent,
-  ]);
-
-  // The picks, one entry per item and variant with units per bundle.
-  const selections = useMemo(() => {
-    const grouped = new Map<
-      string,
-      { componentProductId: string; variantId: string; quantity: number }
-    >();
-    for (const u of units) {
-      const variantId = resolutions[u.unitId]?.variantId;
-      if (!variantId) continue;
-      const key = `${u.component.componentProductId}:${variantId}`;
-      const entry = grouped.get(key) ?? {
-        componentProductId: u.component.componentProductId,
-        variantId,
-        quantity: 0,
-      };
-      entry.quantity += 1;
-      grouped.set(key, entry);
-    }
-    return [...grouped.values()];
-  }, [units, resolutions]);
-
-  // How many whole bundles the stock allows; null when no item tracks stock.
-  const maxBundles = useMemo(() => {
-    const need = new Map<string, number>();
-    const stock = new Map<string, number>();
-    for (const u of units) {
-      const r = resolutions[u.unitId];
-      if (!r?.variantId || r.stock == null) continue;
-      need.set(r.variantId, (need.get(r.variantId) ?? 0) + 1);
-      stock.set(r.variantId, r.stock);
-    }
-    let max: number | null = null;
-    for (const [variantId, n] of need) {
-      const fits = Math.floor((stock.get(variantId) ?? 0) / n);
-      max = max == null ? fits : Math.min(max, fits);
-    }
-    return max;
-  }, [units, resolutions]);
-
-  const qtyCap = Math.max(1, Math.min(MAX_QTY, maxBundles ?? MAX_QTY));
-  const qty = Math.min(quantity, qtyCap);
+    pricing,
+    maxBundles,
+    qty,
+    qtyCap,
+    setQuantity,
+    isAdding,
+    addToBag,
+  } = useBundle(bundle, product);
 
   const hasFiredView = useRef(false);
   useEffect(() => {
@@ -359,45 +130,17 @@ export function BundlePageClient({
     if (!ready || !pricing) {
       if (blocker) {
         document
-          .getElementById(blocker.domId)
+          .getElementById(
+            blocker.unitId ? itemDomId(blocker.unitId) : SHARED_DOM_ID,
+          )
           ?.scrollIntoView({ behavior: "smooth", block: "start" });
         if (blocker.message) toast.error(blocker.message);
       }
       return;
     }
-
-    setIsAdding(true);
-    try {
-      const result = await dispatch(
-        addBundleToCartAndSync({
-          bundleProductId: bundle.id,
-          quantity: qty,
-          selections,
-        }),
-      );
-
-      if (addBundleToCartAndSync.rejected.match(result)) {
-        const payload = result.payload as { message?: string } | undefined;
-        toast.error(payload?.message ?? "Unable to add bundle to cart");
-        return;
-      }
-
-      gaEvent("add_to_cart", {
-        currency: storeCurrency,
-        value: pricing.total * qty,
-        items: [
-          {
-            item_id: product.id,
-            item_name: bundle.name,
-            price: pricing.total,
-            quantity: qty,
-          },
-        ],
-      });
-      toast.success("Added to bag");
-    } finally {
-      setIsAdding(false);
-    }
+    const failed = await addToBag();
+    if (failed) toast.error(failed);
+    else toast.success("Added to bag");
   };
 
   const itemCount = bundle.components.length;
@@ -505,11 +248,7 @@ export function BundlePageClient({
                           const selected =
                             normOption(sharedPicks[option.key]) ===
                             normOption(value);
-                          const pick = () =>
-                            setSharedPicks((prev) => ({
-                              ...prev,
-                              [option.key]: value,
-                            }));
+                          const pick = () => pickShared(option.key, value);
                           return option.colour ? (
                             <ColourSwatch
                               key={value}

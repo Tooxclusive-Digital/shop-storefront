@@ -34,6 +34,8 @@ export function useAddToBag() {
     product: Product,
     variation?: WooVariation | null,
     attributes?: Record<string, string>,
+    /** How many; the fewest the shop sells at once by default. */
+    quantity?: number,
   ): Promise<boolean> => {
     setAdding(true);
     try {
@@ -60,7 +62,7 @@ export function useAddToBag() {
         addToCartAndSync({
           slug: full.slug,
           variantId: line ? String(line.id) : null,
-          quantity: Math.max(1, full.moq ?? 1),
+          quantity: quantity ?? Math.max(1, full.moq ?? 1),
           name: full.name,
           image: line?.image?.src ?? full.images?.[0]?.src ?? null,
           unitPrice: priceOf(line ?? full),
