@@ -16,7 +16,8 @@ export const boxTitle = `${heading} text-[22px] leading-[1.15] lg:text-[24px]`;
 export function Details({ parts }: { parts: ReturnType<typeof writtenParts> }) {
   if (!parts.length) return null;
   const [first, ...rest] = parts;
-  const plain = first.title === "Description";
+  // The box is called Details already, so a part of that name needs no heading.
+  const plain = first.title === "Description" || first.title === "Details";
   const folded = plain ? rest : parts;
 
   return (
