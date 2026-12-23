@@ -21,6 +21,7 @@ import { useCheckoutController } from "@/features/checkout/hooks/use-checkout-co
 import { LoadingProgress } from "@/shared/ui/loading/loading-progress";
 import { CheckoutSkeleton } from "@/features/checkout/ui/checkout-skeleton";
 import type { Product } from "@/features/Products/types/products";
+import { useThemeAmount } from "@/themes/theme-client-context";
 
 export function CheckoutClient({
   checkoutId,
@@ -63,6 +64,7 @@ export function CheckoutClient({
     isRemovingDiscountCode,
     storeNotAcceptingOrders,
   } = useCheckoutController(checkoutId);
+  const amount = useThemeAmount();
 
   if (isLoading)
     return (
@@ -97,11 +99,11 @@ export function CheckoutClient({
     );
 
   const totals: CheckoutTotalsData = {
-    formattedSubtotal,
-    formattedShipping,
-    formattedDiscount,
-    formattedTax,
-    formattedTotal,
+    formattedSubtotal: amount(formattedSubtotal),
+    formattedShipping: formattedShipping && amount(formattedShipping),
+    formattedDiscount: formattedDiscount && amount(formattedDiscount),
+    formattedTax: formattedTax && amount(formattedTax),
+    formattedTotal: amount(formattedTotal),
     isPricingDelivery,
     canCalculateShipping,
     isPickup: deliveryMethod === "pickup",
@@ -116,7 +118,10 @@ export function CheckoutClient({
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div
+      data-page="checkout"
+      className="min-h-screen bg-background text-foreground"
+    >
       {/* Two continuous panels from md up: a white form side and a grey
           order side meeting at one seam, so the page reads as a single
           surface split in two.
@@ -180,7 +185,7 @@ export function CheckoutClient({
                     canProceedToPayment={canCalculateShipping}
                     formattedTotal={
                       canCalculateShipping && !isPricingDelivery
-                        ? formattedTotal
+                        ? totals.formattedTotal
                         : null
                     }
                   />

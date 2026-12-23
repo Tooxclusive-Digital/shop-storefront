@@ -22,7 +22,7 @@ export function RegisterVariantTwo({
   const image = marketing?.media?.image;
 
   return (
-    <div className="flex min-h-[80vh] items-center justify-center px-4 py-12">
+    <div data-page="sign-in" className="flex min-h-[80vh] items-center justify-center px-4 py-12">
       <div className="grid w-full max-w-6xl overflow-hidden md:grid-cols-[1.1fr_1fr]">
         {/* Left */}
         <div className="px-6 py-8 md:px-10 md:py-12">

@@ -20,7 +20,7 @@ export function RegisterVariantOne({
   const marketing = content?.marketing;
 
   return (
-    <div className="flex min-h-[70vh] items-center justify-center px-4 py-8">
+    <div data-page="sign-in" className="flex min-h-[70vh] items-center justify-center px-4 py-8">
       <div className="grid w-full max-w-5xl overflow-hidden rounded-2xl border bg-card shadow-xl md:grid-cols-[1.1fr_1fr]">
         {/* Left */}
         <div className="px-6 py-8 md:px-10 md:py-10">

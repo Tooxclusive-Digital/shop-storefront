@@ -1,5 +1,8 @@
 import { CollectionPageSkeleton } from "./collection-page.skeleton";
 import { CollectionsHubSkeleton } from "./collections-hub.skeleton";
+import { ProductPageSkeleton } from "./product-page.skeleton";
+import { ShopPageSkeleton } from "./shop-page.skeleton";
+import { ProductPageSkeleton as AdireProductPageSkeleton } from "@/themes/adire/product-page/product-page-skeleton";
 import { CategorySkeleton as AdireCategorySkeleton } from "@/themes/adire/category/category-skeleton";
 import { CollectionPageSkeleton as LsaHomeCollectionPageSkeleton } from "@/themes/lsahome/collections/collection-page.skeleton";
 
@@ -24,5 +27,21 @@ export function collectionsHubSkeletonFor(themeKey: string | null | undefined) {
     <LsaHomeCollectionPageSkeleton />
   ) : (
     <CollectionsHubSkeleton />
+  );
+}
+
+export function shopPageSkeletonFor(themeKey: string | null | undefined) {
+  return themeKey === "adire" ? (
+    <AdireCategorySkeleton />
+  ) : (
+    <ShopPageSkeleton />
+  );
+}
+
+export function productPageSkeletonFor(themeKey: string | null | undefined) {
+  return themeKey === "adire" ? (
+    <AdireProductPageSkeleton />
+  ) : (
+    <ProductPageSkeleton />
   );
 }

@@ -20,6 +20,7 @@ import { HiLockClosed } from "react-icons/hi";
 import { FiMinus, FiPlus, FiX } from "react-icons/fi";
 import { CartUpsellRail } from "@/features/cart/ui/cart-upsell-rail";
 import type { Product } from "@/features/Products/types/products";
+import { useThemeComponents } from "@/themes/theme-client-context";
 import {
   useDisplayLineMoney,
   useDisplayLinesTotal,
@@ -28,11 +29,15 @@ import {
 const clamp = (n: number, min: number, max: number) =>
   Math.min(max, Math.max(min, n));
 
-export function CartPageClient({
-  relatedProducts = [],
-}: {
-  relatedProducts?: Product[];
-}) {
+export type CartPageProps = { relatedProducts?: Product[] };
+
+/** The active theme's own bag page, or the one the themes share. */
+export function CartPageClient(props: CartPageProps) {
+  const Own = useThemeComponents()?.CartPageClient;
+  return Own ? <Own {...props} /> : <SharedCartPage {...props} />;
+}
+
+function SharedCartPage({ relatedProducts = [] }: CartPageProps) {
   const dispatch = useAppDispatch();
   const router = useRouter();
   const queryClient = useQueryClient();

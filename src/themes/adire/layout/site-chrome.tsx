@@ -2,8 +2,8 @@
 
 import { usePathname } from "next/navigation";
 import type { StorefrontConfigV1 } from "@/config/types/types";
-import { CheckoutFooter } from "@/features/checkout/ui/checkout-footer";
-import { CheckoutHeader } from "@/features/checkout/ui/checkout-header";
+import { CheckoutFooter } from "../checkout/checkout-footer";
+import { CheckoutHeader } from "../checkout/checkout-header";
 import { SiteFooter } from "./footer/site-footer";
 import { SiteHeader } from "./header/site-header";
 

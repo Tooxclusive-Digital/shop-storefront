@@ -8,11 +8,11 @@ import {
   FaXTwitter,
   FaYoutube,
 } from "react-icons/fa6";
-import type { PaymentMethod } from "@/config/types/footer.types";
 import type { StorefrontConfigV1 } from "@/config/types/types";
 import { WhatsAppWidget } from "@/shared/marketing/whats-app-widget";
 import { SalesCentaLogo } from "@/shared/ui/salescenta-logo";
 import { isSaleName, realLogo } from "../../lib/names";
+import { payWith } from "../../lib/payments";
 import { container, saleText } from "../../lib/styles";
 import { Logo } from "../logo";
 import { ContactLine } from "./contact-line";
@@ -25,23 +25,6 @@ const SOCIAL = {
   linkedin: { label: "LinkedIn", Icon: FaLinkedin },
   youtube: { label: "YouTube", Icon: FaYoutube },
 };
-
-const PAYMENT: Record<PaymentMethod, string> = {
-  visa: "Visa",
-  mastercard: "Mastercard",
-  verve: "Verve",
-  amex: "American Express",
-  discover: "Discover",
-  paypal: "PayPal",
-  apple_pay: "Apple Pay",
-  google_pay: "Google Pay",
-  bank_transfer: "bank transfer",
-};
-
-const list = (words: string[]) =>
-  words.length > 1
-    ? `${words.slice(0, -1).join(", ")} and ${words[words.length - 1]}`
-    : words[0];
 
 const outside = (href: string) => /^https?:\/\//i.test(href);
 
@@ -71,12 +54,7 @@ export function SiteFooter({ config }: { config: StorefrontConfigV1 }) {
   const social = (footer.social ?? []).filter(
     (s) => s.href?.trim() && SOCIAL[s.platform],
   );
-  const payments = footer.bottomBar?.payments;
-  const methods = payments?.enabled
-    ? (Object.keys(PAYMENT) as PaymentMethod[])
-        .filter((m) => payments.methods?.[m])
-        .map((m) => PAYMENT[m])
-    : [];
+  const methods = payWith(footer.bottomBar?.payments);
   const legal = footer.bottomBar?.links ?? [];
 
   return (
@@ -156,7 +134,7 @@ export function SiteFooter({ config }: { config: StorefrontConfigV1 }) {
           <p>
             © {new Date().getFullYear()} {name}
           </p>
-          {methods.length ? <p>Pay with {list(methods)}</p> : null}
+          {methods ? <p>Pay with {methods}</p> : null}
           {legal.length ? (
             <ul className="flex flex-wrap gap-x-5">
               {legal.map((l) => (

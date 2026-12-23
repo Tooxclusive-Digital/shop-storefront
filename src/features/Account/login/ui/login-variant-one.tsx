@@ -25,7 +25,7 @@ export function LoginVariantOne({
   const marketing = content?.marketing;
 
   return (
-    <div className="flex items-center justify-center px-4 py-16">
+    <div data-page="sign-in" className="flex items-center justify-center px-4 py-16">
       <div className="grid w-full max-w-5xl overflow-hidden rounded-2xl border bg-card shadow-xl md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
         {/* Left */}
         <div className="px-6 py-8 sm:px-8 md:px-10 md:py-10">

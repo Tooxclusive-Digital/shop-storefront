@@ -26,7 +26,8 @@ import { SizeGuide } from "./size-guide";
 import { Stars } from "./stars";
 import { Suggestions } from "./suggestions";
 import { useBuying } from "./use-buying";
-import { buyColumn, splitColumns } from "./layout";
+import { BuyColumn } from "./buy-column";
+import { splitColumns } from "./layout";
 
 type Props = React.ComponentProps<typeof ProductPageClient>;
 
@@ -138,7 +139,7 @@ function Page({ product, relatedProducts, reviews, config, user }: Props) {
 
   const buy = async () => {
     if (!(await buying.buy()))
-      choices.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      choices.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   };
 
   const button = (
@@ -177,7 +178,7 @@ function Page({ product, relatedProducts, reviews, config, user }: Props) {
             onPhone={<SaveButton item={saveItem} round />}
           />
 
-          <div className={buyColumn}>
+          <BuyColumn>
             <Trail product={product} />
             <div className="flex items-baseline justify-between gap-5 lg:mt-3 lg:block">
               <h1 className="font-heading text-[27px] leading-[1.1] font-normal tracking-[-0.015em] text-balance lg:text-[46px] lg:leading-[1.05]">
@@ -227,7 +228,7 @@ function Page({ product, relatedProducts, reviews, config, user }: Props) {
               {buying.options.length ? (
                 <div
                   ref={choices}
-                  className="mt-4 flex scroll-mt-28 flex-col gap-4 lg:mt-8 lg:gap-7"
+                  className="mt-4 flex scroll-mt-28 scroll-mb-28 flex-col gap-4 lg:mt-8 lg:gap-7"
                 >
                   {buying.options.map((o) =>
                     o === buying.colour ? (
@@ -320,7 +321,7 @@ function Page({ product, relatedProducts, reviews, config, user }: Props) {
                 shown={introIsShort ? intro : undefined}
               />
             </div>
-          </div>
+          </BuyColumn>
         </div>
         <BuyBar
           price={price}

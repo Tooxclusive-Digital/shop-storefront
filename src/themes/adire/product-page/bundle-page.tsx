@@ -14,7 +14,8 @@ import { wholeAmounts } from "../product/product-price";
 import { BundleItem } from "./bundle-item";
 import { BuyBar } from "./buy-bar";
 import { Folds, richText, wordsOf } from "./folds";
-import { buyColumn, splitColumns } from "./layout";
+import { BuyColumn } from "./buy-column";
+import { splitColumns } from "./layout";
 import { Notes } from "./notes";
 import { ColourPicker, WordPicker } from "./option-picker";
 import { PhotoWall } from "./photo-wall";
@@ -132,7 +133,7 @@ function Page({
             onPhone={<SaveButton item={saveItem} round />}
           />
 
-          <div className={buyColumn}>
+          <BuyColumn>
             <Trail product={product} />
             <h1 className="font-heading text-[27px] leading-[1.1] font-normal tracking-[-0.015em] text-balance lg:mt-3 lg:text-[46px] lg:leading-[1.05]">
               {bundle.name}
@@ -251,12 +252,13 @@ function Page({
                 shown={introIsShort ? intro : undefined}
               />
             </div>
-          </div>
+          </BuyColumn>
         </div>
         <BuyBar
           price={price}
           summary={
-            set.ready ? `${pieces} pieces` : (blocker?.message ?? undefined)
+            // "Choose a size for Satin Pyjamas" is too long for here.
+            set.ready ? `${pieces} pieces` : blocker?.message?.split(" for ")[0]
           }
         >
           {button}
@@ -274,6 +276,7 @@ function Page({
           product={product}
           related={relatedProducts}
           extras={extras}
+          skip={bundle.components.map((c) => c.slug)}
         />
       )}
     </>

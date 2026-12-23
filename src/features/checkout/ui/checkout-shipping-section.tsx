@@ -31,6 +31,7 @@ import {
   CheckoutPickupContactFields,
 } from "./checkout-address-fields";
 import { useMoney } from "@/shared/hooks/use-money";
+import { useThemeAmount } from "@/themes/theme-client-context";
 import { DeliveryOptionPicker } from "./delivery-option-picker";
 
 interface CheckoutShippingSectionProps {
@@ -139,7 +140,10 @@ export function CheckoutShippingSection({
   isSettingShipping,
   isSettingPickup,
 }: CheckoutShippingSectionProps) {
-  const money = useMoney();
+  const format = useMoney();
+  const themeAmount = useThemeAmount();
+  const money = (value: Parameters<typeof format>[0]) =>
+    themeAmount(format(value));
   const deliveryMethod = useWatch({
     control: form.control,
     name: "deliveryMethod",

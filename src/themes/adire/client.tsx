@@ -10,16 +10,18 @@ import {
   ThemeClientProvider,
   type FacadeComponents,
 } from "../theme-client-context";
-// Adire's own product and bundle pages are next. Until then it
-// borrows Modave's, which every shop downloads already.
 import { CollectionsHubPageClient } from "../modave/collections/collections-hub-page-client";
 import { QuickViewDialog } from "../modave/product/ProductQuickView/quick-view-modal";
-import { CategoryPage } from "./category/category-page";
+import "./shared-pages.css";
+import { BagPage } from "./bag/bag-page";
+import { AllCategories } from "./category/all-categories";
+import { CategoryPage, ShopPage } from "./category/category-page";
+import { OrderItem } from "./checkout/order-item";
 import { SiteFooterSwitch, SiteHeaderSwitch } from "./layout/site-chrome";
 import { Look } from "./product/look";
 import { ProductBuy } from "./product/product-buy";
 import { ProductCard } from "./product/product-card";
-import { ProductPrice } from "./product/product-price";
+import { ProductPrice, wholeAmounts } from "./product/product-price";
 import { ProductRail, ProductRow } from "./product/product-row";
 import {
   ProductCardSkeleton,
@@ -28,6 +30,7 @@ import {
 import { ProductTabs } from "./product/product-tabs";
 import { BundlePage } from "./product-page/bundle-page";
 import { ProductPage } from "./product-page/product-page";
+import { SavedPage } from "./saved/saved-page";
 
 const facades = {
   ProductPageClient: ProductPage,
@@ -40,6 +43,12 @@ const facades = {
   BundlePageClient: BundlePage,
   CollectionPageClient: CategoryPage,
   CollectionsHubPageClient,
+  CartPageClient: BagPage,
+  ShopPageClient: ShopPage,
+  CollectionsGridClient: AllCategories,
+  WishlistClient: SavedPage,
+  CheckoutItem: OrderItem,
+  checkoutAmount: wholeAmounts,
 } satisfies FacadeComponents;
 
 const parts = {

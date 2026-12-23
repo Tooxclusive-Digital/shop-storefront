@@ -6,6 +6,8 @@ import { getStorefrontConfig } from "@/config/runtime/get-storefront-config";
 import { buildMetadata } from "@/shared/seo/build-metadata";
 import CollectionsGridClient from "@/features/Collections/ui/collections-grid.client";
 import { CollectionsGridSkeleton } from "@/features/skeletons/collections-grid.skeleton";
+import { collectionPageSkeletonFor } from "@/features/skeletons/collection-skeleton-for";
+import { hasOwnCategoryPage } from "@/themes/category-pages";
 import { getRequestBaseUrl } from "@/shared/seo/get-request-base-url";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -33,9 +35,18 @@ async function CollectionsGrid() {
   return <CollectionsGridClient categories={categories} />;
 }
 
-export default function CollectionsPage() {
+export default async function CollectionsPage() {
+  const config = await getStorefrontConfig();
   return (
-    <Suspense fallback={<CollectionsGridSkeleton count={12} />}>
+    <Suspense
+      fallback={
+        hasOwnCategoryPage(config.meta?.themeKey) ? (
+          collectionPageSkeletonFor(config.meta?.themeKey)
+        ) : (
+          <CollectionsGridSkeleton count={12} />
+        )
+      }
+    >
       <CollectionsGrid />
     </Suspense>
   );

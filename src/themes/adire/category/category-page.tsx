@@ -6,7 +6,13 @@ import type { FacadeComponents } from "@/themes/theme-client-context";
 import { useDisplayPriceDisplay } from "@/features/display-currency/hooks/use-display-money";
 import { useCanSeePrice } from "@/shared/hooks/use-can-see-price";
 import { isProductInStock } from "@/shared/utils/product-stock";
-import { categoryFamily, otherCategories } from "../lib/categories";
+import type { ShopPageProps } from "@/features/Shop/ui/shop-page-client";
+import {
+  ALL_PRODUCTS,
+  categoryFamily,
+  otherCategories,
+  shopFamily,
+} from "../lib/categories";
 import {
   isNarrowed,
   optionFilters,
@@ -32,17 +38,51 @@ type Props = React.ComponentProps<FacadeComponents["CollectionPageClient"]>;
 
 const someOf = (n: number, of: number) => (n > 0 && n < of ? n : null);
 
+/** A category, or the whole shop when it has no slug. */
+type ListProps = Omit<Props, "category"> & {
+  category: {
+    slug: string | null;
+    name: string;
+    description?: string | null;
+    metaDescription?: string | null;
+    afterContentHtml?: string | null;
+  };
+  firstSize?: number;
+};
+
+/** A category's page. */
+export function CategoryPage(props: Props) {
+  return <ProductList {...props} />;
+}
+
+/** Everything the shop sells, with its main categories to go into. */
+export function ShopPage({
+  initialProducts,
+  pageSize,
+  categories,
+}: ShopPageProps) {
+  return (
+    <ProductList
+      category={{ slug: null, name: "All products" }}
+      products={initialProducts}
+      firstSize={pageSize}
+      categories={categories}
+    />
+  );
+}
+
 /**
  * A category: its name as large as on the home page, the categories inside
  * it, and its products with a large photo now and then. What is picked
  * lives in the address, so a narrowed list can be shared and gone back to.
  */
-export function CategoryPage({
+function ProductList({
   category,
   products: first,
+  firstSize,
   collectionsConfig,
   categories = [],
-}: Props) {
+}: ListProps) {
   const pathname = usePathname();
   const params = useSearchParams();
   const { canSee } = useCanSeePrice();
@@ -59,6 +99,7 @@ export function CategoryPage({
     category.slug,
     first,
     asked || band || sheet,
+    firstSize,
   );
 
   const choices = useMemo<FilterChoices>(
@@ -90,11 +131,16 @@ export function CategoryPage({
     [products, picked, narrowed],
   );
 
-  const family = categoryFamily(categories, category.slug);
+  const slug = category.slug ?? ALL_PRODUCTS.slug;
+  const family = category.slug
+    ? categoryFamily(categories, category.slug)
+    : shopFamily(categories);
   const known = categories.find((c) => c.slug === category.slug);
   const total = hasMore
     ? Math.max(known?.productCount ?? 0, products.length)
     : products.length;
+  // The whole shop is only counted once all of it has arrived.
+  const counted = !hasMore || !!category.slug;
 
   /** Back to the start of the list, when it has scrolled out of view. */
   const toTop = () => {
@@ -196,13 +242,11 @@ export function CategoryPage({
     <div className="bg-background pb-14 text-[16px] text-foreground lg:pb-24 lg:text-[17px]">
       <CategoryHead
         name={category.name}
-        count={total}
+        count={counted ? total : 0}
         description={category.description || category.metaDescription}
       />
 
-      {family ? (
-        <CategoryLinks family={family} slug={category.slug} phone />
-      ) : null}
+      {family ? <CategoryLinks family={family} slug={slug} phone /> : null}
 
       {/* The bar's top line stays behind when the bar moves up under the
           header, which has a line of its own. */}
@@ -213,9 +257,7 @@ export function CategoryPage({
         <div className="border-border lg:border-t" />
       </div>
       <CategoryBar
-        links={
-          family ? <CategoryLinks family={family} slug={category.slug} /> : null
-        }
+        links={family ? <CategoryLinks family={family} slug={slug} /> : null}
         filter={
           canFilter || narrowed
             ? {
@@ -299,7 +341,7 @@ export function CategoryPage({
               picked.sort === "featured"
             }
             others={
-              narrowed || hasMore
+              narrowed || hasMore || !category.slug
                 ? []
                 : otherCategories(categories, category.slug)
             }

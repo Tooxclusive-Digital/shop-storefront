@@ -18,17 +18,19 @@ export function GoesWellWith({
   product,
   related,
   title,
+  skip = [],
 }: {
   product: Product;
   related: Product[];
   title?: string;
+  skip?: string[];
 }) {
   const { data: paired = [] } = useLinkedProductsQuery(
     product.id,
     "cross_sell",
     true,
   );
-  const seen = new Set([product.slug]);
+  const seen = new Set([product.slug, ...skip]);
   const all = [...paired, ...related].filter(
     (p) => p?.slug && !seen.has(p.slug) && seen.add(p.slug),
   );
@@ -89,10 +91,13 @@ export function Suggestions({
   product,
   related,
   extras,
+  skip,
 }: {
   product: Product;
   related: Product[];
   extras?: ProductPageExtrasV1;
+  /** Products already on the page: what a set is made of. */
+  skip?: string[];
 }) {
   return (
     <div className="flex flex-col gap-14 pt-14 pb-16 lg:gap-24 lg:pt-24 lg:pb-28">
@@ -100,6 +105,7 @@ export function Suggestions({
         product={product}
         related={related}
         title={extras?.suggestionsTitle}
+        skip={skip}
       />
       {extras?.recentlyViewed === false ? null : (
         <RecentlyViewed slug={product.slug} />
