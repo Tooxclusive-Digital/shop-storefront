@@ -14,15 +14,15 @@ import { selectWishlistCount } from "@/store/wishlistSlice";
 import { container, iconButton } from "../../lib/styles";
 import { Logo } from "../logo";
 import { BagButton, BagPanel } from "./bag-panel";
-import { MainNav, fitsBesideLogo } from "./main-nav";
+import { MainNav, navPlaces } from "./main-nav";
 import { MobileMenu } from "./mobile-menu";
 import { SearchPanel } from "./search-panel";
 import { TopBar } from "./top-bar";
 
 /**
  * Adire's header: links, a centred logo, and Search, Account, Saved and
- * Bag as words. A shop with more links than fit beside the logo gets them
- * on a line of their own.
+ * Bag as words. Where the links don't fit beside the logo, they get a line
+ * of their own.
  */
 export function SiteHeader({ config }: { config: StorefrontConfigV1 }) {
   const [searching, setSearching] = useState(false);
@@ -57,7 +57,7 @@ export function SiteHeader({ config }: { config: StorefrontConfigV1 }) {
     };
   }, []);
 
-  const beside = fitsBesideLogo(items);
+  const navAt = navPlaces(items);
   const showSearch = icons?.search !== false;
   const showBag = icons?.cart !== false;
   const word = "hidden py-2 underline-offset-[6px] hover:underline lg:block";
@@ -70,11 +70,15 @@ export function SiteHeader({ config }: { config: StorefrontConfigV1 }) {
           ref={measure}
           className="sticky top-0 z-40 border-b border-border bg-background text-[17px] text-foreground"
         >
-          <div className="mx-auto grid h-15 max-w-[100rem] grid-cols-[96px_minmax(0,1fr)_96px] items-center px-2 md:px-6 lg:h-20 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:gap-6 lg:px-12">
+          <div className="mx-auto grid h-15 max-w-[100rem] grid-cols-[96px_minmax(0,1fr)_96px] items-center px-2 md:px-6 lg:h-20 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:gap-6 lg:px-12 xl:grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)]">
             <div className="flex items-center">
               <MobileMenu items={items} config={config} />
-              {beside ? (
-                <MainNav items={items} className="hidden lg:block" />
+              {navAt.beside ? (
+                <MainNav
+                  items={items}
+                  className={`hidden ${navAt.beside}`}
+                  listClassName={navAt.roomy}
+                />
               ) : null}
             </div>
 
@@ -140,11 +144,15 @@ export function SiteHeader({ config }: { config: StorefrontConfigV1 }) {
               {showBag ? <BagButton /> : null}
             </div>
           </div>
-          {beside ? null : (
-            <div className={`${container} hidden pb-3 lg:block`}>
-              <MainNav items={items} className="flex justify-center" />
+          {navAt.under ? (
+            <div className={`${container} hidden pb-3 ${navAt.under}`}>
+              <MainNav
+                items={items}
+                className="flex justify-center"
+                listClassName="xl:gap-x-7"
+              />
             </div>
-          )}
+          ) : null}
         </header>
       )}
       <SearchPanel open={searching} onOpenChange={setSearching} items={items} />
