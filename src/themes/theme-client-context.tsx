@@ -13,6 +13,10 @@ import type { BundlePageClient } from "@/themes/modave/product/ProductDetails/va
 import type { StorefrontCategory } from "@/features/Collections/actions/get-collections";
 import type { CollectionPageClient } from "@/themes/modave/collections/collection-page-client";
 import type { CollectionsHubPageClient } from "@/themes/modave/collections/collections-hub-page-client";
+import type { CartPageProps } from "@/features/cart/ui/cart-page-client";
+import type { CartItemRowProps } from "@/features/checkout/ui/cart-item-row";
+import type { CollectionsGridProps } from "@/features/Collections/ui/collections-grid.client";
+import type { ShopPageProps } from "@/features/Shop/ui/shop-page-client";
 
 /**
  * What the facades in src/features (Products/ui, Collections/ui) ask a
@@ -47,6 +51,16 @@ export type FacadeComponents = {
   CollectionsHubPageClient: React.ComponentType<
     React.ComponentProps<typeof CollectionsHubPageClient>
   >;
+
+  // Pages the themes share. A theme without its own gets the shared one.
+  CartPageClient?: React.ComponentType<CartPageProps>;
+  ShopPageClient?: React.ComponentType<ShopPageProps>;
+  CollectionsGridClient?: React.ComponentType<CollectionsGridProps>;
+  WishlistClient?: React.ComponentType;
+  /** One product in the checkout's order summary. */
+  CheckoutItem?: React.ComponentType<CartItemRowProps>;
+  /** How the theme writes an amount the checkout has formatted. */
+  checkoutAmount?: (amount: string) => string;
 };
 
 export type ThemeClientComponents = FacadeComponents &
@@ -67,6 +81,13 @@ export const ThemeClientProvider = ThemeClientContext.Provider;
  */
 export function useThemeComponents(): FacadeComponents | null {
   return React.useContext(ThemeClientContext);
+}
+
+const asWritten = (amount: string) => amount;
+
+/** For the checkout: amounts the way the active theme writes them. */
+export function useThemeAmount() {
+  return useThemeComponents()?.checkoutAmount ?? asWritten;
 }
 
 /**

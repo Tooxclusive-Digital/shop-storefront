@@ -7,34 +7,46 @@ import { storefrontAxios } from "@/shared/api/axios-storefront";
 import { getStoreHostHeader } from "@/shared/api/storefront-headers";
 import { CATEGORY_PAGE_SIZE } from "@/themes/category-pages";
 
+const itemsOf = (body: unknown): Product[] => {
+  const b = body as { data?: unknown; products?: unknown } | undefined;
+  if (Array.isArray(b)) return b as Product[];
+  if (Array.isArray(b?.products)) return b.products as Product[];
+  return b?.data ? itemsOf(b.data) : [];
+};
+
 /**
- * All of a category's products. The page arrives with the first of them;
+ * All of a category's products, or the whole shop's when there is no
+ * category. The page arrives with the first of them;
  * the rest follow as the shopper nears the end, or at once when `all` is
  * needed, since a filter over half the products would hide the others.
  */
 export function useCategoryProducts(
-  slug: string,
+  slug: string | null,
   first: Product[],
   all: boolean,
+  /** How many the page asked for; fewer means there are no more. */
+  firstSize = CATEGORY_PAGE_SIZE,
 ) {
-  const more = first.length >= CATEGORY_PAGE_SIZE;
+  const more = first.length >= firstSize;
   const { data, hasNextPage, isFetching, isError, fetchNextPage } =
     useInfiniteQuery({
       queryKey: ["adire-category", slug, first.length, first.at(-1)?.id],
       initialPageParam: first.length,
       queryFn: async ({ pageParam }): Promise<Product[]> => {
         const res = await storefrontAxios.get(
-          `/api/catalog/products/storefront/collections/${encodeURIComponent(slug)}`,
+          slug === null
+            ? "/api/catalog/products/storefront"
+            : `/api/catalog/products/storefront/collections/${encodeURIComponent(slug)}`,
           {
             params: {
               limit: CATEGORY_PAGE_SIZE,
               offset: pageParam,
-              order: "category",
+              ...(slug === null ? {} : { order: "category" }),
             },
             headers: { ...(await getStoreHostHeader()) },
           },
         );
-        return (res.data?.data ?? res.data)?.products ?? [];
+        return itemsOf(res.data);
       },
       getNextPageParam: (last, pages) =>
         last.length < CATEGORY_PAGE_SIZE

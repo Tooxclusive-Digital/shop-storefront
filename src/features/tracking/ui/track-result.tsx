@@ -49,7 +49,7 @@ export function TrackResult({ code }: { code: string }) {
   const count = order.items.reduce((n, it) => n + it.quantity, 0);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 md:py-14">
+    <div data-page="order" className="mx-auto max-w-6xl px-4 py-10 md:py-14">
       {/* The tracking on the left, under its headline; from lg, the
           delivery's details in a sticky column beside it, level with the
           headline. On phones they follow the steps. */}

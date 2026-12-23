@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useDisplayLineMoney } from "@/features/display-currency/hooks/use-display-money";
+import { useThemeComponents } from "@/themes/theme-client-context";
 
 interface CartItem {
   id: number | string;
@@ -12,11 +13,17 @@ interface CartItem {
   attributes?: Record<string, string>;
 }
 
-interface CartItemRowProps {
+export interface CartItemRowProps {
   item: CartItem;
 }
 
-export function CartItemRow({ item }: CartItemRowProps) {
+/** The active theme's own line in the order, or the one the themes share. */
+export function CartItemRow(props: CartItemRowProps) {
+  const Own = useThemeComponents()?.CheckoutItem;
+  return Own ? <Own {...props} /> : <SharedItemRow {...props} />;
+}
+
+function SharedItemRow({ item }: CartItemRowProps) {
   const lineMoney = useDisplayLineMoney();
 
   // The values alone, "Oak · King": the option names are obvious from

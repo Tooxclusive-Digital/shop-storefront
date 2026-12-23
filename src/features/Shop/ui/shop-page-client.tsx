@@ -15,6 +15,8 @@ import { ProductCardSwitch } from "@/features/Products/ui/ProductCard/product-ca
 import { isProductInStock } from "@/shared/utils/product-stock";
 import { GridDensityToggle } from "@/shared/ui/grid-density-toggle";
 import { useThemeContainer } from "@/themes/use-theme-container";
+import type { StorefrontCategory } from "@/features/Collections/actions/get-collections";
+import { useThemeComponents } from "@/themes/theme-client-context";
 import { useThemeKey } from "@/themes/use-theme-key";
 import { ViewModeToggle } from "@/themes/venam/ui/view-mode-toggle";
 import { SlidersHorizontal } from "lucide-react";
@@ -224,13 +226,20 @@ async function fetchProductsPage({
   return items as Product[];
 }
 
-export function ShopPageClient({
-  initialProducts,
-  pageSize = 24,
-}: {
+export type ShopPageProps = {
   initialProducts: Product[];
   pageSize?: number;
-}) {
+  /** The shop's categories, for a theme that shows them here. */
+  categories?: StorefrontCategory[];
+};
+
+/** The active theme's own shop page, or the one the themes share. */
+export function ShopPageClient(props: ShopPageProps) {
+  const Own = useThemeComponents()?.ShopPageClient;
+  return Own ? <Own {...props} /> : <SharedShopPage {...props} />;
+}
+
+function SharedShopPage({ initialProducts, pageSize = 24 }: ShopPageProps) {
   // Seeded from the URL so links like /shop?color=Copper — used by the
   // homepage's Shop by Color tiles — actually arrive filtered. Repeated
   // params are supported (?color=Stone&color=Copper).

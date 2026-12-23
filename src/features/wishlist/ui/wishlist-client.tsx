@@ -6,9 +6,16 @@ import { Button } from "@/shared/ui/button";
 import { Breadcrumb } from "@/shared/seo/breadcrumb";
 import { ProductCard } from "@/features/Products/ui/ProductCard/product-card";
 import { useWishlistController } from "@/features/wishlist/hooks/use-wishlist-controller";
+import { useThemeComponents } from "@/themes/theme-client-context";
 import { useThemeContainer } from "@/themes/use-theme-container";
 
+/** The active theme's own saved list, or the one the themes share. */
 export function WishlistClient() {
+  const Own = useThemeComponents()?.WishlistClient;
+  return Own ? <Own /> : <SharedWishlist />;
+}
+
+function SharedWishlist() {
   const container = useThemeContainer();
   const { items, isAuthed, isEmpty } = useWishlistController();
 

@@ -1,8 +1,15 @@
 import type { StorefrontCategory } from "@/features/Collections/actions/get-collections";
 
+/** The whole shop, standing where a category would. */
+export const ALL_PRODUCTS = {
+  id: "all-products",
+  slug: "/shop",
+  name: "All products",
+};
+
 /** A category's page. One that holds others lists their products too. */
 export const categoryHref = (c: Pick<StorefrontCategory, "slug">) =>
-  `/collections/${c.slug}`;
+  c.slug === ALL_PRODUCTS.slug ? "/shop" : `/collections/${c.slug}`;
 
 const hasProducts = (c: StorefrontCategory) => c.productCount !== 0;
 
@@ -27,6 +34,12 @@ export function categoryFamily(categories: StorefrontCategory[], slug: string) {
   const parent = categories.find((c) => c.id === current.parentId);
   const beside = parent ? inside(parent.id) : [];
   return parent && beside.length ? { parent, children: beside } : null;
+}
+
+/** The whole shop with its main categories inside it. */
+export function shopFamily(categories: StorefrontCategory[]) {
+  const children = mainCategories(categories).filter(hasProducts);
+  return children.length ? { parent: ALL_PRODUCTS, children } : null;
 }
 
 /** The shop's next few main categories after this one, going round. */

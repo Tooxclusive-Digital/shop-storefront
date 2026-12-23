@@ -3,16 +3,21 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { StorefrontCategory } from "@/features/Collections/actions/get-collections";
+import { useThemeComponents } from "@/themes/theme-client-context";
 import { useThemeContainer } from "@/themes/use-theme-container";
 import { CATEGORY_IMAGE_PLACEHOLDER } from "@/shared/constants/images";
 
 const FALLBACK_IMAGE = CATEGORY_IMAGE_PLACEHOLDER;
 
-export default function CollectionsGridClient({
-  categories,
-}: {
-  categories: StorefrontCategory[];
-}) {
+export type CollectionsGridProps = { categories: StorefrontCategory[] };
+
+/** The active theme's own list of categories, or the one the themes share. */
+export default function CollectionsGridClient(props: CollectionsGridProps) {
+  const Own = useThemeComponents()?.CollectionsGridClient;
+  return Own ? <Own {...props} /> : <SharedCollectionsGrid {...props} />;
+}
+
+function SharedCollectionsGrid({ categories }: CollectionsGridProps) {
   const container = useThemeContainer();
   return (
     <section className={`${container} py-20`}>

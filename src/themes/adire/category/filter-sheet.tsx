@@ -3,6 +3,7 @@
 import { X } from "lucide-react";
 import { Sheet, SheetClose, SheetContent, SheetTitle } from "@/shared/ui/sheet";
 import { iconButton, outlineButton, solidButton } from "../lib/styles";
+import { useReturnFocus } from "../lib/use-return-focus";
 
 /** The filters across a phone's whole screen, with the way back at the bottom. */
 export function FilterSheet({
@@ -19,9 +20,11 @@ export function FilterSheet({
   onClear?: () => void;
   children: React.ReactNode;
 }) {
+  const focus = useReturnFocus();
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
+        {...focus}
         side="bottom"
         hideClose
         aria-describedby={undefined}

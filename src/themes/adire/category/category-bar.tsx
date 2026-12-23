@@ -6,7 +6,10 @@ import { categoryHref, type categoryFamily } from "../lib/categories";
 import { SORTS, type Sort } from "../lib/category-filters";
 import { container } from "../lib/styles";
 
-type Family = NonNullable<ReturnType<typeof categoryFamily>>;
+type Family = {
+  parent: { id: string; slug: string; name: string };
+  children: NonNullable<ReturnType<typeof categoryFamily>>["children"];
+};
 
 /**
  * The categories inside this one. A row to swipe on a phone; on a laptop

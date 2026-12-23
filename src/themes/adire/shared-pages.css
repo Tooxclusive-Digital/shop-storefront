@@ -1,0 +1,126 @@
+/*
+ * Adire's look for the pages every theme shares: checkout, signing in, the
+ * account, the blog, contact. Loaded with ./client.tsx, so only Adire's
+ * shops have it. Nothing here hides or moves anything; it is type, fields
+ * and corners. The rules sit outside Tailwind's layers, which is what lets
+ * them win over the classes in the shared files.
+ */
+
+/* Headings in Adire are large and light. Its own pages say so themselves. */
+main :is(h1, h2):is(.font-semibold, .font-bold, .font-extrabold, .font-medium) {
+  font-weight: 400;
+  letter-spacing: -0.015em;
+}
+
+/* Fields: a clear line around white, not a grey box. */
+main
+  :is(input, textarea, select, button).border-input:not(
+    [type="checkbox"],
+    [type="radio"]
+  ),
+[data-page] [role="radiogroup"] > label {
+  border-radius: var(--radius);
+}
+
+main :is(input, textarea, select, button).border-input {
+  border-color: color-mix(in oklab, var(--foreground) 32%, transparent);
+  background-color: var(--background);
+}
+
+main :is(input, textarea).border-input::placeholder {
+  font-size: 1rem;
+}
+
+main :is(input, textarea).border-input:focus-visible {
+  border-color: var(--foreground);
+  outline: 2px solid var(--foreground);
+  outline-offset: -2px;
+  box-shadow: none;
+}
+
+main [data-slot="button"] {
+  border-radius: var(--radius-button, var(--radius));
+}
+
+/* Checkout and signing in: Adire's reading size, sentence-case labels. */
+[data-page] .text-sm {
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+[data-page] .text-xs {
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+[data-page] .text-\[11px\] {
+  font-size: 0.8125rem;
+}
+
+[data-page] .uppercase {
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+:is([data-page="checkout"], [data-page="order"]) h2 {
+  font-family: var(--font-heading);
+  font-size: 1.625rem;
+  line-height: 1.15;
+}
+
+:is([data-page="checkout"], [data-page="order"])
+  :is(.font-semibold, .font-bold):not(h1, h2) {
+  font-weight: 500;
+}
+
+:is([data-page="checkout"], [data-page="order"])
+  :is(.rounded-lg, .rounded-xl, .rounded-2xl, .rounded-md) {
+  border-radius: var(--radius);
+}
+
+[data-page="checkout"] button[type="submit"] {
+  min-height: 3.5rem;
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+
+[data-page="order"] h1 {
+  font-size: clamp(2.125rem, 1.6rem + 2vw, 2.875rem);
+  line-height: 1.1;
+}
+
+/* The photos have no numbers on their corners to leave room for. */
+[data-page="checkout"] .pr-2.pt-2 {
+  padding: 0;
+}
+
+[data-page="sign-in"] > div {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+[data-page="sign-in"] h1 {
+  font-size: 2.125rem;
+  line-height: 1.1;
+}
+
+[data-page="sign-in"] .bg-linear-to-br {
+  background-color: var(--primary);
+  background-image: none;
+}
+
+/* The account: its panels outlined on the page's own colour. */
+[data-page="account"] {
+  background-color: var(--background);
+}
+
+[data-page="account"] :is(.bg-white, .bg-card):not(button, a) {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background-color: var(--background);
+  box-shadow: none;
+}
+
+[data-page="account"] :is(.font-semibold, .font-bold):not(h1, h2) {
+  font-weight: 500;
+}

@@ -12,6 +12,7 @@ import { PRODUCT_IMAGE_PLACEHOLDER } from "@/shared/constants/images";
 import { Sheet, SheetContent, SheetTitle } from "@/shared/ui/sheet";
 import { ProductPrice } from "../../product/product-price";
 import { container, iconButton, solidButton } from "../../lib/styles";
+import { useReturnFocus } from "../../lib/use-return-focus";
 
 type Results = { query: string; products: Product[] };
 
@@ -25,9 +26,11 @@ export function SearchPanel({
   onOpenChange: (open: boolean) => void;
   items: NavItem[];
 }) {
+  const focus = useReturnFocus();
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
+        {...focus}
         side="top"
         hideClose
         aria-describedby={undefined}

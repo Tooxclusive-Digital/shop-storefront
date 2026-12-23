@@ -33,7 +33,11 @@ export function ProductPrice({
   salePrice,
   onSale,
   priceHtml,
-}: PriceFields) {
+  from,
+}: PriceFields & {
+  /** The lowest of several, where what is picked could still cost more. */
+  from?: boolean;
+}) {
   const format = useDisplayPriceDisplay();
   const toDisplayHtml = useDisplayPriceHtml();
   const { canSee, rule, isLoggedIn, priceRange } = useCanSeePrice();
@@ -48,7 +52,7 @@ export function ProductPrice({
     );
   }
 
-  const prefix = priceRange ? "From " : "";
+  const prefix = priceRange || from ? "From " : "";
   const regular = format(regularPrice);
   const sale = onSale ? format(salePrice) : null;
 
