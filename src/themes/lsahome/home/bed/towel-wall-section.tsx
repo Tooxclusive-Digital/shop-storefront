@@ -102,7 +102,7 @@ export function TowelWallSection({
           >
             {color.name}
           </h3>
-          <ul className="mt-6 flex items-end gap-x-[clamp(12px,2.6vw,40px)] gap-y-4.5 [--k:1.1px] max-lg:flex-wrap lg:[--k:1.32px]">
+          <ul className="mt-6 flex items-end gap-x-[clamp(12px,2.6vw,40px)] gap-y-4.5 [--k:1.1px] max-lg:flex-wrap max-sm:justify-between max-sm:gap-x-2 max-sm:[--k:0.74px] lg:[--k:1.32px]">
             {sizes.map(({ variant, ...size }) => {
               const drawn = size.width && size.height;
               return (
@@ -128,7 +128,14 @@ export function TowelWallSection({
                   <p className={cn("font-semibold", drawn && "mt-3")}>
                     {size.label}
                   </p>
-                  <p className="text-[14.5px] text-secondary">{size.measure}</p>
+                  <p
+                    className={cn(
+                      "text-[14.5px] text-secondary",
+                      drawn && "max-sm:text-[12.5px]",
+                    )}
+                  >
+                    {size.measure}
+                  </p>
                   <p className="font-semibold">
                     {!variant
                       ? "Not made"
