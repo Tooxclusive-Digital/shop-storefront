@@ -80,12 +80,19 @@ export function ProductCard({
   salePrice,
   onSale,
   inStock,
+  className = "",
   photoClassName = "aspect-4/5",
+  captionClassName,
   sizes = "(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw",
+  priority = false,
 }: ProductCardProps & {
+  className?: string;
   /** The photo's shape, when it has to line up with something beside it. */
   photoClassName?: string;
+  captionClassName?: string;
   sizes?: string;
+  /** For the first photo on a page: fetched before the rest. */
+  priority?: boolean;
 }) {
   const product = quickViewProduct as Product | undefined;
   const href = slug ? `/products/${slug}` : "#";
@@ -134,7 +141,7 @@ export function ProductCard({
 
   return (
     <article
-      className="group relative flex w-full min-w-0 flex-col"
+      className={`group relative flex w-full min-w-0 flex-col ${className}`}
       onMouseEnter={() => setNear(true)}
       onFocus={() => setNear(true)}
     >
@@ -153,6 +160,7 @@ export function ProductCard({
             alt=""
             fill
             sizes={sizes}
+            priority={priority}
             className="object-cover"
           />
           {second && hasHover ? (
@@ -198,24 +206,26 @@ export function ProductCard({
         ) : null}
       </div>
 
-      <h3 className="mt-3 text-[16px] leading-[1.35] font-medium lg:mt-3.5 lg:text-[17px]">
-        <Link
-          href={href}
-          onClick={markViewed}
-          className="underline-offset-4 hover:underline"
-        >
-          {name}
-        </Link>
-      </h3>
-      <p className="mt-0.5 text-[16px] lg:text-[17px]">
-        <ProductPrice
-          regularPrice={regularPrice}
-          salePrice={salePrice}
-          onSale={onSale}
-          priceHtml={priceHtml}
-        />
-      </p>
-      <Colours product={product} />
+      <div className={captionClassName}>
+        <h3 className="mt-3 text-pretty text-[16px] leading-[1.35] font-medium lg:mt-3.5 lg:text-[17px]">
+          <Link
+            href={href}
+            onClick={markViewed}
+            className="underline-offset-4 hover:underline"
+          >
+            {name}
+          </Link>
+        </h3>
+        <p className="mt-0.5 text-[16px] lg:text-[17px]">
+          <ProductPrice
+            regularPrice={regularPrice}
+            salePrice={salePrice}
+            onSale={onSale}
+            priceHtml={priceHtml}
+          />
+        </p>
+        <Colours product={product} />
+      </div>
     </article>
   );
 }

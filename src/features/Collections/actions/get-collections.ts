@@ -21,6 +21,8 @@ export async function listCollectionProducts(
     search?: string;
     includeChildren?: boolean;
     attr?: Record<string, string | string[]>;
+    /** "category" is the merchant's own order. Newest first without it. */
+    order?: "category";
   },
 ) {
   const perPage = opts?.perPage ?? 24;
@@ -32,6 +34,7 @@ export async function listCollectionProducts(
     limit: String(perPage),
     offset: String(offset),
     includeChildren: String(opts?.includeChildren ?? true),
+    ...(opts?.order && { order: opts.order }),
   });
 
   if (opts?.attr) {

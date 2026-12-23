@@ -10,6 +10,7 @@ import type { ProductRail } from "@/themes/modave/product/ProductRail/product-ra
 import type { ProductRailSkeleton } from "@/themes/modave/product/ProductRail/product-rail-skeleton";
 import type { QuickViewDialog } from "@/themes/modave/product/ProductQuickView/quick-view-modal";
 import type { BundlePageClient } from "@/themes/modave/product/ProductDetails/variants/Bundle/bundle-page-client";
+import type { StorefrontCategory } from "@/features/Collections/actions/get-collections";
 import type { CollectionPageClient } from "@/themes/modave/collections/collection-page-client";
 import type { CollectionsHubPageClient } from "@/themes/modave/collections/collections-hub-page-client";
 
@@ -38,7 +39,10 @@ export type FacadeComponents = {
     React.ComponentProps<typeof BundlePageClient>
   >;
   CollectionPageClient: React.ComponentType<
-    React.ComponentProps<typeof CollectionPageClient>
+    React.ComponentProps<typeof CollectionPageClient> & {
+      /** The shop's categories, for a theme that shows them here. */
+      categories?: StorefrontCategory[];
+    }
   >;
   CollectionsHubPageClient: React.ComponentType<
     React.ComponentProps<typeof CollectionsHubPageClient>

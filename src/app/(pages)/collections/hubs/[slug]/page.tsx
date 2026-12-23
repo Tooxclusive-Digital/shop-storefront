@@ -1,12 +1,13 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getStorefrontConfig } from "@/config/runtime/get-storefront-config";
 import { buildMetadata } from "@/shared/seo/build-metadata";
 import { getCollectionProductsGroupedBySlug } from "@/features/Collections/actions/get-collections";
 import { CollectionsHubPageClient } from "@/features/Collections/ui/collections-hub-page-client";
 import { getRequestBaseUrl } from "@/shared/seo/get-request-base-url";
 import { CollectionJsonLd } from "@/shared/seo/collection-json-ld";
+import { hasOwnCategoryPage } from "@/themes/category-pages";
 
 export async function generateMetadata({
   params,
@@ -80,8 +81,13 @@ export default async function CollectionsHubPage({
 }) {
   const { slug } = await params;
 
-  const [config, hub, baseUrl] = await Promise.all([
-    getStorefrontConfig(),
+  // Its category page already shows everything inside the category. Not a
+  // permanent redirect: the shop can change theme.
+  const config = await getStorefrontConfig();
+  if (hasOwnCategoryPage(config.meta?.themeKey))
+    redirect(`/collections/${encodeURIComponent(slug)}`);
+
+  const [hub, baseUrl] = await Promise.all([
     getCollectionProductsGroupedBySlug(slug, {
       perPage: 8,
       page: 1,

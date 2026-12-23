@@ -20,6 +20,8 @@ export type CollectionsPageConfigV1 = {
     afterContentExpandable?: boolean;
     afterContentCollapsedHeightPx?: number;
     exploreMoreColumns?: 2 | 3;
+    /** Adire: a large photo now and then among the products. On unless false. */
+    largePhotos?: boolean;
   };
 };
 
