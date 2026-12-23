@@ -3,6 +3,7 @@
 // Theme-dispatching facade — see ../ProductRail/product-rail.tsx for the pattern.
 import * as React from "react";
 import { useThemeKey } from "@/themes/use-theme-key";
+import { useThemeComponents } from "@/themes/theme-client-context";
 import { ProductCard as ModaveProductCard } from "@/themes/modave/product/ProductCard/product-card";
 import { ProductCard as VenamProductCard } from "@/themes/venam/product/ProductCard/product-card";
 
@@ -20,6 +21,7 @@ export function ProductCard(
   props: React.ComponentProps<typeof ModaveProductCard>,
 ) {
   const key = useThemeKey();
-  const Impl = BY_THEME[key] ?? BY_THEME.modave;
+  const own = useThemeComponents();
+  const Impl = own?.ProductCard ?? BY_THEME[key] ?? BY_THEME.modave;
   return <Impl {...props} />;
 }

@@ -7,6 +7,7 @@
  */
 import * as React from "react";
 import { useThemeKey } from "@/themes/use-theme-key";
+import { useThemeComponents } from "@/themes/theme-client-context";
 import { CollectionPageClient as ModaveCollectionPageClient } from "@/themes/modave/collections/collection-page-client";
 import { CollectionPageClient as LsaHomeCollectionPageClient } from "@/themes/lsahome/collections/collection-page-client";
 
@@ -22,6 +23,7 @@ export function CollectionPageClient(
   props: React.ComponentProps<typeof ModaveCollectionPageClient>,
 ) {
   const key = useThemeKey();
-  const Impl = BY_THEME[key] ?? BY_THEME.modave;
+  const own = useThemeComponents();
+  const Impl = own?.CollectionPageClient ?? BY_THEME[key] ?? BY_THEME.modave;
   return <Impl {...props} />;
 }

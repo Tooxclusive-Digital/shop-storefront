@@ -29,8 +29,28 @@ export const THEME_MAX_WIDTH: Record<string, string> = {
 
 export const FALLBACK_MAX_WIDTH = "max-w-7xl";
 
+/**
+ * The blog's width, where it differs from the theme's other shared pages:
+ * these two run it full width, like modave, and cap the rest at the
+ * fallback.
+ */
+const BLOG_MAX_WIDTH: Record<string, string> = {
+  "serene-v1": "none",
+  "greysteed-v1": "none",
+};
+
+const containerClass = (max: string) =>
+  max === "none" ? "mx-auto w-[95%]" : `mx-auto w-[95%] ${max}`;
+
 /** The full container: centred, 95% wide, capped to the theme's width. */
 export function themeContainerClass(themeKey: string | null | undefined) {
-  const max = (themeKey && THEME_MAX_WIDTH[themeKey]) || FALLBACK_MAX_WIDTH;
-  return max === "none" ? "mx-auto w-[95%]" : `mx-auto w-[95%] ${max}`;
+  return containerClass(
+    (themeKey && THEME_MAX_WIDTH[themeKey]) || FALLBACK_MAX_WIDTH,
+  );
+}
+
+/** The same, for the blog's pages. */
+export function blogContainerClass(themeKey: string) {
+  const max = BLOG_MAX_WIDTH[themeKey];
+  return max ? containerClass(max) : themeContainerClass(themeKey);
 }

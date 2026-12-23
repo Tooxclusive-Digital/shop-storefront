@@ -21,7 +21,13 @@ export const ANNOUNCEMENT_EVENTS = {
  * those: their own bar settings were never shown, and switching them on
  * now would change stores nobody touched).
  */
-export const THEMES_WITH_TOP_BAR = new Set(["modave", "venam", "lsahome"]);
+export const THEMES_WITH_TOP_BAR = new Set([
+  "modave",
+  "venam",
+  "lsahome",
+  "serene-v1",
+  "greysteed-v1",
+]);
 
 /** Never interrupt someone buying, signing in or reading a policy. */
 const QUIET_PREFIXES = [

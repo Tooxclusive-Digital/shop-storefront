@@ -6,7 +6,7 @@ import { BlogListRenderer } from "@/features/Blog/ui/bloglist/blog-list-renderer
 import Pagination from "@/shared/ui/pagination";
 import { BlogEmptyState } from "@/features/Blog/ui/blog-empty-state";
 import { getTheme } from "@/themes/registry";
-import { themeContainerClass } from "@/themes/theme-container";
+import { blogContainerClass } from "@/themes/theme-container";
 
 export async function generateMetadata(): Promise<Metadata> {
   const config = await getStorefrontConfig();
@@ -53,7 +53,7 @@ export default async function BlogPage({
 
   // The theme's own container, with no padding of its own: the header and
   // footer sit in it, so the page lines up with them at every width.
-  const container = themeContainerClass(getTheme(config).key);
+  const container = blogContainerClass(getTheme(config).key);
 
   return (
     <main className="py-12">
