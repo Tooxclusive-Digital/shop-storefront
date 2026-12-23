@@ -2,8 +2,14 @@
 
 import Image from "next/image";
 import { cn } from "@/lib/utils";
-import { useMoney } from "@/shared/hooks/use-money";
+import { useThemeMoney } from "@/themes/use-theme-money";
 import type { StorefrontOrder } from "../types/storefront-order";
+
+/** The name without the options, which have a line of their own below. */
+const nameOnly = (name: string, options?: string | null) =>
+  options && name.endsWith(` - ${options}`)
+    ? name.slice(0, -(options.length + 3))
+    : name;
 
 function Row({
   label,
@@ -25,7 +31,7 @@ function Row({
 /** The items and what they came to, laid out like the checkout summary so
  * the customer recognises what they just paid for. */
 export function OrderSummary({ order }: { order: StorefrontOrder }) {
-  const money = useMoney();
+  const money = useThemeMoney();
   const isPickup = order.deliveryMethodType === "pickup";
   const discount = Number(order.discountTotal);
   const shipping = Number(order.shippingTotal);
@@ -69,7 +75,9 @@ export function OrderSummary({ order }: { order: StorefrontOrder }) {
             </div>
 
             <div className="min-w-0 flex-1">
-              <p className="line-clamp-2 text-sm font-medium">{it.name}</p>
+              <p className="line-clamp-2 text-sm font-medium">
+                {nameOnly(it.name, it.variantTitle)}
+              </p>
               {it.variantTitle ? (
                 <p className="mt-0.5 text-sm text-muted-foreground">
                   {it.variantTitle}

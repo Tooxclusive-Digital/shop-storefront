@@ -6,6 +6,8 @@ import Link from "next/link";
 import { FaChevronLeft, FaChevronRight } from "react-icons/fa6";
 import type { Product } from "@/features/Products/types/products";
 import { AddToCartButton } from "@/features/cart/add-to-cart-button";
+import { useThemeAmount } from "@/themes/theme-client-context";
+import { useThemeKey } from "@/themes/use-theme-key";
 import { QuickViewDialog } from "@/features/Products/ui/ProductQuickView/quick-view-modal";
 import {
   Select,
@@ -21,6 +23,9 @@ import { cn } from "@/lib/utils";
 function UpsellCard({ product }: { product: Product }) {
   const [quickViewOpen, setQuickViewOpen] = useState(false);
   const formatPrice = useDisplayPriceDisplay();
+  const themeAmount = useThemeAmount();
+  // Adire says "bag" everywhere else.
+  const label = useThemeKey() === "adire" ? "Add to bag" : undefined;
   const href = `/products/${product.slug}`;
 
   const variationAttrs = useMemo(
@@ -90,7 +95,7 @@ function UpsellCard({ product }: { product: Product }) {
 
             {priceFormatted && (
               <span className="text-sm font-semibold shrink-0">
-                {priceFormatted}
+                {themeAmount(priceFormatted)}
               </span>
             )}
           </div>
@@ -160,6 +165,7 @@ function UpsellCard({ product }: { product: Product }) {
                 }
                 disabled={Boolean(singleAttr) && !selectedVariation}
                 size="sm"
+                label={label}
                 className="px-4 text-xs h-9"
               />
             </div>

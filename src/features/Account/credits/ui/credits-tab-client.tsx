@@ -1,7 +1,7 @@
 "use client";
 
 import { useAppSelector } from "@/store/hooks";
-import { useMoney } from "@/shared/hooks/use-money";
+import { useThemeMoney } from "@/themes/use-theme-money";
 import { Badge } from "@/shared/ui/badge";
 import type {
   LoyaltyBalance,
@@ -39,7 +39,7 @@ export default function CreditsTabClient({
   settings: LoyaltySettings;
 }) {
   const store = useAppSelector((s) => s.runtimeConfig.store);
-  const formatMoney = useMoney();
+  const formatMoney = useThemeMoney();
 
   if (!settings?.enabled) {
     return (

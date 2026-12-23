@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/shared/ui/button";
 import { Skeleton } from "@/shared/ui/skeleton";
-import { useMoney } from "@/shared/hooks/use-money";
+import { useThemeMoney } from "@/themes/use-theme-money";
 import { usePaymentMethods } from "@/features/checkout/hooks/use-payment-methods";
 import { useStorefrontOrder } from "../hooks/use-order";
 import { confirmOrderReceived } from "../actions/orders";
@@ -54,7 +54,7 @@ function paymentLabel(order: StorefrontOrder) {
 
 export function OrderDetails({ orderId, whatsappPhone }: Props) {
   const qc = useQueryClient();
-  const money = useMoney();
+  const money = useThemeMoney();
 
   const {
     data: paymentMethods,
@@ -121,7 +121,7 @@ export function OrderDetails({ orderId, whatsappPhone }: Props) {
     : null;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 md:py-14">
+    <div data-page="order" className="mx-auto max-w-6xl px-4 py-10 md:py-14">
       <header className="max-w-2xl">
         <p className="text-sm text-muted-foreground">
           Order {order.orderNumber}

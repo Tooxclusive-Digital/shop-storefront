@@ -5,7 +5,7 @@ import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { useGetCustomerActivity } from "../hooks/use-customer-activity";
 import { useGetLoyaltyBalance } from "@/features/Account/credits/hooks/use-loyalty-balance";
-import { useMoney } from "@/shared/hooks/use-money";
+import { useThemeMoney } from "@/themes/use-theme-money";
 import {
   getOrderStatusClasses,
   orderStatusLabel,
@@ -58,7 +58,7 @@ export function AccountDashboardClient() {
   const { data, isLoading, isError } = useGetCustomerActivity();
   const { data: loyalty, isLoading: isLoyaltyLoading } =
     useGetLoyaltyBalance();
-  const formatMoney = useMoney();
+  const formatMoney = useThemeMoney();
 
   const orders = data?.orders ?? [];
   const quotes = data?.quotes ?? [];
