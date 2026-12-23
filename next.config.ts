@@ -44,6 +44,12 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "d12c1lxe8klbdd.cloudfront.net" },
       // Theme demo photos.
       { protocol: "https", hostname: "images.unsplash.com" },
+      // Our demo shop's logo, served from this app's own /images/demo.
+      {
+        protocol: "https",
+        hostname: "demo.salescenta.com",
+        pathname: "/images/demo/**",
+      },
       // Imported from merchants' old sites, and merchants' own domains.
       { protocol: "https", hostname: "cdn.shopify.com" },
       { protocol: "https", hostname: "lsahome.co" },
