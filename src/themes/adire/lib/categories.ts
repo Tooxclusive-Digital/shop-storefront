@@ -6,6 +6,12 @@ export const categoryHref = (c: Pick<StorefrontCategory, "slug">) =>
 
 const hasProducts = (c: StorefrontCategory) => c.productCount !== 0;
 
+/** The shop's main categories, without the ones inside another. */
+export const mainCategories = (
+  categories: StorefrontCategory[],
+  count?: number,
+) => categories.filter((c) => !c.parentId).slice(0, count);
+
 /**
  * The categories inside this one, or beside it when it is itself inside
  * another, with the one that holds them all.
@@ -29,7 +35,7 @@ export function otherCategories(
   slug: string,
   count = 3,
 ) {
-  const main = categories.filter((c) => !c.parentId);
+  const main = mainCategories(categories);
   const current = categories.find((c) => c.slug === slug);
   const at = main.findIndex(
     (c) => c.slug === slug || c.id === current?.parentId,
