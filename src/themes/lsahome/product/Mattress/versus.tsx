@@ -16,10 +16,10 @@ import { formatBoughtBy } from "@/features/reviews/ui/bought-by";
 import { useCanSeePrice } from "@/shared/hooks/use-can-see-price";
 import { cn } from "@/lib/utils";
 import { Feel } from "../../home/bed/feel";
-import { button, h3 } from "../../home/bed/styles";
+import { button } from "../../home/bed/styles";
 import { WovenLabel } from "../ProductDetails/bought-label";
 import { sameSize, sizeStock, type MattressSize } from "./mattress-sizes";
-import { band, heading } from "./parts";
+import { band, heading, smallHeading } from "./parts";
 
 export type MattressSide = {
   slug: string;
@@ -102,7 +102,7 @@ export function MattressVersus({
     );
   const row = "grid grid-cols-2 gap-x-3 md:grid-cols-[41fr_18fr_41fr] md:gap-x-0";
   const label =
-    "text-muted-foreground max-md:order-first max-md:col-span-2 max-md:pt-3 text-center text-[15px] self-center";
+    "text-muted-foreground max-md:order-first max-md:col-span-2 max-md:pt-3 text-center text-sm self-center";
 
   const labels = [
     ...new Set(sides.flatMap((s) => (s.page.facts ?? []).map((f) => f.label))),
@@ -196,13 +196,13 @@ export function MattressVersus({
                     />
                   </div>
                 ) : null}
-                <h3 className={h3}>{s.page.name}</h3>
+                <h3 className={smallHeading}>{s.page.name}</h3>
                 {canSee ? (
-                  <p className="mt-1 text-xl leading-[1.3] font-bold tracking-[-0.015em] md:text-[26px]">
+                  <p className="mt-1 text-lg leading-[1.3] font-bold tracking-[-0.015em] md:text-xl">
                     {own?.price ? priceOf(own.price) : <>&nbsp;</>}
                   </p>
                 ) : null}
-                <p className="min-h-6.5 px-2 text-[15px] text-muted-foreground md:text-base">
+                <p className="min-h-6.5 px-2 text-sm text-muted-foreground">
                   {own
                     ? sizeStock(own, s.sizes)
                     : s.product
@@ -251,14 +251,14 @@ export function MattressVersus({
               {...cartButton}
               className={cn(
                 button,
-                "h-14! px-4! text-base! md:px-7! disabled:bg-foreground/10! disabled:text-muted-foreground! disabled:opacity-100!",
+                "h-12! min-h-12! px-4! text-base! md:px-7! disabled:bg-foreground/10! disabled:text-muted-foreground! disabled:opacity-100!",
               )}
             />
           </div>
           <div className={cell(1, "max-md:px-0 pb-6.5 md:col-start-3")}>
             <Link
               href={`/products/${other.slug}`}
-              className="inline-flex min-h-14 items-center justify-center rounded-xs border-[1.5px] border-foreground px-4 text-center font-semibold transition-colors hover:bg-foreground hover:text-background max-md:w-full md:px-7"
+              className="inline-flex min-h-12 items-center justify-center rounded-xs border-[1.5px] border-foreground px-4 text-center font-semibold transition-colors hover:bg-foreground hover:text-background max-md:w-full md:px-7"
             >
               See the {other.page.name}
             </Link>

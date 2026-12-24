@@ -42,7 +42,7 @@ export function SaveButton({ item }: { item: WishlistItem }) {
           saved ? "Removed from wishlist" : "Added to wishlist",
         );
       }}
-      className="grid size-14 shrink-0 cursor-pointer place-items-center rounded-xs border-[1.5px] border-current transition-colors hover:bg-current/5"
+      className="grid size-12 shrink-0 cursor-pointer place-items-center rounded-xs border-[1.5px] border-current transition-colors hover:bg-current/5"
     >
       <Heart className={cn("size-5", saved && "text-destructive")} />
     </button>

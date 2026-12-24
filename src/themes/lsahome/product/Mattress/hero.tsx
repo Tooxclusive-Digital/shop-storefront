@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import type { Product } from "@/features/Products/types/products";
 import type { MattressPageV1 } from "@/config/types/pages/Product/mattress-page.types";
@@ -17,7 +17,6 @@ import {
   RatingLink,
   type useBuyBox,
 } from "../ProductDetails/product-details";
-import { StickyAddToCart } from "../ProductDetails/sticky-add-to-cart";
 import type { ProductVariant } from "../ProductDetails/use-product-variant";
 import { sizeStock, type MattressSize } from "./mattress-sizes";
 
@@ -61,13 +60,13 @@ function BedButton({
       </span>
       <b
         className={cn(
-          "mt-2 text-[12.5px] leading-[1.35] font-semibold whitespace-nowrap lg:text-[14.5px]",
+          "mt-1 text-[12.5px] leading-[1.35] font-semibold whitespace-nowrap lg:text-[13.5px]",
           picked && "underline decoration-[1.5px] underline-offset-4",
         )}
       >
         {size.name}
       </b>
-      <small className="text-[11.5px] whitespace-nowrap opacity-80 lg:text-[12.5px]">
+      <small className="text-[11.5px] leading-[1.4] whitespace-nowrap opacity-80 lg:text-xs">
         {size.inStock ? (size.feet ? `${size.feet} ft` : "In stock") : "Sold out"}
       </small>
     </button>
@@ -100,7 +99,6 @@ export function MattressHero({
   const dark = page.look === "dark";
   const { canSee } = useCanSeePrice();
   const [sharing, setSharing] = useState(false);
-  const cartRowRef = useRef<HTMLDivElement>(null);
   // Two rows read as beds in a showroom; one long wrap reads as a list.
   const rows =
     sizes.length > 6
@@ -117,10 +115,12 @@ export function MattressHero({
           "--ink": dark ? "#fff" : "var(--foreground)",
           "--full": dark ? "var(--tape)" : "var(--foreground)",
           "--on-full": dark ? "var(--foreground)" : "#fff",
+          // The screen less the header, so the button is on the first one.
+          "--tall": "clamp(500px, min(56vw, 100svh - 6.5rem), 820px)",
         } as React.CSSProperties
       }
       className={cn(
-        "relative isolate overflow-hidden [--cm:0.185px] md:grid md:[--cm:0.25px]",
+        "relative isolate overflow-hidden [--cm:0.185px] md:grid md:[--cm:0.2px]",
         dark
           ? "bg-primary text-primary-foreground md:grid-cols-[minmax(0,1fr)_minmax(0,1.04fr)]"
           : "bg-(--sand) md:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] md:gap-[clamp(20px,3vw,48px)] md:px-(--pad)",
@@ -138,8 +138,8 @@ export function MattressHero({
         className={cn(
           "relative md:order-last",
           dark
-            ? "min-h-[92vw] md:min-h-[clamp(560px,56vw,860px)]"
-            : "flex h-[78vw] items-end justify-center max-md:mt-5 md:h-[clamp(560px,54vw,820px)] md:self-end",
+            ? "min-h-[92vw] md:min-h-(--tall)"
+            : "flex h-[78vw] items-end justify-center max-md:mt-5 md:h-(--tall) md:self-end",
         )}
       >
         <Image
@@ -158,17 +158,18 @@ export function MattressHero({
 
       <div
         className={cn(
-          "self-center max-md:px-5 max-md:pt-6 max-md:pb-9 md:py-[clamp(28px,3.6vw,56px)]",
+          "self-center max-md:px-5 max-md:pt-6 max-md:pb-9 md:py-6",
           dark && "md:pr-[clamp(24px,3.6vw,56px)] md:pl-(--pad)",
         )}
       >
-        <h1 className="font-heading text-[clamp(44px,5vw,78px)] leading-[.95] font-semibold tracking-[-0.015em] text-balance lining-nums">
+        <h1 className="font-heading text-[clamp(32px,3.1vw,48px)] leading-[1.02] font-semibold tracking-[-0.015em] text-balance lining-nums">
           {product.name}
         </h1>
-        <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2">
+        <div className="mt-2.5 flex flex-wrap items-center gap-x-5 gap-y-1">
           <BoughtLabel
             count={product.bought_by}
             tone={dark ? "clay" : "green"}
+            small
           />
           {rated ? (
             <RatingLink
@@ -179,7 +180,7 @@ export function MattressHero({
           ) : null}
         </div>
         {page.text ? (
-          <p className="mt-4 max-w-125 text-[clamp(16px,1.25vw,18px)]">
+          <p className="mt-2 max-w-125 text-[15px] leading-normal">
             {page.text}
           </p>
         ) : null}
@@ -188,7 +189,7 @@ export function MattressHero({
           <div
             role="group"
             aria-label="Choose a size"
-            className="mt-6.5 space-y-4"
+            className="mt-4 space-y-2.5"
           >
             {rows.map((row, i) => (
               <div
@@ -208,12 +209,12 @@ export function MattressHero({
           </div>
         ) : null}
 
-        <div className="mt-6.5 flex flex-wrap items-baseline gap-x-4.5 gap-y-1">
+        <div className="mt-4 flex flex-wrap items-baseline gap-x-3.5">
           {canSee ? (
-            <p className="text-[34px] leading-[1.1] font-bold tracking-[-0.025em] md:text-[40px]">
+            <p className="text-2xl leading-[1.3] font-bold tracking-[-0.02em]">
               {buy.price ?? "Price unavailable"}
               {buy.before ? (
-                <s className="ml-3 text-lg font-normal opacity-75">
+                <s className="ml-3 text-base font-normal opacity-75">
                   <span className="sr-only">Was </span>
                   {buy.before}
                 </s>
@@ -221,21 +222,21 @@ export function MattressHero({
             </p>
           ) : null}
           {size ? (
-            <p>
+            <p className="text-[15px]">
               {size.name}
               {size.width ? `, ${size.width} by ${size.length} cm` : ""}
             </p>
           ) : null}
+          <p aria-live="polite" className="text-[15px] font-semibold">
+            {size
+              ? sizeStock(size, sizes)
+              : variant.isInStock
+                ? "In stock"
+                : "Sold out"}
+          </p>
         </div>
-        <p aria-live="polite" className="mt-1.5 min-h-6.5 font-semibold">
-          {size
-            ? sizeStock(size, sizes)
-            : variant.isInStock
-              ? "In stock"
-              : "Sold out"}
-        </p>
 
-        <div ref={cartRowRef} className="mt-5 flex gap-2.5">
+        <div className="mt-4 flex gap-2.5">
           {variant.isInStock ? (
             <QuantityStepper
               quantity={buy.quantity}
@@ -248,7 +249,8 @@ export function MattressHero({
             size="lg"
             className={cn(
               button,
-              "h-14! min-w-0 flex-1 px-4! text-base! sm:max-w-65",
+              // Below lg the bar at the bottom of the screen has it.
+              "h-12! min-h-12! min-w-0 flex-1 px-4! text-base! max-lg:hidden! sm:max-w-65",
               dark
                 ? "bg-(--sand)! text-foreground! hover:bg-[#DDC1B2]! disabled:bg-white/20! disabled:text-white! disabled:opacity-100!"
                 : "disabled:bg-foreground/10! disabled:text-muted-foreground! disabled:opacity-100!",
@@ -257,7 +259,7 @@ export function MattressHero({
           <SaveButton item={buy.wishlistItem} />
         </div>
 
-        <div className="mt-2.5 flex flex-wrap gap-x-6">
+        <div className="mt-1.5 flex flex-wrap gap-x-6 text-[15px]">
           {links.map((l) => (
             <a key={l.href} href={l.href} className={quietAction}>
               {l.label}
@@ -266,7 +268,7 @@ export function MattressHero({
           <HelpMeChoose
             productSlug={product.slug}
             productName={product.name}
-            className="min-h-11 cursor-pointer text-base! font-semibold! text-current! underline decoration-1 underline-offset-[5px]!"
+            className="min-h-11 cursor-pointer text-[15px]! font-semibold! text-current! underline decoration-1 underline-offset-[5px]!"
           />
           <button
             type="button"
@@ -287,15 +289,6 @@ export function MattressHero({
           />
         ) : null}
       </div>
-
-      <StickyAddToCart
-        anchorRef={cartRowRef}
-        image={buy.image}
-        variantLabel={buy.label}
-        price={buy.price}
-        compareAtPrice={buy.before}
-        cartButton={buy.cartButton}
-      />
     </section>
   );
 }

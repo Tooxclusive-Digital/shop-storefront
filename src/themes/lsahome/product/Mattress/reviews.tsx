@@ -73,9 +73,9 @@ export function MattressReviews({
   return (
     <section
       className={cn(
-        "relative grid gap-[clamp(26px,4vw,64px)] bg-(--sand) px-(--pad) py-[clamp(42px,4.5vw,68px)]",
+        "relative grid gap-[clamp(26px,4vw,64px)] bg-(--sand) px-(--pad) py-[clamp(34px,3.6vw,54px)]",
         label
-          ? "md:min-h-[clamp(420px,38vw,560px)] md:grid-cols-[clamp(104px,9.6vw,146px)_minmax(0,.62fr)_minmax(0,1.42fr)]"
+          ? "md:min-h-[clamp(320px,27vw,420px)] md:grid-cols-[clamp(84px,7.4vw,112px)_minmax(0,.62fr)_minmax(0,1.42fr)]"
           : "md:grid-cols-[minmax(0,.62fr)_minmax(0,1.42fr)]",
       )}
     >
@@ -83,7 +83,7 @@ export function MattressReviews({
         <div className="max-md:hidden">
           <HangingLabel
             count={product.bought_by}
-            className="absolute top-0 left-(--pad) h-[clamp(330px,30vw,440px)] w-[clamp(104px,9.6vw,146px)]"
+            className="absolute top-0 left-(--pad) h-[clamp(260px,22.5vw,345px)] w-[clamp(84px,7.4vw,112px)]"
           />
         </div>
       ) : null}
@@ -117,7 +117,7 @@ export function MattressReviews({
               <p
                 className={cn(
                   h2,
-                  "mt-3.5 text-[32px] leading-[1.06] text-pretty md:text-[clamp(32px,3.5vw,54px)]",
+                  "mt-3.5 text-[23px] leading-[1.15] text-pretty md:text-[clamp(24px,2.2vw,32px)] md:leading-[1.15]",
                 )}
               >
                 “{quote.lead}”

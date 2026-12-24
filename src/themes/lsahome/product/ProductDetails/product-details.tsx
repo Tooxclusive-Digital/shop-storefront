@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import Link from "next/link";
 import { Minus, Plus, Star } from "lucide-react";
 import { Link as ScrollLink } from "react-scroll";
@@ -42,32 +42,60 @@ import {
 import { ProductTabs } from "./product-tabs";
 import { ScentFacts } from "./scent-facts";
 import { stockLine } from "./stock-line";
-import { StickyAddToCart } from "./sticky-add-to-cart";
 import type { ProductVariant } from "./use-product-variant";
 
-/** The first sentence leads; a very long one is left in the paragraph. */
-function splitLead(text: string) {
-  const m = /^(.{20,190}?[.!?])\s+(?=[A-Z“"])/.exec(text);
-  return m
-    ? { lead: m[1], rest: text.slice(m[0].length) }
-    : { lead: text.length <= 190 ? text : "", rest: text.length <= 190 ? "" : text };
-}
-
+/** The shop's own words: two lines of them, and the rest when asked. */
 function Description({ html }: { html: string }) {
   const text = useMemo(() => linesOf(html).join(" "), [html]);
-  if (isRich(html)) return <RichText html={html} size="sm" className="mt-6" />;
-  const { lead, rest } = splitLead(text);
+  const [open, setOpen] = useState(false);
+  const [cut, setCut] = useState(false);
+  const measure = useCallback((el: HTMLParagraphElement | null) => {
+    if (!el) return;
+    const watch = new ResizeObserver(() =>
+      setCut(el.scrollHeight > el.clientHeight + 1),
+    );
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, []);
+
+  const more = "cursor-pointer font-semibold text-foreground underline decoration-1 underline-offset-4 hover:decoration-2";
   return (
-    <>
-      {lead ? (
-        <p className="mt-6 font-heading text-[clamp(23px,1.8vw,27px)] leading-[1.25] font-medium text-pretty">
-          {lead}
+    <div className="relative mt-2.5 max-w-140 text-[15px] leading-normal text-muted-foreground">
+      {open ? (
+        isRich(html) ? (
+          <RichText html={html} size="sm" />
+        ) : (
+          <p>{text}</p>
+        )
+      ) : (
+        <p ref={measure} className="line-clamp-2">
+          {text}
         </p>
+      )}
+      {open ? (
+        <button
+          type="button"
+          aria-expanded
+          onClick={() => setOpen(false)}
+          className={cn(more, "mt-1")}
+        >
+          Show less
+        </button>
+      ) : cut ? (
+        // Over the end of the second line, so it takes no line of its own.
+        <button
+          type="button"
+          aria-expanded={false}
+          onClick={() => setOpen(true)}
+          className={cn(
+            more,
+            "absolute right-0 bottom-0 bg-linear-to-r from-transparent to-background to-[2.25rem] pl-11 after:absolute after:-inset-x-2 after:-inset-y-3 after:content-['']",
+          )}
+        >
+          Read more
+        </button>
       ) : null}
-      {rest ? (
-        <p className="mt-2.5 max-w-140 text-muted-foreground">{rest}</p>
-      ) : null}
-    </>
+    </div>
   );
 }
 
@@ -135,7 +163,7 @@ export function QuantityStepper({
   const step =
     "grid h-full w-11 cursor-pointer place-items-center disabled:cursor-not-allowed disabled:opacity-35";
   return (
-    <div className="flex h-14 shrink-0 items-center rounded-xs border-[1.5px] border-current">
+    <div className="flex h-12 shrink-0 items-center rounded-xs border-[1.5px] border-current">
       <button
         type="button"
         aria-label="One fewer"
@@ -165,7 +193,7 @@ export function QuantityStepper({
   );
 }
 
-/** What the bag button, the sticky bar and the price line all agree on. */
+/** What the bag button, the bar on phones and the price line agree on. */
 export function useBuyBox(product: Product, variant: ProductVariant) {
   const money = useDisplayMoney();
   const priceOf = (price: number | string) => wholeAmounts(money(Number(price)));
@@ -206,7 +234,7 @@ export function useBuyBox(product: Product, variant: ProductVariant) {
     priceOf,
     image,
     cartButton,
-    /** "King · White": the options picked, for the sticky bar. */
+    /** "King · White": the options picked, for the bar on phones. */
     label: Object.values(variant.attributes).join(" · "),
     wishlistItem: {
       id: product.id,
@@ -225,6 +253,7 @@ export function useBuyBox(product: Product, variant: ProductVariant) {
 interface ProductDetailsProps {
   product: Product;
   variant: ProductVariant;
+  buy: ReturnType<typeof useBuyBox>;
   category?: Product["categories"][number];
   /** Resolved server-side from the guides config; omitted when no guide
    *  targets this product's category. */
@@ -245,13 +274,15 @@ interface ProductDetailsProps {
 
 /**
  * What a product is, what it costs and how to buy it, always in the same
- * order. Only the middle follows the product: sizes drawn to scale where
+ * order, and short enough above the button that a laptop shows it without
+ * scrolling. Whatever isn't needed to buy comes after it. Only the middle follows the product: sizes drawn to scale where
  * the shop measured them, buttons where it didn't, what a candle smells
  * of, or nothing at all.
  */
 export function ProductDetails({
   product,
   variant,
+  buy,
   category,
   productGuide,
   monogramEnabled = true,
@@ -261,11 +292,9 @@ export function ProductDetails({
   hideSpecs,
   className,
 }: ProductDetailsProps) {
-  const buy = useBuyBox(product, variant);
   const hex = usePickedHex(variant);
   const saved = useSaved(product.id);
   const [sharing, setSharing] = useState(false);
-  const cartRowRef = useRef<HTMLDivElement>(null);
 
   const sizes = useMemo(() => sizesOf(product), [product]);
   const sizeOption = useMemo(() => sizeOptionOf(product), [product]);
@@ -296,46 +325,46 @@ export function ProductDetails({
 
   return (
     <div className={cn("min-w-0", className)}>
-      {category ? (
-        <Link
-          href={getCategoryHref(category)}
-          className="inline-flex min-h-11 items-center underline decoration-1 underline-offset-4 hover:decoration-2"
-        >
-          {category.name}
-        </Link>
-      ) : null}
-      <h1 className="mt-1 font-heading text-[clamp(40px,4.5vw,68px)] leading-[.96] font-semibold tracking-[-0.015em] text-balance lining-nums">
+      <div className="flex min-h-9 flex-wrap items-center gap-x-4 gap-y-1">
+        {category ? (
+          <Link
+            href={getCategoryHref(category)}
+            className="inline-flex min-h-9 items-center text-[15px] underline decoration-1 underline-offset-4 hover:decoration-2"
+          >
+            {category.name}
+          </Link>
+        ) : null}
+        <BoughtLabel count={product.bought_by} small />
+      </div>
+      <h1 className="mt-1 font-heading text-[clamp(30px,2.9vw,42px)] leading-[1.05] font-semibold tracking-[-0.01em] text-balance lining-nums">
         {product.name}
       </h1>
 
-      {rated || product.bought_by ? (
-        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
-          {rated ? <RatingLink rating={rating} count={reviewCount} /> : null}
-          <BoughtLabel count={product.bought_by} />
-        </div>
-      ) : null}
-
-      <div className="mt-4.5 flex flex-wrap items-baseline gap-x-4 gap-y-1">
-        <span className="text-[30px] leading-[1.15] font-bold tracking-[-0.025em] md:text-4xl">
+      <div className="mt-1.5 flex flex-wrap items-baseline gap-x-3.5">
+        <span className="text-2xl leading-[1.3] font-bold tracking-[-0.02em]">
           {buy.price ?? "Price unavailable"}
         </span>
         {buy.before ? (
-          <s className="text-lg text-muted-foreground">
+          <s className="text-muted-foreground">
             <span className="sr-only">Was </span>
             {buy.before}
           </s>
         ) : null}
         <span
           aria-live="polite"
-          className={cn("font-semibold", stock.few && "text-orange-700")}
+          className={cn(
+            "text-[15px] font-semibold",
+            stock.few && "text-orange-700",
+          )}
         >
           {stock.text}
         </span>
+        {rated ? <RatingLink rating={rating} count={reviewCount} /> : null}
       </div>
 
       {product.description ? <Description html={product.description} /> : null}
 
-      <div className="mt-7 space-y-6 empty:hidden">
+      <div className="mt-4 space-y-4 empty:hidden">
         <ColourPicker product={product} variant={variant} />
         <SizePicker
           product={product}
@@ -370,15 +399,7 @@ export function ProductDetails({
         />
       </div>
 
-      {/* A monogram is an extra on something being bought, so it isn't
-          offered on what can't be. */}
-      {monogramKind && !soldOut ? (
-        <div className="mt-6">
-          <MonogramPdpPrompt kind={monogramKind} />
-        </div>
-      ) : null}
-
-      <div ref={cartRowRef} className="mt-6 flex gap-2.5 sm:gap-3">
+      <div className="mt-5 flex gap-2.5 sm:gap-3">
         {soldOut ? null : (
           <QuantityStepper
             quantity={buy.quantity}
@@ -391,7 +412,8 @@ export function ProductDetails({
           size="lg"
           className={cn(
             button,
-            "h-14! min-w-0 flex-1 px-4! text-base! disabled:bg-foreground/10! disabled:text-muted-foreground! disabled:opacity-100!",
+            // Below lg the bar at the bottom of the screen has it.
+            "h-12! min-h-12! min-w-0 flex-1 px-4! text-base! max-lg:hidden! disabled:bg-foreground/10! disabled:text-muted-foreground! disabled:opacity-100!",
           )}
         />
         <SaveButton item={buy.wishlistItem} />
@@ -414,7 +436,7 @@ export function ProductDetails({
         </p>
       ) : null}
 
-      <div className="mt-2.5 flex flex-wrap items-center gap-x-6 gap-y-0.5">
+      <div className="mt-1.5 flex flex-wrap items-center gap-x-6 gap-y-0.5 text-[15px]">
         {product.categories?.length ? (
           <CompareCheck
             compared={compare.compared}
@@ -442,7 +464,7 @@ export function ProductDetails({
         <HelpMeChoose
           productSlug={product.slug}
           productName={product.name}
-          className="min-h-11 cursor-pointer text-base! font-semibold! underline decoration-1 underline-offset-[5px]!"
+          className="min-h-11 cursor-pointer text-[15px]! font-semibold! underline decoration-1 underline-offset-[5px]!"
         />
         <button
           type="button"
@@ -463,18 +485,17 @@ export function ProductDetails({
         />
       ) : null}
 
-      {showTabs ? (
-        <ProductTabs product={product} hideSpecs={hideSpecs} className="mt-7.5" />
+      {/* A monogram is an extra on something being bought, so it isn't
+          offered on what can't be. */}
+      {monogramKind && !soldOut ? (
+        <div className="mt-3">
+          <MonogramPdpPrompt kind={monogramKind} />
+        </div>
       ) : null}
 
-      <StickyAddToCart
-        anchorRef={cartRowRef}
-        image={buy.image}
-        variantLabel={buy.label}
-        price={buy.price}
-        compareAtPrice={buy.before}
-        cartButton={buy.cartButton}
-      />
+      {showTabs ? (
+        <ProductTabs product={product} hideSpecs={hideSpecs} className="mt-5" />
+      ) : null}
     </div>
   );
 }

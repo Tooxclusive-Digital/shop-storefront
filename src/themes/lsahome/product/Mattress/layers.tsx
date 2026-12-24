@@ -4,8 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import type { MattressPageV1 } from "@/config/types/pages/Product/mattress-page.types";
 import { cn } from "@/lib/utils";
-import { h3 } from "../../home/bed/styles";
-import { band, heading, PhoneFold } from "./parts";
+import { band, heading, PhoneFold, smallHeading } from "./parts";
 import { halves, type MattressWords } from "./words";
 
 /** The mattress pulled apart, each layer numbered on the picture and
@@ -112,12 +111,12 @@ export function MattressLayers({
           <div key={zone?.label ?? "all"}>
             {zone ? (
               <>
-                <h3 className={cn(h3, "max-md:hidden")}>{zone.label}</h3>
+                <h3 className={cn(smallHeading, "max-md:hidden")}>{zone.label}</h3>
                 <PhoneFold
-                  title={<span className={h3}>{zone.label}</span>}
+                  title={<span className={smallHeading}>{zone.label}</span>}
                   titleClassName="font-normal"
                 >
-                  <p className={cn("pb-3.5 text-[15px] md:mt-1.5", quiet)}>
+                  <p className={cn("pb-3.5 text-sm md:mt-1", quiet)}>
                     {zone.description}
                   </p>
                 </PhoneFold>
@@ -141,10 +140,10 @@ export function MattressLayers({
                 >
                   <span className={dot(on)}>{i + 1}</span>
                   <span>
-                    <b className="block text-[16.5px] leading-[1.35] font-semibold">
+                    <b className="block text-[15px] leading-[1.35] font-semibold">
                       {title}
                     </b>
-                    <span className={cn("block text-[15px] leading-normal", quiet)}>
+                    <span className={cn("block text-sm leading-normal", quiet)}>
                       {on ? step.description : text}
                     </span>
                   </span>
