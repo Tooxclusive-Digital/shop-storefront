@@ -27,6 +27,17 @@ export type CollectionsPageConfigV1 = {
     /** The bed theme: other categories below the products. On unless false. */
     nearby?: boolean;
   };
+  /** The bed theme's page of everything it sells. */
+  shop?: ShopPageSettingsV1;
+};
+
+export type ShopPageSettingsV1 = {
+  /** Categories at the top of the shop, by slug. Each has a section with a
+   *  photo unless it is hidden. */
+  departments?: Record<
+    string,
+    { hidden?: boolean; photo?: { src?: string; alt?: string } | null }
+  >;
 };
 
 export type CollectionSeoConfig = {

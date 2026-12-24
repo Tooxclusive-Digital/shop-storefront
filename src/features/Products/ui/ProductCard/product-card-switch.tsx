@@ -5,7 +5,7 @@ import * as React from "react";
 import { useThemeKey } from "@/themes/use-theme-key";
 import { useThemeComponents } from "@/themes/theme-client-context";
 import { ProductCardSwitch as ModaveProductCardSwitch } from "@/themes/modave/product/ProductCard/product-card-switch";
-import { ProductCardSwitch as LsaHomeProductCardSwitch } from "@/themes/lsahome/product/ProductCard/product-card-switch";
+import { ProductCard as LsaHomeProductCard } from "@/themes/lsahome/product/ProductCard/product-card";
 import { ProductCardSwitch as VenamProductCardSwitch } from "@/themes/venam/product/ProductCard/product-card-switch";
 
 const BY_THEME: Record<
@@ -13,7 +13,7 @@ const BY_THEME: Record<
   React.ComponentType<React.ComponentProps<typeof ModaveProductCardSwitch>>
 > = {
   modave: ModaveProductCardSwitch,
-  lsahome: LsaHomeProductCardSwitch,
+  lsahome: LsaHomeProductCard,
   venam: VenamProductCardSwitch,
 };
 

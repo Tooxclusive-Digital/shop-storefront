@@ -1,6 +1,7 @@
 "use client";
 
 import { Skeleton } from "@/shared/ui/skeleton";
+import { ProductCardSkeleton } from "../ProductCard/product-card-skeleton";
 
 interface ProductRailSkeletonProps {
   title?: string;
@@ -34,15 +35,13 @@ export function ProductRailSkeleton({
         {Array.from({ length: count }).map((_, i) => (
           <div
             key={i}
-            className={`w-[calc(50%-0.5rem)] shrink-0 space-y-3 ${
+            className={`w-[calc(50%-0.5rem)] shrink-0 ${
               cardsPerRow === 3
                 ? "md:w-[calc((100%-3rem)/3)]"
                 : "md:w-[calc((100%-4.5rem)/4)]"
             }`}
           >
-            <Skeleton className="w-full aspect-[4/5] rounded-xl" />
-            <Skeleton className="h-4 w-3/4" />
-            <Skeleton className="h-4 w-1/2" />
+            <ProductCardSkeleton />
           </div>
         ))}
       </div>

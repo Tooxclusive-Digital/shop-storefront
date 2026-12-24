@@ -1,39 +1,17 @@
 "use client";
 
-import { useCallback, useMemo, type RefObject } from "react";
-import { usePathname, useSearchParams } from "next/navigation";
+import { useMemo, type RefObject } from "react";
 import { useCategoryProducts } from "@/features/Collections/hooks/use-category-products";
 import type { Product } from "@/features/Products/types/products";
 import { useCanSeePrice } from "@/shared/hooks/use-can-see-price";
 import { sizeKey, useBedSize } from "../../home/bed/bed-size";
-import { FAMILIES } from "./colours";
-import {
-  offerOf,
-  photoFor,
-  toItem,
-  type Item,
-  type Offer,
-  type Shade,
-} from "./offer";
-
-export const SORTS = [
-  { key: "featured", label: "Featured" },
-  { key: "price-asc", label: "Lowest price" },
-  { key: "price-desc", label: "Highest price" },
-  { key: "name", label: "A to Z" },
-];
+import { FAMILIES } from "../../product/ProductCard/colours";
+import { offerOf, toItem } from "../../product/ProductCard/offer";
+import { inOrder, rank, rowOf, SORTS, type Row } from "./rows";
+import { usePicks } from "./use-picks";
 
 /** What is picked, as the address keeps it. */
 type Param = "colour" | "size" | "price" | "stock" | "sort" | "show";
-
-export type Row = {
-  item: Item;
-  /** The colour it is shown in, when a family of them is picked. */
-  shade: Shade | null;
-  offer: Offer;
-  /** The size it is priced in, as sizeKey() writes it. */
-  size: string | null;
-};
 
 /** Seven rows of four, or fourteen of two. */
 const MORE = 28;
@@ -61,11 +39,6 @@ function priceSteps(prices: number[]): number[] {
   return [...new Set(steps)].filter((n) => n < sorted[sorted.length - 1]);
 }
 
-/** Last: what isn't made in the size, then what is sold out, then what has
- *  no photo. The rest keep the merchant's order. */
-const rank = ({ item, shade, offer }: Row) =>
-  offer.notMade ? 3 : offer.soldOut ? 2 : photoFor(item, shade) ? 0 : 1;
-
 /**
  * What a category shows: what it can be narrowed by, what is picked, and
  * what that leaves. The picks live in the address, so going back from a
@@ -86,8 +59,7 @@ export function useCategoryList({
   /** Where the products start, to go back to when they change. */
   top: RefObject<HTMLElement | null>;
 }) {
-  const pathname = usePathname();
-  const params = useSearchParams();
+  const { params, write } = usePicks();
   const { canSee } = useCanSeePrice();
   const bedSize = useBedSize();
 
@@ -154,18 +126,8 @@ export function useCategoryList({
           : null;
       if (size && !item.bed.variants.some((v) => sizeKey(v.size) === key))
         return [];
-      const row = (shade: Shade | null) => ({
-        item,
-        shade,
-        offer: offerOf(item, shade, key),
-        size: key,
-      });
-      if (!family) return [row(null)];
-      const [best] = item.shades
-        .filter((s) => s.families.includes(family.key))
-        .map(row)
-        .sort((a, b) => rank(a) - rank(b));
-      return best ? [best] : [];
+      const row = rowOf(item, family?.key ?? null, key);
+      return row ? [row] : [];
     });
     const steps = canSee
       ? priceSteps(
@@ -178,15 +140,7 @@ export function useCategoryList({
         (!inStock || (!offer.notMade && !offer.soldOut)) &&
         (!max || (offer.low > 0 && offer.low <= max)),
     );
-    left.sort((a, b) => {
-      const made = Number(a.offer.notMade) - Number(b.offer.notMade);
-      if (made) return made;
-      if (sort.key === "name")
-        return a.item.product.name.localeCompare(b.item.product.name);
-      if (sort.key === "featured") return rank(a) - rank(b);
-      const gap = a.offer.low - b.offer.low;
-      return sort.key === "price-asc" ? gap : -gap;
-    });
+    left.sort(inOrder(sort.key));
     return { rows: left, steps };
   }, [items, size, bedSized, bedSize, family, inStock, max, sort, canSee]);
 
@@ -207,23 +161,6 @@ export function useCategoryList({
     ? Math.max(count ?? 0, products.length)
     : products.length;
   const left = (plain ? total : rows.length) - showing;
-
-  const write = useCallback(
-    (next: Partial<Record<Param, string | null>>) => {
-      const query = new URLSearchParams(params);
-      for (const [key, value] of Object.entries(next)) {
-        if (value) query.set(key, value);
-        else query.delete(key);
-      }
-      const text = query.toString();
-      window.history.replaceState(
-        null,
-        "",
-        text ? `${pathname}?${text}` : pathname,
-      );
-    },
-    [params, pathname],
-  );
 
   /** Narrows or sorts, and goes back to the first of what that leaves. */
   const pick = (

@@ -14,10 +14,17 @@ import { cn } from "@/lib/utils";
 import { hasEnough } from "../../home/bed/bed-product";
 import { ColorDots, useBedPrices } from "../../home/bed/ui";
 import { useBedBag } from "../../home/bed/use-bed-bag";
-import { useCompareToggle } from "../../product/ProductCompare/use-compare";
-import { QuickViewDialog } from "../../product/ProductQuickView/quick-view-modal";
-import { offerOf, photoFor, startingOn, type Shade } from "./offer";
-import type { Row } from "./use-category-list";
+import { bedVars } from "../../home/bed/styles";
+import { useCompareToggle } from "../ProductCompare/use-compare";
+import { QuickViewDialog } from "../ProductQuickView/quick-view-modal";
+import {
+  listedPrice,
+  offerOf,
+  photoFor,
+  startingOn,
+  type Item,
+  type Shade,
+} from "./offer";
 
 const WishlistButton = dynamic(
   () =>
@@ -35,31 +42,42 @@ const onPhoto =
   "opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100 touch:opacity-100";
 
 /**
- * One product in a category: its photo, one price, and its colours to try.
- * It can go in the bag from here once there is nothing left to choose.
+ * A product anywhere in the shop: its photo, one price, and its colours to
+ * try. It can go in the bag from here once there is nothing left to choose.
  */
-export function CategoryCard({
-  row,
+export function ItemCard({
+  item,
   name,
-  sizeName,
+  heading: Heading = "h3",
+  href: to,
+  shade = null,
+  size = null,
+  sizeName = null,
   large = false,
   priority = false,
 }: {
-  row: Row;
+  item: Item;
   name: string;
+  /** Its level on the page it is on. */
+  heading?: "h2" | "h3";
+  /** Where it goes, when it stands for one variant and not the product. */
+  href?: string;
+  /** The colour it starts on. */
+  shade?: Shade | null;
+  /** The size it is priced in, as sizeKey() writes it. */
+  size?: string | null;
   /** The bed size every price is for, "King", when there is one. */
-  sizeName: string | null;
+  sizeName?: string | null;
   large?: boolean;
   priority?: boolean;
 }) {
-  const { item, size } = row;
-  const { product, bed, shades, sizes } = item;
+  const { product, bed, shades, sizes, priced } = item;
   const dispatch = useAppDispatch();
   const money = useDisplayMoney();
   const { canSee, rule, isLoggedIn } = useCanSeePrice();
   const { sells } = useBedPrices();
   const { addAll, adding } = useBedBag();
-  const [picked, setPicked] = useState<Shade | null>(row.shade);
+  const [picked, setPicked] = useState<Shade | null>(shade);
   const [open, setOpen] = useState(false);
   const quickView = useAppSelector(
     (s) => s.runtimeConfig.features.quickViewEnabled,
@@ -69,7 +87,9 @@ export function CategoryCard({
   );
 
   const offer = offerOf(item, picked, size);
-  const { only } = offer;
+  // One kept from before, or saved, comes without its variants' prices.
+  const only = priced ? offer.only : null;
+  const listed = priced ? null : listedPrice(product);
   const photo = photoFor(item, picked);
   const compare = useCompareToggle({
     id: product.id,
@@ -82,18 +102,28 @@ export function CategoryCard({
   // picked, and the size the price is for.
   const start =
     offer.variants.find((v) => hasEnough(v, bed.moq)) ?? offer.variants[0];
-  const href = `/products/${product.slug}${start && (picked || size) ? `?variant=${start.id}` : ""}`;
+  const variant = priced && start && (picked || size) ? start.id : null;
+  const href =
+    to ?? `/products/${product.slug}${variant ? `?variant=${variant}` : ""}`;
 
   const shown = (n: number) => wholeAmounts(money(n));
   const whole =
     only && product.variations?.find((v) => String(v.id) === only.id);
-  const before = Number(whole ? whole.regular_price : 0);
+  const now = listed ? listed.price : (only?.price ?? 0);
+  const before = listed
+    ? listed.before
+    : Number(whole ? whole.regular_price : 0);
+  const reduced = now > 0 && before > now;
   const inSize = size && sizeName && sizes.length ? sizeName : null;
   const price = offer.notMade
     ? `Not made in ${inSize ?? "this size"}`
-    : !offer.low
-      ? "Price unavailable"
-      : `${offer.high > offer.low ? "From " : ""}${shown(offer.low)}`;
+    : listed
+      ? listed.price
+        ? `${listed.from ? "From " : ""}${shown(listed.price)}`
+        : (listed.text ?? "Price unavailable")
+      : !offer.low
+        ? "Price unavailable"
+        : `${offer.high > offer.low ? "From " : ""}${shown(offer.low)}`;
 
   // The first few colours, and the one picked wherever it is.
   const colours = shades.filter((s) => s.hex);
@@ -119,16 +149,23 @@ export function CategoryCard({
         ? "size"
         : "option";
   const buys = !!only && hasEnough(only, bed.moq) && only.price > 0;
+  const { soldOut } = offer;
   const action =
-    !sells || offer.soldOut || offer.notMade
+    !sells || soldOut || offer.notMade
       ? null
-      : buys
-        ? inSize
-          ? `Add ${inSize} to cart`
-          : "Add to cart"
-        : offer.variants.length > 1 && quickView
-          ? `Choose a${toChoose === "option" ? "n" : ""} ${toChoose}`
-          : null;
+      : listed
+        ? quickView && !to
+          ? shades.length > 1
+            ? "Choose a colour"
+            : "Quick view"
+          : null
+        : buys
+          ? inSize
+            ? `Add ${inSize} to cart`
+            : "Add to cart"
+          : offer.variants.length > 1 && quickView
+            ? `Choose a${toChoose === "option" ? "n" : ""} ${toChoose}`
+            : null;
 
   const viewed = () =>
     dispatch(
@@ -147,11 +184,11 @@ export function CategoryCard({
       }),
     );
 
-  const tag = offer.soldOut
+  const tag = soldOut
     ? "Sold out"
-    : before > (only?.price ?? before) || (!only && product.on_sale)
+    : reduced || (!only && product.on_sale)
       ? "Sale"
-      : product.tags?.[0]?.name;
+      : null;
 
   // On the photo, or beside the price where the photo is small.
   const comparing = (className: string) => (
@@ -176,7 +213,10 @@ export function CategoryCard({
   );
 
   return (
-    <article className="group flex h-full min-w-0 flex-col">
+    <article
+      style={bedVars}
+      className="group flex h-full min-w-0 flex-col leading-[1.6] text-foreground"
+    >
       <div
         className={cn(
           "relative overflow-hidden rounded-[3px] bg-(--sand)",
@@ -204,7 +244,7 @@ export function CategoryCard({
               className={cn(
                 // Photos cut out on white sit in the tile's own colour.
                 "object-cover mix-blend-multiply transition-transform duration-700 ease-[cubic-bezier(.2,.8,.2,1)] group-hover:scale-[1.035] motion-reduce:transition-none",
-                offer.soldOut && "opacity-60",
+                soldOut && "opacity-60",
               )}
             />
           ) : (
@@ -294,7 +334,7 @@ export function CategoryCard({
           large && "md:flex md:flex-wrap md:items-baseline md:justify-between",
         )}
       >
-        <h2
+        <Heading
           className={cn(
             "font-heading font-semibold tracking-[-0.01em] text-balance lining-nums",
             large
@@ -305,7 +345,7 @@ export function CategoryCard({
           <Link href={href} onClick={viewed} aria-label={product.name}>
             {name}
           </Link>
-        </h2>
+        </Heading>
         <div className="mt-0.5 flex items-center justify-between gap-2 max-md:min-h-9">
           <p
             aria-live="polite"
@@ -316,7 +356,7 @@ export function CategoryCard({
           >
             {canSee ? (
               <>
-                {before > (only?.price ?? before) ? (
+                {reduced ? (
                   <s className="mr-2 font-normal text-muted-foreground">
                     {shown(before)}
                   </s>
@@ -366,7 +406,7 @@ export function CategoryCard({
       {open ? (
         <QuickViewDialog
           open
-          product={startingOn(product, start?.id)}
+          product={priced ? startingOn(product, start?.id) : product}
           onOpenChange={setOpen}
         />
       ) : null}

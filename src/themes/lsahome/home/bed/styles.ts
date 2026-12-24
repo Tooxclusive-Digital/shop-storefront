@@ -23,3 +23,7 @@ export const button =
 
 export const textLink =
   "inline-flex min-h-11 items-center font-semibold underline decoration-1 underline-offset-[5px] hover:decoration-2";
+
+/** Products side by side: four, or two on a phone. */
+export const productGrid =
+  "grid grid-cols-2 gap-x-3 gap-y-6.5 md:grid-cols-4 md:gap-x-[clamp(12px,1.5vw,22px)] md:gap-y-[clamp(30px,3vw,44px)]";

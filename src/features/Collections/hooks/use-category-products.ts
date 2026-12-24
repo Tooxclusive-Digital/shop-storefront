@@ -7,7 +7,8 @@ import { storefrontAxios } from "@/shared/api/axios-storefront";
 import { getStoreHostHeader } from "@/shared/api/storefront-headers";
 import { CATEGORY_PAGE_SIZE } from "@/themes/category-pages";
 
-const itemsOf = (body: unknown): Product[] => {
+/** The products in an answer, however it wraps them. */
+export const itemsOf = (body: unknown): Product[] => {
   const b = body as { data?: unknown; products?: unknown } | undefined;
   if (Array.isArray(b)) return b as Product[];
   if (Array.isArray(b?.products)) return b.products as Product[];

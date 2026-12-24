@@ -8,6 +8,7 @@ import { ProductCard } from "@/features/Products/ui/ProductCard/product-card";
 import { useWishlistController } from "@/features/wishlist/hooks/use-wishlist-controller";
 import { useThemeComponents } from "@/themes/theme-client-context";
 import { useThemeContainer } from "@/themes/use-theme-container";
+import { useThemeKey } from "@/themes/use-theme-key";
 
 /** The active theme's own saved list, or the one the themes share. */
 export function WishlistClient() {
@@ -17,6 +18,11 @@ export function WishlistClient() {
 
 function SharedWishlist() {
   const container = useThemeContainer();
+  // lsahome's cards are made to sit two across on a phone.
+  const grid =
+    useThemeKey() === "lsahome"
+      ? "grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4 md:gap-x-6 md:gap-y-12"
+      : "grid gap-6 md:grid-cols-3";
   const { items, isAuthed, isEmpty } = useWishlistController();
 
   return (
@@ -52,7 +58,7 @@ function SharedWishlist() {
       </div>
 
       {!isEmpty && (
-        <div className="grid gap-6 md:grid-cols-3">
+        <div className={grid}>
           {items.map((item) => (
             <ProductCard
               key={item.id}
