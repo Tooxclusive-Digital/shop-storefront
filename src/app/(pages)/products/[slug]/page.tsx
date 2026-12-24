@@ -26,6 +26,8 @@ import {
 import { OtherGiftItems } from "@/themes/lsahome/holiday-gift/other-gift-items-section";
 import { LsahomeBundleRails } from "@/themes/lsahome/product/ProductRecommendations/bundle-rails";
 import { getTheme } from "@/themes/registry";
+import { productBlurs } from "@/shared/photos/photo-blurs";
+import { PhotoBlurProvider } from "@/shared/photos/photo-blur-context";
 
 // ✅ Memoize to avoid double DB hit from generateMetadata + page render
 const getProductBySlugWithVariations = cache(async (slug: string) => {
@@ -127,9 +129,10 @@ export default async function ProductPage({
 
   if (!product || Array.isArray(product)) return notFound();
 
-  const [reviews, relatedProducts] = await Promise.all([
+  const [reviews, relatedProducts, blurs] = await Promise.all([
     getProductReviews(product.id),
     listRelatedProducts(productCategoryTrail(product.categories), product.slug),
+    productBlurs(product),
   ]);
 
   if (product.type === "bundle") {
@@ -175,9 +178,7 @@ export default async function ProductPage({
           product={bundleForSeo}
           reviews={reviews}
           brandName={bundleStoreName}
-          baseUrl={
-            bundleBaseUrl && bundleBaseUrl.trim() ? bundleBaseUrl : null
-          }
+          baseUrl={bundleBaseUrl && bundleBaseUrl.trim() ? bundleBaseUrl : null}
         />
 
         <BreadcrumbJsonLd
@@ -186,25 +187,27 @@ export default async function ProductPage({
             { name: product.name, url: `/products/${product.slug}` },
           ]}
         />
-        <BundlePageClient
-          bundle={bundle}
-          product={product}
-          reviews={reviews}
-          relatedProducts={relatedProducts}
-          config={config}
-          user={null}
-          afterDetails={
-            otherGifts.length ? <OtherGiftItems items={otherGifts} /> : null
-          }
-          recommendations={
-            getTheme(config).key === "lsahome" ? (
-              <LsahomeBundleRails
-                currentSlug={product.slug}
-                relatedProducts={relatedProducts}
-              />
-            ) : undefined
-          }
-        />
+        <PhotoBlurProvider blurs={blurs}>
+          <BundlePageClient
+            bundle={bundle}
+            product={product}
+            reviews={reviews}
+            relatedProducts={relatedProducts}
+            config={config}
+            user={null}
+            afterDetails={
+              otherGifts.length ? <OtherGiftItems items={otherGifts} /> : null
+            }
+            recommendations={
+              getTheme(config).key === "lsahome" ? (
+                <LsahomeBundleRails
+                  currentSlug={product.slug}
+                  relatedProducts={relatedProducts}
+                />
+              ) : undefined
+            }
+          />
+        </PhotoBlurProvider>
         <ChatPageProduct slug={product.slug} name={product.name} />
       </>
     );
@@ -248,13 +251,15 @@ export default async function ProductPage({
 
       <BreadcrumbJsonLd items={breadcrumbItems} />
 
-      <ProductPageClient
-        product={product}
-        relatedProducts={relatedProducts}
-        user={null}
-        reviews={reviews}
-        config={config}
-      />
+      <PhotoBlurProvider blurs={blurs}>
+        <ProductPageClient
+          product={product}
+          relatedProducts={relatedProducts}
+          user={null}
+          reviews={reviews}
+          config={config}
+        />
+      </PhotoBlurProvider>
       <ChatPageProduct slug={product.slug} name={product.name} />
     </>
   );

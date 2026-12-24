@@ -6,6 +6,11 @@ import {
   isLinkPreview,
   isSharedPage,
 } from "@/shared/seo/link-preview";
+import {
+  RESIZE_HEADER,
+  isKeptPhoto,
+  keptWidth,
+} from "@/shared/photos/photo-sizes";
 
 /**
  * Root layout (a server component) has no access to the request's query
@@ -15,14 +20,11 @@ import {
  *
  * Apps drawing a link preview (WhatsApp, Facebook, X) get the page through
  * /api/share-page, which leaves out the styling they'd have to read past.
+ *
+ * Pictures come here on their way to Next's resizer (see picture below).
  */
 export default function proxy(request: NextRequest) {
-  // Only 3840 comes here (see the matcher), a size no longer made.
-  if (request.nextUrl.pathname === "/_next/image") {
-    const image = request.nextUrl.clone();
-    image.searchParams.set("w", "2560");
-    return NextResponse.rewrite(image);
-  }
+  if (request.nextUrl.pathname === "/_next/image") return picture(request);
 
   const path = request.nextUrl.pathname + request.nextUrl.search;
   if (
@@ -46,12 +48,21 @@ export default function proxy(request: NextRequest) {
   return NextResponse.next({ request: { headers } });
 }
 
+/**
+ * A merchant's photo goes to /api/photo, which has it ready. Anything else
+ * goes on to Next's resizer, at a width it still makes: open tabs and
+ * search engines hold addresses with older ones.
+ */
+function picture(request: NextRequest) {
+  if (request.headers.has(RESIZE_HEADER)) return NextResponse.next();
+  const image = request.nextUrl.clone();
+  const asked = Number(image.searchParams.get("w"));
+  if (isKeptPhoto(image.searchParams.get("url"))) image.pathname = "/api/photo";
+  else if (!asked || keptWidth(asked) === asked) return NextResponse.next();
+  if (asked) image.searchParams.set("w", String(keptWidth(asked)));
+  return NextResponse.rewrite(image);
+}
+
 export const config = {
-  matcher: [
-    "/((?!_next/static|_next/image|favicon.ico).*)",
-    {
-      source: "/_next/image",
-      has: [{ type: "query", key: "w", value: "3840" }],
-    },
-  ],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)", "/_next/image"],
 };

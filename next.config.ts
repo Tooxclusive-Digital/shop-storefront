@@ -1,5 +1,6 @@
 import path from "path";
 import type { NextConfig } from "next";
+import { PHOTO_WIDTHS } from "./src/shared/photos/photo-sizes";
 
 const nextConfig: NextConfig = {
   /* config options here */
@@ -37,11 +38,12 @@ const nextConfig: NextConfig = {
   // broken in production (and throws in dev), so add a host here before
   // using it. SVGs are always served as they are.
   images: {
-    // Each size is made the first time someone asks for it and kept after
-    // that. 2560 is the largest, not Next's 3840: that one took ~2.5 s to
-    // make and a sharp laptop asked for it. src/proxy.ts still answers
-    // addresses that name 3840, from open tabs and search engines.
-    deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 2560],
+    // The widths the backend keeps ready for every photo uploaded to us
+    // (src/app/api/photo). Pictures from other hosts are resized here, the
+    // first time someone asks. src/proxy.ts still answers addresses that
+    // name other widths, from open tabs and search engines.
+    deviceSizes: PHOTO_WIDTHS.filter((width) => width >= 640),
+    imageSizes: PHOTO_WIDTHS.filter((width) => width < 640),
     // A month, here and in the shopper's browser, not 4 hours. An upload
     // always gets a new address, so a changed photo shows at once; give a
     // picture in public/ a new name when changing it.

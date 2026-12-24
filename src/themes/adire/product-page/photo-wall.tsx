@@ -4,6 +4,7 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { GalleryVideo } from "@/features/Products/ui/ProductGallery/gallery-media";
+import { usePhotoBlur } from "@/shared/photos/photo-blur-context";
 import type { ProductPhoto } from "../lib/product-photos";
 import { TrackArrows, useTrack } from "../product/product-row";
 
@@ -40,6 +41,7 @@ export function PhotoWall({
   onPhone?: React.ReactNode;
 }) {
   const [viewing, setViewing] = useState<number | null>(null);
+  const blurOf = usePhotoBlur();
   // How far along a phone has swiped, to load the next photo ahead.
   const [at, setAt] = useState(0);
   const track = useTrack(photos.map((p) => p.src).join());
@@ -116,6 +118,7 @@ export function PhotoWall({
                       priority={i === 0}
                       loading={i > 0 && i <= at + 1 ? "eager" : undefined}
                       sizes={sizesOf(i)}
+                      {...blurOf(photo.src)}
                       className="object-cover object-[50%_25%]"
                     />
                   </button>

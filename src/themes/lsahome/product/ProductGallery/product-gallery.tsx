@@ -408,6 +408,7 @@ export function ProductGallery({
                   src={slide.src}
                   alt={visible ? product.name : ""}
                   previewSizes={THUMB_SIZES}
+                  blurred
                   onPreview={() => markReady(slide.src)}
                   onSharp={() => markLoaded(slide.src)}
                   // transform-origin follows the pointer, so zooming in on
