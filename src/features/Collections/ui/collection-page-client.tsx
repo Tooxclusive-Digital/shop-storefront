@@ -12,14 +12,14 @@ import {
   type FacadeComponents,
 } from "@/themes/theme-client-context";
 import { CollectionPageClient as ModaveCollectionPageClient } from "@/themes/modave/collections/collection-page-client";
-import { CollectionPageClient as LsaHomeCollectionPageClient } from "@/themes/lsahome/collections/collection-page-client";
+import { CategoryPage as LsaHomeCategoryPage } from "@/themes/lsahome/collections/category/client";
 
 const BY_THEME: Record<
   string,
-  React.ComponentType<React.ComponentProps<typeof ModaveCollectionPageClient>>
+  FacadeComponents["CollectionPageClient"]
 > = {
   modave: ModaveCollectionPageClient,
-  lsahome: LsaHomeCollectionPageClient,
+  lsahome: LsaHomeCategoryPage,
 };
 
 export function CollectionPageClient(

@@ -33,7 +33,7 @@ export function useCategoryProducts(
   const { data, hasNextPage, isFetching, isError, fetchNextPage } =
     useInfiniteQuery({
       queryKey: [
-        "adire-category",
+        "category-products",
         slug,
         search,
         first.length,
