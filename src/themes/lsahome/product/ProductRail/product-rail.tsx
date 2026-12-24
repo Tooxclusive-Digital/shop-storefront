@@ -4,10 +4,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { Product as WooProduct } from "@/features/Products/types/products";
 import { createStableKey } from "@/shared/utils/unique-key";
-import { isProductInStock } from "@/shared/utils/product-stock";
 import { ScrollReveal } from "@/shared/animations/scroll-reveal";
 import { TextReveal } from "@/shared/animations/text-reveal";
-import { ProductCardSwitch } from "../ProductCard/product-card-switch";
+import { ItemCard } from "../ProductCard/item-card";
+import { toItem } from "../ProductCard/offer";
 
 export type ProductRailFilter = { label: string; slug: string };
 
@@ -28,9 +28,6 @@ interface ProductRailProps {
    * mobile. "wrap": a flat responsive grid at all sizes, no scroll —
    * used on collection listing pages alongside a filters sidebar. */
   layout?: "rail" | "wrap";
-  /** Overrides each card's image aspect ratio — default "aspect-[4/5]".
-   * Pass "aspect-[16/9]" to match Shop by Room's tiles. */
-  imageAspectClassName?: string;
   /** Desktop cards visible per row in "rail" layout — default 4. Mobile
    * stays ~2 regardless. */
   cardsPerRow?: 3 | 4;
@@ -52,7 +49,6 @@ export function ProductRail({
   filters,
   showItemCount,
   layout = "rail",
-  imageAspectClassName,
   cardsPerRow = 4,
 }: ProductRailProps) {
   const isWrap = layout === "wrap";
@@ -65,10 +61,14 @@ export function ProductRail({
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
 
-  const filteredProducts = useMemo(() => {
-    if (activeFilter === "all") return products;
-    return products.filter((p) => productCategorySlug(p) === activeFilter);
-  }, [products, activeFilter]);
+  const items = useMemo(() => (products ?? []).map(toItem), [products]);
+  const shownItems = useMemo(
+    () =>
+      activeFilter === "all"
+        ? items
+        : items.filter((i) => productCategorySlug(i.product) === activeFilter),
+    [items, activeFilter],
+  );
 
   const checkScroll = () => {
     const track = trackRef.current;
@@ -81,8 +81,7 @@ export function ProductRail({
 
   useEffect(() => {
     checkScroll();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filteredProducts]);
+  }, [shownItems]);
 
   if (!products?.length) return null;
 
@@ -139,7 +138,7 @@ export function ProductRail({
           ) : null}
         </div>
 
-        {!isWrap && filteredProducts.length > 2 && (
+        {!isWrap && shownItems.length > 2 && (
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -221,9 +220,9 @@ export function ProductRail({
             cardsPerRow === 4 ? "xl:grid-cols-4" : ""
           }`}
         >
-          {filteredProducts.map((product, index) => (
+          {shownItems.map((item, index) => (
             <ScrollReveal
-              key={createStableKey("product", product.id, "wrap", index)}
+              key={createStableKey("product", item.product.id, "wrap", index)}
               // Per-card rather than one RevealGroup: a collection grid can
               // hold 30+ products, and a single orchestrator would reveal
               // them all when the grid's top enters view — the bottom rows
@@ -237,25 +236,7 @@ export function ProductRail({
               distance={18}
               duration={0.55}
             >
-              <ProductCardSwitch
-                id={product.id}
-                name={product.name}
-                slug={product.slug}
-                permalink={product.permalink}
-                imageSrc={product.images?.[0]?.src}
-                hoverImageSrc={product.images?.[1]?.src}
-                priceHtml={product.price_html}
-                averageRating={Number(product.average_rating ?? 0)}
-                ratingCount={product.rating_count ?? 0}
-                badgeLabel={product.tags?.[0]?.name}
-                categoryLabel={product.categories?.[0]?.name}
-                quickViewProduct={product}
-                regularPrice={product.regular_price}
-                salePrice={product.sale_price}
-                onSale={product.on_sale}
-                inStock={isProductInStock(product)}
-                imageAspectClassName={imageAspectClassName}
-              />
+              <ItemCard item={item} name={item.product.name} />
             </ScrollReveal>
           ))}
         </div>
@@ -269,32 +250,19 @@ export function ProductRail({
               ref={trackRef}
               onScroll={checkScroll}
               style={{ scrollbarWidth: "none" }}
-              className="flex gap-4 overflow-x-auto scroll-smooth snap-x snap-mandatory [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden md:gap-6"
+              // The edges leave room for the ring round a picked colour.
+              className="-mx-2 flex snap-x snap-mandatory scroll-px-2 gap-4 overflow-x-auto scroll-smooth px-2 pb-1 [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden md:gap-6"
             >
-              {filteredProducts.map((product, idx) => (
+              {shownItems.map((item, idx) => (
                 <div
-                  key={createStableKey("product", product?.id ?? "noid", idx)}
+                  key={createStableKey(
+                    "product",
+                    item.product.id ?? "noid",
+                    idx,
+                  )}
                   className={`w-[calc(50%-0.5rem)] shrink-0 snap-start ${desktopCardWidthClassName}`}
                 >
-                  <ProductCardSwitch
-                    id={product.id}
-                    name={product.name}
-                    slug={product.slug}
-                    permalink={product.permalink}
-                    imageSrc={product.images?.[0]?.src}
-                    hoverImageSrc={product.images?.[1]?.src}
-                    priceHtml={product.price_html}
-                    averageRating={Number(product.average_rating ?? 0)}
-                    ratingCount={product.rating_count ?? 0}
-                    badgeLabel={product.tags?.[0]?.name}
-                    categoryLabel={product.categories?.[0]?.name}
-                    quickViewProduct={product}
-                    regularPrice={product.regular_price}
-                    salePrice={product.sale_price}
-                    onSale={product.on_sale}
-                    inStock={isProductInStock(product)}
-                    imageAspectClassName={imageAspectClassName}
-                  />
+                  <ItemCard item={item} name={item.product.name} />
                 </div>
               ))}
             </div>

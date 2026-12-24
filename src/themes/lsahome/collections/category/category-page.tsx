@@ -14,26 +14,21 @@ import type { FacadeComponents } from "@/themes/theme-client-context";
 import { CategoryAfterContent } from "@/features/Collections/ui/category-after-content";
 import { wholeAmounts } from "@/shared/utils/format-money";
 import { cn } from "@/lib/utils";
-import { bedVars, button, h2, textLink } from "../../home/bed/styles";
+import {
+  bedVars,
+  button,
+  h2,
+  productGrid,
+  textLink,
+} from "../../home/bed/styles";
 import { SizePicker } from "../../home/bed/size-picker";
 import { oneOf } from "../../product/facts/kind";
+import { ItemCard } from "../../product/ProductCard/item-card";
+import { useHeaderHeight } from "../../layout/use-header-height";
 import { Breadcrumb } from "../breadcrumb";
-import { CategoryCard } from "./category-card";
 import { crumbsOf, nearby, type Tile } from "./nearby";
-import { SORTS, useCategoryList, type CategoryList } from "./use-category-list";
-
-/** How far down the screen the shop's own header reaches as it follows. */
-function useHeaderHeight() {
-  const [height, setHeight] = useState(0);
-  useEffect(() => {
-    const header = document.querySelector("header");
-    if (!header) return;
-    const watch = new ResizeObserver(() => setHeight(header.offsetHeight));
-    watch.observe(header);
-    return () => watch.disconnect();
-  }, []);
-  return height;
-}
+import { SORTS } from "./rows";
+import { useCategoryList, type CategoryList } from "./use-category-list";
 
 /**
  * What the products are called here. A page where nearly every name ends
@@ -374,7 +369,12 @@ export function CategoryPage({
       <div ref={top} className="scroll-mt-(--header)">
         <Bar list={list} many={many} />
         {rows.length ? (
-          <ul className="grid grid-cols-2 gap-x-3 gap-y-6.5 px-(--pad) pt-4.5 md:grid-cols-4 md:gap-x-[clamp(12px,1.5vw,22px)] md:gap-y-[clamp(30px,3vw,44px)] md:pt-[clamp(18px,2vw,30px)]">
+          <ul
+            className={cn(
+              productGrid,
+              "px-(--pad) pt-4.5 md:pt-[clamp(18px,2vw,30px)]",
+            )}
+          >
             {rows.map((row, i) => (
               <li
                 // Picking a colour above starts every card on it.
@@ -385,9 +385,12 @@ export function CategoryPage({
                   large.has(i) && i > 0 && "md:col-start-3",
                 )}
               >
-                <CategoryCard
-                  row={row}
+                <ItemCard
+                  item={row.item}
+                  shade={row.shade}
+                  size={row.size}
                   name={nameOf(row.item.product.name)}
+                  heading="h2"
                   sizeName={bedSized ? list.bedSize.name : null}
                   large={large.has(i)}
                   priority={i === 0}

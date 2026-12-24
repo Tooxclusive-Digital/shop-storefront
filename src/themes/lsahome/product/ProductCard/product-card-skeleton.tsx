@@ -1,22 +1,13 @@
 import { Skeleton } from "@/shared/ui/skeleton";
 
-/** Mirrors lsahome's ProductCard — square-cornered image tile (no
- * rounding), rounded-full hover-icon slot, name + price stacked below
- * with an 8px gap from the image (mt-3). */
-export function ProductCardSkeleton({
-  imageAspectClassName = "aspect-[4/5]",
-}: {
-  imageAspectClassName?: string;
-}) {
+/** The product card before it arrives: its photo, name, price and dots. */
+export function ProductCardSkeleton() {
   return (
-    <article className="flex flex-col w-full">
-      <div className={`relative w-full ${imageAspectClassName} overflow-hidden bg-muted`}>
-        <Skeleton className="absolute inset-0" />
-      </div>
-      <div className="mt-3 flex flex-col gap-2">
-        <Skeleton className="h-5 w-3/4" />
-        <Skeleton className="h-4 w-1/3" />
-      </div>
-    </article>
+    <div className="w-full">
+      <Skeleton className="aspect-4/5 w-full rounded-[3px]" />
+      <Skeleton className="mt-3 h-6 w-3/4" />
+      <Skeleton className="mt-2 h-4 w-1/3" />
+      <Skeleton className="mt-2.5 h-5 w-1/2" />
+    </div>
   );
 }

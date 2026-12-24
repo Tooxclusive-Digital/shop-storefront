@@ -1,4 +1,5 @@
 import { Skeleton } from "@/shared/ui/skeleton";
+import { ProductCardSkeleton } from "../product/ProductCard/product-card-skeleton";
 
 /**
  * lsahome's own single-collection page skeleton — mirrors
@@ -38,20 +39,6 @@ export function CollectionPageSkeleton({
           ))}
         </div>
       </section>
-    </div>
-  );
-}
-
-function ProductCardSkeleton() {
-  return (
-    <div className="flex flex-col w-full">
-      <div className="relative w-full aspect-[4/5] overflow-hidden bg-muted">
-        <Skeleton className="absolute inset-0" />
-      </div>
-      <div className="mt-3 flex flex-col gap-1">
-        <Skeleton className="h-4 w-[85%]" />
-        <Skeleton className="h-4 w-[45%]" />
-      </div>
     </div>
   );
 }

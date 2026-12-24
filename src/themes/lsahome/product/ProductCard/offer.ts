@@ -1,5 +1,6 @@
 import type { Product } from "@/features/Products/types/products";
 import { normOption } from "@/features/Products/lib/variant-options";
+import { isProductInStock } from "@/shared/utils/product-stock";
 import {
   colorSwatchMap,
   resolveColorSwatch,
@@ -11,7 +12,7 @@ import {
   type BedProduct,
   type BedVariant,
 } from "../../home/bed/bed-product";
-import { BED_SIZES, sizeKey, type BedSize } from "../../home/bed/bed-size";
+import { BED_SIZES, sizeKey, type BedSize } from "../../home/bed/bed-sizes";
 import { asCloth, FAMILIES, familiesOf } from "./colours";
 
 export type Shade = {
@@ -30,6 +31,8 @@ export type Item = {
   shades: Shade[];
   /** The bed sizes it is made in, smallest first. Empty for the rest. */
   sizes: BedSize[];
+  /** Whether its variants came with their prices. */
+  priced: boolean;
 };
 
 /** Pillows are made in King as well, but that is a size of pillow. */
@@ -69,6 +72,21 @@ export function toItem(product: Product): Item {
     sizes: PILLOW_SIZES.some((s) => made.has(s))
       ? []
       : BED_SIZES.filter((s) => made.has(sizeKey(s.name))),
+    priced: bed.variants.some((v) => v.price > 0),
+  };
+}
+
+/** What the product itself is listed at, for one without its variants. */
+export function listedPrice(product: Product) {
+  const amount = (value?: string | null) => Number.parseFloat(value ?? "") || 0;
+  const regular = amount(product.regular_price);
+  const sale = product.on_sale ? amount(product.sale_price) : 0;
+  const text = product.price_html?.replace(/<[^>]+>/g, "").trim() || null;
+  return {
+    price: sale || regular || amount(product.price),
+    before: sale ? regular : 0,
+    from: !!text?.includes("–"),
+    text,
   };
 }
 
@@ -84,11 +102,24 @@ export type Offer = {
 };
 
 export function offerOf(
-  { bed }: Item,
+  { product, bed }: Item,
   shade: Shade | null,
   /** As sizeKey() writes it. */
   size: string | null,
 ): Offer {
+  // One that comes in a single version, or from a list that leaves the
+  // variants out, goes by its own price and stock.
+  if (!bed.variants.length) {
+    const { price } = listedPrice(product);
+    return {
+      variants: [],
+      only: null,
+      low: price,
+      high: price,
+      notMade: false,
+      soldOut: !isProductInStock(product),
+    };
+  }
   const variants = bed.variants.filter(
     (v) => isColor(v, shade?.name) && (!size || sizeKey(v.size) === size),
   );

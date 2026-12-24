@@ -1,456 +1,83 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import { useState, useCallback, useMemo } from "react";
-import dynamic from "next/dynamic";
-import Link from "next/link";
-import Image from "next/image";
-import { Eye, Scale } from "lucide-react";
-import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import { addRecentlyViewed } from "@/store/recentlyViewedSlice";
-import { usePriceDisplay } from "@/shared/hooks/use-price-display";
-import { useCanSeePrice } from "@/shared/hooks/use-can-see-price";
-import {
-  findSwatchHex,
-  resolveColorSwatch,
-} from "@/shared/constants/product-colors";
-import { PRODUCT_IMAGE_PLACEHOLDER } from "@/shared/constants/images";
-import { useHydrated } from "@/shared/hooks/use-hydrated";
-import { cleanPriceHtml } from "@/shared/utils/cleanPriceHtml";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui/tooltip";
-import { QuickViewDialog } from "../ProductQuickView/quick-view-modal";
-import { useCompareToggle } from "../ProductCompare/use-compare";
-import { isColourOption } from "@/features/Products/lib/variant-options";
-import { SwatchStrip } from "./swatch-strip";
-
-const WishlistButton = dynamic(
-  () =>
-    import("@/features/Products/ui/ProductInfo/wishlist-button").then(
-      (m) => m.WishlistButton,
-    ),
-  { ssr: false },
-);
-
-/** One selectable color, paired with the variant image to show when
- * it's active (falls back to the card's base image if that variant
- * has none). Derived from quickViewProduct.variations — no extra
- * fetch, the full product is already passed in for QuickView. */
-function getColorOptions(
-  product: any,
-): { name: string; imageSrc?: string | null }[] {
-  const variations: any[] = Array.isArray(product?.variations)
-    ? product.variations
-    : [];
-  if (variations.length === 0) return [];
-
-  const byColor = new Map<string, string | null | undefined>();
-  for (const v of variations) {
-    const colorAttr = (v.attributes ?? []).find((a: any) =>
-      isColourOption(a.name ?? ""),
-    );
-    const color = colorAttr?.option;
-    if (!color || byColor.has(color)) continue;
-    byColor.set(color, v.image?.src);
-  }
-
-  return Array.from(byColor.entries()).map(([name, imageSrc]) => ({
-    name,
-    imageSrc,
-  }));
-}
+import { useMemo } from "react";
+import type { Product } from "@/features/Products/types/products";
+import { ItemCard } from "./item-card";
+import { toItem } from "./offer";
 
 export interface ProductCardProps {
   id: number | string;
   name: string;
   slug?: string;
-  permalink?: string;
   /** Where the card links, when not the product page itself: e.g. one
    * variant of it (/products/<slug>?variant=<id>). */
   href?: string;
-  imageSrc?: string | null;
-  /** Second gallery image — shown as a crossfade on hover, e.g. an
-   * alternate angle. Omit to keep the single-image behavior. */
-  hoverImageSrc?: string | null;
-  priceHtml?: string | null;
-  averageRating?: number;
-  ratingCount?: number;
-  tagLabel?: string;
+  /** The product, where the page has it. The card needs nothing else. */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   quickViewProduct?: any;
+  imageSrc?: string | null;
+  priceHtml?: string | null;
   regularPrice?: string;
   salePrice?: string;
   onSale?: boolean;
   inStock?: boolean;
-  size?: "compact" | "default" | "large";
-  /** e.g. "Best Seller", "New" — shown left, "Sale"/"Sold out" (derived
-   * from onSale/inStock) take priority and show on the right when both
-   * would otherwise land on the same side. */
-  badgeLabel?: string;
-  categorySlug?: string;
-  /** Category/subcategory display name shown as a small eyebrow label
-   * above the product name, e.g. "Mattresses" — matches the demo's
-   * ProductCard pattern. */
-  categoryLabel?: string;
-  /** Overrides the image tile's aspect ratio — default "aspect-[4/5]".
-   * Used to match a rail's images to another section's tiles, e.g.
-   * "aspect-[16/9]" to match Shop by Room. */
-  imageAspectClassName?: string;
+  averageRating?: number;
+  ratingCount?: number;
 }
 
 /**
- * lsahome's own product tile — no visual inheritance from modave's
- * ProductCard. Reuses only the theme-agnostic feature-layer bits (price
- * formatting/visibility hooks, recently-viewed tracking, QuickViewDialog)
- * since those carry real business logic, not UI.
+ * The shop's product card, for the shared pages that hand over a product
+ * in parts. A list of whole products can use ItemCard itself.
  */
 export function ProductCard({
   id,
   name,
   slug,
-  href: hrefProp,
-  imageSrc,
-  hoverImageSrc,
-  priceHtml,
-  averageRating = 0,
-  ratingCount = 0,
+  href,
   quickViewProduct,
+  imageSrc,
+  priceHtml,
   regularPrice,
   salePrice,
   onSale,
   inStock,
-  badgeLabel,
-  categoryLabel,
-  imageAspectClassName = "aspect-[4/5]",
+  averageRating,
+  ratingCount,
 }: ProductCardProps) {
-  const href = hrefProp ?? (slug ? `/products/${slug}` : "#");
-  const [quickViewOpen, setQuickViewOpen] = useState(false);
-  const dispatch = useAppDispatch();
-  const formatPrice = usePriceDisplay();
-  const { canSee, rule, isLoggedIn, priceRange } = useCanSeePrice();
-  // The dialog renders nothing when the store has quick view turned off,
-  // so the button follows the same setting rather than opening nothing.
-  const quickViewEnabled = useAppSelector(
-    (s) => s.runtimeConfig.features.quickViewEnabled,
-  );
-  const hasQuickView = Boolean(quickViewProduct) && quickViewEnabled;
-  const compare = useCompareToggle({
-    id,
-    slug,
-    name,
-    image: imageSrc,
-    categories: quickViewProduct?.categories,
-  });
-
-  // Swatches with no colour of their own fall back to a CSS colour name,
-  // which only the browser can resolve.
-  const storeReady = useHydrated();
-
-  const showWishlistButton = useAppSelector(
-    (s) => s.runtimeConfig.ui.product.showWishlistButton,
-  );
-
-  const colorSwatchSource = useMemo(
+  const item = useMemo(
     () =>
-      (quickViewProduct?.attributes ?? []).find((a: any) =>
-        isColourOption(a.name ?? ""),
-      )?.optionSwatches,
-    [quickViewProduct],
+      toItem(
+        quickViewProduct ??
+          ({
+            id,
+            name,
+            slug: slug ?? "",
+            images: imageSrc ? [{ id, src: imageSrc, alt: name }] : [],
+            price_html: priceHtml ?? "",
+            regular_price: regularPrice ?? "",
+            sale_price: salePrice ?? "",
+            on_sale: onSale ?? false,
+            stock_status: inStock === false ? "outofstock" : "instock",
+            average_rating: String(averageRating ?? 0),
+            rating_count: ratingCount ?? 0,
+            attributes: [],
+            variations: [],
+          } as unknown as Product),
+      ),
+    [
+      quickViewProduct,
+      id,
+      name,
+      slug,
+      imageSrc,
+      priceHtml,
+      regularPrice,
+      salePrice,
+      onSale,
+      inStock,
+      averageRating,
+      ratingCount,
+    ],
   );
-
-  const colorOptions = useMemo(
-    () => getColorOptions(quickViewProduct),
-    [quickViewProduct],
-  );
-  const [selectedColor, setSelectedColor] = useState<string | null>(null);
-  const activeColorImage = selectedColor
-    ? colorOptions.find((c) => c.name === selectedColor)?.imageSrc
-    : null;
-  const displayedImageSrc = activeColorImage || imageSrc;
-
-  // priceHtml is a WooCommerce-style HTML string (can contain <del>/<ins>
-  // for a struck-through original price) — it must be injected as HTML,
-  // not rendered as JSX text, or the raw tags show up literally.
-  const priceHtmlFormatted = cleanPriceHtml(priceHtml);
-  const regularFormatted = formatPrice(regularPrice);
-  const saleFormatted = formatPrice(salePrice);
-  const pricePrefix = priceRange ? "From " : "";
-
-  const handleMarkRecentlyViewed = useCallback(() => {
-    dispatch(
-      addRecentlyViewed({
-        id,
-        slug,
-        name,
-        regularPrice: regularPrice ?? null,
-        salePrice: salePrice ?? null,
-        onSale: onSale ?? false,
-        image: imageSrc ?? null,
-        priceHtml: priceHtml ?? null,
-        averageRating,
-        ratingCount,
-        // Kept with the item so the Recently Viewed rail can show the
-        // same swatches, and swap to each colour's photo, as this card.
-        colors: colorOptions.map((c) => ({
-          name: c.name,
-          image: c.imageSrc ?? null,
-          hex: findSwatchHex(colorSwatchSource, c.name) ?? null,
-        })),
-      }),
-    );
-  }, [
-    dispatch,
-    id,
-    slug,
-    name,
-    regularPrice,
-    salePrice,
-    onSale,
-    imageSrc,
-    priceHtml,
-    averageRating,
-    ratingCount,
-    colorOptions,
-    colorSwatchSource,
-  ]);
-
-  return (
-    <>
-      <article className="group flex flex-col w-full">
-        <div
-          className={`relative w-full ${imageAspectClassName} overflow-hidden bg-muted`}
-        >
-          {inStock === false ? (
-            <span className="absolute left-3 top-3 z-10 rounded-full bg-foreground/80 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-background">
-              Sold out
-            </span>
-          ) : onSale ? (
-            <span className="absolute left-3 top-3 z-10 rounded-full bg-destructive px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-white">
-              Sale
-            </span>
-          ) : badgeLabel ? (
-            <span className="absolute left-3 top-3 z-10 rounded-full bg-primary px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-primary-foreground">
-              {badgeLabel}
-            </span>
-          ) : null}
-
-          <Link
-            href={href}
-            onClick={handleMarkRecentlyViewed}
-            className="relative block h-full w-full"
-          >
-            {/* The base image stays fully opaque and the hover image fades
-                in on top of it. Cross-fading both at once dips the tile to
-                ~50% opacity mid-transition, which reads as a flicker
-                rather than a change of shot.
-
-                Both images also scale slightly on hover, so the swap has
-                motion behind it instead of being a pure opacity change.
-
-                The fade uses a near-symmetric curve rather than the
-                decelerating one used elsewhere: an ease-out front-loads
-                the opacity change, so the swap looks finished in the
-                first third of its duration however long that is set. */}
-            <Image
-              src={displayedImageSrc ?? PRODUCT_IMAGE_PLACEHOLDER}
-              alt={name}
-              fill
-              className="object-cover transition-transform duration-900 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]"
-            />
-            {hoverImageSrc && !activeColorImage ? (
-              <Image
-                src={hoverImageSrc}
-                alt=""
-                aria-hidden
-                fill
-                className="object-cover opacity-0 transition-[opacity,transform] duration-900 ease-[cubic-bezier(0.45,0,0.55,1)] group-hover:scale-[1.06] group-hover:opacity-100"
-              />
-            ) : null}
-          </Link>
-
-          {/* Compare with wishlist under it, revealed with the rest of the
-              card's controls on hover. Touch screens have no hover to
-              reveal them, so there they always show. Tooltip carries the
-              compare label so it stays a plain icon. */}
-          <div className="absolute right-3 top-3 z-10 flex flex-col gap-2 transition-opacity duration-300 opacity-0 group-hover:opacity-100 focus-within:opacity-100 touch:opacity-100">
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <button
-                  type="button"
-                  onClick={compare.toggle}
-                  onPointerEnter={compare.prepare}
-                  onFocus={compare.prepare}
-                  aria-label="Compare"
-                  aria-pressed={compare.compared}
-                  className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-full shadow transition-colors duration-300 disabled:cursor-not-allowed disabled:opacity-50 ${
-                    compare.compared
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-background/90 text-foreground hover:bg-primary hover:text-primary-foreground"
-                  }`}
-                >
-                  <Scale className="h-4 w-4" />
-                </button>
-              </TooltipTrigger>
-              <TooltipContent side="left">
-                {compare.compared ? "Remove from compare" : "Compare"}
-              </TooltipContent>
-            </Tooltip>
-
-            {/* Same 36px round chip as compare. Its heart is drawn in the
-                primary colour, so hover lifts the chip to solid instead of
-                filling it with primary the way compare does. */}
-            {showWishlistButton && (
-              <WishlistButton
-                size="size-9"
-                className="bg-background/90 shadow hover:bg-background"
-                item={{
-                  id,
-                  slug,
-                  name,
-                  regularPrice,
-                  salePrice,
-                  onSale,
-                  priceHtml,
-                  image: imageSrc ?? null,
-                  rating: averageRating,
-                  reviews: ratingCount,
-                }}
-              />
-            )}
-          </div>
-
-          {/* Quick view: appears with the card's hover state showing its
-              full label, then collapses to just the eye once the pointer
-              is on the button itself. Phones and tablets have no hover, so
-              there it's always just the eye, in the corner: the full pill
-              would cover the photo on a small card. */}
-          {hasQuickView && (
-            <div className="absolute inset-x-0 bottom-3 z-10 flex justify-center opacity-0 transition-opacity duration-300 group-hover:opacity-100 focus-within:opacity-100 touch:left-auto touch:right-3 touch:opacity-100">
-              <button
-                type="button"
-                onClick={() => setQuickViewOpen(true)}
-                aria-label="Quick view"
-                className="group/qv flex h-10 cursor-pointer items-center justify-center rounded-full bg-background/95 px-5 text-foreground shadow-md transition-[background-color,color,padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-primary hover:px-4 hover:text-primary-foreground touch:size-9 touch:px-0 touch:shadow"
-              >
-                {/* Label and icon share one grid cell and cross-fade, so
-                    the pill resizes around the wider of the two rather
-                    than jumping when the content swaps. */}
-                <span className="grid place-items-center">
-                  <span className="col-start-1 row-start-1 whitespace-nowrap text-sm font-medium transition-opacity duration-200 group-hover/qv:opacity-0 touch:hidden">
-                    Quick view
-                  </span>
-                  <Eye
-                    className="col-start-1 row-start-1 h-4 w-4 opacity-0 transition-opacity duration-200 group-hover/qv:opacity-100 touch:opacity-100"
-                    aria-hidden
-                  />
-                </span>
-              </button>
-            </div>
-          )}
-        </div>
-
-        <div className="mt-4 flex flex-col gap-1.5">
-          {categoryLabel ? (
-            <span className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-              {categoryLabel}
-            </span>
-          ) : null}
-          <Link href={href} onClick={handleMarkRecentlyViewed}>
-            {/* Brooklinen's weight and size: the name leads the card,
-                bolder and larger than the price under it. */}
-            <h3 className="font-sans text-[15px] font-semibold leading-snug tracking-[-0.01em] text-foreground line-clamp-2 md:text-lg">
-              {name}
-            </h3>
-          </Link>
-
-          {canSee ? (
-            priceHtmlFormatted ? (
-              <p className="text-[15px] font-semibold text-foreground md:text-base">
-                {pricePrefix}
-                <span
-                  dangerouslySetInnerHTML={{ __html: priceHtmlFormatted }}
-                />
-              </p>
-            ) : saleFormatted && regularFormatted ? (
-              <div className="flex items-center gap-2 text-[15px] md:text-base">
-                <span className="text-muted-foreground line-through">
-                  {regularFormatted}
-                </span>
-                <span className="font-semibold text-primary">
-                  {pricePrefix}
-                  {saleFormatted}
-                </span>
-              </div>
-            ) : regularFormatted ? (
-              <p className="text-[15px] font-semibold text-foreground md:text-base">
-                {pricePrefix}
-                {regularFormatted}
-              </p>
-            ) : (
-              <p className="text-[15px] font-semibold text-foreground md:text-base">
-                Price unavailable
-              </p>
-            )
-          ) : rule === "loggedInOnly" && !isLoggedIn ? (
-            <p className="text-xs text-muted-foreground">
-              <Link href="/login" className="underline font-medium">
-                Login
-              </Link>{" "}
-              to see pricing.
-            </p>
-          ) : (
-            <p className="text-xs text-muted-foreground">
-              Pricing provided via quote.
-            </p>
-          )}
-
-          {colorOptions.length > 0 ? (
-            // 24px rounded squares on one line, like Brooklinen's cards:
-            // big enough to read a colour and tap it, kept to a single
-            // row however many colours there are, with chevrons when
-            // they don't all fit.
-            <SwatchStrip label="Colours">
-              {colorOptions.map((c) => {
-                const isSelected = selectedColor === c.name;
-                // Colours here come off the variations, so the palette
-                // hexes are looked up from the product's colour
-                // attribute rather than travelling with them.
-                const swatch = resolveColorSwatch(
-                  c.name,
-                  findSwatchHex(colorSwatchSource, c.name),
-                  storeReady,
-                );
-                return (
-                  <button
-                    key={c.name}
-                    type="button"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      e.stopPropagation();
-                      setSelectedColor(isSelected ? null : c.name);
-                    }}
-                    title={c.name}
-                    aria-label={`Select ${c.name}`}
-                    aria-pressed={isSelected}
-                    className={`h-6 w-6 shrink-0 cursor-pointer rounded-sm border transition-[border-color,box-shadow] ${
-                      isSelected
-                        ? "border-foreground ring-1 ring-foreground ring-offset-2 ring-offset-background"
-                        : "border-muted-foreground/30 hover:border-foreground/50"
-                    }`}
-                    style={{ backgroundColor: swatch }}
-                  />
-                );
-              })}
-            </SwatchStrip>
-          ) : null}
-        </div>
-      </article>
-
-      {hasQuickView && (
-        <QuickViewDialog
-          open={quickViewOpen}
-          product={quickViewProduct}
-          onOpenChange={setQuickViewOpen}
-        />
-      )}
-    </>
-  );
+  return <ItemCard item={item} name={name} href={href} />;
 }

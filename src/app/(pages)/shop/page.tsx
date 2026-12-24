@@ -8,6 +8,9 @@ import { listStorefrontCategories } from "@/features/Collections/actions/get-col
 import { shopPageSkeletonFor } from "@/features/skeletons/collection-skeleton-for";
 import { hasOwnCategoryPage } from "@/themes/category-pages";
 import { getRequestBaseUrl } from "@/shared/seo/get-request-base-url";
+import { PICKS } from "@/themes/lsahome/shop/catalogue";
+import { ShopPage as LsaHomeShopPage } from "@/themes/lsahome/shop/client";
+import { loadShop } from "@/themes/lsahome/shop/load-shop";
 
 export async function generateMetadata(): Promise<Metadata> {
   const config = await getStorefrontConfig();
@@ -29,9 +32,31 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export default async function ShopPage() {
+export default async function ShopPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const limit = 24;
   const config = await getStorefrontConfig();
+
+  if (config.meta?.themeKey === "lsahome") {
+    const asked = await searchParams;
+    const settings = config.pages?.collections;
+    const data = await loadShop({
+      whole: PICKS.some((key) => key in asked),
+      settings: settings?.shop,
+    });
+    return (
+      <Suspense fallback={shopPageSkeletonFor("lsahome")}>
+        <LsaHomeShopPage
+          data={data}
+          largePhotos={settings?.ui?.largePhotos !== false}
+        />
+      </Suspense>
+    );
+  }
+
   const [initialProducts, categories] = await Promise.all([
     listProducts({ limit, offset: 0 }),
     hasOwnCategoryPage(config.meta?.themeKey)

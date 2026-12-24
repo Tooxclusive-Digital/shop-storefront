@@ -11,7 +11,6 @@ export type OtherGiftItem = {
   name: string;
   href: string;
   image: string;
-  hoverImage: string | null;
   priceHtml: string | null;
   regularPrice: string | null;
   salePrice: string | null;
@@ -52,7 +51,6 @@ export function OtherGiftItems({
             slug={item.slug}
             href={item.href}
             imageSrc={item.image}
-            hoverImageSrc={item.hoverImage}
             priceHtml={item.priceHtml}
             regularPrice={item.regularPrice ?? undefined}
             salePrice={item.salePrice ?? undefined}

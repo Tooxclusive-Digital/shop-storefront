@@ -8,6 +8,7 @@ import { ProductPageSkeleton as BalogunProductPageSkeleton } from "@/themes/balo
 import { CategorySkeleton as BalogunCategorySkeleton } from "@/themes/balogun/category/category-skeleton";
 import { CategorySkeleton as LsaHomeCategorySkeleton } from "@/themes/lsahome/collections/category/category-skeleton";
 import { CollectionPageSkeleton as LsaHomeCollectionPageSkeleton } from "@/themes/lsahome/collections/collection-page.skeleton";
+import { ShopSkeleton as LsaHomeShopSkeleton } from "@/themes/lsahome/shop/shop-skeleton";
 
 /**
  * The collection page's loading state for a theme. Shared by the route's
@@ -38,6 +39,7 @@ export function collectionsHubSkeletonFor(themeKey: string | null | undefined) {
 export function shopPageSkeletonFor(themeKey: string | null | undefined) {
   if (themeKey === "adire") return <AdireCategorySkeleton />;
   if (themeKey === "balogun") return <BalogunCategorySkeleton />;
+  if (themeKey === "lsahome") return <LsaHomeShopSkeleton />;
   return <ShopPageSkeleton />;
 }
 
