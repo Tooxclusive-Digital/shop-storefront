@@ -146,6 +146,7 @@ export function Gallery({
                     }
                     sizes={ON_PAGE}
                     previewSizes={THUMB}
+                    blurred
                     className="object-cover object-[50%_25%]"
                   />
                 </button>
