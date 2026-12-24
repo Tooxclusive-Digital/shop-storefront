@@ -31,8 +31,7 @@ import { useCartEventRefresh } from "../hooks/use-cart-event-refresh";
 
 const WISHLIST_KEY = "wishlist:v1";
 const RECENTLY_VIEWED_KEY = "recentlyViewed:v1";
-// v2: each product with its kind, not a copy of the whole product.
-const COMPARE_KEY = "compare:v2";
+const COMPARE_KEY = "compare:v1";
 const CART_KEY = "cart:v1";
 const QUOTE_KEY = "quote:v1";
 
