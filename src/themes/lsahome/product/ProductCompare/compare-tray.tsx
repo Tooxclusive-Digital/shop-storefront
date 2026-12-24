@@ -35,7 +35,7 @@ export function CompareTray() {
   // server's render and the first client pass, then slides in.
   const hydrated = useHydrated();
   // Below lg a product's own price and button have the bottom of the
-  // screen, so this stands on them, one line of it.
+  // screen, so this stands on them while they hold, one line of it.
   const slim = usePathname().startsWith("/products/");
 
   const kinds = [...new Map(items.map((i) => [i.kind.id, i.kind])).values()];
@@ -49,12 +49,7 @@ export function CompareTray() {
           ref={liftChatButton}
           // Not a dialog: it can be ignored while browsing.
           aria-label="Compare"
-          className={cn(
-            "fixed inset-x-0 bottom-(--buy-bar,0px) z-50 bg-primary text-primary-foreground",
-            slim
-              ? "lg:pb-[env(safe-area-inset-bottom)]"
-              : "pb-[env(safe-area-inset-bottom)]",
-          )}
+          className="fixed inset-x-0 bottom-(--buy-bar,0px) z-50 bg-primary pb-[var(--compare-safe,env(safe-area-inset-bottom))] text-primary-foreground transition-[bottom] duration-200"
           initial={reduce ? { opacity: 0 } : { y: "100%" }}
           animate={reduce ? { opacity: 1 } : { y: 0 }}
           exit={reduce ? { opacity: 0 } : { y: "100%" }}

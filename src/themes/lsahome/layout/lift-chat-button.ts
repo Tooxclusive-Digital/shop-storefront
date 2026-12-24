@@ -30,8 +30,11 @@ export function liftChatButton(el: HTMLElement | null) {
   bars.add(el);
   const watch = new ResizeObserver(lift);
   watch.observe(el);
+  // One can come down when another under it goes.
+  el.addEventListener("transitionend", lift);
   return () => {
     watch.disconnect();
+    el.removeEventListener("transitionend", lift);
     bars.delete(el);
     lift();
   };
