@@ -9,26 +9,13 @@ import { VerifiedBuyer } from "@/features/reviews/ui/verified-buyer";
 import { WriteReviewDialog } from "@/features/reviews/ui/write-review-dialog";
 import { cn } from "@/lib/utils";
 import { h2, textLink } from "../../home/bed/styles";
-import { curly } from "../facts/lines";
 import { HangingLabel } from "../ProductDetails/bought-label";
 import { Stars } from "../ProductDetails/product-details";
 import { heading } from "./parts";
+import { split } from "./quote";
 
 /** How many are shown before the rest are asked for. */
 const SHOWN = 4;
-
-/** Its first line, large, when it's short enough to be; then the rest. */
-function split(text: string) {
-  const [first = "", ...rest] = curly(text)
-    .split(/\n+/)
-    .map((p) => p.trim())
-    .filter(Boolean);
-  if (first.length <= 130) return { lead: first, rest };
-  const m = /^(.{20,130}?[.!?])\s+(?=\S)/.exec(first);
-  return m
-    ? { lead: m[1], rest: [first.slice(m[0].length), ...rest] }
-    : { lead: "", rest: [first, ...rest] };
-}
 
 const when = (date: string) =>
   new Date(date).toLocaleDateString("en-GB", {

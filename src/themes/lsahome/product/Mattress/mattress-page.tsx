@@ -8,8 +8,7 @@ import type {
 } from "@/features/Products/types/products";
 import type { StorefrontConfigV1 } from "@/config/types/types";
 import type { MattressPageV1 } from "@/config/types/pages/Product/mattress-page.types";
-import { cn } from "@/lib/utils";
-import { bedVars, textLink } from "../../home/bed/styles";
+import { bedVars } from "../../home/bed/styles";
 import { CompleteTheLook } from "../CompleteTheLook/complete-the-look";
 import { sizeOptionOf } from "../facts/measure";
 import { useFullProducts } from "../ProductCompare/use-compare";
@@ -26,10 +25,11 @@ import {
   type MattressSize,
 } from "./mattress-sizes";
 import { mattressPageOf } from "./page-of";
-import { Answer, band, heading, smallHeading } from "./parts";
 import { MattressPhotos } from "./photos";
+import { Questions } from "./questions";
 import { MattressReviews } from "./reviews";
 import { MattressSpecs } from "./specs";
+import { Stores } from "./stores";
 import { MattressVersus } from "./versus";
 import { wordsOf } from "./words";
 
@@ -185,71 +185,20 @@ export function MattressPage({
         priceOf={buy.priceOf}
       />
 
-      {questions.length ? (
-        <section
-          className={cn(
-            band,
-            "grid gap-[clamp(24px,6vw,96px)] md:grid-cols-[minmax(0,.72fr)_minmax(0,1.5fr)]",
-            dark ? "bg-(--sand)" : "bg-background",
-          )}
-        >
-          <h2 className={heading}>
-            {words.faq?.heading || "Frequently asked questions"}
-          </h2>
-          <div className="border-b border-foreground/15">
-            {questions.map((item) => (
-              <Answer key={item.question} title={item.question}>
-                {item.answer}
-              </Answer>
-            ))}
-          </div>
-        </section>
-      ) : null}
+      <Questions
+        title={words.faq?.heading}
+        items={questions}
+        className={dark ? "bg-(--sand)" : "bg-background"}
+      />
 
       {/* What the shop has paired with it, if anything. */}
       <CompleteTheLook productId={product.id} />
 
-      {stores.length ? (
-        <section
-          id="stores"
-          className={cn(
-            band,
-            "flex flex-wrap items-start gap-x-20 gap-y-8",
-            dark ? "bg-background" : "bg-(--sand)",
-          )}
-        >
-          <h2 className={cn(heading, "flex-[1_1_340px]")}>
-            {range.storesTitle ?? "Try it in store"}
-          </h2>
-          {stores.map((store) => (
-            <div key={store.name} className="max-w-80 flex-[1_1_240px]">
-              <h3 className={smallHeading}>{store.name}</h3>
-              <p className="mt-2">
-                {store.mapsHref ? (
-                  <a
-                    href={store.mapsHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="underline-offset-[3px] hover:underline"
-                  >
-                    {store.address}
-                  </a>
-                ) : (
-                  store.address
-                )}
-              </p>
-              {store.phone ? (
-                <a
-                  href={`tel:${store.phone.replace(/[^\d+]/g, "")}`}
-                  className={textLink}
-                >
-                  {store.phone}
-                </a>
-              ) : null}
-            </div>
-          ))}
-        </section>
-      ) : null}
+      <Stores
+        title={range.storesTitle}
+        stores={stores}
+        className={dark ? "bg-background" : "bg-(--sand)"}
+      />
 
       <BuyBar
         row={buyRow}

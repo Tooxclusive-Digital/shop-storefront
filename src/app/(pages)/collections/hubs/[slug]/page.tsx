@@ -8,6 +8,8 @@ import { CollectionsHubPageClient } from "@/features/Collections/ui/collections-
 import { getRequestBaseUrl } from "@/shared/seo/get-request-base-url";
 import { CollectionJsonLd } from "@/shared/seo/collection-json-ld";
 import { hasOwnCategoryPage } from "@/themes/category-pages";
+import { mattressHub } from "@/themes/lsahome/collections/mattress/mattress-hub";
+import { getTheme } from "@/themes/registry";
 
 export async function generateMetadata({
   params,
@@ -116,6 +118,11 @@ export default async function CollectionsHubPage({
     groups?.[0]?.products?.[0]?.images?.[0]?.src ??
     undefined;
 
+  const mattresses =
+    getTheme(config).key === "lsahome"
+      ? await mattressHub({ config, parent, groups })
+      : null;
+
   // ✅ No useMemo in a Server Component — compute directly
   const productsForJsonLd = groups.flatMap((g) => g.products ?? []);
 
@@ -133,14 +140,16 @@ export default async function CollectionsHubPage({
         baseUrl={baseUrl}
       />
 
-      <CollectionsHubPageClient
-        slug={slug}
-        parent={parent as any}
-        groups={groups as any}
-        exploreMore={exploreMore as any}
-        storeName={storeName}
-        config={config}
-      />
+      {mattresses ?? (
+        <CollectionsHubPageClient
+          slug={slug}
+          parent={parent as any}
+          groups={groups as any}
+          exploreMore={exploreMore as any}
+          storeName={storeName}
+          config={config}
+        />
+      )}
     </>
   );
 }
