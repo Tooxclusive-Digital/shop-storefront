@@ -4,6 +4,8 @@ import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
+import { SharpeningPhoto } from "@/features/Products/ui/ProductGallery/sharpening-photo";
+import { PHOTO_SIZES, THUMB_SIZES } from "./photo-sizes";
 
 interface ImageLightboxProps {
   images: string[];
@@ -47,6 +49,15 @@ export function ImageLightbox({
   // into until the client has it. Checked directly rather than via a
   // mounted flag, which would setState in an effect on every mount.
   if (!isOpen || typeof document === "undefined") return null;
+
+  // The photo on show, and the ones either side of it so the arrows find
+  // theirs already loaded.
+  const last = images.length - 1;
+  const near = new Set([
+    currentIndex,
+    currentIndex === last ? 0 : currentIndex + 1,
+    currentIndex === 0 ? last : currentIndex - 1,
+  ]);
 
   // Portaled to document.body, not rendered in place. The gallery sits
   // inside a `lg:sticky` wrapper on the product page, and a sticky
@@ -110,13 +121,24 @@ export function ImageLightbox({
             is short. A hard 75vh here plus a 56px strip overflowed the
             85vh cap and pushed the thumbnails off-screen. */}
         <div className="relative min-h-0 w-[90vw] max-w-3xl flex-1">
-          <Image
-            src={images[currentIndex]}
-            alt={`${productName} — view ${currentIndex + 1} of ${images.length}`}
-            fill
-            className="object-contain"
-            sizes="90vw"
-          />
+          {images.map((src, idx) =>
+            near.has(idx) ? (
+              <div
+                key={src}
+                aria-hidden={idx !== currentIndex}
+                className={`absolute inset-0 ${idx === currentIndex ? "" : "invisible"}`}
+              >
+                <SharpeningPhoto
+                  src={src}
+                  alt={`${productName} — view ${idx + 1} of ${images.length}`}
+                  className="object-contain"
+                  sizes={PHOTO_SIZES}
+                  previewSizes={THUMB_SIZES}
+                  loading="eager"
+                />
+              </div>
+            ) : null,
+          )}
         </div>
 
         {images.length > 1 ? (
@@ -151,7 +173,7 @@ export function ImageLightbox({
                   alt=""
                   fill
                   className="object-cover"
-                  sizes="56px"
+                  sizes={THUMB_SIZES}
                 />
               </button>
             ))}

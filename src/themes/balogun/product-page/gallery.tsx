@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import { Maximize2, Play } from "lucide-react";
 import { GalleryVideo } from "@/features/Products/ui/ProductGallery/gallery-media";
+import { SharpeningPhoto } from "@/features/Products/ui/ProductGallery/sharpening-photo";
 import type { ProductPhoto } from "../../adire/lib/product-photos";
 import { fieldCorners } from "../lib/styles";
 
@@ -13,6 +14,11 @@ const PhotoViewer = dynamic(
     import("../../adire/product-page/photo-viewer").then((m) => m.PhotoViewer),
   { ssr: false },
 );
+
+/** How large the photos are: on the page, full screen, and to press. */
+const ON_PAGE = "(min-width: 1024px) 40vw, 100vw";
+const FULL_SCREEN = "(min-width: 1024px) 62vw, 100vw";
+const THUMB = "76px";
 
 /**
  * A product's photos: one large, with the rest down its side on a laptop
@@ -91,7 +97,7 @@ export function Gallery({
                       src={photo.src}
                       alt=""
                       fill
-                      sizes="76px"
+                      sizes={THUMB}
                       className="object-cover object-[50%_20%]"
                     />
                   )}
@@ -125,7 +131,7 @@ export function Gallery({
                   aria-label={`See photo ${i + 1} of ${name} larger`}
                   className="absolute inset-0 cursor-zoom-in focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-foreground"
                 >
-                  <Image
+                  <SharpeningPhoto
                     src={photo.src}
                     alt={
                       photo.colour
@@ -134,9 +140,12 @@ export function Gallery({
                           ? name
                           : `${name}, photo ${i + 1}`
                     }
-                    fill
                     priority={i === 0}
-                    sizes="(min-width: 1024px) 40vw, 100vw"
+                    loading={
+                      i > 0 && Math.abs(i - at) <= 1 ? "eager" : undefined
+                    }
+                    sizes={ON_PAGE}
+                    previewSizes={THUMB}
                     className="object-cover object-[50%_25%]"
                   />
                 </button>
@@ -185,6 +194,8 @@ export function Gallery({
           photos={photos.filter((p) => !p.video)}
           start={viewing}
           name={name}
+          sizes={FULL_SCREEN}
+          onPage={() => ON_PAGE}
           onClose={() => setViewing(null)}
         />
       ) : null}

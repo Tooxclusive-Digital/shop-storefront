@@ -17,6 +17,13 @@ import {
  * /api/share-page, which leaves out the styling they'd have to read past.
  */
 export default function proxy(request: NextRequest) {
+  // Only 3840 comes here (see the matcher), a size no longer made.
+  if (request.nextUrl.pathname === "/_next/image") {
+    const image = request.nextUrl.clone();
+    image.searchParams.set("w", "2560");
+    return NextResponse.rewrite(image);
+  }
+
   const path = request.nextUrl.pathname + request.nextUrl.search;
   if (
     request.method === "GET" &&
@@ -40,5 +47,11 @@ export default function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico).*)",
+    {
+      source: "/_next/image",
+      has: [{ type: "query", key: "w", value: "3840" }],
+    },
+  ],
 };
