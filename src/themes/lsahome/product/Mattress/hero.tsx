@@ -79,6 +79,7 @@ export function MattressHero({
   page,
   variant,
   buy,
+  buyRow,
   sizes,
   size,
   onSize,
@@ -89,6 +90,8 @@ export function MattressHero({
   page: MattressPageV1;
   variant: ProductVariant;
   buy: ReturnType<typeof useBuyBox>;
+  /** Where the button sits, for the bar that stands in for it on phones. */
+  buyRow: React.RefObject<HTMLDivElement | null>;
   sizes: MattressSize[];
   size: MattressSize | null;
   onSize: (size: MattressSize) => void;
@@ -236,7 +239,7 @@ export function MattressHero({
           </p>
         </div>
 
-        <div className="mt-4 flex gap-2.5">
+        <div ref={buyRow} className="mt-4 flex gap-2.5">
           {variant.isInStock ? (
             <QuantityStepper
               quantity={buy.quantity}
@@ -249,8 +252,7 @@ export function MattressHero({
             size="lg"
             className={cn(
               button,
-              // Below lg the bar at the bottom of the screen has it.
-              "h-12! min-h-12! min-w-0 flex-1 px-4! text-base! max-lg:hidden! sm:max-w-65",
+              "h-12! min-h-12! min-w-0 flex-1 px-2! text-base! sm:max-w-65",
               dark
                 ? "bg-(--sand)! text-foreground! hover:bg-[#DDC1B2]! disabled:bg-white/20! disabled:text-white! disabled:opacity-100!"
                 : "disabled:bg-foreground/10! disabled:text-muted-foreground! disabled:opacity-100!",
