@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
@@ -33,6 +34,9 @@ export function CompareTray() {
   // The list comes from localStorage, so the bar stays away for the
   // server's render and the first client pass, then slides in.
   const hydrated = useHydrated();
+  // Below lg a product's own price and button have the bottom of the
+  // screen, so this stands on them, one line of it.
+  const slim = usePathname().startsWith("/products/");
 
   const kinds = [...new Map(items.map((i) => [i.kind.id, i.kind])).values()];
   const kind = kinds.find((k) => k.id === openKind) ?? kinds[0];
@@ -45,14 +49,19 @@ export function CompareTray() {
           ref={liftChatButton}
           // Not a dialog: it can be ignored while browsing.
           aria-label="Compare"
-          className="fixed inset-x-0 bottom-0 z-50 bg-primary pb-[env(safe-area-inset-bottom)] text-primary-foreground"
+          className={cn(
+            "fixed inset-x-0 bottom-(--buy-bar,0px) z-50 bg-primary text-primary-foreground",
+            slim
+              ? "lg:pb-[env(safe-area-inset-bottom)]"
+              : "pb-[env(safe-area-inset-bottom)]",
+          )}
           initial={reduce ? { opacity: 0 } : { y: "100%" }}
           animate={reduce ? { opacity: 1 } : { y: 0 }}
           exit={reduce ? { opacity: 0 } : { y: "100%" }}
           transition={{ duration: 0.45, ease: EASE.out }}
         >
           <div className="mx-auto w-[92%] max-w-400">
-            <div className="flex items-center border-b border-white/20">
+            <div className={cn("flex items-center border-b border-white/20", slim && "max-lg:border-b-0")}>
               <div
                 role="group"
                 aria-label="What you’re comparing"
@@ -77,6 +86,15 @@ export function CompareTray() {
                   );
                 })}
               </div>
+              {slim && here.length > 1 ? (
+                <Link
+                  href="/compare"
+                  onClick={() => dispatch(dismissCompareTray())}
+                  className="inline-flex min-h-11.5 shrink-0 items-center pl-5 text-[15px] font-semibold underline underline-offset-4 lg:hidden"
+                >
+                  Compare
+                </Link>
+              ) : null}
               <button
                 type="button"
                 onClick={() => dispatch(dismissCompareTray())}
@@ -86,7 +104,12 @@ export function CompareTray() {
               </button>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5 pt-3 pb-3.5 md:min-h-23 md:flex-nowrap md:gap-3.5 md:py-3.5">
+            <div
+              className={cn(
+                "flex flex-wrap items-center gap-2.5 pt-3 pb-3.5 md:min-h-23 md:flex-nowrap md:gap-3.5 md:py-3.5",
+                slim && "max-lg:hidden",
+              )}
+            >
               <ul className="no-scrollbar flex w-full min-w-0 gap-2 overflow-x-auto md:flex-1 md:gap-2.5">
                 {here.map((item) => (
                   <li

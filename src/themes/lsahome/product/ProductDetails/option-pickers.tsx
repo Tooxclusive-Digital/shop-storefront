@@ -30,16 +30,28 @@ const shown = (s?: string | null) =>
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(" ");
 
-const Heading = ({ label, value }: { label: string; value?: string }) => (
-  <p className="font-semibold">
-    {label}
-    {value ? (
-      <>
-        : <span className="font-normal text-muted-foreground">{value}</span>
-      </>
-    ) : null}
-  </p>
-);
+/** "Size: Small, 26 cm wide, 22 deep, 18 tall" */
+const Heading = ({
+  label,
+  value,
+  measure,
+}: {
+  label: string;
+  value?: string;
+  measure?: string;
+}) => {
+  const said = [value, measure].filter(Boolean).join(", ");
+  return (
+    <p aria-live="polite" className="text-[15px] font-semibold">
+      {label}
+      {said ? (
+        <>
+          : <span className="font-normal text-muted-foreground">{said}</span>
+        </>
+      ) : null}
+    </p>
+  );
+};
 
 /** The colour picked, as a colour that can be drawn with. */
 export function usePickedHex(variant: ProductVariant) {
@@ -70,7 +82,7 @@ export function ColourPicker({
   return (
     <div>
       <Heading label={label} value={shown(pickedColour)} />
-      <div role="group" aria-label={label} className="mt-3 flex flex-wrap gap-2.5">
+      <div role="group" aria-label={label} className="mt-2 flex flex-wrap gap-2.5">
         {colourOption.options.map((value) => {
           const on = normOption(pickedColour) === normOption(value);
           const out =
@@ -85,7 +97,7 @@ export function ColourPicker({
               aria-pressed={on}
               onClick={() => pick(colourOption.name, value)}
               className={cn(
-                "relative size-9 cursor-pointer overflow-hidden rounded-full ring-1 ring-foreground/25 ring-inset",
+                "relative size-9 cursor-pointer lg:size-8 overflow-hidden rounded-full ring-1 ring-foreground/25 ring-inset",
                 on && "outline-2 outline-offset-3 outline-foreground",
               )}
               style={{
@@ -114,7 +126,7 @@ export function ColourPicker({
 
 const optionButton = (on: boolean, out: boolean) =>
   cn(
-    "relative flex min-h-12 cursor-pointer flex-col items-center justify-center rounded-xs border px-4.5 py-1.5 text-center text-[15px] leading-tight font-semibold transition-colors",
+    "relative flex min-h-11 cursor-pointer flex-col items-center justify-center rounded-xs border px-4.5 py-1.5 text-center text-[15px] leading-tight font-semibold transition-colors",
     on
       ? "border-foreground bg-foreground text-background"
       : "border-foreground/25 hover:border-foreground",
@@ -144,7 +156,7 @@ export function ChoicePicker({
   const { picks, pick, options } = variant;
   const swatches = options.find((o) => o.name === name)?.optionSwatches;
   return (
-    <div role="group" aria-label={optionLabel(name)} className="mt-3 flex flex-wrap gap-2">
+    <div role="group" aria-label={optionLabel(name)} className="mt-2 flex flex-wrap gap-2">
       {values.map((value) => {
         const on = normOption(picks[name]) === normOption(value);
         const out = optionStock(product.variations, picks, name, value) === "out";
@@ -185,6 +197,11 @@ export function ChoicePicker({
   );
 }
 
+/** Pixels to a centimetre at most, and the tallest a drawing may be: any
+ *  more pushes the button off a laptop's first screen. */
+const LARGEST = 2.3;
+const TALLEST = 118;
+
 /**
  * The size part of the panel. Every size measured: each is drawn to scale
  * beside the others. Some not measured: they are named on buttons. One
@@ -219,14 +236,18 @@ export function SizePicker({
     if (!size.measure) return <Heading label="Size" value={named} />;
     return (
       <div>
-        <Heading label="Size" value={named} />
+        <Heading
+          label="Size"
+          value={named}
+          measure={size.measure.sentence}
+        />
         {drawn ? (
-          <div className="@container mt-3">
+          <div className="@container mt-2">
             <div
               className="w-fit"
               style={
                 {
-                  "--s": scaleFor(measures, { gap: 0, largest: 2.85, tallest: 200 }),
+                  "--s": scaleFor(measures, { gap: 0, largest: LARGEST, tallest: TALLEST }),
                 } as React.CSSProperties
               }
             >
@@ -240,9 +261,6 @@ export function SizePicker({
             </div>
           </div>
         ) : null}
-        <p className={drawn ? "mt-1" : "mt-1 text-muted-foreground"}>
-          {capital(size.measure.sentence)}
-        </p>
       </div>
     );
   }
@@ -268,7 +286,11 @@ export function SizePicker({
     const differ = new Set(notes.filter(Boolean)).size > 1;
     return (
       <div>
-        <Heading label={label} value={picked?.name} />
+        <Heading
+          label={label}
+          value={picked?.name}
+          measure={picked?.measure?.sentence}
+        />
         <ChoicePicker
           product={product}
           variant={variant}
@@ -279,9 +301,6 @@ export function SizePicker({
           }
           noteOf={differ ? note : undefined}
         />
-        {picked?.measure ? (
-          <p className="mt-3">{capital(picked.measure.sentence)}</p>
-        ) : null}
       </div>
     );
   }
@@ -291,15 +310,16 @@ export function SizePicker({
       <Heading
         label={label}
         value={picked && !/^\d/.test(picked.name) ? shown(picked.name) : undefined}
+        measure={picked?.measure?.sentence}
       />
-      <div className="@container mt-3.5">
+      <div className="@container mt-2">
         <div
           role="group"
           aria-label={`${label}, drawn to scale`}
-          className="flex flex-wrap items-end gap-x-[calc(var(--s)*4.5)] gap-y-4"
+          className="flex flex-wrap items-end gap-x-[max(0.75rem,calc(var(--s)*4.5))] gap-y-4"
           style={
             {
-              "--s": scaleFor(measures, { gap: 4.5, largest: 2.85, tallest: 230 }),
+              "--s": scaleFor(measures, { gap: 4.5, largest: LARGEST, tallest: TALLEST }),
             } as React.CSSProperties
           }
         >
@@ -347,13 +367,6 @@ export function SizePicker({
           })}
         </div>
       </div>
-      {picked?.measure ? (
-        <p aria-live="polite" className="mt-3">
-          {capital(picked.measure.sentence)}
-        </p>
-      ) : null}
     </div>
   );
 }
-
-const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);

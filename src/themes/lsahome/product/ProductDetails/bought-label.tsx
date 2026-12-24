@@ -40,13 +40,15 @@ export function WovenLabel({
 export function BoughtLabel({
   count,
   tone,
+  small,
 }: {
   count?: number | null;
   tone?: "green" | "clay";
+  small?: boolean;
 }) {
   if (!count || count <= 0) return null;
   return (
-    <WovenLabel tone={tone}>
+    <WovenLabel tone={tone} className={small ? "min-h-7.5 px-5 py-1 text-[13px]" : undefined}>
       Bought by {formatBoughtBy(count)} customers
     </WovenLabel>
   );
@@ -72,9 +74,9 @@ export function HangingLabel({
         backgroundImage: `linear-gradient(rgb(0 0 0 / .34), transparent 16px), ${WEAVE}`,
       }}
     >
-      <p className="rotate-180 text-[15px] leading-[1.1] font-semibold whitespace-nowrap [writing-mode:vertical-rl]">
+      <p className="rotate-180 text-[13.5px] leading-[1.1] font-semibold whitespace-nowrap [writing-mode:vertical-rl]">
         Bought by
-        <b className="mr-1.5 block font-heading text-[clamp(34px,3.5vw,52px)] leading-none font-semibold lining-nums">
+        <b className="mr-1.5 block font-heading text-[clamp(27px,2.5vw,38px)] leading-none font-semibold lining-nums">
           {formatBoughtBy(count)} customers
         </b>
       </p>

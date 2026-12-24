@@ -12,7 +12,8 @@ import { productCategoryTrail } from "@/shared/utils/category-trail";
 import { ScrollReveal } from "@/shared/animations/scroll-reveal";
 import { useAppSelector } from "@/store/hooks";
 import { ProductGallery } from "./ProductGallery/product-gallery";
-import { ProductDetails } from "./ProductDetails/product-details";
+import { BuyBar } from "./ProductDetails/buy-bar";
+import { ProductDetails, useBuyBox } from "./ProductDetails/product-details";
 import { NextToOthers } from "./ProductDetails/next-to-others";
 import { ProductTabs } from "./ProductDetails/product-tabs";
 import { useProductVariant } from "./ProductDetails/use-product-variant";
@@ -69,6 +70,7 @@ function OrdinaryPage({
   config,
 }: ProductPageClientProps) {
   const variant = useProductVariant(product);
+  const buy = useBuyBox(product, variant);
 
   // Bath Linen › Towels: the most specific category, not the parent the
   // API happens to list first.
@@ -143,6 +145,7 @@ function OrdinaryPage({
         <ProductDetails
           product={product}
           variant={variant}
+          buy={buy}
           category={primaryCategory}
           productGuide={productGuide}
           monogramEnabled={config?.pages?.monogram?.enabled !== false}
@@ -150,7 +153,7 @@ function OrdinaryPage({
           alike={alike}
           showTabs={showInfoSections}
           hideSpecs={hasDedicatedSpecsSection}
-          className="px-5 pt-5.5 pb-8.5 lg:pt-[clamp(26px,3.4vw,54px)] lg:pr-(--pad) lg:pb-[clamp(36px,4vw,64px)] lg:pl-[clamp(28px,3.6vw,58px)]"
+          className="px-5 pt-2 pb-8.5 lg:pt-2.5 lg:pr-(--pad) lg:pb-[clamp(36px,4vw,64px)] lg:pl-[clamp(28px,3.6vw,58px)]"
         />
       </section>
 
@@ -229,6 +232,12 @@ function OrdinaryPage({
           </ScrollReveal>
         </Element>
       )}
+
+      <BuyBar
+        price={buy.price}
+        summary={buy.label}
+        cartButton={buy.cartButton}
+      />
     </div>
   );
 }

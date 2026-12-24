@@ -2,23 +2,37 @@
 const LIFTS = ["--sf-chat-fab-bottom", "--sf-whatsapp-bottom"];
 const GAP = 16;
 
+/** Everything along the bottom of the screen at the moment. */
+const bars = new Set<HTMLElement>();
+
+function lift() {
+  const root = document.documentElement.style;
+  // One hidden at this width takes no room.
+  const tops = [...bars]
+    .filter((el) => el.offsetHeight > 0)
+    .map(
+      (el) => (parseFloat(getComputedStyle(el).bottom) || 0) + el.offsetHeight,
+    );
+  LIFTS.forEach((name) =>
+    tops.length
+      ? root.setProperty(name, `${Math.max(...tops) + GAP}px`)
+      : root.removeProperty(name),
+  );
+}
+
 /**
  * For the `ref` of anything fixed along the bottom of the screen: the chat
- * button floats in the same corner, so it's held clear of it for as long
- * as it is there.
+ * button floats in the same corner, so it's held clear of the highest of
+ * them for as long as one is there.
  */
 export function liftChatButton(el: HTMLElement | null) {
   if (!el) return;
-  const root = document.documentElement.style;
-  const lift = () => {
-    const from = parseFloat(getComputedStyle(el).bottom) || 0;
-    const above = `${from + el.offsetHeight + GAP}px`;
-    LIFTS.forEach((name) => root.setProperty(name, above));
-  };
+  bars.add(el);
   const watch = new ResizeObserver(lift);
   watch.observe(el);
   return () => {
     watch.disconnect();
-    LIFTS.forEach((name) => root.removeProperty(name));
+    bars.delete(el);
+    lift();
   };
 }

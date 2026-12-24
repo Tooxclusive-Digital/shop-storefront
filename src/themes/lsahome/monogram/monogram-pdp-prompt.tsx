@@ -25,7 +25,7 @@ export function MonogramPdpPrompt({ kind }: { kind: MonogramProductKind }) {
   return (
     <Link
       href="/guides/monogram"
-      className="group flex items-start gap-3 border border-border p-4 transition-colors hover:border-foreground/40 hover:bg-muted/50"
+      className="group flex items-start gap-3 border border-border px-3.5 py-3 transition-colors hover:border-foreground/40 hover:bg-muted/50"
     >
       <span
         aria-hidden
@@ -39,8 +39,7 @@ export function MonogramPdpPrompt({ kind }: { kind: MonogramProductKind }) {
           Add a monogram
         </span>
         <span className="mt-0.5 text-sm text-muted-foreground">
-          This {noun} can be embroidered with your initials. See the styles
-          and placement options.
+          Your initials on this {noun}. See the styles.
         </span>
       </span>
     </Link>

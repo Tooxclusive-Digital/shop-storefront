@@ -9,10 +9,11 @@ import type {
 import type { StorefrontConfigV1 } from "@/config/types/types";
 import type { MattressPageV1 } from "@/config/types/pages/Product/mattress-page.types";
 import { cn } from "@/lib/utils";
-import { bedVars, h3, textLink } from "../../home/bed/styles";
+import { bedVars, textLink } from "../../home/bed/styles";
 import { CompleteTheLook } from "../CompleteTheLook/complete-the-look";
 import { sizeOptionOf } from "../facts/measure";
 import { useFullProducts } from "../ProductCompare/use-compare";
+import { BuyBar } from "../ProductDetails/buy-bar";
 import { useBuyBox } from "../ProductDetails/product-details";
 import { useProductVariant } from "../ProductDetails/use-product-variant";
 import { MattressAbout } from "./about";
@@ -25,7 +26,7 @@ import {
   type MattressSize,
 } from "./mattress-sizes";
 import { mattressPageOf } from "./page-of";
-import { Answer, band, heading } from "./parts";
+import { Answer, band, heading, smallHeading } from "./parts";
 import { MattressPhotos } from "./photos";
 import { MattressReviews } from "./reviews";
 import { MattressSpecs } from "./specs";
@@ -115,7 +116,7 @@ export function MattressPage({
   ) : null;
 
   return (
-    <div style={bedVars} className="leading-[1.6]">
+    <div style={bedVars} className="text-[15px] leading-[1.6]">
       <MattressHero
         product={product}
         page={page}
@@ -220,7 +221,7 @@ export function MattressPage({
           </h2>
           {stores.map((store) => (
             <div key={store.name} className="max-w-80 flex-[1_1_240px]">
-              <h3 className={h3}>{store.name}</h3>
+              <h3 className={smallHeading}>{store.name}</h3>
               <p className="mt-2">
                 {store.mapsHref ? (
                   <a
@@ -247,6 +248,12 @@ export function MattressPage({
           ))}
         </section>
       ) : null}
+
+      <BuyBar
+        price={buy.price}
+        summary={size?.name}
+        cartButton={buy.cartButton}
+      />
     </div>
   );
 }

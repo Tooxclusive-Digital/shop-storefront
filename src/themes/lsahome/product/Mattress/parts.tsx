@@ -3,13 +3,18 @@
 import { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { h2 } from "../../home/bed/styles";
+import { h2, h3 } from "../../home/bed/styles";
 
-export const band = "px-(--pad) py-[clamp(36px,4.5vw,68px)] scroll-mt-14";
+export const band = "px-(--pad) py-[clamp(30px,3.6vw,54px)] scroll-mt-14";
 
+/** A step down from the home page's: there is a lot to read here. */
 export const heading = cn(
   h2,
-  "text-[34px] leading-none md:text-[clamp(38px,3.9vw,60px)] md:leading-none",
+  "text-[27px] leading-[1.05] md:text-[clamp(28px,2.6vw,38px)] md:leading-[1.05]",
+);
+export const smallHeading = cn(
+  h3,
+  "text-xl leading-[1.15] md:text-[clamp(20px,1.6vw,24px)] md:leading-[1.15]",
 );
 
 /** A question, or a reason, with its answer under it. */
@@ -24,14 +29,14 @@ export function Answer({
 }) {
   return (
     <details className={cn("group border-t border-foreground/15", className)}>
-      <summary className="flex min-h-15 cursor-pointer list-none items-center justify-between gap-5 py-2 text-[17px] leading-[1.4] font-semibold [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-13 cursor-pointer list-none items-center justify-between gap-5 py-2 text-base leading-[1.4] font-semibold [&::-webkit-details-marker]:hidden">
         {title}
         <ChevronDown
           aria-hidden
           className="size-5.5 shrink-0 transition-transform group-open:rotate-180"
         />
       </summary>
-      <div className="max-w-170 pb-6 text-muted-foreground">{children}</div>
+      <div className="max-w-170 pb-5 text-muted-foreground">{children}</div>
     </details>
   );
 }

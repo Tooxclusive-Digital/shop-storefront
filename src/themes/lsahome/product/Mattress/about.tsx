@@ -9,10 +9,10 @@ import type {
 import { getMetaValue } from "@/features/Products/config/product-sections";
 import { cn } from "@/lib/utils";
 import { Feel } from "../../home/bed/feel";
-import { h3, textLink } from "../../home/bed/styles";
+import { textLink } from "../../home/bed/styles";
 import { curly, linesOf } from "../facts/lines";
 import { pointsOf } from "../ProductDetails/product-tabs";
-import { Answer, band } from "./parts";
+import { Answer, band, smallHeading } from "./parts";
 import { halves, type MattressWords } from "./words";
 
 const SCALE: MattressFirmness[] = ["Soft", "Medium", "Medium firm", "Firm"];
@@ -48,7 +48,7 @@ export function MattressAbout({
         <div>
           <p
             className={cn(
-              "font-heading text-[clamp(24px,2.35vw,36px)] leading-[1.26] font-medium tracking-[-0.008em] text-pretty",
+              "font-heading text-[clamp(19px,1.6vw,24px)] leading-[1.35] font-medium text-pretty",
               !more && "max-md:line-clamp-5",
             )}
           >
@@ -71,7 +71,7 @@ export function MattressAbout({
           />
           <ol
             aria-label="How firm it is"
-            className="relative mt-3.5 grid grid-cols-4 text-[13.5px] text-muted-foreground before:absolute before:inset-x-[12.5%] before:top-1.5 before:border-t-[1.5px] before:border-[#CFC6BE] before:content-['']"
+            className="relative mt-3.5 grid grid-cols-4 text-[13px] text-muted-foreground before:absolute before:inset-x-[12.5%] before:top-1.5 before:border-t-[1.5px] before:border-[#CFC6BE] before:content-['']"
           >
             {SCALE.map((s) => {
               const on = s === page.feel.firmness;
@@ -114,7 +114,7 @@ export function MattressAbout({
                 aria-pressed={i === open}
                 onClick={() => setShown(i)}
                 className={cn(
-                  "-mb-px min-h-12.5 cursor-pointer border-b-[2.5px] border-transparent text-[clamp(12.8px,3.55vw,15.5px)] font-semibold whitespace-nowrap text-muted-foreground",
+                  "-mb-px min-h-12.5 cursor-pointer border-b-[2.5px] border-transparent text-[clamp(12.8px,3.55vw,15px)] font-semibold whitespace-nowrap text-muted-foreground",
                   i === open && "border-foreground text-foreground",
                 )}
               >
@@ -125,7 +125,7 @@ export function MattressAbout({
           <div className="gap-[clamp(28px,4vw,64px)] md:mt-[clamp(32px,3.8vw,58px)] md:grid md:grid-cols-3">
             {parts.map((p, i) => (
               <div key={p.key} className={cn(i !== open && "max-md:hidden")}>
-                <h2 className={cn(h3, "pb-3.5 max-md:sr-only")}>{p.title}</h2>
+                <h2 className={cn(smallHeading, "pb-3.5 max-md:sr-only")}>{p.title}</h2>
                 <ul>
                   {p.points.map((point) => (
                     <li
@@ -144,7 +144,7 @@ export function MattressAbout({
 
       {reasons ? (
         <div className="mt-[clamp(28px,3vw,46px)]">
-          <h2 className={h3}>{curly(reasons.heading ?? "")}</h2>
+          <h2 className={smallHeading}>{curly(reasons.heading ?? "")}</h2>
           <div className="mt-3.5 grid items-start gap-x-[clamp(28px,4vw,64px)] md:grid-cols-2">
             {reasons.body.map((b) => {
               const { title, text } = halves(b);
