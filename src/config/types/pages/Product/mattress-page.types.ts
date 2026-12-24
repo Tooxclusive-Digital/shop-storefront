@@ -33,6 +33,9 @@ export type MattressPageV1 = {
     /** How many of the layers are in each zone, from the top. */
     zones?: number[];
   };
+  /** On the mattresses' category page. Without one: the opening photo of
+   *  a dark page, or the second of the photos below of a light one. */
+  categoryPhoto?: { src: string; alt?: string };
   /** Shown larger, the first the largest. */
   photos?: { src: string; alt?: string }[];
   /** How the top is stitched, for the drawing beside the sizes. */
@@ -62,4 +65,36 @@ export type MattressRangeV1 = {
   };
   /** Over the shop's own addresses, from the Our Stores page. */
   storesTitle?: string;
+  /** The mattresses' own category page. Anything left out keeps the
+   *  theme's words (collections/mattress/words.ts). */
+  hub?: MattressHubV1;
+};
+
+/** The category page where both mattresses are pressed side by side. */
+export type MattressHubV1 = {
+  /** Off puts the ordinary category page back. */
+  enabled?: boolean;
+  /** The slug of the category whose page this is. */
+  category?: string;
+  text?: string;
+  room?: { title?: string; text?: string };
+  insideTitle?: string;
+  /** "{size}" becomes the size being looked at. */
+  extrasTitle?: string;
+  /** What goes with a mattress. The category decides what is listed; this
+   *  is the order, a line about each, and a picture in place of its own. */
+  extras?: {
+    slug: string;
+    text?: string;
+    image?: { src: string; alt?: string };
+  }[];
+  more?: {
+    title?: string;
+    links?: {
+      label: string;
+      /** A category's slug. One with nothing on sale is left out. */
+      collection: string;
+      image: { src: string; alt?: string };
+    }[];
+  };
 };

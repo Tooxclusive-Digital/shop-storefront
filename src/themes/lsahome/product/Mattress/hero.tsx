@@ -21,13 +21,16 @@ import type { ProductVariant } from "../ProductDetails/use-product-variant";
 import { sizeStock, type MattressSize } from "./mattress-sizes";
 
 /** A bed from above, drawn to scale with the others beside it. */
-function BedButton({
+export function BedButton({
   size,
   picked,
+  dashed = !size.inStock,
   onPick,
 }: {
   size: MattressSize;
   picked: boolean;
+  /** Sold out, unless the page says something else with it. */
+  dashed?: boolean;
   onPick: () => void;
 }) {
   const cm = (n: number) => `calc(var(--cm) * ${n})`;
@@ -50,7 +53,7 @@ function BedButton({
       <span
         className={cn(
           "flex justify-center gap-[2px] rounded-[4px] border-[1.5px] border-(--ink) p-[3px] text-(--ink) transition-colors",
-          !size.inStock && !picked && "border-dashed",
+          dashed && !picked && "border-dashed",
           picked && "border-(--full) bg-(--full) text-(--on-full)",
         )}
         style={{ width: cm(size.width ?? 150), height: cm(size.length ?? 190) }}

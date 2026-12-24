@@ -12,6 +12,8 @@ import { sizeOptionOf } from "../facts/measure";
 export const USUAL_SIZE = "King";
 
 export type MattressSize = {
+  /** The variant's id, or null for a size that isn't sold. */
+  id: string | null;
   /** The option's value, as the shop stores it. */
   value: string;
   name: string;
@@ -29,7 +31,7 @@ export type MattressSize = {
 /** Every size a mattress is sold in, smallest first as the range lists
  *  them, with what it costs now and whether there is one. */
 export function mattressSizes(
-  product: Product,
+  product: Pick<Product, "attributes" | "variations">,
   range: MattressRangeV1,
 ): MattressSize[] {
   const option = sizeOptionOf(product);
@@ -46,6 +48,7 @@ export function mattressSizes(
       const known = range.sizes[place(value)];
       const measured = !!known?.width && !!known.length;
       return {
+        id: variant ? String(variant.id) : null,
         value,
         name: known?.name || value,
         width: measured ? known.width : null,
