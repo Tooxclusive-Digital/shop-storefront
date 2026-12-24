@@ -18,6 +18,8 @@ import { EASE } from "@/shared/animations/motion-tokens";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui/tooltip";
 import { PRODUCT_IMAGE_PLACEHOLDER } from "@/shared/constants/images";
 import { ImageLightbox } from "./image-lightbox";
+import { PHOTO_SIZES, THUMB_SIZES } from "./photo-sizes";
+import { SharpeningPhoto } from "@/features/Products/ui/ProductGallery/sharpening-photo";
 import {
   isColourOption,
   normOption,
@@ -183,8 +185,12 @@ export function ProductGallery({
     slides[0] && !slides[0].video ? new Set([slides[0].src]) : new Set(),
   );
   const [loaded, setLoaded] = useState<Set<string>>(() => new Set());
-  // What the box shows: the selected photo once it has loaded, until then
-  // the one before it, so a switch never fades into the empty box.
+  // Photos with something to show: the full-size one, or the thumbnail's
+  // copy of it, which is usually in the browser already.
+  const [ready, setReady] = useState<Set<string>>(() => new Set());
+  // What the box shows: the selected photo as soon as there is a copy of
+  // it, small or large, until then the one before it, so a switch never
+  // fades into the empty box.
   const [shownSrc, setShownSrc] = useState<string | null>(null);
 
   const warmUp = useCallback((srcs: (string | null | undefined)[]) => {
@@ -194,8 +200,12 @@ export function ProductGallery({
     });
   }, []);
 
-  const markLoaded = (src: string) =>
+  const markReady = (src: string) =>
+    setReady((prev) => (prev.has(src) ? prev : new Set(prev).add(src)));
+  const markLoaded = (src: string) => {
+    markReady(src);
     setLoaded((prev) => (prev.has(src) ? prev : new Set(prev).add(src)));
+  };
 
   // The selected photo and the ones either side, for the arrows.
   useEffect(() => {
@@ -223,8 +233,8 @@ export function ProductGallery({
 
   const currentPhoto = current.video ? null : current.src;
   useEffect(() => {
-    if (currentPhoto && loaded.has(currentPhoto)) setShownSrc(currentPhoto);
-  }, [currentPhoto, loaded]);
+    if (currentPhoto && ready.has(currentPhoto)) setShownSrc(currentPhoto);
+  }, [currentPhoto, ready]);
 
   // Until something has loaded (first paint), or when a colour change
   // took the shown photo out of the gallery, the selected photo shows as
@@ -232,7 +242,7 @@ export function ProductGallery({
   const shownInGallery =
     !!shownSrc && slides.some((slide) => slide.src === shownSrc);
   const displaySrc =
-    currentPhoto && (loaded.has(currentPhoto) || !shownInGallery)
+    currentPhoto && (ready.has(currentPhoto) || !shownInGallery)
       ? currentPhoto
       : shownSrc;
 
@@ -327,7 +337,7 @@ export function ProductGallery({
                       alt={`${product.name} view ${idx + 1}`}
                       fill
                       className="object-cover mix-blend-multiply"
-                      sizes="64px"
+                      sizes={THUMB_SIZES}
                     />
                   )}
                 </button>
@@ -376,8 +386,8 @@ export function ProductGallery({
           ) : null}
 
           {/* Every photo asked for so far, stacked; switching crossfades
-              to the selected one once it has loaded, with the same small
-              scale settle as before. group-hover zoom signals the
+              to the selected one, its thumbnail's copy first if the large
+              one isn't in yet, with the same small scale settle as before. group-hover zoom signals the
               click-to-zoom affordance. */}
           {slides.map((slide, idx) => {
             if (slide.video || !warm.has(slide.src)) return null;
@@ -394,11 +404,12 @@ export function ProductGallery({
                     : "pointer-events-none scale-104 opacity-0"
                 }`}
               >
-                <Image
+                <SharpeningPhoto
                   src={slide.src}
                   alt={visible ? product.name : ""}
-                  fill
-                  onLoad={() => markLoaded(slide.src)}
+                  previewSizes={THUMB_SIZES}
+                  onPreview={() => markReady(slide.src)}
+                  onSharp={() => markLoaded(slide.src)}
                   // transform-origin follows the pointer, so zooming in on
                   // a corner shows that corner rather than the middle.
                   style={
@@ -409,7 +420,7 @@ export function ProductGallery({
                   className={`object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                     visible && zoomed ? "scale-200" : "scale-100"
                   }`}
-                  sizes="(min-width: 1024px) 55vw, 100vw"
+                  sizes={PHOTO_SIZES}
                   priority={idx === 0}
                 />
               </div>

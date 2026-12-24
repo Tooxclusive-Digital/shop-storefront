@@ -1,23 +1,37 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import * as Dialog from "@radix-ui/react-dialog";
+import { SharpeningPhoto } from "@/features/Products/ui/ProductGallery/sharpening-photo";
 import type { ProductPhoto } from "../lib/product-photos";
 import { iconButton } from "../lib/styles";
 import { useReturnFocus } from "../lib/use-return-focus";
 
-/** The photos whole and as large as the screen, one at a time. */
+/**
+ * The photos whole and as large as the screen, one at a time. Each shows
+ * the copy the page already has until its large one is in, and the ones
+ * either side load ahead.
+ */
 export function PhotoViewer({
   photos,
   start,
   name,
+  sizes,
+  onPage,
   onClose,
 }: {
   photos: ProductPhoto[];
   start: number;
   name: string;
+  /**
+   * The `sizes` of the large copy. A photo is shown whole, so on a wide
+   * screen it is the height that limits it: asking for the full width
+   * fetched one several times larger than it was shown.
+   */
+  sizes: string;
+  /** The `sizes` a photo has on the page itself. */
+  onPage: (i: number) => string;
   onClose: () => void;
 }) {
   const focus = useReturnFocus();
@@ -70,11 +84,12 @@ export function PhotoViewer({
                 key={photo.src}
                 className="relative w-full shrink-0 snap-center"
               >
-                <Image
+                <SharpeningPhoto
                   src={photo.src}
                   alt={`${name}, photo ${i + 1}`}
-                  fill
-                  sizes="100vw"
+                  sizes={sizes}
+                  previewSizes={onPage(i)}
+                  loading={Math.abs(i - at) <= 1 ? "eager" : "lazy"}
                   className="object-contain"
                 />
               </div>

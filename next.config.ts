@@ -37,6 +37,15 @@ const nextConfig: NextConfig = {
   // broken in production (and throws in dev), so add a host here before
   // using it. SVGs are always served as they are.
   images: {
+    // Each size is made the first time someone asks for it and kept after
+    // that. 2560 is the largest, not Next's 3840: that one took ~2.5 s to
+    // make and a sharp laptop asked for it. src/proxy.ts still answers
+    // addresses that name 3840, from open tabs and search engines.
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 2560],
+    // A month, here and in the shopper's browser, not 4 hours. An upload
+    // always gets a new address, so a changed photo shows at once; give a
+    // picture in public/ a new name when changing it.
+    minimumCacheTTL: 60 * 60 * 24 * 30,
     remotePatterns: [
       // Our storage: both S3 hostname forms, and the CDN in front.
       { protocol: "https", hostname: "centa-hr.s3.eu-west-3.amazonaws.com" },

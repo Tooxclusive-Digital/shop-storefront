@@ -12,6 +12,10 @@ const PhotoViewer = dynamic(
   { ssr: false },
 );
 
+/** How large the photos are on the page: the large ones, and a pair's. */
+const LARGE = "(min-width: 1024px) 62vw, 90vw";
+const PAIRED = "(min-width: 1024px) 31vw, 90vw";
+
 /** On a wall, the first photo is large and the rest go in pairs. */
 const isWide = (i: number, total: number) =>
   i === 0 || (i === total - 1 && total % 2 === 0);
@@ -36,6 +40,8 @@ export function PhotoWall({
   onPhone?: React.ReactNode;
 }) {
   const [viewing, setViewing] = useState<number | null>(null);
+  // How far along a phone has swiped, to load the next photo ahead.
+  const [at, setAt] = useState(0);
   const track = useTrack(photos.map((p) => p.src).join());
   const { setTrack } = track;
   const strip = useRef<HTMLUListElement>(null);
@@ -50,11 +56,17 @@ export function PhotoWall({
   useEffect(() => backToStart(), [first]);
 
   const alone = photos.length === 1;
+  const sizesOf = (i: number) =>
+    single || isWide(i, photos.length) ? LARGE : PAIRED;
 
   return (
     <div className="relative">
       <div
         ref={setTrack}
+        onScroll={(e) => {
+          const width = strip.current?.firstElementChild?.clientWidth;
+          if (width) setAt(Math.round(e.currentTarget.scrollLeft / width));
+        }}
         className={`snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
           single ? "" : "lg:snap-none lg:overflow-visible"
         }`}
@@ -102,11 +114,8 @@ export function PhotoWall({
                       }
                       fill
                       priority={i === 0}
-                      sizes={
-                        wide || single
-                          ? "(min-width: 1024px) 62vw, 90vw"
-                          : "(min-width: 1024px) 31vw, 90vw"
-                      }
+                      loading={i > 0 && i <= at + 1 ? "eager" : undefined}
+                      sizes={sizesOf(i)}
                       className="object-cover object-[50%_25%]"
                     />
                   </button>
@@ -134,6 +143,8 @@ export function PhotoWall({
           photos={photos.filter((p) => !p.video)}
           start={viewing}
           name={name}
+          sizes={LARGE}
+          onPage={sizesOf}
           onClose={() => setViewing(null)}
         />
       ) : null}
