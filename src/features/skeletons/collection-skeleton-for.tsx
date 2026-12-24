@@ -6,6 +6,7 @@ import { ProductPageSkeleton as AdireProductPageSkeleton } from "@/themes/adire/
 import { CategorySkeleton as AdireCategorySkeleton } from "@/themes/adire/category/category-skeleton";
 import { ProductPageSkeleton as BalogunProductPageSkeleton } from "@/themes/balogun/product-page/product-page-skeleton";
 import { CategorySkeleton as BalogunCategorySkeleton } from "@/themes/balogun/category/category-skeleton";
+import { CategorySkeleton as LsaHomeCategorySkeleton } from "@/themes/lsahome/collections/category/category-skeleton";
 import { CollectionPageSkeleton as LsaHomeCollectionPageSkeleton } from "@/themes/lsahome/collections/collection-page.skeleton";
 
 /**
@@ -17,7 +18,7 @@ export function collectionPageSkeletonFor(themeKey: string | null | undefined) {
   if (themeKey === "adire") return <AdireCategorySkeleton />;
   if (themeKey === "balogun") return <BalogunCategorySkeleton />;
   return themeKey === "lsahome" ? (
-    <LsaHomeCollectionPageSkeleton />
+    <LsaHomeCategorySkeleton />
   ) : (
     <CollectionPageSkeleton showSidebar={false} />
   );

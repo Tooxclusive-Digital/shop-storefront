@@ -3,6 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import type { StorefrontCategory } from "@/features/Collections/actions/get-collections";
+import { useCategoryProducts } from "@/features/Collections/hooks/use-category-products";
 import type { Product } from "@/features/Products/types/products";
 import { useDisplayPriceDisplay } from "@/features/display-currency/hooks/use-display-money";
 import { useCanSeePrice } from "@/shared/hooks/use-can-see-price";
@@ -20,7 +21,6 @@ import {
 } from "../lib/category-filters";
 import { wholeAmounts } from "../product/product-price";
 import { toggled, type FilterChoices } from "./filter-fields";
-import { useCategoryProducts } from "./use-category-products";
 
 const someOf = (n: number, of: number) => (n > 0 && n < of ? n : null);
 

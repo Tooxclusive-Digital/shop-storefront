@@ -20,8 +20,12 @@ export type CollectionsPageConfigV1 = {
     afterContentExpandable?: boolean;
     afterContentCollapsedHeightPx?: number;
     exploreMoreColumns?: 2 | 3;
-    /** Adire: a large photo now and then among the products. On unless false. */
+    /** A large photo now and then among the products. On unless false. */
     largePhotos?: boolean;
+    /** The bed theme: colours to pick from above the products. On unless false. */
+    colourRow?: boolean;
+    /** The bed theme: other categories below the products. On unless false. */
+    nearby?: boolean;
   };
 };
 

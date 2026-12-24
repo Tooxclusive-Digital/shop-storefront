@@ -14,7 +14,7 @@ import { collectionPageSkeletonFor } from "@/features/skeletons/collection-skele
 import { CollectionJsonLd } from "@/shared/seo/collection-json-ld";
 import {
   CATEGORY_PAGE_SIZE,
-  hasOwnCategoryPage,
+  hasOrderedCategoryPage,
 } from "@/themes/category-pages";
 
 type PageProps = {
@@ -27,7 +27,7 @@ async function loadCollectionPage(slug: string) {
   const data = await listCollectionProducts(slug, {
     perPage: CATEGORY_PAGE_SIZE,
     includeChildren: true,
-    ...(hasOwnCategoryPage(config.meta?.themeKey) && {
+    ...(hasOrderedCategoryPage(config.meta?.themeKey) && {
       order: "category" as const,
     }),
   });
@@ -104,7 +104,7 @@ async function CollectionPageContent({ slug }: { slug: string }) {
 
   const [baseUrl, categories] = await Promise.all([
     getRequestBaseUrl(),
-    hasOwnCategoryPage(config.meta?.themeKey)
+    hasOrderedCategoryPage(config.meta?.themeKey)
       ? listStorefrontCategories()
       : undefined,
   ]);
