@@ -119,8 +119,8 @@ export function WhatsAppPopup({
 
   return (
     <div
-      // Just above the button (bottom-20 + its 3.5rem + a gap).
-      className={`fixed ${placementClassName ?? `bottom-38 ${positionClass}`} z-50 w-88 max-w-[calc(100vw-3rem)] overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-black/5`}
+      // Just above the button (its own height and a gap).
+      className={`fixed ${placementClassName ?? `bottom-[calc(var(--sf-whatsapp-bottom,5rem)+4.5rem)] ${positionClass}`} z-50 w-88 max-w-[calc(100vw-3rem)] overflow-hidden rounded-2xl bg-white shadow-2xl ring-1 ring-black/5`}
       role="dialog"
       aria-label={`Chat with ${title} on WhatsApp`}
     >

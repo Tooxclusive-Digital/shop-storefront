@@ -1,3 +1,4 @@
+import type { MattressPageV1, MattressRangeV1 } from "./mattress-page.types";
 import { ProductSectionV1 } from "./product-sections.types";
 
 /**
@@ -13,7 +14,12 @@ import { ProductSectionV1 } from "./product-sections.types";
  */
 export type ProductPageConfigV1 = {
   version: 1;
-  bySlug?: Record<string, { sections: ProductSectionV1[] }>;
+  bySlug?: Record<
+    string,
+    { sections: ProductSectionV1[]; mattress?: MattressPageV1 }
+  >;
+  /** For the products above that have a mattress page. */
+  mattresses?: MattressRangeV1;
 };
 
 /** The picture beside a line under the Add to bag button. */

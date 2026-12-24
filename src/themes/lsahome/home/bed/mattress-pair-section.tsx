@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 import type { MattressPairSectionV1 } from "@/config/types/pages/Home/home-sections.types";
 import { hasEnough, type BedProduct } from "./bed-product";
 import { sizeKey, useBedSize } from "./bed-size";
+import { Feel } from "./feel";
 import { bedVars, h2, h3, textLink } from "./styles";
 import { useBedPrices } from "./ui";
 
@@ -14,27 +15,6 @@ export type MattressWithProduct =
   MattressPairSectionV1["mattresses"][number] & {
     item: BedProduct;
   };
-
-/** A ball resting on the mattress: the deeper it sits, the softer it is. */
-function Feel({ sink, label }: { sink: number; label: string }) {
-  const dip = 14 + 64 * Math.min(1, Math.max(0, sink));
-  return (
-    <svg
-      role="img"
-      aria-label={label}
-      viewBox="0 -8 520 90"
-      className="mt-4 block h-auto w-full max-w-115"
-      fill="none"
-    >
-      <path
-        d={`M2 14H120C180 14 200 ${dip} 260 ${dip}S340 14 400 14H518`}
-        stroke="var(--tape)"
-        strokeWidth="2.5"
-      />
-      <circle cx="260" cy={dip - 20} r="18" stroke="#fff" strokeWidth="2" />
-    </svg>
-  );
-}
 
 function Mattress({
   mattress,
@@ -139,7 +119,11 @@ function Mattress({
         </p>
       ) : null}
       {typeof mattress.sink === "number" ? (
-        <Feel sink={mattress.sink} label={mattress.feel} />
+        <Feel
+          sink={mattress.sink}
+          label={mattress.feel}
+          className="mt-4 max-w-115"
+        />
       ) : null}
       <p className="mt-2 font-semibold">{mattress.feel}</p>
 

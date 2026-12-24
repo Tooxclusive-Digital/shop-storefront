@@ -1,5 +1,10 @@
 import sharp from "sharp";
 import { getStorefrontConfig } from "@/config/runtime/get-storefront-config";
+import {
+  fetchStoreImage,
+  isStoreImage,
+  requestHost,
+} from "@/shared/server/store-images";
 
 /**
  * The share image (og:image) for a link to this store, as a JPEG.
@@ -11,40 +16,10 @@ import { getStorefrontConfig } from "@/config/runtime/get-storefront-config";
  * here: the source converted to a JPEG of at most 1200px, and the store's
  * logo instead whenever the source can't be loaded.
  *
- * Only the image hosts below and the store's own domain are fetched, so this
- * can't be used to proxy arbitrary URLs.
+ * Only our image hosts and the store's own domain are fetched (see
+ * shared/server/store-images), so this can't be used to proxy arbitrary URLs.
  */
 export const dynamic = "force-dynamic";
-
-const IMAGE_HOSTS = [
-  /^(centa-hr|salescenta)\.s3(\.[a-z0-9-]+)?\.amazonaws\.com$/,
-  // The CDN, under our own name and its CloudFront one.
-  /^cdn\.salescenta\.com$/,
-  /^d12c1lxe8klbdd\.cloudfront\.net$/,
-  /^cdn\.shopify\.com$/,
-  // Stock photos, which a store can show anywhere else on its site.
-  /^images\.unsplash\.com$/,
-];
-const MAX_BYTES = 15 * 1024 * 1024;
-
-function allowed(src: URL, storeHost: string | null) {
-  if (src.protocol !== "https:" && src.protocol !== "http:") return false;
-  if (storeHost && src.host === storeHost) return true;
-  return IMAGE_HOSTS.some((re) => re.test(src.hostname));
-}
-
-async function fetchImage(src: URL): Promise<Buffer | null> {
-  try {
-    const res = await fetch(src, { signal: AbortSignal.timeout(8000) });
-    if (!res.ok || !res.headers.get("content-type")?.startsWith("image/")) {
-      return null;
-    }
-    const body = Buffer.from(await res.arrayBuffer());
-    return body.length > MAX_BYTES ? null : body;
-  } catch {
-    return null;
-  }
-}
 
 const jpeg = (img: sharp.Sharp) =>
   img.jpeg({ quality: 82, mozjpeg: true }).toBuffer();
@@ -111,23 +86,21 @@ async function logoCard(body: Buffer): Promise<Buffer | null> {
 
 export async function GET(req: Request) {
   const url = new URL(req.url);
-  const storeHost =
-    req.headers.get("x-forwarded-host")?.split(",")[0].trim() ??
-    req.headers.get("host");
+  const storeHost = requestHost(req);
 
   const config = await getStorefrontConfig();
   const logo = config.theme?.assets?.logoUrl
     ? new URL(config.theme.assets.logoUrl, url)
     : null;
-  const logoAllowed = !!logo && allowed(logo, storeHost);
+  const logoAllowed = !!logo && isStoreImage(logo, storeHost);
 
   let image: Buffer | null = null;
   const raw = url.searchParams.get("src");
   if (raw) {
     try {
       const src = new URL(raw, url);
-      if (allowed(src, storeHost)) {
-        const body = await fetchImage(src);
+      if (isStoreImage(src, storeHost)) {
+        const body = await fetchStoreImage(src);
         if (body) {
           image =
             logo && src.href === logo.href
@@ -142,7 +115,7 @@ export async function GET(req: Request) {
 
   // The source didn't load (or wasn't one of ours): the store's logo.
   if (!image && logo && logoAllowed) {
-    const body = await fetchImage(logo);
+    const body = await fetchStoreImage(logo);
     if (body) image = await logoCard(body);
   }
 

@@ -68,8 +68,11 @@ export function WhatsAppButton({
 
   return (
     // Raised clear of a full-screen hero's arrows and dots, which run
-    // along its bottom edge (was bottom-6).
-    <div className={`fixed bottom-20 ${positionClass} z-50`}>
+    // along its bottom edge (was bottom-6). A theme with a bar along the
+    // bottom lifts it further with --sf-whatsapp-bottom.
+    <div
+      className={`fixed bottom-(--sf-whatsapp-bottom,5rem) ${positionClass} z-50 transition-[bottom] duration-300`}
+    >
       {/* Halo — sits behind the button and never intercepts clicks. Rendered
           only while closed, so an open panel isn't framed by a pulse. */}
       {showAttention ? (

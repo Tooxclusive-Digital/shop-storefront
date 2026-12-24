@@ -8,6 +8,7 @@ import type { CSSProperties } from "react";
 export const bedVars = {
   "--sand": "oklch(0.966 0.004 56.4)",
   "--tape": "#D0AE9C",
+  "--shelf": "#BF9883",
   "--pad": "max(clamp(20px, 4.45vw, 72px), calc((100vw - 1600px) / 2))",
 } as CSSProperties;
 

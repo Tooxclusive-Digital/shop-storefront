@@ -313,7 +313,7 @@ export function ProductGallery({
                   onPointerDown={() => warmSlide(slide)}
                   onFocus={() => warmSlide(slide)}
                   aria-label={slide.video ? "Play video" : undefined}
-                  className={`relative h-16 w-14 shrink-0 overflow-hidden border-2 transition-all lg:h-16 lg:w-16 ${
+                  className={`relative h-16 w-14 shrink-0 overflow-hidden border-2 bg-(--sand,transparent) transition-all lg:h-16 lg:w-16 ${
                     safeIndex === idx
                       ? "border-foreground opacity-100"
                       : "border-transparent opacity-60 hover:opacity-90"
@@ -326,7 +326,7 @@ export function ProductGallery({
                       src={slide.src}
                       alt={`${product.name} view ${idx + 1}`}
                       fill
-                      className="object-cover"
+                      className="object-cover mix-blend-multiply"
                       sizes="64px"
                     />
                   )}
@@ -349,7 +349,7 @@ export function ProductGallery({
           // certain width the clamp wins and the box stops holding the
           // ratio at all. The ratio is the constraint; the column width
           // decides the size.
-          className={`group relative order-1 aspect-6/7 flex-1 overflow-hidden bg-muted ${
+          className={`group relative order-1 aspect-6/7 flex-1 overflow-hidden bg-(--sand,var(--color-muted)) ${
             current.video ? "" : zoomed ? "cursor-zoom-out" : "cursor-zoom-in"
           } ${galleryVariant === "V2" ? "lg:order-1" : "lg:order-2"}`}
           onClick={(e) => {
@@ -386,7 +386,9 @@ export function ProductGallery({
               <div
                 key={slide.src}
                 aria-hidden={!visible}
-                className={`absolute inset-0 transition-[opacity,scale] duration-550 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                // Multiplied, so the white a product was photographed on
+                // takes the page's colour and only the product is left.
+                className={`absolute inset-0 mix-blend-multiply transition-[opacity,scale] duration-550 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                   visible
                     ? "scale-100 opacity-100"
                     : "pointer-events-none scale-104 opacity-0"

@@ -8,11 +8,6 @@ import Image from "next/image";
 import { Eye, Scale } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 import { addRecentlyViewed } from "@/store/recentlyViewedSlice";
-import {
-  toggleCompare,
-  selectCompareItems,
-  MAX_COMPARE_ITEMS,
-} from "@/store/compareSlice";
 import { usePriceDisplay } from "@/shared/hooks/use-price-display";
 import { useCanSeePrice } from "@/shared/hooks/use-can-see-price";
 import {
@@ -20,11 +15,11 @@ import {
   resolveColorSwatch,
 } from "@/shared/constants/product-colors";
 import { PRODUCT_IMAGE_PLACEHOLDER } from "@/shared/constants/images";
-import { isProductInStock } from "@/shared/utils/product-stock";
 import { useHydrated } from "@/shared/hooks/use-hydrated";
 import { cleanPriceHtml } from "@/shared/utils/cleanPriceHtml";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/ui/tooltip";
 import { QuickViewDialog } from "../ProductQuickView/quick-view-modal";
+import { useCompareToggle } from "../ProductCompare/use-compare";
 import { isColourOption } from "@/features/Products/lib/variant-options";
 import { SwatchStrip } from "./swatch-strip";
 
@@ -137,21 +132,17 @@ export function ProductCard({
     (s) => s.runtimeConfig.features.quickViewEnabled,
   );
   const hasQuickView = Boolean(quickViewProduct) && quickViewEnabled;
-  const compareItems = useAppSelector(selectCompareItems);
-  // Compare state is hydrated from localStorage, which the server cannot
-  // see: SSR always renders "not compared / not full", so reading the
-  // store directly on the first client render changes `aria-pressed` and
-  // `disabled` and trips a hydration mismatch. Hold the server's answer
-  // until after mount, then switch to the real state.
-  const storeReady = useHydrated();
+  const compare = useCompareToggle({
+    id,
+    slug,
+    name,
+    image: imageSrc,
+    categories: quickViewProduct?.categories,
+  });
 
-  const compared =
-    storeReady &&
-    compareItems.some((i) => (slug && i.slug ? i.slug === slug : i.id === id));
-  // A full tray can't take another product, but the ones already in it
-  // must stay clickable so they can be removed.
-  const compareFull =
-    storeReady && compareItems.length >= MAX_COMPARE_ITEMS && !compared;
+  // Swatches with no colour of their own fall back to a CSS colour name,
+  // which only the browser can resolve.
+  const storeReady = useHydrated();
 
   const showWishlistButton = useAppSelector(
     (s) => s.runtimeConfig.ui.product.showWishlistButton,
@@ -221,55 +212,6 @@ export function ProductCard({
     colorSwatchSource,
   ]);
 
-  const handleToggleCompare = useCallback(() => {
-    dispatch(
-      toggleCompare({
-        id,
-        slug,
-        name,
-        image: imageSrc ?? null,
-        regularPrice,
-        salePrice,
-        onSale,
-        priceHtml,
-        // Not the inStock prop: several grids never pass it, leaving it
-        // undefined, which the table then reads as "in stock". Derive it
-        // from the full product, exactly as the rails do.
-        inStock: quickViewProduct
-          ? isProductInStock(quickViewProduct)
-          : inStock,
-        // Names only — the table lists them as text, and storing the
-        // variant images too would bloat localStorage for no gain.
-        colors: colorOptions.map((c) => c.name),
-        // categoryLabel is only supplied by product-rail, so it is
-        // undefined on the shop/collection grids. quickViewProduct is
-        // the full product and always carries categories — prefer it,
-        // and keep the prop as a fallback for the PDP's related rail.
-        category:
-          quickViewProduct?.categories?.[0]?.name ?? categoryLabel ?? null,
-        averageRating,
-        ratingCount,
-        productType: quickViewProduct?.type ?? null,
-        product: quickViewProduct ?? null,
-      }),
-    );
-  }, [
-    dispatch,
-    id,
-    slug,
-    name,
-    imageSrc,
-    regularPrice,
-    salePrice,
-    onSale,
-    priceHtml,
-    inStock,
-    colorOptions,
-    categoryLabel,
-    averageRating,
-    ratingCount,
-    quickViewProduct,
-  ]);
   return (
     <>
       <article className="group flex flex-col w-full">
@@ -333,12 +275,13 @@ export function ProductCard({
               <TooltipTrigger asChild>
                 <button
                   type="button"
-                  onClick={handleToggleCompare}
-                  disabled={compareFull}
+                  onClick={compare.toggle}
+                  onPointerEnter={compare.prepare}
+                  onFocus={compare.prepare}
                   aria-label="Compare"
-                  aria-pressed={compared}
+                  aria-pressed={compare.compared}
                   className={`flex h-9 w-9 cursor-pointer items-center justify-center rounded-full shadow transition-colors duration-300 disabled:cursor-not-allowed disabled:opacity-50 ${
-                    compared
+                    compare.compared
                       ? "bg-primary text-primary-foreground"
                       : "bg-background/90 text-foreground hover:bg-primary hover:text-primary-foreground"
                   }`}
@@ -347,11 +290,7 @@ export function ProductCard({
                 </button>
               </TooltipTrigger>
               <TooltipContent side="left">
-                {compareFull
-                  ? `Compare list is full (${MAX_COMPARE_ITEMS})`
-                  : compared
-                    ? "Remove from compare"
-                    : "Compare"}
+                {compare.compared ? "Remove from compare" : "Compare"}
               </TooltipContent>
             </Tooltip>
 

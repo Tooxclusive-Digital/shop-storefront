@@ -13,6 +13,7 @@ import {
   selectCompareItems,
   selectCompareTrayDismissed,
 } from "@/store/compareSlice";
+import { liftChatButton } from "../../layout/lift-chat-button";
 import { useHydrated } from "@/shared/hooks/use-hydrated";
 import { EASE } from "@/shared/animations/motion-tokens";
 
@@ -93,6 +94,7 @@ export function StickyAddToCart({
     <AnimatePresence>
       {show ? (
         <motion.div
+          ref={liftChatButton}
           role="region"
           aria-label="Add to cart"
           // Phones: a full-width bar along the bottom edge. From md up:

@@ -1,63 +1,231 @@
 "use client";
 
-import { BoughtBy } from "@/features/reviews/ui/bought-by";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { Minus, Plus, Star } from "lucide-react";
 import { Link as ScrollLink } from "react-scroll";
 import type { Product } from "@/features/Products/types/products";
 import type { GuideEntryV1 } from "@/config/types/pages/Guides/guides.types";
-import { ClampedDescription } from "@/features/Products/ui/ProductIntro/clamped-description";
+import { RichText } from "@/shared/ui/rich-text";
 import { Share } from "@/shared/ui/share";
 import {
   AddToCartButton,
   type AddToCartButtonProps,
 } from "@/features/cart/add-to-cart-button";
-import { useMoney } from "@/shared/hooks/use-money";
-import { useAppDispatch, useAppSelector } from "@/store/hooks";
-import {
-  toggleCompare,
-  selectCompareItems,
-  MAX_COMPARE_ITEMS,
-} from "@/store/compareSlice";
-import { useHydrated } from "@/shared/hooks/use-hydrated";
+import { useDisplayMoney } from "@/features/display-currency/hooks/use-display-money";
+import { HelpMeChoose } from "@/features/chat/ui/help-me-choose";
+import { isColourOption, optionLabel } from "@/features/Products/lib/variant-options";
+import { getCategoryHref } from "@/shared/utils/getCategoryHref";
 import { isProductInStock } from "@/shared/utils/product-stock";
+import { wholeAmounts } from "@/shared/utils/format-money";
 import { cn } from "@/lib/utils";
-import { VariantSelector, type ResolvedVariant } from "./variant-selector";
 import { SizeGuideModal } from "../../guides/size-guide-modal";
-import {
-  WishlistAction,
-  CompareAction,
-  SizeGuideAction,
-} from "./pdp-action-buttons";
 import { MonogramPdpPrompt } from "../../monogram/monogram-pdp-prompt";
 import { resolveMonogramKind } from "../../monogram/monogram-eligibility";
+import { button } from "../../home/bed/styles";
+import { useCompareToggle } from "../ProductCompare/use-compare";
+import { isRich, linesOf } from "../facts/lines";
+import { sizeOptionOf, sizesOf } from "../facts/measure";
+import { BoughtLabel } from "./bought-label";
+import {
+  ChoicePicker,
+  ColourPicker,
+  SizePicker,
+  usePickedHex,
+} from "./option-pickers";
+import {
+  CompareCheck,
+  SaveButton,
+  quietAction,
+  useSaved,
+} from "./pdp-action-buttons";
+import { ProductTabs } from "./product-tabs";
+import { ScentFacts } from "./scent-facts";
+import { stockLine } from "./stock-line";
 import { StickyAddToCart } from "./sticky-add-to-cart";
-import { HelpMeChoose } from "@/features/chat/ui/help-me-choose";
-import { isColourOption } from "@/features/Products/lib/variant-options";
+import type { ProductVariant } from "./use-product-variant";
 
-function StarRating({ rating }: { rating: number }) {
+/** The first sentence leads; a very long one is left in the paragraph. */
+function splitLead(text: string) {
+  const m = /^(.{20,190}?[.!?])\s+(?=[A-Z“"])/.exec(text);
+  return m
+    ? { lead: m[1], rest: text.slice(m[0].length) }
+    : { lead: text.length <= 190 ? text : "", rest: text.length <= 190 ? "" : text };
+}
+
+function Description({ html }: { html: string }) {
+  const text = useMemo(() => linesOf(html).join(" "), [html]);
+  if (isRich(html)) return <RichText html={html} size="sm" className="mt-6" />;
+  const { lead, rest } = splitLead(text);
   return (
-    <div className="flex items-center gap-0.5">
+    <>
+      {lead ? (
+        <p className="mt-6 font-heading text-[clamp(23px,1.8vw,27px)] leading-[1.25] font-medium text-pretty">
+          {lead}
+        </p>
+      ) : null}
+      {rest ? (
+        <p className="mt-2.5 max-w-140 text-muted-foreground">{rest}</p>
+      ) : null}
+    </>
+  );
+}
+
+/** Rated, and by how many. Goes down to the reviews themselves. */
+export function RatingLink({
+  rating,
+  count,
+  inFull = false,
+}: {
+  rating: number;
+  count: number;
+  /** "5.0 from 2 reviews", rather than the count alone. */
+  inFull?: boolean;
+}) {
+  return (
+    <ScrollLink
+      to="reviews-section"
+      offset={-76}
+      href="#reviews-section"
+      className="inline-flex min-h-11 cursor-pointer items-center gap-2 underline-offset-4 hover:underline"
+      aria-label={`Rated ${rating.toFixed(1)} out of 5 from ${count} ${count === 1 ? "review" : "reviews"}. Read them`}
+    >
+      <Stars rating={rating} />
+      <span>
+        {inFull ? `${rating.toFixed(1)} from ` : ""}
+        {count} {count === 1 ? "review" : "reviews"}
+      </span>
+    </ScrollLink>
+  );
+}
+
+export function Stars({
+  rating,
+  className = "size-4.5",
+}: {
+  rating: number;
+  className?: string;
+}) {
+  return (
+    <span aria-hidden className="flex gap-0.5">
       {[1, 2, 3, 4, 5].map((s) => (
         <Star
           key={s}
-          // yellow-400, matching the shared Rating component and the
-          // write-review dialog. fill-primary was lsahome's dark green,
-          // which does not read as a star rating at all.
-          className={`h-3.5 w-3.5 ${
-            s <= Math.round(rating)
-              ? "fill-yellow-400 text-yellow-400"
-              : "fill-yellow-400/15 text-yellow-400/40"
-          }`}
+          className={cn(
+            className,
+            "text-[#C2923A]",
+            s <= Math.round(rating) ? "fill-current" : "fill-current opacity-25",
+          )}
+          strokeWidth={0}
         />
       ))}
+    </span>
+  );
+}
+
+export function QuantityStepper({
+  quantity,
+  max,
+  onChange,
+}: {
+  quantity: number;
+  max: number;
+  onChange: (quantity: number) => void;
+}) {
+  const step =
+    "grid h-full w-11 cursor-pointer place-items-center disabled:cursor-not-allowed disabled:opacity-35";
+  return (
+    <div className="flex h-14 shrink-0 items-center rounded-xs border-[1.5px] border-current">
+      <button
+        type="button"
+        aria-label="One fewer"
+        disabled={quantity <= 1}
+        onClick={() => onChange(quantity - 1)}
+        className={step}
+      >
+        <Minus className="size-4.5" />
+      </button>
+      <span
+        aria-live="polite"
+        aria-label={`Quantity ${quantity}`}
+        className="min-w-6 text-center font-semibold tabular-nums"
+      >
+        {quantity}
+      </span>
+      <button
+        type="button"
+        aria-label="One more"
+        disabled={quantity >= max}
+        onClick={() => onChange(quantity + 1)}
+        className={step}
+      >
+        <Plus className="size-4.5" />
+      </button>
     </div>
   );
 }
 
+/** What the bag button, the sticky bar and the price line all agree on. */
+export function useBuyBox(product: Product, variant: ProductVariant) {
+  const money = useDisplayMoney();
+  const priceOf = (price: number | string) => wholeAmounts(money(Number(price)));
+  const [wanted, setQuantity] = useState(1);
+
+  const { regularPrice, salePrice, onSale, maxQty, isInStock, isUnavailable } =
+    variant;
+  // Picking a size with fewer left lowers the number, not the choice.
+  const quantity = Math.min(wanted, Math.max(1, maxQty));
+  const regular = regularPrice != null ? priceOf(regularPrice) : null;
+  const sale = onSale && salePrice != null ? priceOf(salePrice) : null;
+  const image = variant.image ?? product.images?.[0]?.src ?? null;
+
+  const cartButton: AddToCartButtonProps = {
+    slug: product.slug,
+    quantity,
+    variantId: variant.variation ? String(variant.variation.id) : undefined,
+    name: product.name,
+    image,
+    unitPrice: Number((onSale ? salePrice : null) ?? regularPrice ?? 0),
+    maxQty: maxQty || null,
+    description: product.short_description,
+    disabled: isUnavailable || !isInStock,
+    label: isUnavailable
+      ? "Unavailable"
+      : isInStock
+        ? "Add to cart"
+        : "Sold out",
+    attributes: variant.attributes,
+  };
+
+  return {
+    quantity,
+    setQuantity,
+    /** What it costs now, and what it cost before a sale. */
+    price: sale ?? regular,
+    before: sale ? regular : null,
+    priceOf,
+    image,
+    cartButton,
+    /** "King · White": the options picked, for the sticky bar. */
+    label: Object.values(variant.attributes).join(" · "),
+    wishlistItem: {
+      id: product.id,
+      slug: product.slug,
+      name: product.name,
+      regularPrice: regularPrice != null ? String(regularPrice) : null,
+      salePrice: salePrice != null ? String(salePrice) : null,
+      onSale,
+      image,
+      rating: Number(product.average_rating ?? 0),
+      reviews: product.rating_count ?? 0,
+    },
+  };
+}
+
 interface ProductDetailsProps {
   product: Product;
-  categoryLabel?: string;
+  variant: ProductVariant;
+  category?: Product["categories"][number];
   /** Resolved server-side from the guides config; omitted when no guide
    *  targets this product's category. */
   productGuide?: GuideEntryV1 | null;
@@ -65,410 +233,247 @@ interface ProductDetailsProps {
    *  (pages.monogram.enabled = false), so the prompt can't link to a
    *  page that 404s. */
   monogramEnabled?: boolean;
-  /** The page shows the category, name and description above the photos
-   *  while stacked (below lg). The panel then leaves them out at those
-   *  widths and leads with the options, straight under the photos. */
-  mobileIntroAbove?: boolean;
-  onActiveVariantImageChange?: (src: string | null) => void;
-  /** The selected colour's value ("Navy"), so the gallery can show that
-   *  colour's own photos when the merchant has tagged any. */
-  onActiveColourChange?: (value: string | null) => void;
+  /** Off when the store hasn't turned on the Reviews plugin. */
+  reviewsEnabled?: boolean;
+  /** Others of the same kind, offered when this one can't be bought. */
+  alike: Product[];
+  /** The three tabs sit in the panel, or in a band of their own below. */
+  showTabs: boolean;
+  hideSpecs?: boolean;
+  className?: string;
 }
 
-/** lsahome's own product-details panel — category eyebrow, name, rating,
- * price, stock-urgency banner, variant selector, quantity + add-to-cart,
- * wishlist, and trust signals. No visual inheritance from modave's
- * ProductDetails/ProductDetailsCartOne. */
+/**
+ * What a product is, what it costs and how to buy it, always in the same
+ * order. Only the middle follows the product: sizes drawn to scale where
+ * the shop measured them, buttons where it didn't, what a candle smells
+ * of, or nothing at all.
+ */
 export function ProductDetails({
   product,
-  categoryLabel,
+  variant,
+  category,
   productGuide,
   monogramEnabled = true,
-  mobileIntroAbove = false,
-  onActiveVariantImageChange,
-  onActiveColourChange,
+  reviewsEnabled = true,
+  alike,
+  showTabs,
+  hideSpecs,
+  className,
 }: ProductDetailsProps) {
-  const formatMoney = useMoney();
-  const [quantity, setQuantity] = useState(1);
-  const [resolved, setResolved] = useState<ResolvedVariant | null>(null);
+  const buy = useBuyBox(product, variant);
+  const hex = usePickedHex(variant);
+  const saved = useSaved(product.id);
+  const [sharing, setSharing] = useState(false);
+  const cartRowRef = useRef<HTMLDivElement>(null);
 
-  const handleVariantChange = (next: ResolvedVariant) => {
-    setResolved(next);
-    // The gallery shows the selected colour's own photos from the first
-    // view, the colour the page opens on included, not every photo until
-    // the shopper clicks it again. A variant's own photo only takes over
-    // once the shopper picks something, so landing starts on that
-    // colour's first photo rather than jumping to whichever size happens
-    // to be listed first.
-    onActiveVariantImageChange?.(next.touched ? next.variantOwnImage : null);
-    onActiveColourChange?.(next.effectiveColor);
-    setQuantity((q) => {
-      const cap = Math.min(10, Math.max(1, next.maxQty || 0));
-      if (!next.isInStock || cap <= 0) return 1;
-      return Math.min(Math.max(1, q), cap);
-    });
-  };
+  const sizes = useMemo(() => sizesOf(product), [product]);
+  const sizeOption = useMemo(() => sizeOptionOf(product), [product]);
+  const stock = stockLine(product, variant, sizes);
 
   const rating = Number(product.average_rating ?? 0);
   const reviewCount = product.rating_count ?? 0;
-
-  const regularPrice =
-    resolved?.regularPrice ?? product.regular_price ?? product.price;
-  const salePrice = resolved?.salePrice ?? product.sale_price;
-  const onSale = resolved?.onSale ?? product.on_sale ?? false;
-  // `resolved` is null until VariantSelector reports back on the client,
-  // so defaulting to `true` made every product render as in stock during
-  // SSR — a sold-out item served the full buy box until hydration. Fall
-  // back to the product's own stock fields instead.
-  const isInStock = resolved?.isInStock ?? isProductInStock(product);
-  const maxQty = resolved?.maxQty ?? 10;
-
-  const formattedRegular =
-    regularPrice != null ? formatMoney(Number(regularPrice)) : null;
-  const formattedSale = salePrice ? formatMoney(Number(salePrice)) : null;
-
-  const qtyCap = Math.min(10, Math.max(1, maxQty || 0));
-  const isLowStock = maxQty > 0 && maxQty <= 10;
-  const isVeryLowStock = maxQty > 0 && maxQty <= 3;
+  const rated = reviewsEnabled && rating > 0 && reviewCount > 0;
 
   // Only towels, robes and pillowcases can be monogrammed; null hides the
-  // prompt entirely rather than linking from a product that can't take one.
+  // prompt rather than linking from a product that can't take one.
   const monogramKind = useMemo(
     () => (monogramEnabled ? resolveMonogramKind(product) : null),
     [monogramEnabled, product],
   );
 
-  const variantImage = useMemo(
-    () => resolved?.variantOwnImage ?? product.images?.[0]?.src ?? null,
-    [resolved, product.images],
-  );
-
-  // Shared by the buy box's button and the sticky bar, so both always add
-  // the same variant and quantity and agree on sold out.
-  const cartButton: AddToCartButtonProps = {
+  const compare = useCompareToggle({
+    id: product.id,
     slug: product.slug,
-    quantity,
-    variantId: resolved?.activeVariation?.id as unknown as string,
     name: product.name,
-    image: variantImage,
-    unitPrice: Number(salePrice ?? regularPrice ?? 0),
-    maxQty,
-    description: product.short_description,
-    disabled: !!resolved?.isUnavailable || !isInStock || quantity > qtyCap,
-    label: resolved?.isUnavailable
-      ? "Unavailable"
-      : isInStock
-        ? "Add to cart"
-        : "Sold out",
-    attributes: resolved?.selectedAttributes ?? {},
-  };
+    image: buy.image,
+    categories: product.categories,
+  });
 
-  // "King · White" — the chosen options, for the sticky bar.
-  const variantLabel = useMemo(
-    () =>
-      ((resolved?.activeVariation?.attributes ?? []) as { option?: string }[])
-        .map((a) => a.option)
-        .filter(Boolean)
-        .join(" · "),
-    [resolved],
-  );
-
-  const cartRowRef = useRef<HTMLDivElement>(null);
-
-  const dispatch = useAppDispatch();
-  const compareItems = useAppSelector(selectCompareItems);
-  // Same hydration gate as ProductCard: compare state comes from
-  // localStorage, which the server cannot see.
-  const storeReady = useHydrated();
-  const compared =
-    storeReady &&
-    compareItems.some((i) =>
-      product.slug && i.slug ? i.slug === product.slug : i.id === product.id,
-    );
-  const compareFull =
-    storeReady && compareItems.length >= MAX_COMPARE_ITEMS && !compared;
-
-  const handleToggleCompare = useCallback(() => {
-    dispatch(
-      toggleCompare({
-        id: product.id,
-        slug: product.slug,
-        name: product.name,
-        image: variantImage ?? product.images?.[0]?.src ?? null,
-        regularPrice: regularPrice != null ? String(regularPrice) : null,
-        salePrice: salePrice != null ? String(salePrice) : null,
-        onSale,
-        priceHtml: product.price_html,
-        inStock: isProductInStock(product),
-        category: product.categories?.[0]?.name ?? categoryLabel ?? null,
-        // Derived here rather than passed in: the compare table's Color
-        // row must be populated the same way whether a product was added
-        // from a card or from this page.
-        colors: Array.from(
-          new Set(
-            (product.variations ?? [])
-              .map(
-                (v) =>
-                  v.attributes?.find((a) => isColourOption(a.name ?? ""))
-                    ?.option,
-              )
-              .filter((c): c is string => !!c),
-          ),
-        ),
-        productType: product.type ?? null,
-        product,
-      }),
-    );
-  }, [
-    dispatch,
-    product,
-    variantImage,
-    regularPrice,
-    salePrice,
-    onSale,
-    categoryLabel,
-  ]);
+  const soldOut = !variant.isInStock;
+  const gone = soldOut && !isProductInStock(product);
+  const instead = gone ? alike.filter((p) => isProductInStock(p)).slice(0, 2) : [];
 
   return (
-    <div className="flex flex-col">
-      {categoryLabel ? (
-        <div className={cn(mobileIntroAbove && "hidden lg:block")}>
-          <span className="mb-2 block text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-            {categoryLabel}
-          </span>
-        </div>
+    <div className={cn("min-w-0", className)}>
+      {category ? (
+        <Link
+          href={getCategoryHref(category)}
+          className="inline-flex min-h-11 items-center underline decoration-1 underline-offset-4 hover:decoration-2"
+        >
+          {category.name}
+        </Link>
       ) : null}
-
-      <h1
-        className={cn(
-          "font-sans text-lg font-medium leading-tight text-foreground md:text-xl lg:text-2xl",
-          mobileIntroAbove && "hidden lg:block",
-        )}
-      >
+      <h1 className="mt-1 font-heading text-[clamp(40px,4.5vw,68px)] leading-[.96] font-semibold tracking-[-0.015em] text-balance lining-nums">
         {product.name}
       </h1>
 
-      {/* Rating and price precede the description: "how much" is the
-          question a shopper asks straight after "what is this", and it
-          qualifies them in or out before they spend attention on copy.
-          The description also falls back to the FULL description when
-          short_description is empty, so leaving it here put whole
-          paragraphs between the title and the price. */}
-      {rating > 0 && reviewCount > 0 ? (
-        <div className="mt-3">
-          {/* Jumps straight to the reviews target — no smooth-scroll
-              animation. Not the shared Rating component: lsahome has its
-              own star treatment, and this keeps the look while adopting
-              the behaviour. */}
-          <ScrollLink
-            to="reviews-section"
-            offset={-76}
-            className="inline-flex cursor-pointer items-center gap-2"
-            aria-label={`Rated ${rating.toFixed(1)} out of 5 from ${reviewCount} reviews — read them`}
-          >
-            <StarRating rating={rating} />
-            <span className="text-sm text-foreground">{rating.toFixed(1)}</span>
-            <span className="text-sm text-muted-foreground underline-offset-4 transition-colors hover:text-foreground hover:underline">
-              ({reviewCount} reviews)
-            </span>
-          </ScrollLink>
-          {product.bought_by ? (
-            <span className="ml-2 text-sm text-muted-foreground">
-              · <BoughtBy count={product.bought_by} className="text-sm" />
-            </span>
-          ) : null}
-        </div>
-      ) : product.bought_by ? (
-        <div className="mt-3 text-sm text-muted-foreground">
-          <BoughtBy count={product.bought_by} className="text-sm" />
+      {rated || product.bought_by ? (
+        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
+          {rated ? <RatingLink rating={rating} count={reviewCount} /> : null}
+          <BoughtLabel count={product.bought_by} />
         </div>
       ) : null}
 
-      <div className="mt-4 flex items-center gap-3">
-        {onSale && formattedSale && formattedRegular ? (
-          <>
-            <span className="text-base font-semibold text-foreground md:text-lg">
-              {formattedSale}
-            </span>
-            <span className="text-xs text-muted-foreground line-through">
-              {formattedRegular}
-            </span>
-            {/* Accent, not destructive: a sale is good news and the
-                  red read as a warning. The warm clay is also the only
-                  non-green on the page, so it actually draws the eye. */}
-            <span className="rounded-full bg-accent/12 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-accent">
-              On Sale
-            </span>
-          </>
-        ) : formattedRegular ? (
-          <span className="text-base font-semibold text-foreground md:text-lg">
-            {formattedRegular}
-          </span>
-        ) : (
-          <span className="text-base font-semibold text-foreground md:text-lg">
-            Price unavailable
-          </span>
-        )}
+      <div className="mt-4.5 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+        <span className="text-[30px] leading-[1.15] font-bold tracking-[-0.025em] md:text-4xl">
+          {buy.price ?? "Price unavailable"}
+        </span>
+        {buy.before ? (
+          <s className="text-lg text-muted-foreground">
+            <span className="sr-only">Was </span>
+            {buy.before}
+          </s>
+        ) : null}
+        <span
+          aria-live="polite"
+          className={cn("font-semibold", stock.few && "text-orange-700")}
+        >
+          {stock.text}
+        </span>
       </div>
 
-      {product.description ? (
-        <div className={cn("mt-4", mobileIntroAbove && "hidden lg:block")}>
-          {/* Clamped to three lines. short_description reads like a
-              fallback here but is not one: there is no column for it and
-              the mapper hardcodes '', so EVERY product was rendering its
-              full description in the buy box — paragraphs between the
-              price and the variant selector.
-              "Read more" opens the rest in place, the same as the mobile
-              intro above the photos. It doesn't jump to the accordion:
-              that renders in one of two places depending on
-              showInfoSections and has no scroll target. Medium weight
-              only: the muted tone is dark enough in this theme that
-              forcing text-foreground would diverge from body copy
-              elsewhere. */}
-          <ClampedDescription
-            html={product.description}
-            // A notch past the plain size="sm" default (text-sm with no
-            // desktop step) — text-sm/md:text-base, still short of
-            // RichText's own size="base" scale.
-            className="prose-p:font-normal prose-p:text-sm prose-p:md:text-base prose-li:font-normal prose-li:text-sm prose-li:md:text-base"
-          />
-        </div>
-      ) : null}
+      {product.description ? <Description html={product.description} /> : null}
 
-      {/* Stacked under the photos, the options lead the panel (the
-          name and description are above the photos then). */}
-      <div
-        className={cn(
-          "mt-5",
-          mobileIntroAbove && "max-lg:order-first max-lg:mt-0",
-        )}
-      >
-        <VariantSelector product={product} onChange={handleVariantChange} />
+      <div className="mt-7 space-y-6 empty:hidden">
+        <ColourPicker product={product} variant={variant} />
+        <SizePicker
+          product={product}
+          variant={variant}
+          sizes={sizes}
+          hex={hex}
+          priceOf={buy.priceOf}
+        />
+        {variant.options
+          .filter((o) => o !== variant.colourOption && o.name !== sizeOption?.name)
+          .map((o) => (
+            <div key={o.name}>
+              <p className="font-semibold">
+                {optionLabel(o.name)}:{" "}
+                <span className="font-normal text-muted-foreground">
+                  {variant.picks[o.name]}
+                </span>
+              </p>
+              {o.options.length > 1 || isColourOption(o.name) ? (
+                <ChoicePicker
+                  product={product}
+                  variant={variant}
+                  name={o.name}
+                  values={o.options}
+                />
+              ) : null}
+            </div>
+          ))}
+        <ScentFacts
+          product={product}
+          size={sizeOption ? variant.picks[sizeOption.name] : null}
+        />
       </div>
 
-      {/* Gated on stock as well as eligibility: a monogram is an add-on
-          to a purchase, so offering to personalise something that cannot
-          be bought right now sends the shopper down a dead end. */}
-      {monogramKind && isInStock ? (
-        <div className="mt-5">
+      {/* A monogram is an extra on something being bought, so it isn't
+          offered on what can't be. */}
+      {monogramKind && !soldOut ? (
+        <div className="mt-6">
           <MonogramPdpPrompt kind={monogramKind} />
         </div>
       ) : null}
 
-      <div className="mt-6 flex flex-col gap-4">
-        {/* Stepper and cart button share one row. The "Quantity" label
-            is dropped — the −/+ controls around a number are already
-            unambiguous, and the aria-labels carry the meaning for
-            screen readers. h-11 on both keeps them the same height.
-            Rendered even when the selected variant is sold out — a
-            shopper can still pick a different, in-stock combination
-            from the selector above without the whole buy box vanishing
-            and reappearing; the cart button itself carries the
-            sold-out state instead. */}
-        <div ref={cartRowRef} className="flex items-stretch gap-3">
-          <div className="flex shrink-0 items-center">
-            <button
-              type="button"
-              onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-              disabled={!isInStock}
-              className="flex h-11 w-10 cursor-pointer items-center justify-center border border-border text-foreground transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40"
-              aria-label="Decrease quantity"
-            >
-              <Minus className="h-4 w-4" />
-            </button>
-            <span className="flex h-11 w-12 items-center justify-center border-y border-border bg-background text-sm font-medium text-foreground">
-              {quantity}
-            </span>
-            <button
-              type="button"
-              onClick={() => setQuantity((q) => Math.min(qtyCap, q + 1))}
-              disabled={!isInStock}
-              className="flex h-11 w-10 cursor-pointer items-center justify-center border border-border text-foreground transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:opacity-40"
-              aria-label="Increase quantity"
-            >
-              <Plus className="h-4 w-4" />
-            </button>
-          </div>
-
-          <AddToCartButton
-            {...cartButton}
-            size="lg"
-            className="h-11! w-full max-w-xs rounded-xs! bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-100 disabled:bg-muted disabled:text-muted-foreground"
+      <div ref={cartRowRef} className="mt-6 flex gap-2.5 sm:gap-3">
+        {soldOut ? null : (
+          <QuantityStepper
+            quantity={buy.quantity}
+            max={variant.maxQty}
+            onChange={buy.setQuantity}
           />
-        </div>
-
-        {/* Secondary actions on their own row beneath the cart CTA.
-            Each control wraps its icon and label together so the whole
-            pill is clickable, not just the circle. */}
-        <div className="mt-1 flex flex-wrap items-center gap-4">
-          <WishlistAction
-            item={{
-              id: product.id,
-              slug: product.slug,
-              name: product.name,
-              regularPrice: regularPrice != null ? String(regularPrice) : null,
-              salePrice: salePrice != null ? String(salePrice) : null,
-              onSale,
-              image: variantImage,
-              rating,
-              reviews: reviewCount,
-            }}
-          />
-
-          <CompareAction
-            compared={compared}
-            disabled={compareFull}
-            onToggle={handleToggleCompare}
-          />
-
-          {/* Opens in a modal so the shopper keeps their place. The
-              guide's own page stays crawlable for the search traffic
-              it carries, and the modal links out to it. */}
-          {productGuide ? (
-            <SizeGuideModal entry={productGuide}>
-              <SizeGuideAction />
-            </SizeGuideModal>
-          ) : null}
-
-          {/* Opens the store's chat about this product, when the
-              assistant is live on the website. */}
-          <HelpMeChoose productSlug={product.slug} productName={product.name} />
-        </div>
-
-        {!isInStock ? (
-          <p className="text-xs font-medium text-muted-foreground">
-            This combination is currently out of stock.
-          </p>
-        ) : isVeryLowStock ? (
-          // Accent with a dot rather than red text: urgency without
-          // the page shouting an error at a shopper who has done
-          // nothing wrong.
-          <p className="flex items-center gap-2 text-xs font-medium text-accent">
-            <span aria-hidden className="size-1.5 rounded-full bg-accent" />
-            Only {maxQty} left in stock — order soon
-          </p>
-        ) : isLowStock ? (
-          <p className="text-xs text-muted-foreground">
-            Low stock — {maxQty} remaining
-          </p>
-        ) : null}
+        )}
+        <AddToCartButton
+          {...buy.cartButton}
+          size="lg"
+          className={cn(
+            button,
+            "h-14! min-w-0 flex-1 px-4! text-base! disabled:bg-foreground/10! disabled:text-muted-foreground! disabled:opacity-100!",
+          )}
+        />
+        <SaveButton item={buy.wishlistItem} />
       </div>
 
-      <div className="mt-8 border-t border-border pt-6">
+      {instead.length ? (
+        <p className="mt-3.5">
+          In stock now:{" "}
+          {instead.map((p, i) => (
+            <span key={p.id}>
+              {i ? " and " : ""}
+              <Link
+                href={`/products/${p.slug}`}
+                className="font-semibold underline decoration-1 underline-offset-4 hover:decoration-2"
+              >
+                {p.name}
+              </Link>
+            </span>
+          ))}
+        </p>
+      ) : null}
+
+      <div className="mt-2.5 flex flex-wrap items-center gap-x-6 gap-y-0.5">
+        {product.categories?.length ? (
+          <CompareCheck
+            compared={compare.compared}
+            alike={compare.alike}
+            onToggle={compare.toggle}
+            onApproach={compare.prepare}
+          />
+        ) : null}
+        {saved ? (
+          <Link href="/wishlist" className={quietAction}>
+            See your wishlist
+          </Link>
+        ) : null}
+        {/* Opens over the page, so the shopper keeps their place. The
+            guide's own page stays for the search traffic it carries. */}
+        {productGuide && sizes.length ? (
+          <SizeGuideModal entry={productGuide}>
+            <button type="button" className={quietAction}>
+              Size guide
+            </button>
+          </SizeGuideModal>
+        ) : null}
+        {/* Opens the store's chat about this product, when the assistant
+            is live on the website. */}
+        <HelpMeChoose
+          productSlug={product.slug}
+          productName={product.name}
+          className="min-h-11 cursor-pointer text-base! font-semibold! underline decoration-1 underline-offset-[5px]!"
+        />
+        <button
+          type="button"
+          aria-expanded={sharing}
+          onClick={() => setSharing((s) => !s)}
+          className={quietAction}
+        >
+          Share
+        </button>
+      </div>
+      {sharing ? (
         <Share
+          label={null}
           title={product.name}
           text={`Take a look at the ${product.name} from LSA Home.`}
-          image={variantImage ?? product.images?.[0]?.src ?? null}
+          image={buy.image}
+          className="mt-3"
         />
-      </div>
+      ) : null}
+
+      {showTabs ? (
+        <ProductTabs product={product} hideSpecs={hideSpecs} className="mt-7.5" />
+      ) : null}
 
       <StickyAddToCart
         anchorRef={cartRowRef}
-        image={variantImage}
-        variantLabel={variantLabel}
-        price={onSale && formattedSale ? formattedSale : formattedRegular}
-        compareAtPrice={onSale && formattedSale ? formattedRegular : null}
-        cartButton={cartButton}
+        image={buy.image}
+        variantLabel={buy.label}
+        price={buy.price}
+        compareAtPrice={buy.before}
+        cartButton={buy.cartButton}
       />
     </div>
   );
