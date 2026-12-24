@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
 import dynamic from "next/dynamic";
 import type {
   Product,
@@ -71,6 +71,7 @@ function OrdinaryPage({
 }: ProductPageClientProps) {
   const variant = useProductVariant(product);
   const buy = useBuyBox(product, variant);
+  const buyRow = useRef<HTMLDivElement>(null);
 
   // Bath Linen › Towels: the most specific category, not the parent the
   // API happens to list first.
@@ -123,47 +124,40 @@ function OrdinaryPage({
 
   return (
     <div className="w-full" style={bedVars}>
-      {/* The bar at the bottom of a phone belongs to this part alone. */}
-      <div>
-        <section className="lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-          <div className="bg-(--sand) px-5 pt-3.5 pb-4.5 lg:p-[clamp(20px,2.6vw,40px)]">
-            {/* The photos hold while the panel beside them scrolls past.
-                Only from lg, where the two sit side by side. */}
-            <div className="mx-auto max-w-205 lg:sticky lg:top-24">
-              {/* Keyed on the colour: when the merchant has tagged photos
-                  to it the gallery is a different set, so it starts again at
-                  that colour's first shot. Without it a shopper on Navy's
-                  fifth photo would land on Clay's fifth. */}
-              <ProductGallery
-                key={variant.pickedColour ?? "default"}
-                product={product}
-                // The page opens on the first photo of its colour, not on
-                // the photo of whichever size happens to be listed first.
-                activeVariantImage={variant.touched ? variant.image : null}
-                activeColour={variant.pickedColour}
-              />
-            </div>
+      <section className="lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+        <div className="bg-(--sand) px-5 pt-3.5 pb-4.5 lg:p-[clamp(20px,2.6vw,40px)]">
+          {/* The photos hold while the panel beside them scrolls past.
+              Only from lg, where the two sit side by side. */}
+          <div className="mx-auto max-w-205 lg:sticky lg:top-24">
+            {/* Keyed on the colour: when the merchant has tagged photos
+                to it the gallery is a different set, so it starts again at
+                that colour's first shot. Without it a shopper on Navy's
+                fifth photo would land on Clay's fifth. */}
+            <ProductGallery
+              key={variant.pickedColour ?? "default"}
+              product={product}
+              // The page opens on the first photo of its colour, not on
+              // the photo of whichever size happens to be listed first.
+              activeVariantImage={variant.touched ? variant.image : null}
+              activeColour={variant.pickedColour}
+            />
           </div>
-          <ProductDetails
-            product={product}
-            variant={variant}
-            buy={buy}
-            category={primaryCategory}
-            productGuide={productGuide}
-            monogramEnabled={config?.pages?.monogram?.enabled !== false}
-            reviewsEnabled={config?.meta?.reviews !== false}
-            alike={alike}
-            showTabs={showInfoSections}
-            hideSpecs={hasDedicatedSpecsSection}
-            className="px-5 pt-2 pb-8.5 lg:pt-2.5 lg:pr-(--pad) lg:pb-[clamp(36px,4vw,64px)] lg:pl-[clamp(28px,3.6vw,58px)]"
-          />
-        </section>
-        <BuyBar
-          price={buy.price}
-          summary={buy.label}
-          cartButton={buy.cartButton}
+        </div>
+        <ProductDetails
+          product={product}
+          variant={variant}
+          buy={buy}
+          buyRow={buyRow}
+          category={primaryCategory}
+          productGuide={productGuide}
+          monogramEnabled={config?.pages?.monogram?.enabled !== false}
+          reviewsEnabled={config?.meta?.reviews !== false}
+          alike={alike}
+          showTabs={showInfoSections}
+          hideSpecs={hasDedicatedSpecsSection}
+          className="px-5 pt-2 pb-8.5 lg:pt-2.5 lg:pr-(--pad) lg:pb-[clamp(36px,4vw,64px)] lg:pl-[clamp(28px,3.6vw,58px)]"
         />
-      </div>
+      </section>
 
       {kind ? (
         <NextToOthers
@@ -240,6 +234,13 @@ function OrdinaryPage({
           </ScrollReveal>
         </Element>
       )}
+
+      <BuyBar
+        row={buyRow}
+        price={buy.price}
+        summary={buy.label}
+        cartButton={buy.cartButton}
+      />
     </div>
   );
 }

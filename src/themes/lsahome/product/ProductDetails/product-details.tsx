@@ -254,6 +254,8 @@ interface ProductDetailsProps {
   product: Product;
   variant: ProductVariant;
   buy: ReturnType<typeof useBuyBox>;
+  /** Where the button sits, for the bar that stands in for it on phones. */
+  buyRow: React.RefObject<HTMLDivElement | null>;
   category?: Product["categories"][number];
   /** Resolved server-side from the guides config; omitted when no guide
    *  targets this product's category. */
@@ -275,14 +277,15 @@ interface ProductDetailsProps {
 /**
  * What a product is, what it costs and how to buy it, always in the same
  * order, and short enough above the button that a laptop shows it without
- * scrolling. Whatever isn't needed to buy comes after it. Only the middle follows the product: sizes drawn to scale where
- * the shop measured them, buttons where it didn't, what a candle smells
- * of, or nothing at all.
+ * scrolling. Whatever isn't needed to buy comes after it. Only the middle
+ * follows the product: sizes drawn to scale where the shop measured them,
+ * buttons where it didn't, what a candle smells of, or nothing at all.
  */
 export function ProductDetails({
   product,
   variant,
   buy,
+  buyRow,
   category,
   productGuide,
   monogramEnabled = true,
@@ -399,7 +402,7 @@ export function ProductDetails({
         />
       </div>
 
-      <div className="mt-5 flex gap-2.5 sm:gap-3">
+      <div ref={buyRow} className="mt-5 flex gap-2.5 sm:gap-3">
         {soldOut ? null : (
           <QuantityStepper
             quantity={buy.quantity}
@@ -412,8 +415,7 @@ export function ProductDetails({
           size="lg"
           className={cn(
             button,
-            // Below lg the bar at the bottom of the screen has it.
-            "h-12! min-h-12! min-w-0 flex-1 px-4! text-base! max-lg:hidden! disabled:bg-foreground/10! disabled:text-muted-foreground! disabled:opacity-100!",
+            "h-12! min-h-12! min-w-0 flex-1 px-2! text-base! disabled:bg-foreground/10! disabled:text-muted-foreground! disabled:opacity-100!",
           )}
         />
         <SaveButton item={buy.wishlistItem} />

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
 import { Element } from "react-scroll";
 import type {
   Product,
@@ -74,6 +74,7 @@ export function MattressPage({
 
   const variant = useProductVariant(product, usual);
   const buy = useBuyBox(product, variant);
+  const buyRow = useRef<HTMLDivElement>(null);
   const size = sizeOption
     ? sameSize(sizes, variant.picks[sizeOption.name])
     : null;
@@ -117,32 +118,25 @@ export function MattressPage({
 
   return (
     <div style={bedVars} className="text-[15px] leading-[1.6]">
-      {/* The bar at the bottom of a phone belongs to this part alone. */}
-      <div>
-        <MattressHero
-          product={product}
-          page={page}
-          variant={variant}
-          buy={buy}
-          sizes={sizes}
-          size={size}
-          onSize={setSize}
-          rated={reviewsOn && rating > 0 && (product.rating_count ?? 0) > 0}
-          links={[
-            ...(stores.length
-              ? [{ href: "#stores", label: "Try it in store" }]
-              : []),
-            ...(sizes.length ? [{ href: "#specs", label: "See every size" }] : []),
-            ...(compared ? [{ href: "#compare", label: "Compare" }] : []),
-          ]}
-        />
-        <MattressAbout product={product} page={page} reasons={words.reasons} />
-        <BuyBar
-          price={buy.price}
-          summary={size?.name}
-          cartButton={buy.cartButton}
-        />
-      </div>
+      <MattressHero
+        product={product}
+        page={page}
+        variant={variant}
+        buy={buy}
+        buyRow={buyRow}
+        sizes={sizes}
+        size={size}
+        onSize={setSize}
+        rated={reviewsOn && rating > 0 && (product.rating_count ?? 0) > 0}
+        links={[
+          ...(stores.length
+            ? [{ href: "#stores", label: "Try it in store" }]
+            : []),
+          ...(sizes.length ? [{ href: "#specs", label: "See every size" }] : []),
+          ...(compared ? [{ href: "#compare", label: "Compare" }] : []),
+        ]}
+      />
+      <MattressAbout product={product} page={page} reasons={words.reasons} />
 
       {/* Dark bands are kept apart: after a dark opening the reviews come
           first, and the layers are on white. */}
@@ -256,6 +250,13 @@ export function MattressPage({
           ))}
         </section>
       ) : null}
+
+      <BuyBar
+        row={buyRow}
+        price={buy.price}
+        summary={size?.name}
+        cartButton={buy.cartButton}
+      />
     </div>
   );
 }
