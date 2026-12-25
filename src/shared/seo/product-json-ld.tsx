@@ -9,6 +9,9 @@ interface ProductJsonLdProps {
   reviews?: ProductReview[];
   brandName?: string;
 
+  /** The currency the store's prices are in, as an ISO code ("NGN", "USD"). */
+  currency: string;
+
   /**
    * Pass the request base URL from the server (recommended).
    * e.g. const baseUrl = await getRequestBaseUrl();
@@ -25,6 +28,7 @@ export function ProductJsonLd({
   product,
   reviews,
   brandName = "Your Brand",
+  currency,
   baseUrl,
 }: ProductJsonLdProps) {
   // Treat "" as null too
@@ -111,7 +115,7 @@ export function ProductJsonLd({
         ? {
             "@type": "Offer",
             url,
-            priceCurrency: "NGN",
+            priceCurrency: currency,
             price,
             availability,
             itemCondition: "https://schema.org/NewCondition",
@@ -128,15 +132,14 @@ export function ProductJsonLd({
     };
   }
 
-  // Reviews: the storefront API only returns approved ones.
+  // Reviews: the storefront API only returns approved ones. Some are stars
+  // with no words, which still count.
   if (reviews?.length) {
     const mapped = reviews
-      .filter(
-        (r) => Boolean(r.review) && Boolean(r.reviewer) && Boolean(r.rating),
-      )
+      .filter((r) => Boolean(r.reviewer) && Boolean(r.rating))
       .map((r) => ({
         "@type": "Review",
-        reviewBody: r.review,
+        reviewBody: r.review?.trim() || undefined,
         reviewRating: {
           "@type": "Rating",
           ratingValue: Number(r.rating),
