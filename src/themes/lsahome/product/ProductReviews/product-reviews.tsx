@@ -96,10 +96,13 @@ export function ProductReviews({
                 className="rounded-lg bg-background p-5 transition-all duration-300 hover:shadow-md md:p-6"
               >
                 <StarRating rating={review.rating} />
-                <p className="mb-5 mt-4 text-sm leading-relaxed text-foreground md:text-base">
-                  &ldquo;{review.review}&rdquo;
-                </p>
-                <div className="flex items-center gap-2">
+                {/* Some customers leave stars and no words. */}
+                {review.review?.trim() ? (
+                  <p className="mt-4 text-sm leading-relaxed text-foreground md:text-base">
+                    &ldquo;{review.review.trim()}&rdquo;
+                  </p>
+                ) : null}
+                <div className="mt-5 flex items-center gap-2">
                   <div className="flex h-8 w-8 items-center justify-center rounded-full bg-muted">
                     <span className="text-xs font-semibold text-foreground">
                       {review.reviewer.charAt(0)}
