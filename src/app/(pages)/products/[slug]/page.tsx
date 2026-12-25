@@ -129,6 +129,8 @@ export default async function ProductPage({
 
   if (!product || Array.isArray(product)) return notFound();
 
+  const currency = config.store?.currency?.code ?? "NGN";
+
   const [reviews, relatedProducts, blurs] = await Promise.all([
     getProductReviews(product.id),
     listRelatedProducts(productCategoryTrail(product.categories), product.slug),
@@ -178,13 +180,17 @@ export default async function ProductPage({
           product={bundleForSeo}
           reviews={reviews}
           brandName={bundleStoreName}
+          currency={currency}
           baseUrl={bundleBaseUrl && bundleBaseUrl.trim() ? bundleBaseUrl : null}
         />
 
         <BreadcrumbJsonLd
           items={[
-            { name: "Home", url: (await getRequestBaseUrl()) || "/" },
-            { name: product.name, url: `/products/${product.slug}` },
+            { name: "Home", url: bundleBaseUrl || "/" },
+            {
+              name: product.name,
+              url: `${bundleBaseUrl}/products/${product.slug}`,
+            },
           ]}
         />
         <PhotoBlurProvider blurs={blurs}>
@@ -246,6 +252,7 @@ export default async function ProductPage({
         product={product}
         reviews={reviews}
         brandName={storeName}
+        currency={currency}
         baseUrl={baseUrl && baseUrl.trim() ? baseUrl : null}
       />
 
