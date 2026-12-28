@@ -23,7 +23,7 @@ const MESSAGE_FORM: ContactSectionV1 = {
 };
 
 /**
- * Calla's /contact ("Visit"): where to find the studio, its hours and a
+ * Suku's /contact ("Visit"): where to find the studio, its hours and a
  * map, then a form that emails the merchant. "Enquire now" on a service
  * booked by enquiry lands here with the service filled in.
  */
@@ -43,7 +43,7 @@ export function CallaContactPage({
       />
       <section id="message" className={SECTION}>
         <div className={WRAP}>
-          <h2 className="font-heading text-[44px] leading-none md:text-[64px]">
+          <h2 className="font-heading text-[38px] leading-[1.05] md:text-[52px]">
             {enquiryFor ? `Ask about ${enquiryFor}` : "Send a message"}
           </h2>
           <p className="mt-4 max-w-xl text-[17px] text-muted-foreground">

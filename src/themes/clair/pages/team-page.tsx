@@ -2,7 +2,7 @@ import { getBookingProfile } from "@/features/Services/actions/booking-profile";
 import { ClairTeamGrid } from "../team/team-grid";
 import { H2, WRAP } from "../ui/section";
 
-/** Clair's /team: everyone who takes bookings, each linking to what they do. */
+/** Asiko's /team: everyone who takes bookings, each linking to what they do. */
 export async function ClairTeamPage({ title }: { title: string }) {
   const team = (await getBookingProfile())?.team ?? [];
 

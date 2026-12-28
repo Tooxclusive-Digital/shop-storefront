@@ -86,7 +86,7 @@ export function ContactSection({
   /**
    * "card" (the default): the form on a raised panel in the theme's
    * secondary colour. "plain": straight on the page, for a theme whose
-   * secondary colour is dark (Calla's is its footer band).
+   * secondary colour is dark (Suku's is its footer band).
    */
   appearance?: "card" | "plain";
 }) {

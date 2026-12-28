@@ -54,14 +54,14 @@ function PhoneBookBar({ config }: { config: StorefrontConfigV1 }) {
             target="_blank"
             rel="noreferrer"
             aria-label="Message us on WhatsApp"
-            className="inline-flex size-13 shrink-0 items-center justify-center rounded-full border border-border"
+            className="inline-flex size-13 shrink-0 items-center justify-center rounded-[var(--radius-button,10px)] border border-border"
           >
             <WhatsAppIcon className="size-5.5" />
           </a>
         ) : null}
         <Link
           href="/services"
-          className="inline-flex h-13 flex-1 items-center justify-center rounded-full bg-primary text-base font-semibold text-primary-foreground"
+          className="inline-flex h-13 flex-1 items-center justify-center rounded-[var(--radius-button,10px)] bg-primary text-base font-semibold text-primary-foreground"
         >
           Book an appointment
         </Link>

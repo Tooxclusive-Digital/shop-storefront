@@ -11,7 +11,7 @@ const TURN_MS = 5_000;
 
 /**
  * Top bar messages from Announcements, for the themes that have no bar of
- * their own (Andrea, Calla, Clair; THEMES_WITH_TOP_BAR has the rest). One
+ * their own (Andrea, Suku, Asiko; THEMES_WITH_TOP_BAR has the rest). One
  * line in the store's colours, above the header; several take turns. Not on
  * checkout or payment pages, where every theme shows a plain header.
  */

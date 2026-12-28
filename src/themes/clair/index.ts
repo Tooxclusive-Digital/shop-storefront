@@ -1,17 +1,19 @@
 /**
- * Clair de Lune: the clean booking theme for appointment businesses.
- * White page, one sans typeface, pill buttons, softly rounded photos and
- * a deep green accent; colours and fonts come from the theme preset, so a
- * merchant's own colours apply.
+ * Asiko (key "clair", from its first name, Clair de Lune): a booking theme
+ * for any business that takes appointments. Free times first, one sans
+ * typeface, softly rounded photos and a soft colour for the header and
+ * hero. Colours and fonts come from the theme's settings, so a merchant's
+ * own colours apply.
  *
- * Its own: the header (name, nav, WhatsApp and Book now), the light
- * footer with a book bar on phones, the split hero (photo side is a
- * setting), and the booking sections. Other section types fall through to
- * modave. Its pages (services, the product-page-style service page, team,
- * gallery, contact) are chosen by themeKey "clair".
+ * Its own: the header, the footer with a book bar on phones, the hero with
+ * its card of free times (the photo's side is a setting), and the booking
+ * and shop sections. Other section types fall through to modave. Its pages
+ * (services, the service page, team, gallery, contact) are chosen by
+ * themeKey "clair".
  *
- * See docs/booking-themes/plan.md. The 'clair' key must stay in sync with
- * the storefront_themes.key row.
+ * The key stays "clair": shops' settings, the backend's
+ * PAY_TO_BOOK_THEME_KEYS and the storefront_themes row all use it. Only
+ * the name merchants see changed.
  */
 import type { ThemeComponents } from "../registry";
 import { SiteHeaderSwitch, SiteFooterSwitch } from "./layout/site-chrome";
@@ -23,6 +25,7 @@ export const clair: ThemeComponents = {
   key: "clair",
   SiteHeaderSwitch,
   SiteFooterSwitch,
+  // Reads services and the hours, so it renders on the server.
   Hero,
   HomeSections,
   HomeContactSection: ContactSectionCompact,

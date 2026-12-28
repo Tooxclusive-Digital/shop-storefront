@@ -18,7 +18,7 @@ export function ClairServiceGallery({
 
   return (
     <div>
-      <div className="relative aspect-4/3 overflow-hidden rounded-[20px] bg-muted">
+      <div className="relative aspect-4/3 overflow-hidden rounded-[14px] bg-muted">
         <Image
           key={current.id}
           src={current.url}
@@ -38,7 +38,7 @@ export function ClairServiceGallery({
               onClick={() => setActive(i)}
               aria-label={`Show photo ${i + 1}`}
               aria-pressed={i === active}
-              className={`relative aspect-square overflow-hidden rounded-2xl bg-muted ${
+              className={`relative aspect-square overflow-hidden rounded-xl bg-muted ${
                 i === active
                   ? "ring-2 ring-foreground ring-offset-2 ring-offset-background"
                   : "opacity-85 hover:opacity-100"

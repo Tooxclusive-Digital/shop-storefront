@@ -1,7 +1,7 @@
 import { formatMoneyFromMinor } from "@/shared/utils/format-money";
 import type { BookingMethod } from "@/features/Services/hooks/use-booking-flow";
 
-// Shared by the booking themes' pages and panels (Calla, Clair de Lune):
+// Shared by the booking themes' pages and panels (Suku, Asiko):
 // the same words and formats, drawn each theme's way. Plain functions, so
 // server pages can use them too; the timezone hook is in
 // use-other-timezone.ts.

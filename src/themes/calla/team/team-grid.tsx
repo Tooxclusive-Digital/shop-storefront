@@ -18,12 +18,12 @@ function initials(name: string) {
  */
 export function TeamGrid({ team }: { team: StorefrontTeamMember[] }) {
   return (
-    <div className="grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-7">
+    <div className="grid grid-cols-2 gap-x-3.5 gap-y-8 md:grid-cols-4 md:gap-x-6">
       {team.map((member) => {
         const first = member.name.split(/\s+/)[0];
         return (
           <div key={member.id}>
-            <div className="relative aspect-3/4 overflow-hidden bg-muted">
+            <div className="relative aspect-4/5 overflow-hidden bg-muted">
               {member.avatarUrl ? (
                 <Image
                   src={member.avatarUrl}
@@ -38,18 +38,16 @@ export function TeamGrid({ team }: { team: StorefrontTeamMember[] }) {
                 </span>
               )}
             </div>
-            <p className="mt-4 font-heading text-2xl md:text-[30px]">
+            <p className="mt-4 font-heading text-[21px] leading-tight md:text-[24px]">
               {member.name}
             </p>
             {member.role ? (
-              <p className="mt-0.5 text-[15px] text-muted-foreground">
-                {member.role}
-              </p>
+              <p className="mt-0.5 text-[16px] opacity-80">{member.role}</p>
             ) : null}
             {member.serviceIds.length ? (
               <Link
                 href={`/services?with=${member.id}`}
-                className="mt-3 inline-block text-[15px] font-medium underline underline-offset-[5px]"
+                className="inline-flex min-h-11 items-center text-[16px] font-semibold underline underline-offset-[5px]"
               >
                 Book with {first}
               </Link>

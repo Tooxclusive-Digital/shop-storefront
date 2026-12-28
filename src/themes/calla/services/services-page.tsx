@@ -7,7 +7,7 @@ import type { StorefrontTeamMember } from "@/features/Services/types/booking-pro
 import { ServicesMenu } from "./services-menu";
 
 /**
- * Calla's /services: every service on the printed menu, or, from "Book
+ * Suku's /services: every service on the printed menu, or, from "Book
  * with Amara", only the ones she does, each opening with her chosen. The
  * page's own title is the h1 unless a configured hero above it already
  * has one.
@@ -27,10 +27,10 @@ export function CallaServicesPage({
   const first = member?.name.split(/\s+/)[0];
 
   return (
-    <section className="mx-auto max-w-7xl px-4 py-14 md:px-10 md:py-20">
+    <section className="mx-auto max-w-[1280px] px-5 py-14 md:px-10 md:py-20">
       <div className="mb-10 flex flex-wrap items-end justify-between gap-4 md:mb-12">
         <div>
-          <Title className="font-heading text-[44px] leading-none md:text-[64px]">
+          <Title className="font-heading text-[38px] leading-[1.05] md:text-[52px]">
             {member ? `Book with ${first}` : "Services"}
           </Title>
           {member?.role ? (

@@ -1,3 +1,4 @@
+import type { ComponentProps, ReactNode } from "react";
 import type { StorefrontConfigV1 } from "@/config/types/types";
 import {
   SiteHeaderSwitch,
@@ -42,7 +43,8 @@ export type ThemeComponents = {
   key: string;
   SiteHeaderSwitch: typeof SiteHeaderSwitch;
   SiteFooterSwitch: typeof SiteFooterSwitch;
-  Hero: typeof Hero;
+  /** May read its own data on the server, as the booking themes do. */
+  Hero: (props: ComponentProps<typeof Hero>) => ReactNode | Promise<ReactNode>;
   HomeSections: typeof HomeSections;
   HomeContactSection: typeof ContactSectionCompact;
 };

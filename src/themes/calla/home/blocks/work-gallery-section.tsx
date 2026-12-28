@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { WorkGallerySectionV1 } from "@/config/types/pages/Home/home-sections.types";
+import { realPhotos } from "@/themes/booking/photos";
 import { SECTION, SectionHeading, WRAP } from "./section-heading";
 
 /**
@@ -12,7 +13,7 @@ export default function WorkGallerySection({
 }: {
   config: WorkGallerySectionV1;
 }) {
-  const all = (config.items ?? []).filter((i) => i.src);
+  const all = realPhotos(config.items);
   const items = all.slice(0, 5);
   if (config.enabled === false || !items.length) return null;
 
@@ -33,7 +34,7 @@ export default function WorkGallerySection({
           linkLabel={link?.label}
           linkHref={link?.href}
         />
-        <div className="grid auto-rows-[180px] grid-cols-2 gap-2 md:auto-rows-[280px] md:grid-cols-4 md:gap-4">
+        <div className="grid auto-rows-[180px] grid-cols-2 gap-2 md:auto-rows-[290px] md:grid-cols-4 md:gap-3">
           {items.map((item, i) => (
             <div
               key={`${item.src}:${i}`}

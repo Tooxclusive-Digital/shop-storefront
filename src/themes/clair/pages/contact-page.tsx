@@ -23,7 +23,7 @@ const MESSAGE_FORM: ContactSectionV1 = {
 };
 
 /**
- * Clair's /contact ("Visit"): where to find the studio, its hours and a
+ * Asiko's /contact ("Visit"): where to find the studio, its hours and a
  * map, then a form that emails the merchant. "Enquire now" on a service
  * booked by enquiry lands here with the service filled in.
  */

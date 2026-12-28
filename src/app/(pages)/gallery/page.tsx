@@ -31,7 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function GalleryPage() {
   const config = await getStorefrontConfig();
 
-  // Calla's "Our work": the photos from its homepage section.
+  // Suku's "Our work": the photos from its homepage section.
   if (config.meta?.themeKey === "clair") {
     return <ClairWorkPage section={workSection(config)} />;
   }

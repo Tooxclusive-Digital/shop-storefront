@@ -10,6 +10,8 @@ import { buildMetadata } from "@/shared/seo/build-metadata";
 import { ServiceBookingClient } from "@/features/Services/ui/service-booking-client";
 import { CallaServicePage } from "@/themes/calla/services/service-page";
 import { ClairServicePage } from "@/themes/clair/services/service-page";
+import { ShopSection as SukuShopSection } from "@/themes/calla/shop/shop-section";
+import { ShopSection as AsikoShopSection } from "@/themes/clair/shop/shop-section";
 import { getBookingProfile } from "@/features/Services/actions/booking-profile";
 import { getServiceReviews } from "@/features/reviews/actions/get-service-reviews";
 import { ServiceReviews } from "@/features/reviews/ui/service-reviews";
@@ -49,9 +51,9 @@ export default async function ServiceDetailPage({
   searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ with?: string }>;
+  searchParams: Promise<{ with?: string; date?: string; at?: string }>;
 }) {
-  const [{ slug }, { with: withId }] = await Promise.all([
+  const [{ slug }, { with: withId, date, at }] = await Promise.all([
     params,
     searchParams,
   ]);
@@ -74,6 +76,13 @@ export default async function ServiceDetailPage({
     m.serviceIds.includes(service.id),
   );
 
+  // The booking themes sell from the shop beside their services too.
+  const shopStrip = {
+    type: "latestProducts",
+    title: "Add something from the shop",
+    limit: 4,
+  } as const;
+
   if (config.meta?.themeKey === "clair") {
     return (
       <>
@@ -89,8 +98,11 @@ export default async function ServiceDetailPage({
           chosenStaffId={
             staff.some((m) => m.id === withId) ? withId : undefined
           }
+          chosenDate={date}
+          chosenAt={at}
         />
         {reviewsSection}
+        <AsikoShopSection config={shopStrip} />
       </>
     );
   }
@@ -110,8 +122,11 @@ export default async function ServiceDetailPage({
           chosenStaffId={
             staff.some((m) => m.id === withId) ? withId : undefined
           }
+          chosenDate={date}
+          chosenAt={at}
         />
         {reviewsSection}
+        <SukuShopSection config={shopStrip} />
       </>
     );
   }

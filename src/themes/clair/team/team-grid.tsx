@@ -19,12 +19,12 @@ function initials(name: string) {
  */
 export function ClairTeamGrid({ team }: { team: StorefrontTeamMember[] }) {
   return (
-    <div className="grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-6">
+    <div className="grid grid-cols-2 gap-x-3.5 gap-y-7 md:grid-cols-4 md:gap-x-6">
       {team.map((member) => {
         const first = member.name.split(/\s+/)[0];
         return (
           <div key={member.id}>
-            <div className="relative aspect-square overflow-hidden rounded-[20px] bg-muted">
+            <div className="relative aspect-square overflow-hidden rounded-[14px] bg-muted">
               {member.avatarUrl ? (
                 <Image
                   src={member.avatarUrl}
@@ -41,7 +41,7 @@ export function ClairTeamGrid({ team }: { team: StorefrontTeamMember[] }) {
             </div>
             <p className="mt-4 text-lg font-semibold">{member.name}</p>
             {member.role ? (
-              <p className="mt-0.5 text-[15px] text-muted-foreground">
+              <p className="mt-0.5 text-[16px] text-muted-foreground">
                 {member.role}
               </p>
             ) : null}

@@ -1,32 +1,31 @@
+import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { HeroConfigV1 } from "@/config/types/pages/Hero/hero.types";
 import { getBookingProfile } from "@/features/Services/actions/booking-profile";
+import {
+  listServiceCategories,
+  listServices,
+} from "@/features/Services/actions/services";
+import { formatDuration } from "@/features/Services/lib/format-duration";
 import { addressLine, todayLine } from "@/features/Services/lib/opening-hours";
+import { formatServicePrice } from "@/features/Services/ui/service-card";
+import { heroSlides, isBookingHero } from "@/themes/booking/photos";
+import { groupServices } from "@/themes/calla/services/services-menu";
+import { Hero as ModaveHero } from "@/themes/modave/home/blocks/hero/hero";
 import { ClockIcon, PinIcon } from "../ui/icons";
+import { BUTTON, WRAP } from "../ui/section";
+import { FreeTimes } from "./free-times";
 
 const HEADING_SIZE = {
-  sm: "text-[34px] md:text-[48px]",
-  md: "text-[38px] md:text-[56px]",
-  lg: "text-[42px] md:text-[64px]",
-  xl: "text-[46px] md:text-[72px]",
+  sm: "text-[36px] md:text-[48px]",
+  md: "text-[40px] md:text-[56px]",
+  lg: "text-[46px] md:text-[clamp(52px,6vw,76px)]",
+  xl: "text-[50px] md:text-[clamp(56px,6.6vw,84px)]",
 } as const;
 
-/** The photo and words of the hero, from either shape the editor saves. */
-function heroParts(hero: HeroConfigV1) {
-  if (hero.variant === "V2") {
-    return { image: hero.image, content: hero.content, layout: hero.layout };
-  }
-  if (hero.variant === "V3") {
-    const first = hero.slides?.[0];
-    return {
-      image: first?.image,
-      content: { ...hero.content, ...(first?.content ?? {}) },
-      layout: hero.layout,
-    };
-  }
-  return null;
-}
+/** How many services the card of free times looks up. */
+const SHOWN = 3;
 
 // Today's hours and the address, from the booking profile, so they're
 // never a second copy that drifts.
@@ -37,7 +36,7 @@ async function HeroFacts() {
   if (!today && !where) return null;
 
   return (
-    <div className="mt-10 flex flex-wrap gap-x-6 gap-y-2 border-t border-border pt-6 text-[15px]">
+    <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-[15px]">
       {today ? (
         <span className="flex items-center gap-2">
           <ClockIcon className="size-4.5" />
@@ -55,66 +54,64 @@ async function HeroFacts() {
 }
 
 /**
- * Clair de Lune's hero: the words on one side and a tall photo on the
- * other (the photo's side is a setting), with today's hours and the
- * address under the buttons. On a phone the photo comes first.
+ * Asiko's hero: the words, then a card of the times that are really free
+ * next, each a tap from being booked. The photo melts into the shop's soft
+ * colour on the other side (which side is a setting); on a phone it comes
+ * first. The card does the job of a button to the services, so that button
+ * gives the card's link its words; one that leads elsewhere stays.
  */
-export function Hero({ hero }: { hero?: HeroConfigV1 }) {
+export async function Hero({ hero }: { hero?: HeroConfigV1 }) {
   if (!hero || hero.enabled === false) return null;
-  const parts = heroParts(hero);
-  if (!parts) return null;
+  if (!isBookingHero(hero)) return <ModaveHero hero={hero} />;
 
-  const { image, content, layout } = parts;
-  const photoLeft =
-    (layout as { imagePosition?: string } | undefined)?.imagePosition ===
-    "left";
-  const size =
-    HEADING_SIZE[(layout?.headingSize as keyof typeof HEADING_SIZE) ?? "lg"] ??
-    HEADING_SIZE.lg;
+  const [services, categories, profile] = await Promise.all([
+    listServices(),
+    listServiceCategories(),
+    getBookingProfile(),
+  ]);
+  // One from each category first, so the card isn't three of a kind.
+  const groups = groupServices(
+    services.filter((s) => s.isBookableOnline),
+    categories,
+  ).map((g) => g.items);
+  const picked = [
+    ...groups.flatMap((g) => g.slice(0, 1)),
+    ...groups.flatMap((g) => g.slice(1)),
+  ].slice(0, SHOWN);
+
+  const { image, content } = heroSlides(hero)[0]!;
+  const layout = hero.layout as
+    | { imagePosition?: string; headingSize?: keyof typeof HEADING_SIZE }
+    | undefined;
+  const photoLeft = layout?.imagePosition === "left";
+  const size = HEADING_SIZE[layout?.headingSize ?? "lg"] ?? HEADING_SIZE.lg;
+  const cta = content.cta?.label ? content.cta : null;
+  const ctaToServices = !cta?.href || cta.href === "/services";
+
+  let below: ReactNode = null;
+  if (picked.length) {
+    below = (
+      <FreeTimes
+        services={picked.map((s) => ({
+          slug: s.slug,
+          name: s.name,
+          line: `${formatDuration(s.durationMinutes)}, ${formatServicePrice(s)}`,
+        }))}
+        hours={profile?.hours ?? []}
+        timezone={profile?.timezone ?? null}
+        linkLabel={cta && ctaToServices ? cta.label : "All services"}
+      />
+    );
+  }
 
   return (
-    <section className="mx-auto grid max-w-300 items-center gap-8 px-4 pt-2 pb-14 md:grid-cols-2 md:gap-16 md:px-8 md:pt-8 md:pb-22">
-      <div className={photoLeft ? "md:order-2" : undefined}>
-        {content?.eyebrow ? (
-          <p className="mb-5 text-[15px] font-medium text-muted-foreground">
-            {content.eyebrow}
-          </p>
-        ) : null}
-        {content?.heading ? (
-          <h1
-            className={`${size} leading-[1.02] font-semibold tracking-[-0.035em]`}
-          >
-            {content.heading}
-          </h1>
-        ) : null}
-        {content?.description ? (
-          <p className="mt-6 max-w-125 text-[17px] leading-relaxed text-muted-foreground md:text-[19px]">
-            {content.description}
-          </p>
-        ) : null}
-        <div className="mt-8 flex flex-wrap gap-3">
-          {content?.cta?.label ? (
-            <Link
-              href={content.cta.href || "/services"}
-              className="inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-5.5 text-[15px] font-semibold text-primary-foreground hover:opacity-90"
-            >
-              {content.cta.label}
-            </Link>
-          ) : null}
-          <Link
-            href="#services"
-            className="inline-flex min-h-11 items-center justify-center rounded-full border border-border px-5.5 text-[15px] font-semibold hover:bg-muted"
-          >
-            See prices
-          </Link>
-        </div>
-        <HeroFacts />
-      </div>
-
-      {image?.src ? (
+    <section className="relative -mt-16 overflow-hidden bg-accent text-accent-foreground md:-mt-20">
+      {image ? (
         <div
-          className={`relative order-first aspect-4/5 overflow-hidden rounded-[20px] bg-muted ${
-            photoLeft ? "md:order-1" : "md:order-2"
+          className={`absolute inset-x-0 top-0 h-[440px] mask-[linear-gradient(to_bottom,#000_80%,transparent)] md:h-full md:w-[56%] md:max-w-[1000px] ${
+            photoLeft
+              ? "md:right-auto md:mask-[linear-gradient(to_left,transparent,#000_22%)]"
+              : "md:left-auto md:mask-[linear-gradient(to_right,transparent,#000_22%)]"
           }`}
         >
           <Image
@@ -122,11 +119,54 @@ export function Hero({ hero }: { hero?: HeroConfigV1 }) {
             alt={image.alt ?? ""}
             fill
             priority
-            sizes="(min-width: 768px) 50vw, 100vw"
-            className="object-cover"
+            sizes="(min-width: 768px) 56vw, 100vw"
+            className={`object-cover object-[50%_30%] ${image.mobileSrc ? "max-md:hidden" : ""}`}
           />
+          {image.mobileSrc ? (
+            <Image
+              src={image.mobileSrc}
+              alt={image.alt ?? ""}
+              fill
+              priority
+              sizes="100vw"
+              className="object-cover object-[50%_30%] md:hidden"
+            />
+          ) : null}
+          {/* The header's words sit on the photo's top edge. */}
+          <div className="absolute inset-x-0 top-0 h-32 bg-linear-to-b from-accent/90 to-transparent" />
         </div>
       ) : null}
+
+      <div className={`${WRAP} relative`}>
+        <div
+          className={`max-w-[560px] pb-10 md:pt-36 md:pb-18 ${
+            image ? "pt-[400px]" : "pt-28"
+          } ${photoLeft ? "md:ml-auto" : ""}`}
+        >
+          {content.eyebrow ? (
+            <p className="mb-4 text-[16px] font-medium">{content.eyebrow}</p>
+          ) : null}
+          {content.heading ? (
+            <h1
+              className={`${size} leading-none font-semibold tracking-[-0.035em] text-balance`}
+            >
+              {content.heading}
+            </h1>
+          ) : null}
+          {content.description ? (
+            <p className="mt-5 max-w-[480px] text-[17px] leading-normal md:text-[19px]">
+              {content.description}
+            </p>
+          ) : null}
+          {cta && (!ctaToServices || !below) ? (
+            <Link href={cta.href || "/services"} className={`${BUTTON} mt-7`}>
+              {cta.label}
+            </Link>
+          ) : null}
+          {below}
+          <HeroFacts />
+        </div>
+      </div>
     </section>
   );
 }

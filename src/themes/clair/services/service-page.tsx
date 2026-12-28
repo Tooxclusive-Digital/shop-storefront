@@ -19,7 +19,7 @@ import { ClockIcon } from "../ui/icons";
 import { BUTTON, LABEL, WRAP } from "../ui/section";
 
 /**
- * Clair de Lune's service page, laid out like a product page: the photos
+ * Asiko's service page, laid out like a product page: the photos
  * and what the service is on the left, the booking card on the right,
  * staying in view. On a phone the card comes after the name and price,
  * before the longer details.
@@ -33,6 +33,8 @@ export function ClairServicePage({
   staff,
   hours,
   chosenStaffId,
+  chosenDate,
+  chosenAt,
   timezone,
 }: {
   service: StorefrontService;
@@ -44,6 +46,9 @@ export function ClairServicePage({
   hours?: StorefrontOpeningHours[];
   /** Who to have chosen, arriving from their "Book with" link. */
   chosenStaffId?: string;
+  /** The day and time picked before arriving here. */
+  chosenDate?: string;
+  chosenAt?: string;
   /** The studio's timezone, which booking times are shown in. */
   timezone?: string | null;
 }) {
@@ -120,10 +125,12 @@ export function ClairServicePage({
               staff={staff}
               hours={hours}
               chosenStaffId={chosenStaffId}
+              chosenDate={chosenDate}
+              chosenAt={chosenAt}
               timezone={timezone}
             />
           ) : (
-            <aside className="rounded-3xl border border-border p-5 md:sticky md:top-6 md:p-7">
+            <aside className="rounded-2xl border border-border p-5 md:sticky md:top-6 md:p-7">
               <h2 className="text-xl font-semibold">Booked by enquiry</h2>
               <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">
                 Tell us what you have in mind and we&apos;ll find a time
