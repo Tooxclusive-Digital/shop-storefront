@@ -9,7 +9,7 @@ import {
 import { ProductPrice } from "@/themes/adire/product/product-price";
 import { PRODUCT_IMAGE_PLACEHOLDER } from "@/shared/constants/images";
 import { SectionHeading } from "../home/blocks/section-heading";
-import { BUTTON_OUTLINE, GRID_4, SECTION, WRAP } from "../ui";
+import { BUTTON_OUTLINE, GRID_4, PAGE_SECTION, WRAP } from "../ui";
 
 function ProductCard({ product }: { product: Product }) {
   return (
@@ -55,7 +55,7 @@ export async function ShopSection({ config }: { config: ShopSectionConfig }) {
   if (!products.length) return null;
 
   return (
-    <section id="shop" className={SECTION}>
+    <section id="shop" className={PAGE_SECTION}>
       <div className={WRAP}>
         <SectionHeading
           title={config.title || "From the shop"}

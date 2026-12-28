@@ -3,6 +3,8 @@
 
 export const WRAP = "mx-auto max-w-[1280px] px-5 md:px-10";
 export const SECTION = "py-16 md:py-24";
+/** One on the white page: two in a row share the space between them. */
+export const PAGE_SECTION = `on-page ${SECTION} [.on-page+&]:pt-0`;
 export const H2 =
   "font-heading text-[38px] leading-[1.05] font-normal text-balance md:text-[52px]";
 export const LINK =

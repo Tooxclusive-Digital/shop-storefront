@@ -12,7 +12,7 @@ export default function PoliciesSection({
   if (config.enabled === false || !items.length) return null;
 
   return (
-    <section className="bg-muted py-14 md:py-16">
+    <section className="bg-muted py-14 md:py-16 [.bg-muted+&]:pt-0">
       <div className={WRAP}>
         <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
           <h2 className="font-heading text-[26px] md:text-[32px]">

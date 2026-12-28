@@ -5,7 +5,7 @@ import {
 } from "@/features/Services/actions/services";
 import { ServiceCards } from "../../services/service-cards";
 import { groupServices, ServicesMenu } from "../../services/services-menu";
-import { SECTION, SectionHeading, WRAP } from "./section-heading";
+import { PAGE_SECTION, SectionHeading, WRAP } from "./section-heading";
 
 /** Photo cards fill whole rows of four. */
 const ROW = 4;
@@ -45,7 +45,7 @@ export default async function ServicesMenuSection({
   );
 
   return (
-    <section id="services" className={SECTION}>
+    <section id="services" className={PAGE_SECTION}>
       <div className={WRAP}>
         <SectionHeading
           title={config.title || "What are you booking?"}

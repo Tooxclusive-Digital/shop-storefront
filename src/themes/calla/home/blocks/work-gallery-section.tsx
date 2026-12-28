@@ -1,7 +1,7 @@
 import Image from "next/image";
 import type { WorkGallerySectionV1 } from "@/config/types/pages/Home/home-sections.types";
 import { realPhotos } from "@/themes/booking/photos";
-import { SECTION, SectionHeading, WRAP } from "./section-heading";
+import { PAGE_SECTION, SectionHeading, WRAP } from "./section-heading";
 
 /**
  * Portfolio photos: the first one large across two rows, the next four
@@ -27,7 +27,7 @@ export default function WorkGallerySection({
         : null;
 
   return (
-    <section id="work" className={SECTION}>
+    <section id="work" className={PAGE_SECTION}>
       <div className={WRAP}>
         <SectionHeading
           title={config.title || "Our work"}

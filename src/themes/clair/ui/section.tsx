@@ -1,7 +1,8 @@
 import Link from "next/link";
 
 export const WRAP = "mx-auto max-w-[1280px] px-5 md:px-10";
-export const SECTION = "py-15 md:py-24";
+/** On the white page. Two in a row share the space between them. */
+export const SECTION = "on-page py-15 md:py-24 [.on-page+&]:pt-0";
 export const H2 =
   "text-[34px] leading-[1.08] font-semibold tracking-[-0.025em] text-balance md:text-[44px]";
 export const LABEL =

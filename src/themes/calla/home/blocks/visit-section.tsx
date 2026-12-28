@@ -9,7 +9,7 @@ import {
 } from "@/features/Services/lib/opening-hours";
 import { resolveMapEmbedUrl } from "@/features/Contact/lib/map-embed-url";
 import { realPicture } from "@/themes/adire/lib/names";
-import { BUTTON_DARK, BUTTON_OUTLINE, H2, SECTION, WRAP } from "../../ui";
+import { BUTTON_DARK, BUTTON_OUTLINE, H2, PAGE_SECTION, WRAP } from "../../ui";
 
 /**
  * Where to find the business and when it's open, from the booking
@@ -51,7 +51,7 @@ export default async function VisitSection({
     : null;
 
   return (
-    <section id="visit" className={asPage ? "py-14 md:py-20" : SECTION}>
+    <section id="visit" className={asPage ? "py-14 md:py-20" : PAGE_SECTION}>
       <div
         className={`${WRAP} grid items-center gap-9 md:gap-14 ${
           photo || mapUrl ? "md:grid-cols-[4fr_3fr]" : "max-w-3xl!"

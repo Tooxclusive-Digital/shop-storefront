@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { H2, LINK } from "../../ui";
 
-export { SECTION, WRAP } from "../../ui";
+export { PAGE_SECTION, SECTION, WRAP } from "../../ui";
 
 // Suku's section head: a large serif title, with an optional plain link at
 // the far end of the same line.
