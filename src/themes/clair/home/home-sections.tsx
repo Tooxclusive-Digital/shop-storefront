@@ -19,6 +19,7 @@ import { ServiceRows } from "../services/service-list";
 import { ShopSection } from "../shop/shop-section";
 import { ClairTeamGrid } from "../team/team-grid";
 import ClairVisitSection from "./visit-section";
+import { SampleTag } from "@/features/preview/sample-tag";
 import { SECTION, SectionHeading, WRAP } from "../ui/section";
 
 // The merchant's statement under the hero. Today's hours and the area are
@@ -52,24 +53,28 @@ function IntroSection({ config }: { config: IntroSectionV1 }) {
 
 async function ServicesSection({ config }: { config: ServicesMenuSectionV1 }) {
   if (config.enabled === false) return null;
-  const [services, categories] = await Promise.all([
+  const [services, categories, profile] = await Promise.all([
     listServices(),
     listServiceCategories(),
+    getBookingProfile(),
   ]);
-  if (!services.some((s) => s.isActive)) return null;
+  const active = services.filter((s) => s.isActive).length;
+  if (!active) return null;
 
   return (
     <section id="services" className={`${SECTION} scroll-mt-6`}>
       <div className={WRAP}>
         <SectionHeading
           title={config.title || "Services and prices"}
-          linkLabel={config.linkLabel || "See every service"}
+          linkLabel={config.linkLabel || `See all ${active}`}
           linkHref={config.linkHref || "/services"}
         />
         <ServiceRows
           services={services}
           categories={categories}
           limit={config.maxPerCategory}
+          hours={profile?.hours ?? []}
+          timezone={profile?.timezone ?? null}
         />
       </div>
     </section>
@@ -79,14 +84,27 @@ async function ServicesSection({ config }: { config: ServicesMenuSectionV1 }) {
 // A one-person business has nobody to choose between, so it hides.
 async function TeamSection({ config }: { config: TeamSectionV1 }) {
   if (config.enabled === false) return null;
-  const team = (await getBookingProfile())?.team ?? [];
+  const [profile, services] = await Promise.all([
+    getBookingProfile(),
+    listServices(),
+  ]);
+  const team = profile?.team ?? [];
   if (team.length < 2) return null;
 
   return (
     <section id="team" className={SECTION}>
       <div className={WRAP}>
         <SectionHeading title={config.title || "The team"} />
-        <ClairTeamGrid team={team} />
+        <ClairTeamGrid
+          team={team}
+          slugs={Object.fromEntries(
+            services
+              .filter((s) => s.isActive && s.isBookableOnline)
+              .map((s) => [s.id, s.slug]),
+          )}
+          hours={profile?.hours}
+          timezone={profile?.timezone}
+        />
       </div>
     </section>
   );
@@ -140,12 +158,12 @@ function ReviewsSection({ config }: { config: TestimonialsSectionV1 }) {
   return (
     <section className={SECTION}>
       <div className={WRAP}>
-        <SectionHeading title={config.title || "What clients say"} />
-        <div className="grid gap-7 md:grid-cols-3 md:gap-10">
+        <div className="grid gap-7 border-t border-border pt-10 md:grid-cols-3 md:gap-10">
           {items.map((t, i) => (
             <figure key={`${t.name}:${i}`}>
               <blockquote className="mb-3 text-[20px] leading-[1.4] font-medium text-pretty">
                 {t.quote}
+                <SampleTag of={config} inline />
               </blockquote>
               <figcaption className="text-[16px] text-muted-foreground">
                 {[t.name, t.role].filter(Boolean).join(", ")}
@@ -194,6 +212,14 @@ function PoliciesSection({ config }: { config: PoliciesSectionV1 }) {
 export function HomeSections({ sections }: { sections?: HomeSectionV1[] }) {
   if (!sections?.length) return null;
 
+  // With the policies left off the page, the one about moving a booking
+  // stands under the opening hours.
+  const policies = sections.find((s) => s.type === "policies");
+  const note =
+    policies?.enabled === false
+      ? policies.items?.find((i) => i.title === "Changes")?.text
+      : undefined;
+
   return (
     <div>
       {sections.map((section, idx) => {
@@ -210,7 +236,7 @@ export function HomeSections({ sections }: { sections?: HomeSectionV1[] }) {
           case "testimonials":
             return <ReviewsSection key={key} config={section} />;
           case "visit":
-            return <ClairVisitSection key={key} config={section} />;
+            return <ClairVisitSection key={key} config={section} note={note} />;
           case "policies":
             return <PoliciesSection key={key} config={section} />;
           case "latestProducts":

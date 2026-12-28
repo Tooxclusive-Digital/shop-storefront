@@ -10,12 +10,14 @@ import { ProductPrice } from "@/themes/adire/product/product-price";
 import { PRODUCT_IMAGE_PLACEHOLDER } from "@/shared/constants/images";
 import { SectionHeading } from "../home/blocks/section-heading";
 import { BUTTON_OUTLINE, GRID_4, PAGE_SECTION, WRAP } from "../ui";
+import { productNote } from "@/themes/booking/product-note";
 import { SampleTag } from "@/features/preview/sample-tag";
 
 function ProductCard({ product }: { product: Product }) {
+  const note = productNote(product);
   return (
     <div className="flex flex-col">
-      <Link href={`/products/${product.slug}`} className="group">
+      <Link href={`/products/${product.slug}`} tabIndex={-1} aria-hidden="true">
         <span className="relative block aspect-square overflow-hidden bg-muted">
           <Image
             src={product.images?.[0]?.src || PRODUCT_IMAGE_PLACEHOLDER}
@@ -26,18 +28,24 @@ function ProductCard({ product }: { product: Product }) {
           />
           <SampleTag of={product} />
         </span>
-        <span className="mt-3.5 block text-[17px] font-semibold underline-offset-4 group-hover:underline">
-          {product.name}
-        </span>
       </Link>
-      <p className="mt-0.5 mb-3.5 text-[17px]">
-        <ProductPrice
-          regularPrice={product.regular_price}
-          salePrice={product.sale_price}
-          onSale={product.on_sale}
-          priceHtml={product.price_html}
-        />
-      </p>
+      <div className="mt-3.5 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 text-[17px] font-semibold">
+        <Link
+          href={`/products/${product.slug}`}
+          className="underline-offset-4 hover:underline"
+        >
+          {product.name}
+        </Link>
+        <p>
+          <ProductPrice
+            regularPrice={product.regular_price}
+            salePrice={product.sale_price}
+            onSale={product.on_sale}
+            priceHtml={product.price_html}
+          />
+        </p>
+      </div>
+      <p className="mt-1 mb-3.5 text-[15px] text-muted-foreground">{note}</p>
       <AddToBasket
         product={product}
         className={`${BUTTON_OUTLINE} mt-auto w-full px-2`}

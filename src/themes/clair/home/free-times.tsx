@@ -4,8 +4,13 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import type { StorefrontOpeningHours } from "@/features/Services/types/booking-profile";
 import type { AvailableSlot } from "@/features/Services/actions/services";
-import { formatTime } from "@/features/Services/lib/opening-hours";
-import { fromDateKey, toDateKey } from "@/features/Services/lib/booking-dates";
+import {
+  clockThere,
+  dayName,
+  freeSlots,
+  openDays,
+  todayThere,
+} from "@/themes/booking/free-slots";
 
 type Shown = { slug: string; name: string; line: string };
 
@@ -13,47 +18,9 @@ type Shown = { slug: string; name: string; line: string };
 const TIMES = 3;
 const DAYS_AHEAD = 3;
 
-/** Today's date where the shop is, as YYYY-MM-DD. */
-function todayThere(timezone: string | null) {
-  try {
-    return new Intl.DateTimeFormat("en-CA", {
-      timeZone: timezone ?? undefined,
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-    }).format(new Date());
-  } catch {
-    return toDateKey(new Date());
-  }
-}
-
-/** Today and the days after it that the shop is open. */
-function openDays(hours: StorefrontOpeningHours[], today: string) {
-  const known = hours.some((h) => h.open);
-  const day = fromDateKey(today);
-  const days: string[] = [];
-  for (let i = 0; i < 7 && days.length < DAYS_AHEAD; i++) {
-    if (!known || hours.some((h) => h.open && h.dayOfWeek === day.getDay()))
-      days.push(toDateKey(day));
-    day.setDate(day.getDate() + 1);
-  }
-  return days;
-}
-
-function dayWords(day: string, today: string) {
-  if (day === today) return "Free today";
-  const next = fromDateKey(today);
-  next.setDate(next.getDate() + 1);
-  if (day === toDateKey(next)) return "Free tomorrow";
-  return `Free on ${new Intl.DateTimeFormat("en-GB", { weekday: "long" }).format(fromDateKey(day))}`;
-}
-
 /** Up to three different times, spread through the day. */
 function spread(slots: AvailableSlot[]) {
-  const now = Date.now();
-  const times = [...new Set(slots.map((s) => s.startAt))]
-    .filter((t) => new Date(t).getTime() > now)
-    .sort();
+  const times = [...new Set(slots.map((s) => s.startAt))].sort();
   if (times.length <= TIMES) return times;
   return Array.from(
     { length: TIMES },
@@ -89,20 +56,9 @@ export function FreeTimes({
     let left = false;
     const look = async () => {
       const today = todayThere(timezone);
-      for (const day of openDays(hours, today)) {
+      for (const day of openDays(hours, today, DAYS_AHEAD)) {
         const all = await Promise.all(
-          services.map(async (s) => {
-            try {
-              const res = await fetch(
-                `/api/storefront-services/${s.slug}/availability?date=${day}`,
-              );
-              if (!res.ok) return [];
-              const json = await res.json();
-              return spread((json?.data ?? json) as AvailableSlot[]);
-            } catch {
-              return [];
-            }
-          }),
+          services.map(async (s) => spread(await freeSlots(s.slug, day))),
         );
         if (left) return;
         if (all.some((t) => t.length)) {
@@ -126,14 +82,7 @@ export function FreeTimes({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const clock = (iso: string) =>
-    formatTime(
-      new Intl.DateTimeFormat("en-GB", {
-        hour: "2-digit",
-        minute: "2-digit",
-        timeZone: timezone ?? undefined,
-      }).format(new Date(iso)),
-    );
+  const clock = (iso: string) => clockThere(iso, timezone);
   const chip =
     "inline-flex min-h-11 min-w-16 items-center justify-center rounded-lg bg-secondary px-3 text-[16px] font-semibold text-secondary-foreground";
 
@@ -142,7 +91,7 @@ export function FreeTimes({
       <div className="mb-3.5 flex items-baseline justify-between gap-3">
         <h2 className="text-[18px] font-semibold" aria-live="polite">
           {found
-            ? dayWords(found.day, found.today)
+            ? `Free ${dayName(found.day, found.today)}`
             : looking
               ? "Finding free times"
               : "Book a time"}

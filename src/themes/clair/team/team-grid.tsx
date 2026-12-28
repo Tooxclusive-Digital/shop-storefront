@@ -1,7 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { StorefrontTeamMember } from "@/features/Services/types/booking-profile";
+import type {
+  StorefrontOpeningHours,
+  StorefrontTeamMember,
+} from "@/features/Services/types/booking-profile";
 import { TEXT_LINK } from "../ui/section";
+import { BookPerson } from "./book-person";
 
 function initials(name: string) {
   return name
@@ -17,7 +21,18 @@ function initials(name: string) {
  * services they do, with them already chosen. The homepage section and
  * /team both use it.
  */
-export function ClairTeamGrid({ team }: { team: StorefrontTeamMember[] }) {
+export function ClairTeamGrid({
+  team,
+  slugs,
+  hours = [],
+  timezone = null,
+}: {
+  team: StorefrontTeamMember[];
+  /** Each service's slug by id: with it, the link says when they're free. */
+  slugs?: Record<string, string>;
+  hours?: StorefrontOpeningHours[];
+  timezone?: string | null;
+}) {
   return (
     <div className="grid grid-cols-2 gap-x-3.5 gap-y-7 md:grid-cols-4 md:gap-x-6">
       {team.map((member) => {
@@ -50,7 +65,15 @@ export function ClairTeamGrid({ team }: { team: StorefrontTeamMember[] }) {
                 href={`/services?with=${member.id}`}
                 className={`${TEXT_LINK} mt-3 inline-block`}
               >
-                Book with {first}
+                <BookPerson
+                  first={first}
+                  personId={member.id}
+                  slug={member.serviceIds
+                    .map((id) => slugs?.[id])
+                    .find(Boolean)}
+                  hours={hours}
+                  timezone={timezone}
+                />
               </Link>
             ) : null}
           </div>

@@ -10,17 +10,35 @@ import type {
 import { formatServicePrice } from "@/features/Services/ui/service-card";
 import { formatDuration } from "@/features/Services/lib/format-duration";
 import { groupServices } from "@/themes/calla/services/services-menu";
+import { oneOfEach } from "@/themes/booking/one-of-each";
+import { useNextFree } from "@/themes/booking/free-slots";
+import type { StorefrontOpeningHours } from "@/features/Services/types/booking-profile";
 import { SampleTag } from "@/features/preview/sample-tag";
 
 const ALL = "__all__";
+
+type Clock = { hours: StorefrontOpeningHours[]; timezone: string | null };
+
+/** "Next free today 12:00"; keeps its line while looking. */
+function NextFree({ slug, clock }: { slug: string; clock: Clock }) {
+  const next = useNextFree({ slug, ...clock });
+  return (
+    <span className="mt-1 block min-h-5.5 text-[15px] font-semibold text-primary">
+      {next ? `Next free ${next.day} ${next.time}` : null}
+    </span>
+  );
+}
 
 /** One service: its photo when it has one, what it is, the price and Book. */
 function ServiceRow({
   service: s,
   withId,
+  clock,
 }: {
   service: StorefrontService;
   withId?: string;
+  /** On the homepage: also say when it is next free. */
+  clock?: Clock;
 }) {
   const line = [
     formatDuration(s.durationMinutes),
@@ -49,20 +67,35 @@ function ServiceRow({
           {s.name}
           <SampleTag of={s} inline />
         </span>
-        {s.description ? (
+        {clock ? (
+          <>
+            <span className="mt-0.5 line-clamp-2 text-[16px] leading-normal text-muted-foreground">
+              {s.description ? (
+                <span className="max-md:hidden">{s.description} </span>
+              ) : null}
+              {formatDuration(s.durationMinutes)}
+            </span>
+            {s.isBookableOnline ? (
+              <NextFree slug={s.slug} clock={clock} />
+            ) : null}
+          </>
+        ) : null}
+        {!clock && s.description ? (
           <span className="mt-0.5 line-clamp-2 text-[16px] leading-normal text-muted-foreground max-md:hidden">
             {s.description}
           </span>
         ) : null}
-        <span className="mt-1 block text-[15px] text-muted-foreground">
-          {line}
-        </span>
+        {clock ? null : (
+          <span className="mt-1 block text-[15px] text-muted-foreground">
+            {line}
+          </span>
+        )}
       </span>
       <span className="flex shrink-0 flex-col items-end gap-2">
         <span className="text-[17px] font-semibold md:text-[18px]">
           {formatServicePrice(s)}
         </span>
-        <span className="text-[16px] font-semibold text-primary underline underline-offset-4 group-hover:decoration-2">
+        <span className="text-[16px] font-semibold underline underline-offset-4 group-hover:decoration-2">
           {s.isBookableOnline ? "Book" : "Ask us"}
         </span>
       </span>
@@ -72,23 +105,30 @@ function ServiceRow({
 
 const ROWS = "grid gap-x-14 md:grid-cols-2";
 
-/** The homepage's services: a few per category, two across, no headings. */
+/** The most rows on the homepage; the rest are on /services. */
+const ON_HOME = 6;
+
+/**
+ * The homepage's services: one from each category in turn, two across, with
+ * when each is next free.
+ */
 export function ServiceRows({
   services,
   categories,
   limit,
+  ...clock
 }: {
   services: StorefrontService[];
   categories: StorefrontServiceCategory[];
   /** Services per category; all of them when unset. */
   limit?: number;
-}) {
+} & Clock) {
   return (
     <div className={ROWS}>
-      {groupServices(services, categories)
-        .flatMap((g) => g.items.slice(0, limit || undefined))
+      {oneOfEach(services, categories, limit)
+        .slice(0, ON_HOME)
         .map((s) => (
-          <ServiceRow key={s.id} service={s} />
+          <ServiceRow key={s.id} service={s} clock={clock} />
         ))}
     </div>
   );

@@ -103,7 +103,7 @@ export type VisitSectionV1 = {
   /** Overrides the map built from the address. */
   mapEmbedUrl?: string;
   /** The place itself; shown instead of the map on the homepage. */
-  image?: { src?: string; alt?: string };
+  image?: { src?: string; alt?: string; is_sample?: boolean };
 };
 
 /** Deposit, changes and lateness, in brief, linking to the full terms. */
@@ -295,6 +295,8 @@ export type TestimonialItemV1 = {
 export type TestimonialsSectionV1 = {
   type: "testimonials";
   enabled?: boolean;
+  /** Borrowed from the theme's sample shop. */
+  is_sample?: boolean;
 
   title: string;
   subtitle?: string;

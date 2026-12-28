@@ -10,9 +10,11 @@ import {
 import { ProductPrice } from "@/themes/adire/product/product-price";
 import { PRODUCT_IMAGE_PLACEHOLDER } from "@/shared/constants/images";
 import { SectionHeading, WRAP } from "../ui/section";
+import { productNote } from "@/themes/booking/product-note";
 import { SampleTag } from "@/features/preview/sample-tag";
 
 function ProductCard({ product, big }: { product: Product; big?: boolean }) {
+  const note = productNote(product);
   return (
     <div
       className={`flex min-w-0 flex-col ${big ? "col-span-2 md:row-span-2" : ""}`}
@@ -49,20 +51,25 @@ function ProductCard({ product, big }: { product: Product; big?: boolean }) {
           className="absolute right-3 bottom-3 inline-flex size-11.5 cursor-pointer items-center justify-center rounded-[10px] bg-background text-foreground hover:bg-foreground hover:text-background disabled:opacity-50"
         />
       </div>
-      <Link
-        href={`/products/${product.slug}`}
-        className="mt-3 text-[17px] leading-snug font-semibold underline-offset-4 hover:underline"
-      >
-        {product.name}
-      </Link>
-      <p className="mt-0.5 text-[16px]">
-        <ProductPrice
-          regularPrice={product.regular_price}
-          salePrice={product.sale_price}
-          onSale={product.on_sale}
-          priceHtml={product.price_html}
-        />
-      </p>
+      <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
+        <Link
+          href={`/products/${product.slug}`}
+          className="text-[17px] leading-snug font-semibold underline-offset-4 hover:underline"
+        >
+          {product.name}
+        </Link>
+        <p className="text-[17px] font-semibold">
+          <ProductPrice
+            regularPrice={product.regular_price}
+            salePrice={product.sale_price}
+            onSale={product.on_sale}
+            priceHtml={product.price_html}
+          />
+        </p>
+      </div>
+      {note ? (
+        <p className="mt-1 text-[15px] text-muted-foreground">{note}</p>
+      ) : null}
     </div>
   );
 }

@@ -8,12 +8,10 @@ import {
   listServices,
 } from "@/features/Services/actions/services";
 import { formatDuration } from "@/features/Services/lib/format-duration";
-import { addressLine, todayLine } from "@/features/Services/lib/opening-hours";
 import { formatServicePrice } from "@/features/Services/ui/service-card";
 import { heroSlides, isBookingHero } from "@/themes/booking/photos";
-import { groupServices } from "@/themes/calla/services/services-menu";
+import { oneOfEach } from "@/themes/booking/one-of-each";
 import { Hero as ModaveHero } from "@/themes/modave/home/blocks/hero/hero";
-import { ClockIcon, PinIcon } from "../ui/icons";
 import { BUTTON, WRAP } from "../ui/section";
 import { FreeTimes } from "./free-times";
 
@@ -26,32 +24,6 @@ const HEADING_SIZE = {
 
 /** How many services the card of free times looks up. */
 const SHOWN = 3;
-
-// Today's hours and the address, from the booking profile, so they're
-// never a second copy that drifts.
-async function HeroFacts() {
-  const profile = await getBookingProfile();
-  const today = profile ? todayLine(profile.hours, profile.timezone) : null;
-  const where = addressLine(profile?.location ?? null);
-  if (!today && !where) return null;
-
-  return (
-    <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-[15px]">
-      {today ? (
-        <span className="flex items-center gap-2">
-          <ClockIcon className="size-4.5" />
-          {today}
-        </span>
-      ) : null}
-      {where ? (
-        <span className="flex items-center gap-2">
-          <PinIcon className="size-4.5" />
-          {where}
-        </span>
-      ) : null}
-    </div>
-  );
-}
 
 /**
  * Asiko's hero: the words, then a card of the times that are really free
@@ -69,15 +41,17 @@ export async function Hero({ hero }: { hero?: HeroConfigV1 }) {
     listServiceCategories(),
     getBookingProfile(),
   ]);
-  // One from each category first, so the card isn't three of a kind.
-  const groups = groupServices(
+  // One from each category, then the shortest: the likeliest to be free today.
+  const picked = oneOfEach(
     services.filter((s) => s.isBookableOnline),
     categories,
-  ).map((g) => g.items);
-  const picked = [
-    ...groups.flatMap((g) => g.slice(0, 1)),
-    ...groups.flatMap((g) => g.slice(1)),
-  ].slice(0, SHOWN);
+  )
+    .slice(0, SHOWN * 2)
+    .map((s, i) => ({ s, i }))
+    .sort((a, b) => a.s.durationMinutes - b.s.durationMinutes || a.i - b.i)
+    .slice(0, SHOWN)
+    .sort((a, b) => a.i - b.i)
+    .map(({ s }) => s);
 
   const { image, content } = heroSlides(hero)[0]!;
   const layout = hero.layout as
@@ -164,7 +138,6 @@ export async function Hero({ hero }: { hero?: HeroConfigV1 }) {
             </Link>
           ) : null}
           {below}
-          <HeroFacts />
         </div>
       </div>
     </section>

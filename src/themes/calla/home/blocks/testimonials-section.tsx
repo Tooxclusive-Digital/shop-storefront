@@ -1,4 +1,5 @@
 import type { TestimonialsSectionV1 } from "@/config/types/pages/Home/home-sections.types";
+import { SampleTag } from "@/features/preview/sample-tag";
 import { SECTION, WRAP } from "../../ui";
 
 /** What clients said, three across, in the heading face. */
@@ -28,6 +29,7 @@ export default function TestimonialsSection({
           <figure key={`${t.name}:${i}`}>
             <blockquote className="font-heading text-[23px] leading-[1.3] text-pretty md:text-[26px]">
               {t.quote.trim()}
+              <SampleTag of={config} inline />
             </blockquote>
             <figcaption className="mt-4 text-[16px] text-muted-foreground">
               {[t.name, t.role].filter(Boolean).join(", ")}

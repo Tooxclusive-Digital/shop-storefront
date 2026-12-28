@@ -10,6 +10,7 @@ import {
 import { resolveMapEmbedUrl } from "@/features/Contact/lib/map-embed-url";
 import { storeWhatsAppUrl } from "../layout/whatsapp";
 import { realPicture } from "@/themes/adire/lib/names";
+import { SampleTag } from "@/features/preview/sample-tag";
 import { BUTTON_GHOST, BUTTON_INK, H2, WRAP } from "../ui/section";
 
 /**
@@ -20,8 +21,11 @@ import { BUTTON_GHOST, BUTTON_INK, H2, WRAP } from "../ui/section";
 export default async function ClairVisitSection({
   config,
   asPage = false,
+  note,
 }: {
   config: VisitSectionV1;
+  /** A line under the opening hours. */
+  note?: string;
   asPage?: boolean;
 }) {
   if (config.enabled === false) return null;
@@ -36,7 +40,11 @@ export default async function ClairVisitSection({
   // number, so the button isn't lost for want of entering it twice.
   const whatsappUrl =
     config.whatsappUrl?.trim() || storeWhatsAppUrl(await getStorefrontConfig());
-  const photo = asPage ? null : realPicture(config.image?.src);
+  // The sample shop's photo only goes with the sample shop's address.
+  const photo =
+    asPage || (config.image?.is_sample && !profile?.location?.is_sample)
+      ? null
+      : realPicture(config.image?.src);
   const mapUrl = photo
     ? null
     : resolveMapEmbedUrl(config.mapEmbedUrl, address ?? undefined);
@@ -72,11 +80,17 @@ export default async function ClairVisitSection({
         ) : null}
 
         <div className="px-5 py-14 md:px-16 md:py-18">
-          <Title className={H2}>{config.title || "Find us"}</Title>
+          <Title className={H2}>
+            {config.title ||
+              (profile?.location?.city
+                ? `Find us in ${profile.location.city}`
+                : "Find us")}
+          </Title>
 
           {address ? (
             <p className="mt-4 text-[19px] leading-normal">
               {address}
+              <SampleTag of={profile?.location} inline />
               {profile?.location?.directions ? (
                 <>
                   <br />
@@ -98,6 +112,10 @@ export default async function ClairVisitSection({
                 </div>
               ))}
             </dl>
+          ) : null}
+
+          {note ? (
+            <p className="mt-4 max-w-100 text-[16px] leading-normal">{note}</p>
           ) : null}
 
           <div className="mt-6 flex flex-wrap gap-3">
