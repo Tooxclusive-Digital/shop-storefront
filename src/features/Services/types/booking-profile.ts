@@ -24,6 +24,8 @@ export type StorefrontBookingLocation = {
   postalCode: string | null;
   country: string | null;
   directions: string | null;
+  /** Borrowed from the theme's sample shop. */
+  is_sample?: boolean;
 };
 
 export type StorefrontBookingProfile = {

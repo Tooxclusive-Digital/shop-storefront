@@ -9,6 +9,7 @@ import {
 } from "@/features/Services/lib/opening-hours";
 import { resolveMapEmbedUrl } from "@/features/Contact/lib/map-embed-url";
 import { realPicture } from "@/themes/adire/lib/names";
+import { SampleTag } from "@/features/preview/sample-tag";
 import { BUTTON_DARK, BUTTON_OUTLINE, H2, PAGE_SECTION, WRAP } from "../../ui";
 
 /**
@@ -42,7 +43,11 @@ export default async function VisitSection({
     config.whatsappUrl?.trim() ||
     (chatPhone ? `https://wa.me/${chatPhone.replace(/\D/g, "")}` : null);
 
-  const photo = asPage ? null : realPicture(config.image?.src);
+  // The sample shop's photo only goes with the sample shop's address.
+  const photo =
+    asPage || (config.image?.is_sample && !profile?.location?.is_sample)
+      ? null
+      : realPicture(config.image?.src);
   const mapUrl = photo
     ? null
     : resolveMapEmbedUrl(config.mapEmbedUrl, address ?? undefined);
@@ -64,6 +69,7 @@ export default async function VisitSection({
             <>
               <p className="mt-5 text-[19px] leading-normal">
                 {address}
+                <SampleTag of={profile?.location} inline />
                 {profile?.location?.directions ? (
                   <>
                     <br />
@@ -91,24 +97,24 @@ export default async function VisitSection({
           ) : null}
 
           <div className="mt-7 flex flex-wrap gap-3">
-            {whatsappUrl ? (
-              <Link
-                href={whatsappUrl}
-                target="_blank"
-                rel="noreferrer"
-                className={BUTTON_DARK}
-              >
-                Message on WhatsApp
-              </Link>
-            ) : null}
             {directionsUrl ? (
               <Link
                 href={directionsUrl}
                 target="_blank"
                 rel="noreferrer"
-                className={BUTTON_OUTLINE}
+                className={BUTTON_DARK}
               >
                 Get directions
+              </Link>
+            ) : null}
+            {whatsappUrl ? (
+              <Link
+                href={whatsappUrl}
+                target="_blank"
+                rel="noreferrer"
+                className={BUTTON_OUTLINE}
+              >
+                Message on WhatsApp
               </Link>
             ) : null}
           </div>
