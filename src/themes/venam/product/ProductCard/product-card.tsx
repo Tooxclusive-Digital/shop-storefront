@@ -22,6 +22,7 @@ import { useHydrated } from "@/shared/hooks/use-hydrated";
 import { cleanPriceHtml } from "@/shared/utils/cleanPriceHtml";
 import { QuickViewDialog } from "../ProductQuickView/quick-view-modal";
 import { isColourOption } from "@/features/Products/lib/variant-options";
+import { SampleTag } from "@/features/preview/sample-tag";
 
 const WishlistButton = dynamic(
   () =>
@@ -197,6 +198,7 @@ export function ProductCard({
         <div
           className={`relative w-full ${imageAspectClassName} overflow-hidden bg-muted`}
         >
+          <SampleTag of={quickViewProduct} />
           {inStock === false ? (
             <span className="absolute left-3 top-3 z-10 rounded-full bg-foreground/80 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-background">
               Sold out

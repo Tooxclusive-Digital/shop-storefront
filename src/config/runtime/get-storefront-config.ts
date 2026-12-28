@@ -6,6 +6,8 @@ import {
   StorefrontConfigErrorCode,
 } from "./runtime-config";
 import { applyAnnouncements } from "@/features/announcements/lib/announcements";
+import { headers } from "next/headers";
+import { PATH_HEADER, opensWhilePaused } from "@/features/preview/paused";
 
 // Once per request: the layout, each generateMetadata and the page all ask
 // for the config, and without this every call was its own backend request.
@@ -22,6 +24,21 @@ async function loadStorefrontConfig(): Promise<StorefrontConfigV1> {
   }
 
   const result = await fetchRemoteStorefrontConfig();
+
+  if (result.ok && result.data.meta?.paused && !(await pageStaysOpen())) {
+    const closed = await loadLocalStorefrontConfig("maintenance");
+    return {
+      ...closed,
+      ui: {
+        ...closed.ui,
+        systemPage: {
+          kind: "maintenance",
+          description:
+            "Our shop is closed for a short while. Please check back soon.",
+        },
+      },
+    };
+  }
 
   if (result.ok) {
     // Dated announcements are decided here, per request (the layout is
@@ -43,6 +60,12 @@ async function loadStorefrontConfig(): Promise<StorefrontConfigV1> {
     default:
       return loadLocalStorefrontConfig("default");
   }
+}
+
+/** An order, an invoice or a payment, while the rest of the shop is offline. */
+async function pageStaysOpen() {
+  const path = (await headers()).get(PATH_HEADER);
+  return !path || opensWhilePaused(path);
 }
 
 type LocalPreset =

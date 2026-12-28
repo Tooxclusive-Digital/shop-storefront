@@ -98,6 +98,8 @@ export type WooProductApi = {
 
   average_rating: string;
   rating_count: number;
+  /** Borrowed from the theme's sample shop, until the shop opens. */
+  is_sample?: boolean;
   /** "Bought by 120+ customers": a rounded count, or null (Bought by plugin). */
   bought_by?: number | null;
 

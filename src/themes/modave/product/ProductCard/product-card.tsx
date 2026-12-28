@@ -19,6 +19,7 @@ import {
 } from "@/features/display-currency/hooks/use-display-money";
 import { useCanSeePrice } from "@/shared/hooks/use-can-see-price";
 import { cleanPriceHtml } from "@/shared/utils/cleanPriceHtml";
+import { SampleTag } from "@/features/preview/sample-tag";
 
 const WishlistButton = dynamic(
   () =>
@@ -155,6 +156,7 @@ export function ProductCard({
       >
         {/* Image */}
         <div className="relative w-full aspect-square overflow-hidden">
+          <SampleTag of={quickViewProduct} />
           {tagLabel && (
             <span
               className="

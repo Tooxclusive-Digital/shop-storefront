@@ -15,6 +15,7 @@ import { addRecentlyViewed } from "@/store/recentlyViewedSlice";
 import { Colours } from "./colours";
 import { ProductPrice } from "./product-price";
 import { QuickAdd, canQuickAdd } from "./quick-add";
+import { SampleTag } from "@/features/preview/sample-tag";
 
 const WishlistButton = dynamic(
   () =>
@@ -143,6 +144,7 @@ export function ProductCard({
           </span>
         ) : null}
 
+        <SampleTag of={product} />
         {ui.showWishlistButton ? (
           <WishlistButton
             size="size-10"

@@ -6,6 +6,7 @@ import type {
 } from "@/features/Services/types/services";
 import { formatServicePrice } from "@/features/Services/ui/service-card";
 import { formatDuration } from "@/features/Services/lib/format-duration";
+import { SampleTag } from "@/features/preview/sample-tag";
 
 const UNCATEGORISED = "__other__";
 
@@ -103,6 +104,7 @@ export function ServicesMenu({
                 <span className="flex flex-wrap items-baseline justify-between gap-x-4">
                   <span className="font-heading text-[21px] leading-tight underline-offset-4 group-hover:underline md:text-[25px]">
                     {s.name}
+                    <SampleTag of={s} inline />
                   </span>
                   <span className="text-[17px] font-semibold">
                     {formatServicePrice(s)}

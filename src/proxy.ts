@@ -11,6 +11,14 @@ import {
   isKeptPhoto,
   keptWidth,
 } from "@/shared/photos/photo-sizes";
+import {
+  EXIT_PREVIEW_PARAM,
+  HIDE_SAMPLES_COOKIE,
+  PREVIEW_COOKIE,
+  PREVIEW_SECONDS,
+} from "@/features/preview/preview-cookies";
+import { PATH_HEADER } from "@/features/preview/paused";
+import { isPausedForSearch } from "@/shared/seo/paused-for-search";
 
 /**
  * Root layout (a server component) has no access to the request's query
@@ -22,8 +30,11 @@ import {
  * /api/share-page, which leaves out the styling they'd have to read past.
  *
  * Pictures come here on their way to Next's resizer (see picture below).
+ *
+ * The token is kept in a cookie too, so the preview carries on from page to
+ * page and in the calls a page makes. ?exit_preview=1 ends it.
  */
-export default function proxy(request: NextRequest) {
+export default async function proxy(request: NextRequest) {
   if (request.nextUrl.pathname === "/_next/image") return picture(request);
 
   const path = request.nextUrl.pathname + request.nextUrl.search;
@@ -40,12 +51,61 @@ export default function proxy(request: NextRequest) {
     });
   }
 
-  const previewToken = request.nextUrl.searchParams.get("preview_token");
-  if (!previewToken) return NextResponse.next();
+  // The address the visitor asked for; behind the host's proxy, the
+  // request's own is an internal one.
+  const address =
+    request.headers.get("x-forwarded-host") ??
+    request.headers.get("host") ??
+    "";
+  const scheme =
+    request.headers.get("x-forwarded-proto")?.split(",")[0] ??
+    request.nextUrl.protocol.replace(":", "");
+  const host = address.split(":")[0].toLowerCase();
+
+  if (request.nextUrl.searchParams.has(EXIT_PREVIEW_PARAM)) {
+    const url = request.nextUrl.clone();
+    url.searchParams.delete(EXIT_PREVIEW_PARAM);
+    const response = NextResponse.redirect(
+      new URL(`${url.pathname}${url.search}`, `${scheme}://${address}`),
+    );
+    response.cookies.delete(PREVIEW_COOKIE);
+    response.cookies.delete(HIDE_SAMPLES_COOKIE);
+    return response;
+  }
+
+  const { pathname } = request.nextUrl;
+  if (
+    await isPausedForSearch(host, pathname, request.headers.get("user-agent"))
+  ) {
+    return new NextResponse("We'll be back soon.", {
+      status: 503,
+      headers: { "Retry-After": "86400", "Cache-Control": "no-store" },
+    });
+  }
 
   const headers = new Headers(request.headers);
-  headers.set("x-preview-token", previewToken);
-  return NextResponse.next({ request: { headers } });
+  headers.set(PATH_HEADER, pathname);
+
+  const fresh = request.nextUrl.searchParams.get("preview_token");
+  const token = fresh ?? request.cookies.get(PREVIEW_COOKIE)?.value;
+  headers.delete("x-hide-samples");
+  if (token) {
+    headers.set("x-preview-token", token);
+    if (request.cookies.has(HIDE_SAMPLES_COOKIE))
+      headers.set("x-hide-samples", "1");
+  }
+
+  const response = NextResponse.next({ request: { headers } });
+  // Readable by the page: its own calls to the API send the token along.
+  if (fresh) {
+    response.cookies.set(PREVIEW_COOKIE, fresh, {
+      path: "/",
+      sameSite: "lax",
+      secure: scheme === "https",
+      maxAge: PREVIEW_SECONDS,
+    });
+  }
+  return response;
 }
 
 /**

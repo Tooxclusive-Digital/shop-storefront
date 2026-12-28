@@ -10,6 +10,7 @@ import type {
 import { formatServicePrice } from "@/features/Services/ui/service-card";
 import { formatDuration } from "@/features/Services/lib/format-duration";
 import { groupServices } from "@/themes/calla/services/services-menu";
+import { SampleTag } from "@/features/preview/sample-tag";
 
 const ALL = "__all__";
 
@@ -46,6 +47,7 @@ function ServiceRow({
       <span className="min-w-0 flex-1">
         <span className="block text-[18px] leading-snug font-semibold tracking-[-0.01em] md:text-[21px]">
           {s.name}
+          <SampleTag of={s} inline />
         </span>
         {s.description ? (
           <span className="mt-0.5 line-clamp-2 text-[16px] leading-normal text-muted-foreground max-md:hidden">

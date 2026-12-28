@@ -150,5 +150,13 @@ export type StorefrontConfigV1 = {
     hasProducts?: boolean;
     /** The Reviews plugin: false hides stars, reviews and the review form. */
     reviews?: boolean;
+    /** The merchant took the shop offline. */
+    paused?: boolean;
+    /** The merchant's private preview. */
+    preview?: boolean;
+    /** Never published: visitors can look around, but not buy or book. */
+    unopened?: boolean;
+    /** Showing the theme's sample shop, each item marked unless it's a demo. */
+    samples?: "marked" | "demo";
   };
 };

@@ -29,6 +29,9 @@ import { buildMetadata } from "@/shared/seo/build-metadata";
 import { AnnouncementLayer } from "@/features/announcements/ui/announcement-layer";
 import { AnnouncementBar } from "@/features/announcements/ui/announcement-bar";
 import { THEMES_WITH_TOP_BAR } from "@/features/announcements/lib/announcements";
+import { ShopNotice } from "@/features/preview/shop-notice";
+import { HIDE_SAMPLES_COOKIE } from "@/features/preview/preview-cookies";
+import { LeavePausedShop } from "@/features/preview/leave-paused-shop";
 
 // Self-hosted (the variable latin files from Google Fonts, in ./fonts)
 // rather than next/font/google, which fetched them from Google at build
@@ -74,10 +77,14 @@ export default async function RootLayout({
 }) {
   const config = await getStorefrontConfig();
   const integrations = await getStorefrontAnalyticsIntegrations();
-  const displayCurrency =
-    (await cookies()).get(DISPLAY_CURRENCY_COOKIE)?.value ?? null;
+  const jar = await cookies();
+  const displayCurrency = jar.get(DISPLAY_CURRENCY_COOKIE)?.value ?? null;
 
   const isSystemPage = !!config.ui?.systemPage;
+  // Offline, on a page that still opens (an invoice, an order): that page
+  // alone, with no way into the shop.
+  const paused = !!config.meta?.paused;
+  const showsShop = !isSystemPage && !paused;
   const theme = getTheme(config);
   const { SiteHeaderSwitch, SiteFooterSwitch } = theme;
   // Top bar messages from Announcements, for a theme without a bar.
@@ -90,6 +97,8 @@ export default async function RootLayout({
     <html lang="en">
       <head>
         <GoogleFontsLink theme={config.theme} />
+        {/* Not open yet: search engines stay out until it is. */}
+        {config.meta?.unopened && <meta name="robots" content="noindex" />}
       </head>
       <body
         className={`${montserrat.variable} ${dosis.variable} antialiased min-h-dvh flex flex-col`}
@@ -100,6 +109,15 @@ export default async function RootLayout({
           <AppProviders config={config} displayCurrency={displayCurrency}>
             <QueryProvider>
               <ThemeClient themeKey={theme.key}>
+                {!isSystemPage && (config.meta?.preview || config.meta?.unopened) && (
+                  <ShopNotice
+                    preview={!!config.meta.preview}
+                    unopened={!!config.meta.unopened}
+                    samples={config.meta.samples === "marked"}
+                    samplesHidden={jar.has(HIDE_SAMPLES_COOKIE)}
+                  />
+                )}
+                {paused && <LeavePausedShop />}
                 {!isSystemPage && (
                   <Suspense fallback={null}>
                     <AnalyticsTagLoader />
@@ -109,8 +127,8 @@ export default async function RootLayout({
                   <AnalyticsScripts integrations={integrations} />
                 )}
 
-                {!isSystemPage && <QuoteSheet />}
-                {!isSystemPage && (
+                {showsShop && <QuoteSheet />}
+                {showsShop && (
                   <StoreChat
                     teamIcon={teamIconOf(config)}
                     whatsapp={config.footer?.whatsapp}
@@ -118,11 +136,11 @@ export default async function RootLayout({
                     storeLogoUrl={config.theme?.assets?.logoUrl}
                   />
                 )}
-                {!isSystemPage && sharedBar && (
+                {showsShop && sharedBar && (
                   <AnnouncementBar slides={sharedBar} />
                 )}
-                {!isSystemPage && <SiteHeaderSwitch config={config} />}
-                {!isSystemPage && (
+                {showsShop && <SiteHeaderSwitch config={config} />}
+                {showsShop && (
                   <AnnouncementLayer
                     announcements={config.ui?.announcements ?? []}
                     themeNewsletter={config.pages?.newsletterPopup}
@@ -137,7 +155,7 @@ export default async function RootLayout({
                   {isSystemPage ? <SystemPageClient config={config} /> : children}
                 </main>
 
-                {!isSystemPage && <SiteFooterSwitch config={config} />}
+                {showsShop && <SiteFooterSwitch config={config} />}
                 <Toaster position="top-right" />
               </ThemeClient>
             </QueryProvider>

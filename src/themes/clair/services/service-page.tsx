@@ -17,6 +17,7 @@ import { ClairBookingPanel } from "./clair-booking-panel";
 import { ClairServiceGallery } from "./service-gallery";
 import { ClockIcon } from "../ui/icons";
 import { BUTTON, LABEL, WRAP } from "../ui/section";
+import { SampleTag } from "@/features/preview/sample-tag";
 
 /**
  * Asiko's service page, laid out like a product page: the photos
@@ -95,6 +96,7 @@ export function ClairServicePage({
           ) : null}
           <h1 className="text-[36px] leading-[1.05] font-semibold tracking-[-0.03em] md:text-[48px]">
             {service.name}
+            <SampleTag of={service} inline />
           </h1>
           <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-base">
             <span className="flex items-center gap-1.5">

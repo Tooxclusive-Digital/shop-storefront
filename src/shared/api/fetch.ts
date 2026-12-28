@@ -59,6 +59,31 @@ async function getIncomingHost(): Promise<string | null> {
   }
 }
 
+/** Whether the API lent this shop anything from its theme's sample shop. */
+function hasSamples(data: any): boolean {
+  if (Array.isArray(data)) return data.some(hasSamples);
+  return (
+    !!data?.is_sample ||
+    (Array.isArray(data?.products) && data.products.some(hasSamples)) ||
+    (Array.isArray(data?.groups) && data.groups.some(hasSamples))
+  );
+}
+
+/** Passes the merchant's private preview on to the API. */
+async function getPreviewHeaders(): Promise<Record<string, string> | null> {
+  try {
+    const h = await nextHeaders();
+    const token = h.get("x-preview-token");
+    if (!token) return null;
+    return {
+      "X-Preview-Token": token,
+      ...(h.get("x-hide-samples") ? { "X-Hide-Samples": "1" } : {}),
+    };
+  } catch {
+    return null;
+  }
+}
+
 export async function storefrontFetch<T>(
   path: string,
   opts?: StorefrontFetchOpts & { includeMeta?: false },
@@ -77,13 +102,19 @@ export async function storefrontFetch<T>(
   const qs = toQueryString(opts.params);
   const url = `${baseUrl}${path}${qs}`;
 
-  const cache =
-    opts.cache ?? (opts.revalidate !== undefined ? undefined : "no-store");
-
   const incomingHost = await getIncomingHost();
+  const preview = await getPreviewHeaders();
+  // A preview is never kept: what the merchant just changed has to show.
+  const kept =
+    !preview && (opts.revalidate !== undefined || !!opts.tags?.length);
+
+  const cache = preview
+    ? "no-store"
+    : (opts.cache ?? (opts.revalidate !== undefined ? undefined : "no-store"));
 
   const headers: Record<string, string> = {
     ...(incomingHost ? { "X-Store-Host": incomingHost } : {}),
+    ...preview,
     ...(opts.body ? { "Content-Type": "application/json" } : {}),
     ...(opts.cartToken ? { "X-Cart-Token": opts.cartToken } : {}),
     ...(opts.cartRefreshToken
@@ -98,21 +129,20 @@ export async function storefrontFetch<T>(
   const res = await fetch(url, {
     method,
     cache,
-    next:
-      opts.revalidate !== undefined || opts.tags?.length
-        ? {
-            ...(opts.revalidate !== undefined
-              ? { revalidate: opts.revalidate }
-              : {}),
-            ...(opts.tags?.length
-              ? {
-                  tags: incomingHost
-                    ? [...opts.tags, `host:${incomingHost}`]
-                    : opts.tags,
-                }
-              : {}),
-          }
-        : undefined,
+    next: kept
+      ? {
+          ...(opts.revalidate !== undefined
+            ? { revalidate: opts.revalidate }
+            : {}),
+          ...(opts.tags?.length
+            ? {
+                tags: incomingHost
+                  ? [...opts.tags, `host:${incomingHost}`]
+                  : opts.tags,
+              }
+            : {}),
+        }
+      : undefined,
     headers,
     body: opts.body ? JSON.stringify(opts.body) : undefined,
   });
@@ -143,6 +173,17 @@ export async function storefrontFetch<T>(
 
   const json = await res.json().catch(() => null);
   const data = ((json as any)?.data ?? json) as T;
+
+  // A shop's samples end the moment it opens, so an answer with any in it
+  // is never taken from the cache.
+  if (kept && hasSamples(data)) {
+    return storefrontFetch<T>(path, {
+      ...opts,
+      cache: "no-store",
+      revalidate: undefined,
+      tags: undefined,
+    } as StorefrontFetchOpts & { includeMeta: true }) as Promise<any>;
+  }
 
   return opts.includeMeta
     ? ({ data, headers: res.headers, status: res.status } as MetaResult<T>)

@@ -10,6 +10,7 @@ import { ProductPrice } from "@/themes/adire/product/product-price";
 import { PRODUCT_IMAGE_PLACEHOLDER } from "@/shared/constants/images";
 import { SectionHeading } from "../home/blocks/section-heading";
 import { BUTTON_OUTLINE, GRID_4, PAGE_SECTION, WRAP } from "../ui";
+import { SampleTag } from "@/features/preview/sample-tag";
 
 function ProductCard({ product }: { product: Product }) {
   return (
@@ -23,6 +24,7 @@ function ProductCard({ product }: { product: Product }) {
             sizes="(min-width: 768px) 25vw, 50vw"
             className="object-cover"
           />
+          <SampleTag of={product} />
         </span>
         <span className="mt-3.5 block text-[17px] font-semibold underline-offset-4 group-hover:underline">
           {product.name}
