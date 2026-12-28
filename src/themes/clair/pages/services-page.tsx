@@ -8,7 +8,7 @@ import { ClairServiceList } from "../services/service-list";
 import { H2, TEXT_LINK, WRAP } from "../ui/section";
 
 /**
- * Clair's /services: every service and price, or, from "Book with Amara",
+ * Asiko's /services: every service and price, or, from "Book with Amara",
  * only the ones she does, each opening with her chosen. The title is the
  * h1 unless a configured hero above it already has one.
  */

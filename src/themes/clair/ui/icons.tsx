@@ -1,4 +1,4 @@
-// Clair's line icons, in the text colour. Decorative: the words beside
+// Asiko's line icons, in the text colour. Decorative: the words beside
 // them say the same.
 type Props = { className?: string };
 

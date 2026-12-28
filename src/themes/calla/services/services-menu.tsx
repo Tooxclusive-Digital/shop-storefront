@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type {
   StorefrontService,
@@ -52,9 +53,9 @@ export function groupServices(
 }
 
 /**
- * Calla's services as a printed menu: two columns of categories, each
- * service a name, a dotted leader and its price, with duration and a line
- * of description under it. Each row opens the service to book.
+ * Suku's services as a price menu: two columns of categories, each service
+ * a small photo when it has one, a name and its price, with how long it
+ * takes and a line about it. Each row opens the service to book.
  */
 export function ServicesMenu({
   services,
@@ -73,11 +74,11 @@ export function ServicesMenu({
   if (!groups.length) return null;
 
   return (
-    <div className="grid gap-x-20 gap-y-12 md:grid-cols-2">
+    <div className="grid gap-x-14 gap-y-12 md:grid-cols-2">
       {groups.map((group) => (
         <div key={group.id}>
           {group.name ? (
-            <p className="mb-2 text-[13px] uppercase tracking-[0.14em] text-muted-foreground">
+            <p className="border-b border-foreground pb-3 text-[17px] font-semibold">
               {group.name}
             </p>
           ) : null}
@@ -85,22 +86,31 @@ export function ServicesMenu({
             <Link
               key={s.id}
               href={`/services/${s.slug}${withId ? `?with=${withId}` : ""}`}
-              className="block border-b border-border py-[18px] hover:opacity-80"
+              className="group flex items-center gap-4 border-b border-border py-4 md:gap-5"
             >
-              <span className="flex items-baseline gap-3">
-                <span className="font-heading text-2xl leading-tight md:text-[30px]">
-                  {s.name}
+              {s.imageUrl ? (
+                <span className="relative block size-19 shrink-0 overflow-hidden bg-muted md:size-22">
+                  <Image
+                    src={s.imageUrl}
+                    alt=""
+                    fill
+                    sizes="88px"
+                    className="object-cover"
+                  />
                 </span>
-                <span
-                  aria-hidden="true"
-                  className="flex-1 -translate-y-1.5 border-b border-dotted border-muted-foreground/60"
-                />
-                <span className="text-[17px] font-medium">
-                  {formatServicePrice(s)}
+              ) : null}
+              <span className="min-w-0 flex-1">
+                <span className="flex flex-wrap items-baseline justify-between gap-x-4">
+                  <span className="font-heading text-[21px] leading-tight underline-offset-4 group-hover:underline md:text-[25px]">
+                    {s.name}
+                  </span>
+                  <span className="text-[17px] font-semibold">
+                    {formatServicePrice(s)}
+                  </span>
                 </span>
-              </span>
-              <span className="mt-1.5 block text-[15px] leading-normal text-muted-foreground">
-                {subLine(s)}
+                <span className="mt-1 block text-[16px] leading-normal text-muted-foreground">
+                  {subLine(s)}
+                </span>
               </span>
             </Link>
           ))}

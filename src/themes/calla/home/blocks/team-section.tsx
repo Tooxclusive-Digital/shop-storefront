@@ -4,7 +4,7 @@ import { TeamGrid } from "@/themes/calla/team/team-grid";
 import { SECTION, SectionHeading, WRAP } from "./section-heading";
 
 /**
- * The people who do the work, from the booking profile. A one-person
+ * The people who do the work, on the shop's dark colour. A one-person
  * business has nobody to choose between, so the section hides itself.
  */
 export default async function TeamSection({
@@ -19,9 +19,12 @@ export default async function TeamSection({
   if (team.length < 2) return null;
 
   return (
-    <section id="team" className={SECTION}>
+    <section
+      id="team"
+      className={`${SECTION} bg-secondary text-secondary-foreground`}
+    >
       <div className={WRAP}>
-        <SectionHeading title={config.title || "Team"} />
+        <SectionHeading title={config.title || "Who would you like?"} />
         <TeamGrid team={team} />
       </div>
     </section>

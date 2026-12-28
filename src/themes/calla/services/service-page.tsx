@@ -15,7 +15,7 @@ import { formatServicePrice } from "@/features/Services/ui/service-card";
 import { formatDuration } from "@/features/Services/lib/format-duration";
 
 /**
- * Calla's service page: the photos tall on one side (one at a time, with
+ * Suku's service page: the photos tall on one side (one at a time, with
  * thumbnails); the name, price, description and booking on the other.
  * Without a photo, the details and booking sit in a single centred column.
  */
@@ -27,6 +27,8 @@ export function CallaServicePage({
   staff,
   hours,
   chosenStaffId,
+  chosenDate,
+  chosenAt,
   timezone,
 }: {
   service: StorefrontService;
@@ -37,6 +39,9 @@ export function CallaServicePage({
   hours?: StorefrontOpeningHours[];
   /** Who to have chosen, arriving from their "Book with" link. */
   chosenStaffId?: string;
+  /** The day and time picked before arriving here. */
+  chosenDate?: string;
+  chosenAt?: string;
   /** The studio's timezone, which booking times are shown in. */
   timezone?: string | null;
 }) {
@@ -59,7 +64,7 @@ export function CallaServicePage({
           Services
         </Link>
       </p>
-      <h1 className="font-heading text-[54px] leading-[0.95] md:text-[84px]">
+      <h1 className="font-heading text-[44px] leading-none text-balance md:text-[64px]">
         {service.name}
       </h1>
       <p className="mt-5 flex flex-wrap gap-x-[18px] gap-y-1.5 border-b border-border pb-6 text-base">
@@ -85,6 +90,8 @@ export function CallaServicePage({
             staff={staff}
             hours={hours}
             chosenStaffId={chosenStaffId}
+            chosenDate={chosenDate}
+            chosenAt={chosenAt}
             timezone={timezone}
           />
         ) : (

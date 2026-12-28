@@ -25,7 +25,7 @@
       "galleryVariant": "V2",
       "showWishlistButton": true,
       "productDetails": {
-        "context": "QUOTE",
+        "context": "CART",
         "variant": "V2",
         "showInfoSections": false
       },
@@ -53,45 +53,45 @@
       "darkClass": "dark"
     },
     "fonts": {
-      "sans": "DM Sans, ui-sans-serif, system-ui, sans-serif",
-      "heading": "Instrument Serif, Georgia, ui-serif, serif",
-      "mono": "DM Sans, ui-sans-serif, system-ui, sans-serif"
+      "sans": "Figtree, ui-sans-serif, system-ui, sans-serif",
+      "heading": "Gloock, Georgia, ui-serif, serif",
+      "mono": "Figtree, ui-sans-serif, system-ui, sans-serif"
     },
     "colors": {
       "light": {
-        "background": "#F3EEE7",
-        "foreground": "#2B2420",
-        "primary": "#4E5B43",
+        "background": "#FFFFFF",
+        "foreground": "#2A0A10",
+        "primary": "#A3182D",
         "primaryForeground": "#FFFFFF",
-        "secondary": "#2B2420",
-        "secondaryForeground": "#EDE6DC",
-        "muted": "#E4DACD",
-        "mutedForeground": "#5C524A",
-        "border": "#D8CDBF",
-        "accent": "#E4DACD",
-        "accentForeground": "#2B2420"
+        "secondary": "#2A0A10",
+        "secondaryForeground": "#FFFFFF",
+        "muted": "#F7E3E1",
+        "mutedForeground": "#6B4A4E",
+        "border": "#EAD5D4",
+        "accent": "#F7E3E1",
+        "accentForeground": "#2A0A10"
       },
       "dark": {
-        "background": "#1E1A17",
-        "foreground": "#F3EEE7",
-        "primary": "#A3B38F",
-        "primaryForeground": "#1E1A17",
-        "secondary": "#141110",
-        "secondaryForeground": "#EDE6DC",
-        "muted": "#2B2420",
-        "mutedForeground": "#BFB3A4",
-        "border": "#3A322C",
-        "accent": "#2B2420",
-        "accentForeground": "#F3EEE7"
+        "background": "#1B0A0D",
+        "foreground": "#F9EDEC",
+        "primary": "#B32A3F",
+        "primaryForeground": "#FFFFFF",
+        "secondary": "#0F0507",
+        "secondaryForeground": "#F9EDEC",
+        "muted": "#331419",
+        "mutedForeground": "#D3B4B5",
+        "border": "#4A262B",
+        "accent": "#331419",
+        "accentForeground": "#F9EDEC"
       }
     },
     "radius": {
-      "base": "0.125rem"
+      "base": "0rem"
     },
     "components": {
       "button": {
         "radius": {
-          "value": "2px"
+          "value": "0px"
         }
       },
       "card": {
@@ -118,6 +118,10 @@
         {
           "label": "Services",
           "href": "/services"
+        },
+        {
+          "label": "Shop",
+          "href": "/shop"
         },
         {
           "label": "Team",
@@ -210,72 +214,48 @@
     "home": {
       "hero": {
         "enabled": true,
-        "variant": "V3",
-        "slides": [
-          {
-            "image": {
-              "src": "https://placehold.co/1920x1080/3B332D/CFC4B6?text=Hero+photo",
-              "alt": "A client in the chair by the window"
-            }
-          },
-          {
-            "image": {
-              "src": "https://placehold.co/1920x1080/2E2722/CFC4B6?text=Hero+photo+2",
-              "alt": "Finished knotless braids"
-            },
-            "content": {
-              "heading": "Braids that sit light and last."
-            }
-          }
-        ],
-        "overlay": {
-          "className": "bg-gradient-to-t from-black/55 via-black/20 to-black/5"
+        "variant": "V2",
+        "image": {
+          "src": "https://images.unsplash.com/photo-1709810529099-0ce6102692df?w=2000&q=80&fm=jpg&fit=max",
+          "alt": "A woman with a full afro in a black jacket, against deep red"
         },
         "content": {
-          "eyebrow": "Hair · Braids · Nails · Lashes · Skin",
-          "heading": "Unhurried care for hair, nails and skin.",
+          "eyebrow": "",
+          "heading": "Book the chair. Take home the care.",
           "description": "",
           "cta": {
-            "label": "Book an appointment",
+            "label": "See free times",
             "href": "/services"
           }
         },
-        "autoplay": {
-          "enabled": true,
-          "intervalMs": 7000
+        "layout": {
+          "headingSize": "xl"
         },
         "bottomStrip": {
           "enabled": false,
           "text": ""
-        },
-        "layout": {
-          "heightClass": "h-[75vh] md:h-[88vh]",
-          "align": "left",
-          "headingSize": "xl",
-          "showArrows": true,
-          "showDots": true,
-          "headingStyle": "display"
         }
       },
       "sections": [
         {
-          "type": "intro",
-          "enabled": true,
-          "text": "A small studio where appointments start on time, your stylist remembers how you like it, and nobody rushes you out of the chair.",
-          "facts": ["Book online, pay a small deposit"]
-        },
-        {
           "type": "servicesMenu",
           "enabled": true,
-          "title": "Services",
+          "title": "What are you booking?",
           "linkLabel": "See every service",
           "linkHref": "/services",
           "maxPerCategory": 4
         },
         {
+          "type": "latestProducts",
+          "enabled": true,
+          "title": "From the shop",
+          "limit": 4,
+          "subtitle": "Collect it at your visit, or have it delivered."
+        },
+        {
           "type": "team",
           "enabled": true,
-          "title": "Team"
+          "title": "Who would you like?"
         },
         {
           "type": "workGallery",
@@ -285,23 +265,23 @@
           "linkHref": "",
           "items": [
             {
-              "src": "https://placehold.co/1200x1200/E4DACD/5C524A?text=Our+work+1",
+              "src": "https://images.unsplash.com/photo-1652095319417-4bf8a0de1a3d?w=1600&q=80&fm=jpg&fit=max",
               "alt": ""
             },
             {
-              "src": "https://placehold.co/600x600/E4DACD/5C524A?text=Our+work+2",
+              "src": "https://images.unsplash.com/photo-1657563920440-0ac6d8932f20?w=1600&q=80&fm=jpg&fit=max",
               "alt": ""
             },
             {
-              "src": "https://placehold.co/600x600/E4DACD/5C524A?text=Our+work+3",
+              "src": "https://images.unsplash.com/photo-1694000682374-f6d5bf8be8a3?w=1600&q=80&fm=jpg&fit=max",
               "alt": ""
             },
             {
-              "src": "https://placehold.co/600x600/E4DACD/5C524A?text=Our+work+4",
+              "src": "https://images.unsplash.com/photo-1640058909924-a5d943014d9c?w=1600&q=80&fm=jpg&fit=max",
               "alt": ""
             },
             {
-              "src": "https://placehold.co/600x600/E4DACD/5C524A?text=Our+work+5",
+              "src": "https://images.unsplash.com/photo-1602580404246-225af00637ac?w=1600&q=80&fm=jpg&fit=max",
               "alt": ""
             }
           ]
@@ -335,12 +315,6 @@
           }
         },
         {
-          "type": "visit",
-          "enabled": true,
-          "title": "Find us",
-          "whatsappUrl": ""
-        },
-        {
           "type": "policies",
           "enabled": true,
           "title": "Before you come",
@@ -362,10 +336,14 @@
           ]
         },
         {
-          "type": "latestProducts",
+          "type": "visit",
           "enabled": true,
-          "title": "For home",
-          "limit": 4
+          "title": "Come and see us",
+          "whatsappUrl": "",
+          "image": {
+            "src": "https://images.unsplash.com/photo-1761839256791-6a93f89fb8b0?w=1600&q=80&fm=jpg&fit=max",
+            "alt": "A stylist laughing as she wraps a client in a cape"
+          }
         }
       ]
     },
@@ -400,7 +378,7 @@
               "marketing": {
                 "media": {
                   "image": {
-                    "src": "https://placehold.co/1200x1500/E4DACD/5C524A?text=Studio+photo",
+                    "src": "https://images.unsplash.com/photo-1761839256791-6a93f89fb8b0?w=1400&q=80&fm=jpg&fit=max",
                     "alt": ""
                   }
                 }
@@ -425,7 +403,7 @@
               "marketing": {
                 "media": {
                   "image": {
-                    "src": "https://placehold.co/1200x1500/E4DACD/5C524A?text=Studio+photo",
+                    "src": "https://images.unsplash.com/photo-1761839256791-6a93f89fb8b0?w=1400&q=80&fm=jpg&fit=max",
                     "alt": ""
                   }
                 }

@@ -2,21 +2,28 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import type { StorefrontConfigV1 } from "@/config/types/types";
 import { MobileNav } from "@/themes/modave/layout/Header/ui/mobile-nav";
 import { HeaderIcons } from "@/themes/modave/layout/Header/ui/header-icons";
+import { isBookingHero } from "@/themes/booking/photos";
+import { realLogo } from "@/themes/adire/lib/names";
 import { isNavItemAllowed } from "@/shared/utils/header-menu";
+import { WRAP } from "../ui";
 import { withoutEmptyShop } from "./shop-links";
 
 type Props = { config: StorefrontConfigV1 };
 
-// Calla's header: the nav split either side of a centred logo, with Book
-// always at the right. No search; a booking site is browsed by service,
-// not searched. On a phone: menu, logo, Book.
+/**
+ * Suku's header: the name, the menu, the basket and Book, in the shop's own
+ * colour. On the homepage it lies over the hero, whose photo runs up behind
+ * it. No search: a booking site is browsed by service, not searched.
+ */
 export function SiteHeader({ config }: Props) {
+  const pathname = usePathname();
   const nav = config?.header?.nav;
   const ui = config?.ui?.headerMenu;
-  const logoUrl = config?.theme?.assets?.logoUrl;
+  const logoUrl = realLogo(config?.theme?.assets?.logoUrl) ?? undefined;
   const storeName = config?.store?.name ?? "";
 
   if (!nav?.enabled) return null;
@@ -25,15 +32,62 @@ export function SiteHeader({ config }: Props) {
     (nav.items ?? []).filter((item) => isNavItemAllowed(item, ui)),
     config,
   );
-  const half = Math.ceil(items.length / 2);
-  const left = items.slice(0, half);
-  const right = items.slice(half);
+  const overHero = pathname === "/" && isBookingHero(config.pages?.home?.hero);
 
   return (
-    <header className="relative z-40 border-b border-border bg-background text-foreground">
-      <div className="mx-auto grid h-16 max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-4 px-4 md:h-21 md:px-10">
-        <div className="flex items-center gap-7">
-          <div className="md:hidden">
+    <header
+      className={`relative z-40 text-primary-foreground ${overHero ? "" : "bg-primary"}`}
+    >
+      <div
+        className={`${WRAP} flex h-16 items-center justify-between gap-3 md:h-21 md:gap-8`}
+      >
+        <Link href="/" className="flex min-w-0 items-center">
+          {logoUrl ? (
+            // Most logos are drawn for white, so it brings its own.
+            <span className="relative block h-10 w-28 bg-background md:h-12 md:w-36">
+              <Image
+                src={logoUrl}
+                alt={storeName}
+                fill
+                sizes="160px"
+                className="object-contain p-1.5"
+                priority
+              />
+            </span>
+          ) : (
+            <span className="truncate font-heading text-[23px] leading-tight md:text-[28px]">
+              {storeName}
+            </span>
+          )}
+        </Link>
+
+        <nav
+          aria-label="Main"
+          className="hidden flex-wrap items-center gap-x-7 lg:flex"
+        >
+          {items.map((item) => (
+            <Link
+              key={`${item.href}:${item.label}`}
+              href={item.href}
+              className="text-[16px] font-medium underline-offset-[6px] hover:underline"
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="flex shrink-0 items-center gap-1 md:gap-4">
+          {/* On this colour the icons' usual grey hover would hide them. */}
+          <div className="max-md:[&_[aria-label=Account]]:hidden [&_button:hover]:bg-primary-foreground/15 [&_button:hover]:text-primary-foreground">
+            <HeaderIcons icons={{ ...nav.icons, search: false }} />
+          </div>
+          <Link
+            href="/services"
+            className="hidden min-h-12 items-center justify-center rounded-[var(--radius-button,0px)] bg-background px-6 text-[16px] font-semibold text-foreground hover:opacity-90 md:inline-flex"
+          >
+            Book
+          </Link>
+          <div className="lg:hidden [&_button:hover]:bg-primary-foreground/15 [&_button:hover]:text-primary-foreground [&>div]:flex!">
             <MobileNav
               items={items}
               extraLinks={nav.mobile?.extraLinks}
@@ -41,58 +95,6 @@ export function SiteHeader({ config }: Props) {
               storeName={storeName}
             />
           </div>
-          <nav aria-label="Main" className="hidden items-center gap-7 md:flex">
-            {left.map((item) => (
-              <Link
-                key={`${item.href}:${item.label}`}
-                href={item.href}
-                className="text-[15px] hover:text-muted-foreground"
-              >
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-        </div>
-
-        <Link href="/" className="flex items-center justify-center">
-          {logoUrl ? (
-            <span className="relative block h-10 w-32 md:h-12 md:w-36">
-              <Image
-                src={logoUrl}
-                alt={storeName}
-                fill
-                className="object-contain"
-                priority
-              />
-            </span>
-          ) : (
-            <span className="font-heading text-2xl leading-none md:text-[32px]">
-              {storeName}
-            </span>
-          )}
-        </Link>
-
-        <div className="flex items-center justify-end gap-6">
-          <nav aria-label="More" className="hidden items-center gap-7 md:flex">
-            {right.map((item) => (
-              <Link
-                key={`${item.href}:${item.label}`}
-                href={item.href}
-                className="text-[15px] hover:text-muted-foreground"
-              >
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-          <div className="hidden md:block">
-            <HeaderIcons icons={{ ...nav.icons, search: false }} />
-          </div>
-          <Link
-            href="/services"
-            className="inline-flex min-h-11 items-center justify-center rounded-[var(--radius-button,2px)] bg-primary px-5 text-[15px] font-medium text-primary-foreground hover:opacity-90"
-          >
-            Book
-          </Link>
         </div>
       </div>
     </header>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import type {
   StorefrontService,
@@ -9,15 +10,91 @@ import type {
 import { formatServicePrice } from "@/features/Services/ui/service-card";
 import { formatDuration } from "@/features/Services/lib/format-duration";
 import { groupServices } from "@/themes/calla/services/services-menu";
-import { ClockIcon } from "../ui/icons";
-import { LABEL } from "../ui/section";
 
 const ALL = "__all__";
 
+/** One service: its photo when it has one, what it is, the price and Book. */
+function ServiceRow({
+  service: s,
+  withId,
+}: {
+  service: StorefrontService;
+  withId?: string;
+}) {
+  const line = [
+    formatDuration(s.durationMinutes),
+    s.depositPercent ? `${s.depositPercent}% deposit` : null,
+  ]
+    .filter(Boolean)
+    .join(", ");
+  return (
+    <Link
+      href={`/services/${s.slug}${withId ? `?with=${withId}` : ""}`}
+      className="group flex items-center gap-3.5 border-t border-border py-4 md:gap-6 md:py-4.5"
+    >
+      {s.imageUrl ? (
+        <span className="relative block size-18 shrink-0 overflow-hidden rounded-xl bg-muted md:size-26">
+          <Image
+            src={s.imageUrl}
+            alt=""
+            fill
+            sizes="104px"
+            className="object-cover"
+          />
+        </span>
+      ) : null}
+      <span className="min-w-0 flex-1">
+        <span className="block text-[18px] leading-snug font-semibold tracking-[-0.01em] md:text-[21px]">
+          {s.name}
+        </span>
+        {s.description ? (
+          <span className="mt-0.5 line-clamp-2 text-[16px] leading-normal text-muted-foreground max-md:hidden">
+            {s.description}
+          </span>
+        ) : null}
+        <span className="mt-1 block text-[15px] text-muted-foreground">
+          {line}
+        </span>
+      </span>
+      <span className="flex shrink-0 flex-col items-end gap-2">
+        <span className="text-[17px] font-semibold md:text-[18px]">
+          {formatServicePrice(s)}
+        </span>
+        <span className="text-[16px] font-semibold text-primary underline underline-offset-4 group-hover:decoration-2">
+          {s.isBookableOnline ? "Book" : "Ask us"}
+        </span>
+      </span>
+    </Link>
+  );
+}
+
+const ROWS = "grid gap-x-14 md:grid-cols-2";
+
+/** The homepage's services: a few per category, two across, no headings. */
+export function ServiceRows({
+  services,
+  categories,
+  limit,
+}: {
+  services: StorefrontService[];
+  categories: StorefrontServiceCategory[];
+  /** Services per category; all of them when unset. */
+  limit?: number;
+}) {
+  return (
+    <div className={ROWS}>
+      {groupServices(services, categories)
+        .flatMap((g) => g.items.slice(0, limit || undefined))
+        .map((s) => (
+          <ServiceRow key={s.id} service={s} />
+        ))}
+    </div>
+  );
+}
+
 /**
- * Clair's services and prices: a row per service (name and a line about
- * it, how long, the price and any deposit, and Book), under its category.
- * Pills along the top narrow it to one category.
+ * Asiko's services and prices: a row per service, two across, under its
+ * category. Buttons along the top narrow it to one category.
  */
 export function ClairServiceList({
   services,
@@ -42,7 +119,7 @@ export function ClairServiceList({
         <div
           role="tablist"
           aria-label="Service categories"
-          className="-mx-4 mb-2 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0 [&::-webkit-scrollbar]:hidden"
+          className="-mx-5 mb-2 flex gap-2 overflow-x-auto px-5 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0 [&::-webkit-scrollbar]:hidden"
         >
           {[{ id: ALL, name: "All" }, ...named].map((g) => {
             const on = active === g.id;
@@ -53,10 +130,10 @@ export function ClairServiceList({
                 role="tab"
                 aria-selected={on}
                 onClick={() => setActive(g.id)}
-                className={`min-h-10 shrink-0 rounded-full border px-4.5 text-sm font-medium ${
+                className={`min-h-11 shrink-0 cursor-pointer rounded-lg px-4.5 text-[16px] font-medium ${
                   on
-                    ? "border-foreground bg-foreground text-background"
-                    : "border-border bg-background hover:border-foreground"
+                    ? "bg-foreground text-background"
+                    : "bg-secondary text-secondary-foreground hover:bg-accent"
                 }`}
               >
                 {g.name}
@@ -69,59 +146,15 @@ export function ClairServiceList({
       {shown.map((group) => (
         <div key={group.id}>
           {group.name ? (
-            <h3 className={`${LABEL} mt-10 border-b border-foreground pb-3`}>
+            <h3 className="mt-10 mb-4 text-[22px] font-semibold tracking-[-0.01em]">
               {group.name}
             </h3>
           ) : null}
-          {group.items.map((s) => {
-            const href = `/services/${s.slug}${withId ? `?with=${withId}` : ""}`;
-            return (
-              <div
-                key={s.id}
-                className="flex items-center justify-between gap-4 border-b border-border py-4 md:grid md:grid-cols-[minmax(0,1fr)_140px_150px_96px] md:gap-5 md:py-5.5"
-              >
-                <div className="min-w-0">
-                  <Link
-                    href={href}
-                    className="text-base font-semibold hover:underline md:text-lg"
-                  >
-                    {s.name}
-                  </Link>
-                  {s.description ? (
-                    <p className="mt-1 hidden text-[15px] leading-normal text-muted-foreground md:line-clamp-2 md:block">
-                      {s.description}
-                    </p>
-                  ) : null}
-                  <p className="mt-0.5 text-sm text-muted-foreground md:hidden">
-                    {formatDuration(s.durationMinutes)} ·{" "}
-                    {formatServicePrice(s)}
-                  </p>
-                </div>
-                <div className="hidden items-center gap-1.5 text-[15px] md:flex">
-                  <ClockIcon className="size-4" />
-                  {formatDuration(s.durationMinutes)}
-                </div>
-                <div className="hidden md:block">
-                  <div className="text-[17px] font-semibold">
-                    {formatServicePrice(s)}
-                  </div>
-                  {s.depositPercent ? (
-                    <div className="mt-0.5 text-[13px] text-muted-foreground">
-                      {s.depositPercent}% deposit
-                    </div>
-                  ) : null}
-                </div>
-                <div className="shrink-0">
-                  <Link
-                    href={href}
-                    className="inline-flex min-h-10 items-center justify-center rounded-full border border-border px-4 text-sm font-semibold hover:bg-muted"
-                  >
-                    Book
-                  </Link>
-                </div>
-              </div>
-            );
-          })}
+          <div className={ROWS}>
+            {group.items.map((s) => (
+              <ServiceRow key={s.id} service={s} withId={withId} />
+            ))}
+          </div>
         </div>
       ))}
     </div>

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { VisitSectionV1 } from "@/config/types/pages/Home/home-sections.types";
 import { getBookingProfile } from "@/features/Services/actions/booking-profile";
@@ -7,12 +8,14 @@ import {
   groupOpeningHours,
 } from "@/features/Services/lib/opening-hours";
 import { resolveMapEmbedUrl } from "@/features/Contact/lib/map-embed-url";
-import { SECTION, WRAP } from "./section-heading";
+import { realPicture } from "@/themes/adire/lib/names";
+import { BUTTON_DARK, BUTTON_OUTLINE, H2, PAGE_SECTION, WRAP } from "../../ui";
 
 /**
  * Where to find the business and when it's open, from the booking
- * profile, beside a map of the address. Hidden when neither an address nor
- * any opening hours are set. Also Calla's /contact page.
+ * profile, beside a photo of the place or else a map. Hidden when neither
+ * an address nor any opening hours are set. Also Suku's /contact page,
+ * which always has the map.
  */
 export default async function VisitSection({
   config,
@@ -39,27 +42,27 @@ export default async function VisitSection({
     config.whatsappUrl?.trim() ||
     (chatPhone ? `https://wa.me/${chatPhone.replace(/\D/g, "")}` : null);
 
-  const mapUrl = resolveMapEmbedUrl(config.mapEmbedUrl, address ?? undefined);
+  const photo = asPage ? null : realPicture(config.image?.src);
+  const mapUrl = photo
+    ? null
+    : resolveMapEmbedUrl(config.mapEmbedUrl, address ?? undefined);
   const directionsUrl = address
     ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`
     : null;
 
   return (
-    <section id="visit" className={asPage ? "py-14 md:py-20" : SECTION}>
+    <section id="visit" className={asPage ? "py-14 md:py-20" : PAGE_SECTION}>
       <div
-        className={`${WRAP} grid items-stretch gap-10 md:grid-cols-2 md:gap-18`}
+        className={`${WRAP} grid items-center gap-9 md:gap-14 ${
+          photo || mapUrl ? "md:grid-cols-[4fr_3fr]" : "max-w-3xl!"
+        }`}
       >
-        <div>
-          <Title className="mb-10 font-heading text-[44px] leading-none md:text-[64px]">
-            {config.title || "Find us"}
-          </Title>
+        <div className="py-2">
+          <Title className={H2}>{config.title || "Come and see us"}</Title>
 
           {address ? (
             <>
-              <p className="mb-3 text-[13px] uppercase tracking-[0.14em] text-muted-foreground">
-                Address
-              </p>
-              <p className="mb-9 text-lg leading-relaxed">
+              <p className="mt-5 text-[19px] leading-normal">
                 {address}
                 {profile?.location?.directions ? (
                   <>
@@ -73,34 +76,27 @@ export default async function VisitSection({
 
           {hasHours ? (
             <>
-              <p className="mb-3 text-[13px] uppercase tracking-[0.14em] text-muted-foreground">
-                Hours
-              </p>
-              <dl className="mb-10">
+              <dl className="mt-6 border-b border-border">
                 {groupOpeningHours(profile!.hours).map((row) => (
                   <div
                     key={row.days}
-                    className="flex items-baseline gap-3 py-2 text-[17px]"
+                    className="flex justify-between gap-4 border-t border-border py-3 text-[17px]"
                   >
                     <dt>{row.days}</dt>
-                    <span
-                      aria-hidden="true"
-                      className="flex-1 -translate-y-1 border-b border-dotted border-muted-foreground/60"
-                    />
-                    <dd>{row.time}</dd>
+                    <dd className="font-semibold">{row.time}</dd>
                   </div>
                 ))}
               </dl>
             </>
           ) : null}
 
-          <div className="flex flex-wrap gap-3">
+          <div className="mt-7 flex flex-wrap gap-3">
             {whatsappUrl ? (
               <Link
                 href={whatsappUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex min-h-12 items-center rounded-[var(--radius-button,2px)] bg-primary px-6 text-[15px] font-medium text-primary-foreground hover:opacity-90"
+                className={BUTTON_DARK}
               >
                 Message on WhatsApp
               </Link>
@@ -110,16 +106,27 @@ export default async function VisitSection({
                 href={directionsUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex min-h-12 items-center rounded-[var(--radius-button,2px)] border border-foreground px-6 text-[15px] font-medium hover:bg-foreground hover:text-background"
+                className={BUTTON_OUTLINE}
               >
-                Directions
+                Get directions
               </Link>
             ) : null}
           </div>
         </div>
 
+        {photo ? (
+          <div className="relative aspect-4/3 self-center overflow-hidden bg-muted md:order-first">
+            <Image
+              src={photo}
+              alt={config.image?.alt ?? ""}
+              fill
+              sizes="(min-width: 768px) 57vw, 100vw"
+              className="object-cover"
+            />
+          </div>
+        ) : null}
         {mapUrl ? (
-          <div className="min-h-90 overflow-hidden bg-muted md:min-h-130">
+          <div className="min-h-90 overflow-hidden bg-muted md:order-first md:min-h-120">
             <iframe
               src={mapUrl}
               title={`Map of ${address ?? "our location"}`}

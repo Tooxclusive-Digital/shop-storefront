@@ -20,11 +20,10 @@ const SOCIAL_LABEL: Record<string, string> = {
   whatsapp: "WhatsApp",
 };
 
-const LABEL =
-  "mb-2.5 text-[13px] font-semibold tracking-[0.08em] uppercase text-muted-foreground";
+const LABEL = "mb-2.5 text-[15px] font-semibold";
 
 /**
- * Clair de Lune's footer: a light band, the store's name and blurb, the
+ * Asiko's footer: a dark band, the store's name and blurb, the
  * merchant's link columns, their social accounts as words, then the
  * copyright line. Same footer data as every theme.
  */
@@ -39,8 +38,8 @@ export function Footer({ config, footer }: Props) {
   const social = (footer.social ?? []).filter((s) => s.href?.trim());
 
   return (
-    <footer className="bg-secondary text-secondary-foreground">
-      <div className="mx-auto max-w-300 px-4 pt-14 pb-10 md:px-8 md:pt-16">
+    <footer className="bg-foreground text-background">
+      <div className="mx-auto max-w-[1280px] px-5 pt-14 pb-8 md:px-10">
         <div className="grid grid-cols-2 gap-8 md:grid-cols-4">
           <div className="col-span-2 space-y-3 md:col-span-1">
             <Link href="/" className="block text-xl font-bold tracking-tight">
@@ -64,7 +63,10 @@ export function Footer({ config, footer }: Props) {
               <ul className="space-y-2.5 text-[15px]">
                 {col.links.map((link) => (
                   <li key={`${link.href}:${link.label}`}>
-                    <Link href={link.href} className="hover:text-foreground">
+                    <Link
+                      href={link.href}
+                      className="underline-offset-4 hover:underline"
+                    >
                       {link.label}
                     </Link>
                   </li>
@@ -83,7 +85,7 @@ export function Footer({ config, footer }: Props) {
                       href={s.href}
                       target="_blank"
                       rel="noreferrer"
-                      className="hover:text-foreground"
+                      className="underline-offset-4 hover:underline"
                     >
                       {SOCIAL_LABEL[s.platform] ?? s.platform}
                     </a>
@@ -94,7 +96,7 @@ export function Footer({ config, footer }: Props) {
           ) : null}
         </div>
 
-        <div className="mt-12 flex flex-col justify-between gap-3 border-t border-border pt-6 text-sm text-muted-foreground sm:flex-row">
+        <div className="mt-12 flex flex-col justify-between gap-3 border-t border-background/20 pt-6 text-sm opacity-85 sm:flex-row">
           <p>
             © {year} {config.store.name}
           </p>

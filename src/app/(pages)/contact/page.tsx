@@ -24,7 +24,7 @@ export default async function ContactPage({
 }) {
   const config = await getStorefrontConfig();
 
-  // Calla: where to find the studio, its hours and a map (its "Visit"),
+  // Suku: where to find the studio, its hours and a map (its "Visit"),
   // then a message form; from "Enquire now", about that service.
   if (isBookingTheme(config.meta?.themeKey)) {
     const { service: slug } = await searchParams;

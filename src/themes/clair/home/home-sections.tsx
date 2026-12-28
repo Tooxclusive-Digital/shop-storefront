@@ -14,13 +14,15 @@ import {
   listServices,
 } from "@/features/Services/actions/services";
 import { getBookingProfile } from "@/features/Services/actions/booking-profile";
-import { ClairServiceList } from "../services/service-list";
+import { realPhotos } from "@/themes/booking/photos";
+import { ServiceRows } from "../services/service-list";
+import { ShopSection } from "../shop/shop-section";
 import { ClairTeamGrid } from "../team/team-grid";
 import ClairVisitSection from "./visit-section";
 import { SECTION, SectionHeading, WRAP } from "../ui/section";
 
 // The merchant's statement under the hero. Today's hours and the area are
-// already in Clair's hero, so only the facts they added themselves show.
+// already in Asiko's hero, so only the facts they added themselves show.
 function IntroSection({ config }: { config: IntroSectionV1 }) {
   if (config.enabled === false || !config.text?.trim()) return null;
   const facts = (config.facts ?? []).filter((f) => f?.trim());
@@ -36,7 +38,7 @@ function IntroSection({ config }: { config: IntroSectionV1 }) {
             {facts.map((fact) => (
               <span
                 key={fact}
-                className="rounded-full border border-border px-4 py-1.5 text-sm text-muted-foreground"
+                className="rounded-lg bg-secondary px-4 py-2 text-[15px] text-secondary-foreground"
               >
                 {fact}
               </span>
@@ -59,8 +61,16 @@ async function ServicesSection({ config }: { config: ServicesMenuSectionV1 }) {
   return (
     <section id="services" className={`${SECTION} scroll-mt-6`}>
       <div className={WRAP}>
-        <SectionHeading title={config.title || "Services and prices"} />
-        <ClairServiceList services={services} categories={categories} />
+        <SectionHeading
+          title={config.title || "Services and prices"}
+          linkLabel={config.linkLabel || "See every service"}
+          linkHref={config.linkHref || "/services"}
+        />
+        <ServiceRows
+          services={services}
+          categories={categories}
+          limit={config.maxPerCategory}
+        />
       </div>
     </section>
   );
@@ -75,7 +85,7 @@ async function TeamSection({ config }: { config: TeamSectionV1 }) {
   return (
     <section id="team" className={SECTION}>
       <div className={WRAP}>
-        <SectionHeading title={config.title || "Team"} />
+        <SectionHeading title={config.title || "The team"} />
         <ClairTeamGrid team={team} />
       </div>
     </section>
@@ -84,7 +94,7 @@ async function TeamSection({ config }: { config: TeamSectionV1 }) {
 
 // Six on the homepage; every photo is on /gallery.
 function WorkSection({ config }: { config: WorkGallerySectionV1 }) {
-  const all = (config.items ?? []).filter((i) => i.src);
+  const all = realPhotos(config.items);
   const items = all.slice(0, 6);
   if (config.enabled === false || !items.length) return null;
   const link =
@@ -106,7 +116,7 @@ function WorkSection({ config }: { config: WorkGallerySectionV1 }) {
           {items.map((item, i) => (
             <div
               key={`${item.src}:${i}`}
-              className="relative aspect-4/3 overflow-hidden rounded-[20px] bg-muted"
+              className="relative aspect-4/3 overflow-hidden rounded-[14px] bg-muted"
             >
               <Image
                 src={item.src}
@@ -134,11 +144,11 @@ function ReviewsSection({ config }: { config: TestimonialsSectionV1 }) {
         <div className="grid gap-7 md:grid-cols-3 md:gap-10">
           {items.map((t, i) => (
             <figure key={`${t.name}:${i}`}>
-              <blockquote className="mb-4 text-[19px] leading-normal">
-                “{t.quote}”
+              <blockquote className="mb-3 text-[20px] leading-[1.4] font-medium text-pretty">
+                {t.quote}
               </blockquote>
-              <figcaption className="text-sm text-muted-foreground">
-                {[t.name, t.role].filter(Boolean).join(" · ")}
+              <figcaption className="text-[16px] text-muted-foreground">
+                {[t.name, t.role].filter(Boolean).join(", ")}
               </figcaption>
             </figure>
           ))}
@@ -164,7 +174,7 @@ function PoliciesSection({ config }: { config: PoliciesSectionV1 }) {
           {items.map((item) => (
             <div key={item.title}>
               <h3 className="mb-2 text-[17px] font-semibold">{item.title}</h3>
-              <p className="text-[15px] leading-relaxed text-muted-foreground">
+              <p className="text-[16px] leading-normal text-muted-foreground">
                 {item.text}
               </p>
             </div>
@@ -176,10 +186,10 @@ function PoliciesSection({ config }: { config: PoliciesSectionV1 }) {
 }
 
 /**
- * Clair de Lune renders the booking sections itself and hands every other
- * type (product rails and the like) to modave's dispatcher one at a time,
- * so the merchant's order holds across both. A merchant's sections are
- * never dropped: one written on Calla (the intro, say) shows here too.
+ * Asiko renders the booking and shop sections itself and hands every other
+ * type to modave's dispatcher one at a time, so the merchant's order holds
+ * across both. A merchant's sections are
+ * never dropped: one written on Suku (the intro, say) shows here too.
  */
 export function HomeSections({ sections }: { sections?: HomeSectionV1[] }) {
   if (!sections?.length) return null;
@@ -203,6 +213,10 @@ export function HomeSections({ sections }: { sections?: HomeSectionV1[] }) {
             return <ClairVisitSection key={key} config={section} />;
           case "policies":
             return <PoliciesSection key={key} config={section} />;
+          case "latestProducts":
+          case "bestSellersProducts":
+          case "onSaleProducts":
+            return <ShopSection key={key} config={section} />;
           default:
             return <ModaveHomeSections key={key} sections={[section]} />;
         }

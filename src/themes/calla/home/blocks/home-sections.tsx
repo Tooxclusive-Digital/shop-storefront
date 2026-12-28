@@ -7,10 +7,11 @@ import WorkGallerySection from "./work-gallery-section";
 import VisitSection from "./visit-section";
 import PoliciesSection from "./policies-section";
 import TestimonialsSection from "./testimonials-section";
+import { ShopSection } from "../../shop/shop-section";
 
-// Calla renders the booking sections itself and hands every other type
-// (product rails and the like) to modave's dispatcher one at a time, so
-// the merchant's section order holds across both.
+// Suku renders the booking and shop sections itself and hands every other
+// type to modave's dispatcher one at a time, so the merchant's section
+// order holds across both.
 export function HomeSections({ sections }: { sections?: HomeSectionV1[] }) {
   if (!sections?.length) return null;
 
@@ -33,6 +34,10 @@ export function HomeSections({ sections }: { sections?: HomeSectionV1[] }) {
             return <PoliciesSection key={key} config={section} />;
           case "testimonials":
             return <TestimonialsSection key={key} config={section} />;
+          case "latestProducts":
+          case "bestSellersProducts":
+          case "onSaleProducts":
+            return <ShopSection key={key} config={section} />;
           default:
             return <ModaveHomeSections key={key} sections={[section]} />;
         }

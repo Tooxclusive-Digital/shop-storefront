@@ -648,7 +648,7 @@ function StoreChatPanel({
             : `Ask ${agent.name}${unread ? ", 1 new message" : ""}`
         }
         // The bottom gives way to a theme's bar fixed along the bottom of
-        // a phone (--sf-chat-fab-bottom, set by Clair).
+        // a phone (--sf-chat-fab-bottom, set by Asiko).
         className={`fixed bottom-[var(--sf-chat-fab-bottom,1rem)] right-6 z-50 flex h-14 items-center rounded-full bg-primary pl-2 text-primary-foreground shadow-lg ring-1 ring-black/5 transition-[padding,filter] duration-300 hover:brightness-110 motion-safe:animate-chat-pop ${compact ? "pr-2" : "pr-5"} ${open ? "max-sm:hidden" : ""}`}
       >
         <span

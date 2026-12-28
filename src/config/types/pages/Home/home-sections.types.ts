@@ -50,7 +50,7 @@ export type HomeSectionV1 =
   | HomeStoresSectionV1;
 
 /* ------------------------------------------------------------------ */
-/* Booking themes (Calla, Clair de Lune). The live data (services,    */
+/* Booking themes (Suku and Asiko). The live data (services,          */
 /* team, hours, address) comes from the backend; these only hold the */
 /* words and images a merchant writes.                                */
 /* ------------------------------------------------------------------ */
@@ -102,6 +102,8 @@ export type VisitSectionV1 = {
   whatsappUrl?: string;
   /** Overrides the map built from the address. */
   mapEmbedUrl?: string;
+  /** The place itself; shown instead of the map on the homepage. */
+  image?: { src?: string; alt?: string };
 };
 
 /** Deposit, changes and lateness, in brief, linking to the full terms. */
@@ -943,6 +945,11 @@ export type HomeStoresSectionV1 = {
   title: string;
   text?: string;
   image: HomePictureV1;
-  stores: { name: string; address: string; phone?: string; mapsHref?: string }[];
+  stores: {
+    name: string;
+    address: string;
+    phone?: string;
+    mapsHref?: string;
+  }[];
   hours?: string;
 };

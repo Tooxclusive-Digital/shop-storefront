@@ -36,7 +36,7 @@ const TEXT_LINK =
 const INPUT =
   "mt-2 h-12 rounded-[var(--radius-button,2px)] border-border bg-transparent text-base";
 
-// Whole amounts without ".00", as on Calla's menu: ₦4,000, not ₦4,000.00.
+// Whole amounts without ".00", as on Suku's menu: ₦4,000, not ₦4,000.00.
 const money = (minor: number, currency: string) =>
   formatMoneyFromMinor(minor, currency).replace(/([.,])00(?=\D*$)/, "");
 
@@ -109,7 +109,7 @@ function StepHeading({
 }
 
 /**
- * Calla's booking panel: flat and ruled rather than boxed, in the theme's
+ * Suku's booking panel: flat and ruled rather than boxed, in the theme's
  * heading face. "Who" (only when two or more people do the service), then
  * "When" as a week of dates and the times free that day, then the guest's
  * details, add-ons and confirm. The logic is the shared useBookingFlow, so
@@ -123,6 +123,8 @@ export function CallaBookingPanel({
   staff = [],
   hours = [],
   chosenStaffId,
+  chosenDate,
+  chosenAt,
   timezone,
 }: {
   service: StorefrontService;
@@ -134,6 +136,9 @@ export function CallaBookingPanel({
   hours?: StorefrontOpeningHours[];
   /** Who to start with chosen, arriving from their "Book with" link. */
   chosenStaffId?: string;
+  /** The day and time picked before arriving here. */
+  chosenDate?: string;
+  chosenAt?: string;
   /** The studio's timezone (IANA), from its booking profile. */
   timezone?: string | null;
 }) {
@@ -149,6 +154,8 @@ export function CallaBookingPanel({
     addons,
     staff,
     initialStaffId: chosenStaffId,
+    initialDate: chosenDate,
+    initialAt: chosenAt,
   });
 
   // A step change can leave the guest scrolled past a shorter step (on a

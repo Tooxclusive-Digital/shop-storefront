@@ -25,7 +25,7 @@
       "galleryVariant": "V2",
       "showWishlistButton": true,
       "productDetails": {
-        "context": "QUOTE",
+        "context": "CART",
         "variant": "V2",
         "showInfoSections": false
       },
@@ -53,50 +53,50 @@
       "darkClass": "dark"
     },
     "fonts": {
-      "sans": "Instrument Sans, ui-sans-serif, system-ui, sans-serif",
-      "heading": "Instrument Sans, ui-sans-serif, system-ui, sans-serif",
-      "mono": "Instrument Sans, ui-sans-serif, system-ui, sans-serif"
+      "sans": "Hanken Grotesk, ui-sans-serif, system-ui, sans-serif",
+      "heading": "Hanken Grotesk, ui-sans-serif, system-ui, sans-serif",
+      "mono": "Hanken Grotesk, ui-sans-serif, system-ui, sans-serif"
     },
     "colors": {
       "light": {
         "background": "#FFFFFF",
-        "foreground": "#111111",
-        "primary": "#1E4D3A",
+        "foreground": "#14202A",
+        "primary": "#93431A",
         "primaryForeground": "#FFFFFF",
-        "secondary": "#F5F5F2",
-        "secondaryForeground": "#2B2B28",
-        "muted": "#ECEAE4",
-        "mutedForeground": "#4B4B47",
-        "border": "#EAEAE6",
-        "accent": "#F5F5F2",
-        "accentForeground": "#111111"
+        "secondary": "#EAF0F3",
+        "secondaryForeground": "#14202A",
+        "muted": "#EAF0F3",
+        "mutedForeground": "#4B5A65",
+        "border": "#D5DEE4",
+        "accent": "#B1C7D4",
+        "accentForeground": "#14202A"
       },
       "dark": {
-        "background": "#111311",
-        "foreground": "#F4F4F1",
-        "primary": "#8FC4A8",
-        "primaryForeground": "#0E1A14",
-        "secondary": "#1A1C1A",
-        "secondaryForeground": "#E6E6E1",
-        "muted": "#222522",
-        "mutedForeground": "#A9A9A3",
-        "border": "#2C2F2C",
-        "accent": "#1A1C1A",
-        "accentForeground": "#F4F4F1"
+        "background": "#10181F",
+        "foreground": "#EEF3F6",
+        "primary": "#E0935F",
+        "primaryForeground": "#14202A",
+        "secondary": "#1B2730",
+        "secondaryForeground": "#EEF3F6",
+        "muted": "#1B2730",
+        "mutedForeground": "#AEBDC7",
+        "border": "#2E3D48",
+        "accent": "#2B3F4C",
+        "accentForeground": "#EEF3F6"
       }
     },
     "radius": {
-      "base": "0.75rem"
+      "base": "0.625rem"
     },
     "components": {
       "button": {
         "radius": {
-          "value": "999px"
+          "value": "10px"
         }
       },
       "card": {
         "radius": {
-          "value": "20px"
+          "value": "14px"
         }
       }
     }
@@ -120,6 +120,10 @@
           "href": "/services"
         },
         {
+          "label": "Shop",
+          "href": "/shop"
+        },
+        {
           "label": "Team",
           "href": "/team"
         },
@@ -130,10 +134,6 @@
         {
           "label": "Visit",
           "href": "/contact"
-        },
-        {
-          "label": "Shop",
-          "href": "/shop"
         }
       ],
       "icons": {
@@ -216,25 +216,25 @@
         "enabled": true,
         "variant": "V2",
         "image": {
-          "src": "https://placehold.co/1200x1500/ECEAE4/55534D?text=Hero+photo",
-          "alt": "A finished silk press in natural light"
+          "src": "https://images.unsplash.com/photo-1658497714148-eb009d3ea195?w=2000&q=80&fm=jpg&fit=max",
+          "alt": "A smiling woman with braids gathered in a high bun"
         },
         "content": {
-          "eyebrow": "Hair, braids, nails and lashes in Lekki, Lagos",
-          "heading": "Look after yourself. We’ll keep the time.",
-          "description": "Silk presses, knotless braids, gel nails and lash sets at our Lekki studio. Pick a service and a time, and you’re booked.",
+          "eyebrow": "",
+          "heading": "Pick a time. We’ll be ready.",
+          "description": "",
           "cta": {
-            "label": "Book an appointment",
+            "label": "All services",
             "href": "/services"
           }
+        },
+        "layout": {
+          "headingSize": "lg",
+          "imagePosition": "right"
         },
         "bottomStrip": {
           "enabled": false,
           "text": ""
-        },
-        "layout": {
-          "imagePosition": "right",
-          "headingSize": "lg"
         }
       },
       "sections": [
@@ -244,42 +244,49 @@
           "title": "Services and prices",
           "linkLabel": "See every service",
           "linkHref": "/services",
-          "maxPerCategory": 4
+          "maxPerCategory": 2
+        },
+        {
+          "type": "latestProducts",
+          "enabled": true,
+          "title": "Add it to your visit",
+          "limit": 5,
+          "subtitle": "Order now and collect it when you come. We deliver too."
         },
         {
           "type": "team",
           "enabled": true,
-          "title": "Team"
+          "title": "The team"
         },
         {
           "type": "workGallery",
           "enabled": true,
-          "title": "Recent work",
+          "title": "Our work",
           "linkLabel": "More on Instagram",
           "linkHref": "",
           "items": [
             {
-              "src": "https://placehold.co/1200x900/ECEAE4/55534D?text=Recent+work+1",
+              "src": "https://images.unsplash.com/photo-1658497728970-eba825ff0959?w=1600&q=80&fm=jpg&fit=max",
               "alt": ""
             },
             {
-              "src": "https://placehold.co/1200x900/ECEAE4/55534D?text=Recent+work+2",
+              "src": "https://images.unsplash.com/photo-1609535895148-cf9f5c446290?w=1600&q=80&fm=jpg&fit=max",
               "alt": ""
             },
             {
-              "src": "https://placehold.co/1200x900/ECEAE4/55534D?text=Recent+work+3",
+              "src": "https://images.unsplash.com/photo-1793004536847-fd0379e425be?w=1600&q=80&fm=jpg&fit=max",
               "alt": ""
             },
             {
-              "src": "https://placehold.co/1200x900/ECEAE4/55534D?text=Recent+work+4",
+              "src": "https://images.unsplash.com/photo-1640058886861-12d7b444e0b5?w=1600&q=80&fm=jpg&fit=max",
               "alt": ""
             },
             {
-              "src": "https://placehold.co/1200x900/ECEAE4/55534D?text=Recent+work+5",
+              "src": "https://images.unsplash.com/photo-1653758265969-b048bb0b328a?w=1600&q=80&fm=jpg&fit=max",
               "alt": ""
             },
             {
-              "src": "https://placehold.co/1200x900/ECEAE4/55534D?text=Recent+work+6",
+              "src": "https://images.unsplash.com/photo-1657563920440-0ac6d8932f20?w=1600&q=80&fm=jpg&fit=max",
               "alt": ""
             }
           ]
@@ -313,12 +320,6 @@
           }
         },
         {
-          "type": "visit",
-          "enabled": true,
-          "title": "Visit the studio",
-          "whatsappUrl": ""
-        },
-        {
           "type": "policies",
           "enabled": true,
           "title": "Before you book",
@@ -340,10 +341,14 @@
           ]
         },
         {
-          "type": "latestProducts",
+          "type": "visit",
           "enabled": true,
-          "title": "Take the care home",
-          "limit": 4
+          "title": "Find us",
+          "whatsappUrl": "",
+          "image": {
+            "src": "https://images.unsplash.com/photo-1695527081827-fdbc4e77be9b?w=1600&q=80&fm=jpg&fit=max",
+            "alt": "A bright studio with a wash chair and a tall plant"
+          }
         }
       ]
     },
@@ -378,7 +383,7 @@
               "marketing": {
                 "media": {
                   "image": {
-                    "src": "https://placehold.co/1200x1500/ECEAE4/55534D?text=Studio+photo",
+                    "src": "https://images.unsplash.com/photo-1695527081827-fdbc4e77be9b?w=1400&q=80&fm=jpg&fit=max",
                     "alt": ""
                   }
                 }
@@ -403,7 +408,7 @@
               "marketing": {
                 "media": {
                   "image": {
-                    "src": "https://placehold.co/1200x1500/ECEAE4/55534D?text=Studio+photo",
+                    "src": "https://images.unsplash.com/photo-1695527081827-fdbc4e77be9b?w=1400&q=80&fm=jpg&fit=max",
                     "alt": ""
                   }
                 }

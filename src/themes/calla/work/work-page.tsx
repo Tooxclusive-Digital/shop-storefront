@@ -1,9 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { WorkGallerySectionV1 } from "@/config/types/pages/Home/home-sections.types";
+import { realPhotos } from "@/themes/booking/photos";
 
 /**
- * Calla's /gallery: every photo from the homepage's "Our work" section,
+ * Suku's /gallery: every photo from the homepage's "Our work" section,
  * three across, square. The homepage shows the first five.
  */
 export function CallaWorkPage({
@@ -11,7 +12,7 @@ export function CallaWorkPage({
 }: {
   section: WorkGallerySectionV1 | undefined;
 }) {
-  const items = (section?.items ?? []).filter((i) => i.src);
+  const items = realPhotos(section?.items);
   const title = section?.title || "Our work";
   const link =
     section?.linkLabel && section?.linkHref
@@ -19,9 +20,9 @@ export function CallaWorkPage({
       : null;
 
   return (
-    <section className="mx-auto max-w-7xl px-4 py-14 md:px-10 md:py-20">
+    <section className="mx-auto max-w-[1280px] px-5 py-14 md:px-10 md:py-20">
       <div className="mb-10 flex flex-wrap items-end justify-between gap-4 md:mb-12">
-        <h1 className="font-heading text-[44px] leading-none md:text-[64px]">
+        <h1 className="font-heading text-[38px] leading-[1.05] md:text-[52px]">
           {title}
         </h1>
         {link ? (

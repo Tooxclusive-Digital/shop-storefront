@@ -1,14 +1,15 @@
 import Image from "next/image";
 import type { WorkGallerySectionV1 } from "@/config/types/pages/Home/home-sections.types";
+import { realPhotos } from "@/themes/booking/photos";
 import { SectionHeading, WRAP } from "../ui/section";
 
-/** Clair's /gallery: every photo from the homepage's work section. */
+/** Asiko's /gallery: every photo from the homepage's work section. */
 export function ClairWorkPage({
   section,
 }: {
   section: WorkGallerySectionV1 | undefined;
 }) {
-  const items = (section?.items ?? []).filter((i) => i.src);
+  const items = realPhotos(section?.items);
 
   return (
     <section className={`${WRAP} py-10 md:py-16`}>
@@ -23,7 +24,7 @@ export function ClairWorkPage({
           {items.map((item, i) => (
             <div
               key={`${item.src}:${i}`}
-              className="relative aspect-4/3 overflow-hidden rounded-[20px] bg-muted"
+              className="relative aspect-4/3 overflow-hidden rounded-[14px] bg-muted"
             >
               <Image
                 src={item.src}

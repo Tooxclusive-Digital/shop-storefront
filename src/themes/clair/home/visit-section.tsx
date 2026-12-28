@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { VisitSectionV1 } from "@/config/types/pages/Home/home-sections.types";
 import { getBookingProfile } from "@/features/Services/actions/booking-profile";
@@ -8,12 +9,13 @@ import {
 } from "@/features/Services/lib/opening-hours";
 import { resolveMapEmbedUrl } from "@/features/Contact/lib/map-embed-url";
 import { storeWhatsAppUrl } from "../layout/whatsapp";
-import { BUTTON, BUTTON_GHOST, H2, LABEL, SECTION, WRAP } from "../ui/section";
+import { realPicture } from "@/themes/adire/lib/names";
+import { BUTTON_GHOST, BUTTON_INK, H2, WRAP } from "../ui/section";
 
 /**
- * The map beside the address, opening hours and a way to get in touch,
+ * The map, or a photo of the place, beside the address, opening hours and a way to get in touch,
  * from the booking profile. Hidden without an address or hours. Also
- * Clair's /contact page, where the title is the page's h1.
+ * Asiko's /contact page, which always has the map.
  */
 export default async function ClairVisitSection({
   config,
@@ -34,81 +36,89 @@ export default async function ClairVisitSection({
   // number, so the button isn't lost for want of entering it twice.
   const whatsappUrl =
     config.whatsappUrl?.trim() || storeWhatsAppUrl(await getStorefrontConfig());
-  const mapUrl = resolveMapEmbedUrl(config.mapEmbedUrl, address ?? undefined);
+  const photo = asPage ? null : realPicture(config.image?.src);
+  const mapUrl = photo
+    ? null
+    : resolveMapEmbedUrl(config.mapEmbedUrl, address ?? undefined);
   const directionsUrl = address
     ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`
     : null;
 
   return (
-    <section id="visit" className={asPage ? "py-10 md:py-16" : SECTION}>
+    <section id="visit" className="bg-accent text-accent-foreground">
       <div
-        className={`${WRAP} grid items-start gap-8 md:grid-cols-2 md:gap-14`}
+        className={
+          photo || mapUrl ? "grid md:grid-cols-[6fr_5fr]" : `${WRAP} max-w-3xl!`
+        }
       >
-        {mapUrl ? (
-          <div className="h-72 overflow-hidden rounded-[20px] bg-muted md:h-105">
-            <iframe
-              src={mapUrl}
-              title={`Map of ${address ?? "our location"}`}
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-              className="size-full border-0"
+        {photo ? (
+          <div className="relative min-h-80 md:min-h-130">
+            <Image
+              src={photo}
+              alt={config.image?.alt ?? ""}
+              fill
+              sizes="(min-width: 768px) 55vw, 100vw"
+              className="object-cover"
             />
           </div>
+        ) : mapUrl ? (
+          <iframe
+            src={mapUrl}
+            title={`Map of ${address ?? "our location"}`}
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+            className="h-80 w-full border-0 bg-muted md:h-full md:min-h-130"
+          />
         ) : null}
 
-        <div className={mapUrl ? "" : "md:col-span-2"}>
-          <Title className={`${H2} mb-8`}>
-            {config.title || "Visit the studio"}
-          </Title>
+        <div className="px-5 py-14 md:px-16 md:py-18">
+          <Title className={H2}>{config.title || "Find us"}</Title>
 
           {address ? (
-            <>
-              <p className={`${LABEL} mb-2.5`}>Address</p>
-              <p className="mb-7 text-[17px] leading-normal">
-                {address}
-                {profile?.location?.directions ? (
-                  <>
-                    <br />
-                    {profile.location.directions}
-                  </>
-                ) : null}
-              </p>
-            </>
+            <p className="mt-4 text-[19px] leading-normal">
+              {address}
+              {profile?.location?.directions ? (
+                <>
+                  <br />
+                  {profile.location.directions}
+                </>
+              ) : null}
+            </p>
           ) : null}
 
           {hasHours ? (
-            <>
-              <p className={`${LABEL} mb-2.5`}>Opening hours</p>
-              <dl className="mb-8 grid grid-cols-[minmax(0,10rem)_1fr] gap-y-2.5 text-base">
-                {groupOpeningHours(profile!.hours).map((row) => (
-                  <div key={row.days} className="contents">
-                    <dt className="text-muted-foreground">{row.days}</dt>
-                    <dd className="font-medium">{row.time}</dd>
-                  </div>
-                ))}
-              </dl>
-            </>
+            <dl className="mt-6 max-w-100 text-[17px]">
+              {groupOpeningHours(profile!.hours).map((row) => (
+                <div
+                  key={row.days}
+                  className="flex justify-between gap-4 border-t border-accent-foreground/25 py-3"
+                >
+                  <dt>{row.days}</dt>
+                  <dd className="font-semibold">{row.time}</dd>
+                </div>
+              ))}
+            </dl>
           ) : null}
 
-          <div className="flex flex-wrap gap-3">
-            {whatsappUrl ? (
-              <Link
-                href={whatsappUrl}
-                target="_blank"
-                rel="noreferrer"
-                className={BUTTON}
-              >
-                Message on WhatsApp
-              </Link>
-            ) : null}
+          <div className="mt-6 flex flex-wrap gap-3">
             {directionsUrl ? (
               <Link
                 href={directionsUrl}
                 target="_blank"
                 rel="noreferrer"
-                className={BUTTON_GHOST}
+                className={BUTTON_INK}
               >
                 Get directions
+              </Link>
+            ) : null}
+            {whatsappUrl ? (
+              <Link
+                href={whatsappUrl}
+                target="_blank"
+                rel="noreferrer"
+                className={`${BUTTON_GHOST} text-foreground`}
+              >
+                Message on WhatsApp
               </Link>
             ) : null}
           </div>

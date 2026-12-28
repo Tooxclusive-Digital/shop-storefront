@@ -60,17 +60,23 @@ export const ALL_BOOKING_STEPS: BookingStep[] = [
   "confirm",
 ];
 
+/** A linked day, when it is a real one and not in the past. */
+const startDate = (day?: string) =>
+  day && /^\d{4}-\d{2}-\d{2}$/.test(day) && day >= todayISO() ? day : null;
+
 /**
  * Everything a booking takes, apart from how it looks: the steps, the
  * times for a date, who it's with, the guest's details, add-ons, the
  * resumable draft and the submit. Each theme's booking panel draws it its
- * own way (Andrea and the default theme: BookingFlow; Calla: its own).
+ * own way (Andrea and the default theme: BookingFlow; Suku: its own).
  */
 export function useBookingFlow({
   service,
   addons,
   staff = [],
   initialStaffId,
+  initialDate,
+  initialAt,
 }: {
   service: StorefrontService;
   addons: StorefrontServiceAddon[];
@@ -79,6 +85,10 @@ export function useBookingFlow({
   staff?: StorefrontTeamMember[];
   /** Someone to start with chosen (one of `staff`). */
   initialStaffId?: string;
+  /** The day to open on (YYYY-MM-DD), from a link. A past one is ignored. */
+  initialDate?: string;
+  /** The time to have chosen on that day (a slot's startAt), if still free. */
+  initialAt?: string;
 }) {
   const [activeStep, setActiveStep] = useState<BookingStep>("datetime");
 
@@ -91,7 +101,8 @@ export function useBookingFlow({
   );
 
   // Step 1: date & time
-  const [date, setDate] = useState(todayISO());
+  const linkedDate = startDate(initialDate);
+  const [date, setDate] = useState(() => linkedDate ?? todayISO());
   const [slots, setSlots] = useState<AvailableSlot[]>([]);
   const [slotsLoading, setSlotsLoading] = useState(false);
   const [selectedSlot, setSelectedSlot] = useState<AvailableSlot | null>(null);
@@ -116,8 +127,9 @@ export function useBookingFlow({
   // from, so there's nothing to key this off besides the slug matching.
   const [pendingSlotRestore, setPendingSlotRestore] = useState<{
     startAt: string;
-    resourceId: string;
-  } | null>(null);
+    /** Left out: whoever is free then. */
+    resourceId?: string;
+  } | null>(linkedDate && initialAt ? { startAt: initialAt } : null);
   const [hasRestored, setHasRestored] = useState(false);
 
   useEffect(() => {
@@ -127,14 +139,16 @@ export function useBookingFlow({
     const draft = loadBookingDraft();
     if (!draft || draft.serviceSlug !== service.slug) return;
 
-    setDate(draft.date);
+    // Arriving with a day picked, that day wins over the saved one.
+    if (!linkedDate) {
+      setDate(draft.date);
+      if (draft.selectedSlot) setPendingSlotRestore(draft.selectedSlot);
+    }
     setGuestName(draft.guestName);
     setGuestEmail(draft.guestEmail);
     setGuestPhone(draft.guestPhone);
     setSelectedAddonIds(draft.selectedAddonIds);
     setAddonResponses(draft.addonResponses);
-    if (draft.selectedSlot) setPendingSlotRestore(draft.selectedSlot);
-
     toast.info("Picked up where you left off.");
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -197,7 +211,8 @@ export function useBookingFlow({
           const match = fetchedSlots.find(
             (s) =>
               s.startAt === pendingSlotRestore.startAt &&
-              s.resourceId === pendingSlotRestore.resourceId,
+              (!pendingSlotRestore.resourceId ||
+                s.resourceId === pendingSlotRestore.resourceId),
           );
           // Still available — restore it silently. If it's gone (someone
           // else booked it, or it fell off the schedule), do nothing and

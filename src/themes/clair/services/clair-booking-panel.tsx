@@ -68,11 +68,11 @@ function byPartOfDay(slots: AvailableSlot[], timeZone?: string) {
 }
 
 /**
- * Clair de Lune's booking card, beside the service's details: a step at a
+ * Asiko's booking card, beside the service's details: a step at a
  * time with a progress bar ("Step 1 of 3"). Who and when first, as chips,
  * a week of days and the free times by part of day; then the guest's
  * details, any add-ons, and confirm. The logic is the shared
- * useBookingFlow, so it books (and takes payment) exactly as Calla does.
+ * useBookingFlow, so it books (and takes payment) exactly as Suku does.
  */
 export function ClairBookingPanel({
   service,
@@ -82,6 +82,8 @@ export function ClairBookingPanel({
   staff = [],
   hours = [],
   chosenStaffId,
+  chosenDate,
+  chosenAt,
   timezone,
 }: {
   service: StorefrontService;
@@ -93,6 +95,9 @@ export function ClairBookingPanel({
   hours?: StorefrontOpeningHours[];
   /** Who to start with chosen, arriving from their "Book with" link. */
   chosenStaffId?: string;
+  /** The day and time picked before arriving here. */
+  chosenDate?: string;
+  chosenAt?: string;
   /** The studio's timezone (IANA), from its booking profile. */
   timezone?: string | null;
 }) {
@@ -103,6 +108,8 @@ export function ClairBookingPanel({
     addons,
     staff,
     initialStaffId: chosenStaffId,
+    initialDate: chosenDate,
+    initialAt: chosenAt,
   });
 
   // A step change can leave the guest scrolled past a shorter step (on a
@@ -161,7 +168,7 @@ export function ClairBookingPanel({
     <aside
       ref={panelRef}
       aria-label="Book this service"
-      className="scroll-mt-6 rounded-3xl border border-border bg-background p-5 md:sticky md:top-6 md:p-7"
+      className="scroll-mt-6 rounded-2xl border border-border bg-background p-5 md:sticky md:top-6 md:p-7"
     >
       {b.activeStep !== "done" ? (
         <>
@@ -212,13 +219,13 @@ export function ClairBookingPanel({
                       role="radio"
                       aria-checked={on}
                       onClick={() => b.chooseStaff(m.id)}
-                      className={`inline-flex min-h-11 items-center gap-2 rounded-full border bg-background py-1.5 pr-4 pl-1.5 text-[15px] font-medium ${
+                      className={`inline-flex min-h-11 items-center gap-2 rounded-xl border bg-background py-1.5 pr-4 pl-1.5 text-[15px] font-medium ${
                         on
                           ? "border-foreground shadow-[inset_0_0_0_1px_var(--foreground)]"
                           : "border-border hover:border-foreground"
                       }`}
                     >
-                      <span className="relative inline-flex size-8 items-center justify-center overflow-hidden rounded-full bg-muted text-xs font-semibold text-muted-foreground">
+                      <span className="relative inline-flex size-8 items-center justify-center overflow-hidden rounded-lg bg-muted text-xs font-semibold text-muted-foreground">
                         {m.id === "any" ? (
                           <PeopleIcon className="size-4" />
                         ) : m.avatarUrl ? (
@@ -254,7 +261,7 @@ export function ClairBookingPanel({
                 aria-label="Earlier dates"
                 disabled={weekStart <= today}
                 onClick={() => setWeekAnchor(toDateKey(addDays(weekStart, -7)))}
-                className="inline-flex size-10 items-center justify-center rounded-full border border-border hover:bg-muted disabled:opacity-40"
+                className="inline-flex size-10 items-center justify-center rounded-[10px] border border-border hover:bg-muted disabled:opacity-40"
               >
                 <ChevronLeft className="size-4.5" aria-hidden />
               </button>
@@ -262,7 +269,7 @@ export function ClairBookingPanel({
                 type="button"
                 aria-label="Later dates"
                 onClick={() => setWeekAnchor(toDateKey(addDays(weekStart, 7)))}
-                className="inline-flex size-10 items-center justify-center rounded-full border border-border hover:bg-muted"
+                className="inline-flex size-10 items-center justify-center rounded-[10px] border border-border hover:bg-muted"
               >
                 <ChevronRight className="size-4.5" aria-hidden />
               </button>
@@ -291,7 +298,7 @@ export function ClairBookingPanel({
                     setWeekAnchor(toDateKey(weekStart));
                     b.setDate(key);
                   }}
-                  className={`flex flex-col items-center gap-0.5 rounded-2xl border py-2.5 ${
+                  className={`flex flex-col items-center gap-0.5 rounded-xl border py-2.5 ${
                     on
                       ? "border-foreground bg-foreground text-background"
                       : past || closed
@@ -341,7 +348,7 @@ export function ClairBookingPanel({
                         type="button"
                         aria-pressed={on}
                         onClick={() => b.setSelectedSlot(slot)}
-                        className={`min-h-11 rounded-xl border text-[15px] font-medium ${
+                        className={`min-h-11 rounded-lg border text-[15px] font-medium ${
                           on
                             ? "border-foreground bg-foreground text-background"
                             : "border-border hover:border-foreground"
@@ -573,7 +580,7 @@ export function ClairBookingPanel({
                             role="radio"
                             aria-checked={on}
                             onClick={() => b.setBookingMethod(m)}
-                            className={`min-h-11 rounded-full border px-4 text-[15px] font-medium ${
+                            className={`min-h-11 rounded-lg border px-4 text-[15px] font-medium ${
                               on
                                 ? "border-foreground bg-foreground text-background"
                                 : "border-border hover:border-foreground"
