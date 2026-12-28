@@ -17,6 +17,8 @@ export const GRID_4 =
 const BUTTON_BASE =
   "inline-flex min-h-12 cursor-pointer items-center justify-center rounded-[var(--radius-button,0px)] px-6 text-[16px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-current disabled:cursor-not-allowed disabled:opacity-50";
 
+/** In the shop's colour. */
+export const BUTTON_PRIMARY = `${BUTTON_BASE} bg-primary text-primary-foreground hover:opacity-90`;
 export const BUTTON_DARK = `${BUTTON_BASE} bg-secondary text-secondary-foreground hover:opacity-90`;
 export const BUTTON_OUTLINE = `${BUTTON_BASE} border-[1.5px] border-foreground text-foreground hover:bg-foreground hover:text-background`;
 /** In the page's own colour, for on top of the shop's colour. */

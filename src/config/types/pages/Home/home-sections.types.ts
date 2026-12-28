@@ -38,6 +38,7 @@ export type HomeSectionV1 =
   | WorkGallerySectionV1
   | VisitSectionV1
   | PoliciesSectionV1
+  | GetTheLookSectionV1
   | ShopTheLookSectionV1
   | TextColumnsSectionV1
   | ShopByPriceSectionV1
@@ -114,6 +115,25 @@ export type PoliciesSectionV1 = {
   linkLabel?: string;
   linkHref?: string;
   items?: { title: string; text: string }[];
+};
+
+/** A service and the products that go with it (Suku). Names, prices and stock
+ * are the shop's own; this says which ones and why. */
+export type GetTheLookSectionV1 = {
+  type: "getTheLook";
+  enabled?: boolean;
+  title?: string;
+  subtitle?: string;
+  /** Instead of the service's own photo. */
+  image?: { src?: string; alt?: string };
+  serviceSlug?: string;
+  items?: {
+    productSlug: string;
+    /** What it does for the look, e.g. "A few drops, twice a week". */
+    note?: string;
+  }[];
+  /** Borrowed from the theme's sample shop. */
+  is_sample?: boolean;
 };
 
 export type TopCategoriesSectionV1 = {
