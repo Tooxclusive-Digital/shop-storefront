@@ -2,6 +2,7 @@ import type { HomeSectionV1 } from "@/config/types/pages/Home/home-sections.type
 import { HomeSections as ModaveHomeSections } from "@/themes/modave/home/blocks/home-sections";
 import IntroSection from "./intro-section";
 import ServicesMenuSection from "./services-menu-section";
+import GetTheLookSection from "./get-the-look-section";
 import TeamSection from "./team-section";
 import WorkGallerySection from "./work-gallery-section";
 import VisitSection from "./visit-section";
@@ -24,6 +25,8 @@ export function HomeSections({ sections }: { sections?: HomeSectionV1[] }) {
             return <IntroSection key={key} config={section} />;
           case "servicesMenu":
             return <ServicesMenuSection key={key} config={section} />;
+          case "getTheLook":
+            return <GetTheLookSection key={key} config={section} />;
           case "team":
             return <TeamSection key={key} config={section} />;
           case "workGallery":
