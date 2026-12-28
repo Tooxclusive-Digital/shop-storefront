@@ -10,6 +10,7 @@ import {
 import { ProductPrice } from "@/themes/adire/product/product-price";
 import { PRODUCT_IMAGE_PLACEHOLDER } from "@/shared/constants/images";
 import { SectionHeading, WRAP } from "../ui/section";
+import { SampleTag } from "@/features/preview/sample-tag";
 
 function ProductCard({ product, big }: { product: Product; big?: boolean }) {
   return (
@@ -41,6 +42,7 @@ function ProductCard({ product, big }: { product: Product; big?: boolean }) {
             className="object-cover"
           />
         </Link>
+        <SampleTag of={product} />
         <AddToBasket
           product={product}
           icon={<Plus className="size-5" aria-hidden="true" />}

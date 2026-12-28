@@ -23,6 +23,8 @@ export type StorefrontService = {
   sortOrder: number;
   isActive: boolean;
   isBookableOnline: boolean;
+  /** Borrowed from the theme's sample shop, until the shop opens. */
+  is_sample?: boolean;
 };
 
 // Mirrors the storefront categories list response shape from

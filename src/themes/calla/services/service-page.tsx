@@ -13,6 +13,7 @@ import { CallaServiceGallery } from "./service-gallery";
 import { ServiceFeaturesList } from "@/features/Services/ui/service-features-list";
 import { formatServicePrice } from "@/features/Services/ui/service-card";
 import { formatDuration } from "@/features/Services/lib/format-duration";
+import { SampleTag } from "@/features/preview/sample-tag";
 
 /**
  * Suku's service page: the photos tall on one side (one at a time, with
@@ -66,6 +67,7 @@ export function CallaServicePage({
       </p>
       <h1 className="font-heading text-[44px] leading-none text-balance md:text-[64px]">
         {service.name}
+        <SampleTag of={service} inline />
       </h1>
       <p className="mt-5 flex flex-wrap gap-x-[18px] gap-y-1.5 border-b border-border pb-6 text-base">
         {meta.map((m, i) => (

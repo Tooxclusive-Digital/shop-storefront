@@ -21,6 +21,7 @@ import {
 import { useCanSeePrice } from "@/shared/hooks/use-can-see-price";
 import { useHasHover } from "@/shared/hooks/use-has-hover";
 import { cleanPriceHtml } from "@/shared/utils/cleanPriceHtml";
+import { SampleTag } from "@/features/preview/sample-tag";
 
 const WishlistButton = dynamic(
   () =>
@@ -159,6 +160,7 @@ export function ProductCardHoverActions({
       >
         {/* Image */}
         <div className="relative w-full aspect-square overflow-hidden">
+          <SampleTag of={quickViewProduct} />
           {showTagLabel && (
             <span
               className="

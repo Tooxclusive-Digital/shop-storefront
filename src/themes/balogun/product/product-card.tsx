@@ -15,6 +15,7 @@ import { comesIn, percentOff } from "../lib/product-words";
 import { cardCorners, photoCorners, tagCorners } from "../lib/styles";
 import { AddButton } from "./add-button";
 import { Price } from "./price";
+import { SampleTag } from "@/features/preview/sample-tag";
 
 const tag = `absolute top-2 left-2 px-2 py-[3px] text-[14px] leading-tight font-bold ${tagCorners}`;
 
@@ -128,6 +129,7 @@ export function ProductCard({
           </span>
         ) : null}
 
+        <SampleTag of={product} />
         {hasHover ? (
           <span className="absolute top-2 right-2 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 has-[[aria-pressed=true]]:opacity-100 motion-reduce:transition-none">
             <SaveButton

@@ -25,7 +25,11 @@ export async function fetchRemoteStorefrontConfig(): Promise<StorefrontConfigRes
   const host = hostHeader["X-Store-Host"] ?? "";
   const previewToken = hostHeader["X-Preview-Token"];
 
-  const qs = new URLSearchParams({ host });
+  const qs = new URLSearchParams({
+    host,
+    // This storefront warns that a shop hasn't opened, so it may show one.
+    unopened: "1",
+  });
   if (previewToken) qs.set("preview_token", previewToken);
 
   const res = await storefrontFetchSafe<StorefrontConfigV1>(
