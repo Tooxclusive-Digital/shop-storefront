@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import type { StorefrontAnalyticsIntegration } from "../types/analytics.types";
-import { useCookieChoice } from "../lib/cookie-choice";
+import { readCookieChoice, useCookieChoice } from "../lib/cookie-choice";
 import { startTool, stopTool, type TrackingTool } from "../lib/tracking-tools";
 import { CookieBanner } from "./cookie-banner";
 
@@ -20,8 +20,11 @@ const TOOLS = Object.keys(ID_FIELD) as TrackingTool[];
  */
 export default function AnalyticsScripts({
   integrations,
+  privacyHref,
 }: {
   integrations: StorefrontAnalyticsIntegration[];
+  /** The store's privacy policy, when it has one. */
+  privacyHref?: string;
 }) {
   const choice = useCookieChoice();
 
@@ -36,14 +39,16 @@ export default function AnalyticsScripts({
   const asks = connected.some((c) => c.id && c.asksFirst);
 
   useEffect(() => {
-    // Runs again with the shopper's saved answer straight after the first
-    // render, when `choice` can still read as unanswered.
+    // Read afresh: on the first render `choice` is always null, saved
+    // answer or not, and a tool that doesn't ask would start for someone
+    // who has declined.
+    const answer = readCookieChoice();
     for (const { tool, id, asksFirst } of connected) {
-      if (!id || (asks && choice === "declined")) stopTool(tool);
-      else if (!asksFirst || choice === "accepted") startTool(tool, id);
+      if (!id || (asks && answer === "declined")) stopTool(tool);
+      else if (!asksFirst || answer === "accepted") startTool(tool, id);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [choice, integrations]);
 
-  return asks ? <CookieBanner /> : null;
+  return asks ? <CookieBanner privacyHref={privacyHref} /> : null;
 }

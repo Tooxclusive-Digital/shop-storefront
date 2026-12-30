@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Button } from "@/shared/ui/button";
 import { useHydrated } from "@/shared/hooks/use-hydrated";
 import { saveCookieChoice, useCookieChoice } from "../lib/cookie-choice";
@@ -9,7 +10,7 @@ import { saveCookieChoice, useCookieChoice } from "../lib/cookie-choice";
  * answered, without covering the page. Phones: above the themes' bottom
  * tab bars. Accept and Decline look alike on purpose: neither is pushed.
  */
-export function CookieBanner() {
+export function CookieBanner({ privacyHref }: { privacyHref?: string }) {
   const hydrated = useHydrated();
   const choice = useCookieChoice();
   if (!hydrated || choice) return null;
@@ -22,6 +23,14 @@ export function CookieBanner() {
       <p className="text-sm">
         We&apos;d like to use cookies to see how the shop is used and which ads
         bring people here. The shop works the same either way.
+        {privacyHref ? (
+          <>
+            {" "}
+            <Link href={privacyHref} className="underline underline-offset-4">
+              Privacy policy
+            </Link>
+          </>
+        ) : null}
       </p>
       <div className="mt-3 flex gap-2">
         <Button
