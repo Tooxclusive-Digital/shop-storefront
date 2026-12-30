@@ -1,5 +1,7 @@
 import { getStorefrontConfig } from "@/config/runtime/get-storefront-config";
 import type { Metadata } from "next";
+import { isEditMode } from "@/features/edit-mode/edit-mode";
+import { nameSections } from "@/features/edit-mode/part";
 import { buildMetadata } from "@/shared/seo/build-metadata";
 import { AboutSections } from "@/features/About/blocks/about-sections";
 import { LsahomeAboutPage } from "@/themes/lsahome/about/about-page";
@@ -36,7 +38,13 @@ export default async function AboutPage() {
 
   return (
     <div>
-      <AboutSections sections={about?.sections} />
+      <AboutSections
+        sections={nameSections(
+          "about",
+          about?.sections,
+          await isEditMode(config),
+        )}
+      />
     </div>
   );
 }

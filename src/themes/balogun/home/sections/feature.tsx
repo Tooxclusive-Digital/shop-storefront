@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { Part, partName } from "@/features/edit-mode/part";
 import type { FeatureShowcaseSectionV1 } from "@/config/types/pages/Home/home-sections.types";
 import { getProductBySlugWithVariations } from "@/features/Products/actions/products";
 import { cardProps } from "../../../adire/lib/card-props";
@@ -70,7 +71,9 @@ export function Features({
       <section
         className={`${container} grid gap-5 lg:grid-cols-[minmax(0,1fr)_auto]`}
       >
-        <FeatureTile config={shown[0]} wide />
+        <Part name={partName(shown[0])}>
+          <FeatureTile config={shown[0]} wide />
+        </Part>
         <Suspense
           fallback={
             <div className={`bg-secondary lg:w-[270px] ${bandCorners}`} />
@@ -86,7 +89,9 @@ export function Features({
       className={`${container} grid gap-3 lg:gap-[18px] ${shown.length > 1 ? "md:grid-cols-2" : ""}`}
     >
       {shown.map((f, i) => (
-        <FeatureTile key={i} config={f} wide={shown.length === 1} />
+        <Part key={i} name={partName(f)}>
+          <FeatureTile config={f} wide={shown.length === 1} />
+        </Part>
       ))}
     </section>
   );

@@ -1,3 +1,4 @@
+import { partOf } from "@/features/edit-mode/part";
 import type {
   HomeSectionV1,
   LocalGallerySectionV1,
@@ -23,9 +24,11 @@ export function HomeSections({ sections }: { sections?: HomeSectionV1[] }) {
 
   return (
     <div>
-      {localGallerySections.map((section, idx) => (
-        <LocalGallery key={`localGallery-${idx}`} config={section} />
-      ))}
+      {localGallerySections.map(
+        partOf((section, idx) => (
+          <LocalGallery key={`localGallery-${idx}`} config={section} />
+        )),
+      )}
       <ModaveHomeSections sections={otherSections} />
     </div>
   );

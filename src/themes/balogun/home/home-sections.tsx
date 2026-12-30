@@ -1,3 +1,4 @@
+import { partName } from "@/features/edit-mode/part";
 import { Suspense, type ReactNode } from "react";
 import type {
   FeatureShowcaseSectionV1,
@@ -72,7 +73,7 @@ function render(section: HomeSectionV1): ReactNode {
 const isOn = (section: HomeSectionV1) =>
   !("enabled" in section && section.enabled === false);
 
-type Block = { key: string; content: ReactNode };
+type Block = { key: string; part?: string; content: ReactNode };
 
 /** Two photo sections one after the other stand side by side. */
 function blocksOf(sections: HomeSectionV1[]): Block[] {
@@ -83,7 +84,7 @@ function blocksOf(sections: HomeSectionV1[]): Block[] {
     const key = `${section.type}-${id}`;
     if (section.type !== "featureShowcase") {
       pair = null;
-      blocks.push({ key, content: render(section) });
+      blocks.push({ key, part: partName(section), content: render(section) });
       return;
     }
     if (pair && pair.features.length < 2 && !section.productSlug) {
@@ -92,6 +93,7 @@ function blocksOf(sections: HomeSectionV1[]): Block[] {
     }
     const features = [section];
     pair = section.productSlug ? null : { key, features };
+    // Each photo carries its own mark: see Features.
     blocks.push({ key, content: <Features features={features} /> });
   });
   return blocks;
@@ -104,9 +106,9 @@ export function HomeSections({ sections }: { sections?: HomeSectionV1[] }) {
   return (
     // Spacing by gap, so a section with nothing to show leaves no hole.
     <div className="flex flex-col gap-8 pt-8 pb-10 lg:gap-14 lg:pt-[52px] lg:pb-[72px]">
-      {blocksOf(on).map(({ key, content }) => (
+      {blocksOf(on).map(({ key, part, content }) => (
         // Lets a wide row scroll inside the column instead of stretching it.
-        <div key={key} className="min-w-0 empty:hidden">
+        <div key={key} data-part={part} className="min-w-0 empty:hidden">
           {content}
         </div>
       ))}

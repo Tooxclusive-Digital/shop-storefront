@@ -104,6 +104,8 @@ export function Hero({ hero }: { hero?: HeroConfigV1 }) {
     ...(slides ? slides[activeSlide]?.content : undefined),
   };
 
+  if (hero?.enabled === false) return null;
+
   return (
     <section className="w-full">
       <div className={`relative w-full ${heightClass} overflow-hidden`}>

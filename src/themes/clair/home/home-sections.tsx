@@ -1,3 +1,4 @@
+import { partOf } from "@/features/edit-mode/part";
 import Image from "next/image";
 import type {
   HomeSectionV1,
@@ -222,31 +223,35 @@ export function HomeSections({ sections }: { sections?: HomeSectionV1[] }) {
 
   return (
     <div>
-      {sections.map((section, idx) => {
-        const key = `${section.type}-${idx}`;
-        switch (section.type) {
-          case "intro":
-            return <IntroSection key={key} config={section} />;
-          case "servicesMenu":
-            return <ServicesSection key={key} config={section} />;
-          case "team":
-            return <TeamSection key={key} config={section} />;
-          case "workGallery":
-            return <WorkSection key={key} config={section} />;
-          case "testimonials":
-            return <ReviewsSection key={key} config={section} />;
-          case "visit":
-            return <ClairVisitSection key={key} config={section} note={note} />;
-          case "policies":
-            return <PoliciesSection key={key} config={section} />;
-          case "latestProducts":
-          case "bestSellersProducts":
-          case "onSaleProducts":
-            return <ShopSection key={key} config={section} />;
-          default:
-            return <ModaveHomeSections key={key} sections={[section]} />;
-        }
-      })}
+      {sections.map(
+        partOf((section, idx) => {
+          const key = `${section.type}-${idx}`;
+          switch (section.type) {
+            case "intro":
+              return <IntroSection key={key} config={section} />;
+            case "servicesMenu":
+              return <ServicesSection key={key} config={section} />;
+            case "team":
+              return <TeamSection key={key} config={section} />;
+            case "workGallery":
+              return <WorkSection key={key} config={section} />;
+            case "testimonials":
+              return <ReviewsSection key={key} config={section} />;
+            case "visit":
+              return (
+                <ClairVisitSection key={key} config={section} note={note} />
+              );
+            case "policies":
+              return <PoliciesSection key={key} config={section} />;
+            case "latestProducts":
+            case "bestSellersProducts":
+            case "onSaleProducts":
+              return <ShopSection key={key} config={section} />;
+            default:
+              return <ModaveHomeSections key={key} sections={[section]} />;
+          }
+        }),
+      )}
     </div>
   );
 }

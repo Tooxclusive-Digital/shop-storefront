@@ -1,5 +1,7 @@
 import { getStorefrontConfig } from "@/config/runtime/get-storefront-config";
 import type { Metadata } from "next";
+import { isEditMode } from "@/features/edit-mode/edit-mode";
+import { nameSections } from "@/features/edit-mode/part";
 import { buildMetadata } from "@/shared/seo/build-metadata";
 import { ContactSections } from "@/features/Contact/blocks/contact-sections";
 import type { VisitSectionV1 } from "@/config/types/pages/Home/home-sections.types";
@@ -41,7 +43,13 @@ export default async function ContactPage({
 
   return (
     <div>
-      <ContactSections sections={config.pages?.contact?.sections} />
+      <ContactSections
+        sections={nameSections(
+          "contact",
+          config.pages?.contact?.sections,
+          await isEditMode(config),
+        )}
+      />
     </div>
   );
 }
