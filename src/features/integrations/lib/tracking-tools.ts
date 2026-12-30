@@ -87,7 +87,7 @@ function startGoogleAnalytics(measurementId: string) {
 function startMetaPixel(pixelId: string) {
   if (!window.fbq) {
     const fbq: any = function () {
-      if (fbq.callMethod) fbq.callMethod.apply(fbq, arguments);
+      if (fbq.callMethod) fbq.callMethod(...arguments);
       else fbq.queue.push(arguments);
     };
     fbq.push = fbq;
