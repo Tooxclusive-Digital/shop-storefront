@@ -48,6 +48,7 @@ export const refreshCartAndHydrate = createAsyncThunk(
 
         return {
           slug: String(it?.slug ?? ""),
+          productId: it?.productId ?? null,
           variantId: isBundleLine
             ? `${it.variantId}#${it.id}`
             : (it?.variantId ?? null),

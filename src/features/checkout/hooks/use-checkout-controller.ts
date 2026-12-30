@@ -22,6 +22,10 @@ import {
   usePaystackCheckout,
   waitForPayment,
 } from "@/features/checkout/hooks/use-paystack-checkout";
+import {
+  noteOrderPlaced,
+  trackCheckoutStarted,
+} from "@/features/integrations/lib/shop-events";
 import { useMoney } from "@/shared/hooks/use-money";
 import { useDisplayCurrency } from "@/features/display-currency/hooks/use-display-currency";
 import {
@@ -207,6 +211,7 @@ export function useCheckoutController(checkoutId: string) {
 
       if (result.state === "paid") {
         dispatch(refreshCartAndHydrate());
+        noteOrderPlaced(result.orderId);
         router.push(`/order/${result.orderId}`);
         return;
       }
@@ -340,6 +345,20 @@ export function useCheckoutController(checkoutId: string) {
 
   const checkout = checkoutQuery.data;
   const isLoading = checkoutQuery.isLoading;
+
+  useEffect(() => {
+    if (!checkout?.id) return;
+    trackCheckoutStarted(
+      checkout.id,
+      (checkout.items ?? []).map((it: any) => ({
+        id: it.productId ?? it.serviceId,
+        name: String(it.name ?? "Item"),
+        price: Number(it.unitPrice ?? 0),
+        quantity: Number(it.quantity ?? 1),
+      })),
+      checkout.currency ?? storeCurrencyCode,
+    );
+  }, [checkout, storeCurrencyCode]);
 
   // Puts back what the shopper already gave this checkout — after a
   // refresh, or coming back to it later — instead of an empty form. Once
@@ -906,6 +925,8 @@ export function useCheckoutController(checkoutId: string) {
         }
         return;
       }
+
+      noteOrderPlaced(order.id);
 
       // Bank transfer / cash -> pending page
       if (normalized.paymentMethodType !== "gateway") {

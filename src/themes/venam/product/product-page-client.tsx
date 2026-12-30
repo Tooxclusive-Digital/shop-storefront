@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 
 import { Breadcrumb } from "@/shared/seo/breadcrumb";
 import type {
@@ -13,9 +13,7 @@ import { Element } from "react-scroll";
 import { WriteReviewDialog } from "@/features/reviews/ui/write-review-dialog";
 import { useRouter } from "next/navigation";
 import { ProductGallery } from "@/themes/modave/product/ProductGallery/product-gallery";
-import { gaEvent } from "@/features/integrations/config/ga";
 import { StorefrontConfigV1 } from "@/config/types/types";
-import { useAppSelector } from "@/store/hooks";
 import ProductDetails from "@/themes/modave/product/ProductDetails/product-details";
 import { ProductRecommendations } from "./ProductRecommendations/product-recommendation";
 import { ProductDetailsUnderArea } from "@/themes/modave/product/ProductDetails/product-details-under-area";
@@ -45,7 +43,6 @@ export function ProductPageClient({
   config,
 }: ProductPageClientProps) {
   const router = useRouter();
-  const storeCurrency = useAppSelector((s) => s.runtimeConfig.currency.code);
   // ✅ set default color on FIRST render (prevents hero -> variant flicker)
   const [selectedColor, setSelectedColor] = useState<string | null>(() =>
     getFirstColor(product),
@@ -67,40 +64,6 @@ export function ProductPageClient({
   useEffect(() => {
     resetSelectedColor(product);
   }, [product, product.id]);
-
-  const hasFiredViewRef = useRef<string | null>(null);
-
-  useEffect(() => {
-    // fire once per product id
-    if (!product?.id) return;
-    if (hasFiredViewRef.current === product.id) return;
-    hasFiredViewRef.current = product.id;
-
-    gaEvent("view_item", {
-      currency: storeCurrency,
-      value: product.price ?? product.regular_price ?? 0,
-      items: [
-        {
-          item_id: product.id,
-          item_name: product.name,
-          item_category: product.categories?.[0]?.name ?? undefined,
-          item_variant: selectedColor ?? undefined,
-          price: product.price ?? product.regular_price ?? 0,
-          quantity: 1,
-        },
-      ],
-    });
-    // storeCurrency is fixed per storefront domain for the whole session,
-    // not reactive — deliberately excluded from deps below.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [
-    product.categories,
-    product.id,
-    product.name,
-    product.price,
-    product.regular_price,
-    selectedColor,
-  ]); // keep it keyed to identity
 
   const [isReviewDialogOpen, setIsReviewDialogOpen] = useState(false);
   const handleWriteReview = () => setIsReviewDialogOpen(true);

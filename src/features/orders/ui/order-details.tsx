@@ -1,7 +1,7 @@
 "use client";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
@@ -9,6 +9,7 @@ import { Button } from "@/shared/ui/button";
 import { Skeleton } from "@/shared/ui/skeleton";
 import { useThemeMoney } from "@/themes/use-theme-money";
 import { usePaymentMethods } from "@/features/checkout/hooks/use-payment-methods";
+import { trackPurchase } from "@/features/integrations/lib/shop-events";
 import { useStorefrontOrder } from "../hooks/use-order";
 import { confirmOrderReceived } from "../actions/orders";
 import type { StorefrontOrder } from "../types/storefront-order";
@@ -63,6 +64,10 @@ export function OrderDetails({ orderId, whatsappPhone }: Props) {
   } = usePaymentMethods();
 
   const { data: order, isLoading, isError } = useStorefrontOrder(orderId);
+
+  useEffect(() => {
+    if (order) trackPurchase(order);
+  }, [order]);
 
   const bankDetails: BankDetails | null = useMemo(() => {
     if (order?.paymentMethodType !== "bank_transfer") return null;

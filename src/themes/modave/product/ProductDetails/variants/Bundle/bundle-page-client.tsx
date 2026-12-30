@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { Element } from "react-scroll";
 import { toast } from "sonner";
@@ -29,8 +29,6 @@ import {
   useDisplayMoney,
   useDisplayPriceDifference,
 } from "@/features/display-currency/hooks/use-display-money";
-import { useAppSelector } from "@/store/hooks";
-import { gaEvent } from "@/features/integrations/config/ga";
 import { WishlistButton } from "@/features/Products/ui/ProductInfo/wishlist-button";
 import { ProductDetailsUnderArea } from "../../product-details-under-area";
 import { ProductRecommendations } from "../../../ProductRecommendations/product-recommendation";
@@ -72,7 +70,6 @@ export function BundlePageClient({
   // its own (which would round up to .99 and overstate it).
   const priceGap = useDisplayPriceDifference();
   const router = useRouter();
-  const storeCurrency = useAppSelector((s) => s.runtimeConfig.currency.code);
 
   const [isReviewDialogOpen, setIsReviewDialogOpen] = useState(false);
   const handleWriteReview = () => setIsReviewDialogOpen(true);
@@ -104,27 +101,6 @@ export function BundlePageClient({
     isAdding,
     addToBag,
   } = useBundle(bundle, product);
-
-  const hasFiredView = useRef(false);
-  useEffect(() => {
-    if (hasFiredView.current) return;
-    hasFiredView.current = true;
-    gaEvent("view_item", {
-      currency: storeCurrency,
-      value: bundle.priceRange.min,
-      items: [
-        {
-          item_id: product.id,
-          item_name: bundle.name,
-          item_category: product.categories?.[0]?.name ?? undefined,
-          price: bundle.priceRange.min,
-          quantity: 1,
-        },
-      ],
-    });
-    // Once per page view; storeCurrency is fixed for the session.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   const handleAddToBag = async () => {
     if (!ready || !pricing) {

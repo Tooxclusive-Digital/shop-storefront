@@ -130,9 +130,9 @@ export function useBuying(product: Product) {
     product.images?.[0]?.src ??
     null;
 
-  const track = () => {
+  const trackQuote = () => {
     const each = priceNow(variation ?? product);
-    gaEvent("add_to_cart", {
+    gaEvent("add_to_quote", {
       currency,
       value: each * quantity,
       items: [
@@ -169,13 +169,12 @@ export function useBuying(product: Product) {
           price: variation?.price ? Number(variation.price) : null,
         }),
       );
-      track();
+      trackQuote();
       return "added";
     }
     if (!exists || !inStock) return "failed";
     if (!(await add(product, variation, attributes, quantity, quiet)))
       return "failed";
-    track();
     return "added";
   };
 

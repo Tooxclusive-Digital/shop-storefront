@@ -15,6 +15,8 @@ export type BundleSelectionSnapshot = {
 
 export type CartItem = {
   slug: string;
+  /** Known once the cart has come back from the server. */
+  productId?: string | null;
   variantId?: string | null;
 
   // ✅ UI fields
@@ -87,6 +89,7 @@ const cartSlice = createSlice({
 
           return {
             slug,
+            productId: raw?.productId ?? prev?.productId ?? null,
             variantId,
             name: String(raw?.name ?? prev?.name ?? slug),
             image: raw?.image ?? prev?.image ?? null,
