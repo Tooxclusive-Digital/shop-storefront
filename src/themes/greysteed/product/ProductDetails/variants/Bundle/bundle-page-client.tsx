@@ -2,7 +2,6 @@
 
 import {
   useCallback,
-  useEffect,
   useMemo,
   useRef,
   useState,
@@ -41,9 +40,8 @@ import {
   useDisplayMoney,
   useDisplayPriceDifference,
 } from "@/features/display-currency/hooks/use-display-money";
-import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { useAppDispatch } from "@/store/hooks";
 import { addBundleToCartAndSync } from "@/store/cart-sync-thunk";
-import { gaEvent } from "@/features/integrations/config/ga";
 import { WishlistButton } from "@/features/Products/ui/ProductInfo/wishlist-button";
 import { ProductDetailsUnderArea } from "../../product-details-under-area";
 import { ProductRecommendations } from "../../../ProductRecommendations/product-recommendation";
@@ -89,7 +87,6 @@ export function BundlePageClient({
   const priceGap = useDisplayPriceDifference();
   const dispatch = useAppDispatch();
   const router = useRouter();
-  const storeCurrency = useAppSelector((s) => s.runtimeConfig.currency.code);
 
   const [isReviewDialogOpen, setIsReviewDialogOpen] = useState(false);
   const handleWriteReview = () => setIsReviewDialogOpen(true);
@@ -334,27 +331,6 @@ export function BundlePageClient({
   const qtyCap = Math.max(1, Math.min(MAX_QTY, maxBundles ?? MAX_QTY));
   const qty = Math.min(quantity, qtyCap);
 
-  const hasFiredView = useRef(false);
-  useEffect(() => {
-    if (hasFiredView.current) return;
-    hasFiredView.current = true;
-    gaEvent("view_item", {
-      currency: storeCurrency,
-      value: bundle.priceRange.min,
-      items: [
-        {
-          item_id: product.id,
-          item_name: bundle.name,
-          item_category: product.categories?.[0]?.name ?? undefined,
-          price: bundle.priceRange.min,
-          quantity: 1,
-        },
-      ],
-    });
-    // Once per page view; storeCurrency is fixed for the session.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   const handleAddToBag = async () => {
     if (!ready || !pricing) {
       if (blocker) {
@@ -373,6 +349,8 @@ export function BundlePageClient({
           bundleProductId: bundle.id,
           quantity: qty,
           selections,
+          name: bundle.name,
+          unitPrice: pricing.total,
         }),
       );
 
@@ -382,18 +360,6 @@ export function BundlePageClient({
         return;
       }
 
-      gaEvent("add_to_cart", {
-        currency: storeCurrency,
-        value: pricing.total * qty,
-        items: [
-          {
-            item_id: product.id,
-            item_name: bundle.name,
-            price: pricing.total,
-            quantity: qty,
-          },
-        ],
-      });
       toast.success("Added to bag");
     } finally {
       setIsAdding(false);

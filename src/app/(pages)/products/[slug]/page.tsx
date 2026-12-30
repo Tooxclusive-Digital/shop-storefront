@@ -18,6 +18,7 @@ import { buildMetadata } from "@/shared/seo/build-metadata";
 import { getStorefrontConfig as _getStorefrontConfig } from "@/config/runtime/get-storefront-config";
 import { HydrationLoading } from "@/shared/ui/hydration-loading";
 import { getRequestBaseUrl } from "@/shared/seo/get-request-base-url";
+import { ProductViewed } from "@/features/integrations/ui/product-viewed";
 import { ChatPageProduct } from "@/features/chat/ui/chat-page-product";
 import {
   isLsahomeGiftBox,
@@ -214,6 +215,13 @@ export default async function ProductPage({
             }
           />
         </PhotoBlurProvider>
+        <ProductViewed
+          id={product.id}
+          name={bundle.name}
+          category={product.categories?.[0]?.name}
+          price={bundle.priceRange.min}
+          currency={currency}
+        />
         <ChatPageProduct slug={product.slug} name={product.name} />
       </>
     );
@@ -267,6 +275,15 @@ export default async function ProductPage({
           config={config}
         />
       </PhotoBlurProvider>
+      <ProductViewed
+        id={product.id}
+        name={product.name}
+        category={product.categories?.[0]?.name}
+        price={Number(
+          product.sale_price || product.regular_price || product.price || 0,
+        )}
+        currency={currency}
+      />
       <ChatPageProduct slug={product.slug} name={product.name} />
     </>
   );

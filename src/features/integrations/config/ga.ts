@@ -1,7 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-export function gaEvent(name: string, params?: Record<string, any>) {
-  if (typeof window === "undefined") return;
-  if (!(window as any).gtag) return;
+import { sendTo } from "../lib/tracking-tools";
 
-  (window as any).gtag("event", name, params);
+/** An event only Google Analytics gets. Shopping steps go through
+ * lib/shop-events.ts, which tells Meta as well. */
+export function gaEvent(name: string, params?: Record<string, any>) {
+  sendTo("ga4", () => window.gtag?.("event", name, params));
 }

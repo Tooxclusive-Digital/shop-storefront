@@ -13,8 +13,7 @@ import {
   type OptionState,
 } from "@/features/Products/hooks/use-bundle-option-selection";
 import { normOption, optionOf } from "@/features/Products/lib/variant-options";
-import { gaEvent } from "@/features/integrations/config/ga";
-import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { useAppDispatch } from "@/store/hooks";
 import { addBundleToCartAndSync } from "@/store/cart-sync-thunk";
 
 /**
@@ -163,7 +162,6 @@ export function useBundleItem({
 /** The whole bundle. `product` is its own product row, for its photos. */
 export function useBundle(bundle: BundleDetail, product: Product) {
   const dispatch = useAppDispatch();
-  const storeCurrency = useAppSelector((s) => s.runtimeConfig.currency.code);
 
   // One pick per unit: an item that's ×2 is two units, each with its own
   // card, so a pair of pillows can be two colours.
@@ -412,6 +410,8 @@ export function useBundle(bundle: BundleDetail, product: Product) {
           bundleProductId: bundle.id,
           quantity: qty,
           selections,
+          name: bundle.name,
+          unitPrice: pricing.total,
         }),
       );
 
@@ -420,18 +420,6 @@ export function useBundle(bundle: BundleDetail, product: Product) {
         return payload?.message ?? "Unable to add bundle to cart";
       }
 
-      gaEvent("add_to_cart", {
-        currency: storeCurrency,
-        value: pricing.total * qty,
-        items: [
-          {
-            item_id: product.id,
-            item_name: bundle.name,
-            price: pricing.total,
-            quantity: qty,
-          },
-        ],
-      });
       return null;
     } finally {
       setIsAdding(false);

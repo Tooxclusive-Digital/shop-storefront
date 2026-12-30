@@ -54,7 +54,7 @@ function Page({
   const soldOut = set.maxBundles === 0;
   const photo = set.galleryImages[0] ?? null;
 
-  useViewed(product, photo, bundle.priceRange.min);
+  useViewed(product, photo);
 
   // The item last changed comes to the front, as a colour does elsewhere.
   const photos = [

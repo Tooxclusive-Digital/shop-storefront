@@ -4,11 +4,10 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import type { ProductPageClient } from "@/themes/modave/product/product-page-client";
 import type { Product } from "@/features/Products/types/products";
-import { gaEvent } from "@/features/integrations/config/ga";
 import { BoughtBy } from "@/features/reviews/ui/bought-by";
 import { getCategoryHref } from "@/shared/utils/getCategoryHref";
 import { productCategoryTrail } from "@/shared/utils/category-trail";
-import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { useAppDispatch } from "@/store/hooks";
 import { addRecentlyViewed } from "@/store/recentlyViewedSlice";
 import { productPhotos } from "../lib/product-photos";
 import { solidButton, textLink } from "../lib/styles";
@@ -59,31 +58,13 @@ export function Trail({ product }: { product: Product }) {
   );
 }
 
-/** Counts the visit, once, and remembers it for "You looked at". */
-export function useViewed(
-  product: Product,
-  image: string | null,
-  value: number,
-) {
+/** Remembers the visit, once, for "You looked at". */
+export function useViewed(product: Product, image: string | null) {
   const dispatch = useAppDispatch();
-  const currency = useAppSelector((s) => s.runtimeConfig.currency.code);
   const counted = useRef(false);
   useEffect(() => {
     if (counted.current) return;
     counted.current = true;
-    gaEvent("view_item", {
-      currency,
-      value,
-      items: [
-        {
-          item_id: product.id,
-          item_name: product.name,
-          item_category: product.categories?.[0]?.name ?? undefined,
-          price: value,
-          quantity: 1,
-        },
-      ],
-    });
     dispatch(
       addRecentlyViewed({
         id: product.id,
@@ -98,7 +79,7 @@ export function useViewed(
         image,
       }),
     );
-  }, [currency, dispatch, image, product, value]);
+  }, [dispatch, image, product]);
 }
 
 function Page({ product, relatedProducts, reviews, config, user }: Props) {
@@ -109,11 +90,7 @@ function Page({ product, relatedProducts, reviews, config, user }: Props) {
   const showReviews = config.meta?.reviews !== false;
   const colour = buying.colour ? buying.picks[buying.colour.name] : null;
 
-  useViewed(
-    product,
-    product.images?.[0]?.src ?? null,
-    Number(product.sale_price || product.regular_price || product.price || 0),
-  );
+  useViewed(product, product.images?.[0]?.src ?? null);
 
   const photos = productPhotos(product, colour, buying.colourPicked);
   const rating = Number(product.average_rating ?? 0);

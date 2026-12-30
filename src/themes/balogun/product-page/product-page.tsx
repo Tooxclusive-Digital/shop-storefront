@@ -52,11 +52,7 @@ function Page({ product, relatedProducts, reviews, config, user }: Props) {
   const extras = config.ui?.product?.page;
   const showReviews = config.meta?.reviews !== false;
 
-  useViewed(
-    product,
-    product.images?.[0]?.src ?? null,
-    Number(product.sale_price || product.regular_price || product.price || 0),
-  );
+  useViewed(product, product.images?.[0]?.src ?? null);
   const paired = usePaired(product.id);
 
   const colour = buying.colour ? buying.picks[buying.colour.name] : null;

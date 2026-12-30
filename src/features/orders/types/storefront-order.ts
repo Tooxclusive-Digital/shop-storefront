@@ -23,6 +23,8 @@ export type StorefrontPickupLocation = {
 
 export type StorefrontOrderItem = {
   id: string;
+  productId?: string | null;
+  serviceId?: string | null;
   name: string;
   variantTitle: string | null;
   quantity: number;

@@ -227,7 +227,7 @@ export function ProductDetailsQuoteOne({
       }),
     );
 
-    gaEvent("add_to_cart", {
+    gaEvent("add_to_quote", {
       currency: storeCurrency,
       value: (Number(product.price) || 0) * qtyNum,
       items: [

@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { createAsyncThunk } from "@reduxjs/toolkit";
+import { trackAddedToCart } from "@/features/integrations/lib/shop-events";
 import { trackEvent } from "@/shared/analytics/track";
 import { addToCart, updateCartQuantity, removeFromCart } from "./cartSlice";
 import { refreshCartAndHydrate } from "./cart-refresh-thunk";
@@ -92,8 +93,23 @@ export const addToCartAndSync = createAsyncThunk(
         quantity: input.quantity,
       });
 
-      // 2️⃣ reconcile once on success
-      dispatch(refreshCartAndHydrate());
+      // 2️⃣ reconcile once on success. The cart that comes back is what
+      // knows the product's id, which the analytics tools go by.
+      void dispatch(refreshCartAndHydrate()).then(() => {
+        const { cart, runtimeConfig } = getState() as RootState;
+        trackAddedToCart(
+          {
+            id: cart.items.find((it) => it.slug === input.slug)?.productId,
+            name: input.name,
+            variant: Object.values(input.attributes ?? {})
+              .filter(Boolean)
+              .join(", "),
+            price: Number(input.unitPrice) || 0,
+            quantity: input.quantity,
+          },
+          runtimeConfig.currency.code,
+        );
+      });
       await resyncCheckoutIfOnCheckoutPage();
 
       trackEvent("add_to_cart", {
@@ -128,9 +144,14 @@ export type AddBundleToCartInput = {
     variantId: string;
     quantity?: number;
   }[];
+  /** What the shopper saw, for analytics only: the server sets its own. */
+  name: string;
+  unitPrice: number;
 };
 
-async function callBundleApi(body: AddBundleToCartInput) {
+async function callBundleApi(
+  body: Omit<AddBundleToCartInput, "name" | "unitPrice">,
+) {
   const res = await fetch("/api/cart/bundle-items", {
     method: "POST",
     credentials: "include",
@@ -156,9 +177,22 @@ async function callBundleApi(body: AddBundleToCartInput) {
 // is nothing sensible to render locally before the server responds.
 export const addBundleToCartAndSync = createAsyncThunk(
   "cart/addBundleToCartAndSync",
-  async (input: AddBundleToCartInput, { dispatch, rejectWithValue }) => {
+  async (
+    { name, unitPrice, ...input }: AddBundleToCartInput,
+    { dispatch, getState, rejectWithValue },
+  ) => {
     try {
       await callBundleApi(input);
+
+      trackAddedToCart(
+        {
+          id: input.bundleProductId,
+          name,
+          price: unitPrice,
+          quantity: input.quantity,
+        },
+        (getState() as RootState).runtimeConfig.currency.code,
+      );
 
       dispatch(refreshCartAndHydrate());
       await resyncCheckoutIfOnCheckoutPage();
