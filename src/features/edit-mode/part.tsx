@@ -27,11 +27,13 @@ export function nameSections<T extends { type: string }>(
 
 export const partName = (section: object) => (section as Marked).part;
 
-/** Wraps what a section list draws for each section in its mark. */
+/** Wraps what a section list draws for each section in its mark. A hidden
+ *  section draws nothing, whether or not its theme looks. */
 export function partOf<T extends object>(
   render: (section: T, index: number) => ReactNode,
 ) {
   return function marked(section: T, index: number): ReactNode {
+    if ((section as { enabled?: boolean }).enabled === false) return null;
     const drawn = render(section, index);
     const part = partName(section);
     if (!part || !drawn) return drawn;

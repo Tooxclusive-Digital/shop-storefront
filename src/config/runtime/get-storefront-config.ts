@@ -43,7 +43,7 @@ async function loadStorefrontConfig(): Promise<StorefrontConfigV1> {
   if (result.ok) {
     // Dated announcements are decided here, per request (the layout is
     // dynamic): running ones only, with top bar messages in the bar.
-    return applyAnnouncements(result.data, new Date());
+    return applyAnnouncements(withRealLogo(result.data), new Date());
   }
 
   switch (result.code) {
@@ -60,6 +60,26 @@ async function loadStorefrontConfig(): Promise<StorefrontConfigV1> {
     default:
       return loadLocalStorefrontConfig("default");
   }
+}
+
+/** A new shop starts with a grey box for a logo. Without one, every design
+ *  writes the shop's name instead. */
+function withRealLogo(config: StorefrontConfigV1): StorefrontConfigV1 {
+  const isBox = (url?: string) => !!url?.includes("placehold.co");
+  const { theme, footer } = config;
+  if (!isBox(theme?.assets?.logoUrl) && !isBox(footer?.brand?.logoUrl))
+    return config;
+  return {
+    ...config,
+    theme:
+      theme && isBox(theme.assets?.logoUrl)
+        ? { ...theme, assets: { ...theme.assets, logoUrl: "" } }
+        : theme,
+    footer:
+      footer?.brand && isBox(footer.brand.logoUrl)
+        ? { ...footer, brand: { ...footer.brand, logoUrl: "" } }
+        : footer,
+  };
 }
 
 /** An order, an invoice or a payment, while the rest of the shop is offline. */
