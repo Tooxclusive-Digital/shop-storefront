@@ -35,7 +35,7 @@ const COLOURS = [
   "--primary",
   "--primary-foreground",
   "--accent",
-  "--secondary",
+  "--accent-foreground",
 ];
 
 function partAt(target: EventTarget | null): string {
