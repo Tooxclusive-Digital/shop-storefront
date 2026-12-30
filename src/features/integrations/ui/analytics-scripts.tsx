@@ -1,57 +1,49 @@
-import Script from "next/script";
-import { StorefrontAnalyticsIntegration } from "../types/analytics.types";
+"use client";
 
+import { useEffect } from "react";
+import type { StorefrontAnalyticsIntegration } from "../types/analytics.types";
+import { useCookieChoice } from "../lib/cookie-choice";
+import { startTool, stopTool, type TrackingTool } from "../lib/tracking-tools";
+import { CookieBanner } from "./cookie-banner";
+
+/** Where each tool keeps its id. */
+const ID_FIELD: Record<TrackingTool, string> = {
+  ga4: "measurementId",
+  meta_pixel: "pixelId",
+};
+const TOOLS = Object.keys(ID_FIELD) as TrackingTool[];
+
+/**
+ * Starts the merchant's Google Analytics and Meta Pixel. One with "Ask
+ * customers first" on waits for the shopper to accept the cookie banner,
+ * which only shows when there is such a tool. Declining stops them all.
+ */
 export default function AnalyticsScripts({
   integrations,
 }: {
   integrations: StorefrontAnalyticsIntegration[];
 }) {
-  const isEnabled = (x: StorefrontAnalyticsIntegration) => x.enabled ?? true;
+  const choice = useCookieChoice();
 
-  const ga4 = integrations.find((x) => x.provider === "ga4" && isEnabled(x));
-  const meta = integrations.find(
-    (x) => x.provider === "meta_pixel" && isEnabled(x)
-  );
+  const connected = TOOLS.map((tool) => {
+    const row = integrations.find(
+      (x) => x.provider === tool && (x.enabled ?? true),
+    );
+    const id = String(row?.publicConfig?.[ID_FIELD[tool]] ?? "").trim();
+    // An answer that doesn't say counts as asking first.
+    return { tool, id, asksFirst: row?.requiresConsent ?? true };
+  });
+  const asks = connected.some((c) => c.id && c.asksFirst);
 
-  return (
-    <>
-      {/* GA4 */}
-      {ga4?.publicConfig?.measurementId ? (
-        <>
-          <Script
-            src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(
-              ga4.publicConfig.measurementId
-            )}`}
-            strategy="afterInteractive"
-          />
-          <Script id="ga4" strategy="afterInteractive">
-            {`
-              window.dataLayer = window.dataLayer || [];
-              function gtag(){dataLayer.push(arguments);}
-              gtag('js', new Date());
-              gtag('config', '${ga4.publicConfig.measurementId}', { anonymize_ip: true });
-            `}
-          </Script>
-        </>
-      ) : null}
+  useEffect(() => {
+    // Runs again with the shopper's saved answer straight after the first
+    // render, when `choice` can still read as unanswered.
+    for (const { tool, id, asksFirst } of connected) {
+      if (!id || (asks && choice === "declined")) stopTool(tool);
+      else if (!asksFirst || choice === "accepted") startTool(tool, id);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [choice, integrations]);
 
-      {/* Meta */}
-      {meta?.publicConfig?.pixelId ? (
-        <Script id="meta-pixel" strategy="afterInteractive">
-          {`
-            !function(f,b,e,v,n,t,s)
-            {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-            n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-            if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-            n.queue=[];t=b.createElement(e);t.async=!0;
-            t.src=v;s=b.getElementsByTagName(e)[0];
-            s.parentNode.insertBefore(t,s)}(window, document,'script',
-            'https://connect.facebook.net/en_US/fbevents.js');
-            fbq('init', '${meta.publicConfig.pixelId}');
-            fbq('track', 'PageView');
-          `}
-        </Script>
-      ) : null}
-    </>
-  );
+  return asks ? <CookieBanner /> : null;
 }

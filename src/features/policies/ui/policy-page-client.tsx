@@ -1,5 +1,6 @@
 import type { PolicyDocumentV1 } from "@/config/types/pages/Policies/policies.types";
 import { RichText } from "@/shared/ui/rich-text";
+import type { ReactNode } from "react";
 
 /**
  * Renders any legal document. One component for all three pages — they
@@ -15,8 +16,11 @@ import { RichText } from "@/shared/ui/rich-text";
  */
 export function PolicyPage({
   document,
+  children,
 }: {
   document: PolicyDocumentV1 & { title: string };
+  /** Under the document. */
+  children?: ReactNode;
 }) {
   return (
     <main className="py-12 px-4 sm:px-6 lg:px-8">
@@ -27,6 +31,7 @@ export function PolicyPage({
           {document.sections.map((section, i) => (
             <RichText key={i} html={section} />
           ))}
+          {children}
         </div>
       </div>
     </main>
