@@ -1,4 +1,4 @@
-import { trackEvent } from "@/shared/analytics/track";
+import { trackEvent, whenTagReady } from "@/shared/analytics/track";
 import { SUBSCRIBED_KEY } from "@/features/newsletter/lib/use-subscribe";
 import { ANNOUNCEMENT_EVENTS } from "./announcements";
 
@@ -73,16 +73,4 @@ export function trackAnnouncement(
       meta: { announcementId },
     });
   whenTagReady(send);
-}
-
-/**
- * The analytics tag loads after the page, and trackEvent drops what comes
- * before it: a top bar's view is counted as the page appears. Wait for the
- * tag, a few seconds at most.
- */
-function whenTagReady(fn: () => void, tries = 20) {
-  const tag = (window as { __sfAnalytics?: { track?: unknown } })
-    .__sfAnalytics;
-  if (tag?.track) return fn();
-  if (tries > 0) window.setTimeout(() => whenTagReady(fn, tries - 1), 500);
 }
