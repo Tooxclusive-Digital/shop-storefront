@@ -23,6 +23,7 @@ import { Toaster } from "@/shared/ui/sonner";
 import { RuntimeConfigHydrator } from "@/config/runtime/RuntimeConfigHydrator";
 import { getStorefrontAnalyticsIntegrations } from "@/features/integrations/actions/get-analytics-integrations";
 import AnalyticsScripts from "@/features/integrations/ui/analytics-scripts";
+import { hasPolicyContent } from "@/features/policies/lib/resolve-policy-content";
 import { SystemPageClient } from "@/features/not-found/store-not-found-client";
 import { DISPLAY_CURRENCY_COOKIE } from "@/features/display-currency/display-currency";
 import { buildMetadata } from "@/shared/seo/build-metadata";
@@ -124,7 +125,14 @@ export default async function RootLayout({
                   </Suspense>
                 )}
                 {!isSystemPage && (
-                  <AnalyticsScripts integrations={integrations} />
+                  <AnalyticsScripts
+                    integrations={integrations}
+                    privacyHref={
+                      !paused && hasPolicyContent("privacy", config)
+                        ? "/policies/privacy-policy"
+                        : undefined
+                    }
+                  />
                 )}
 
                 {showsShop && <QuoteSheet />}

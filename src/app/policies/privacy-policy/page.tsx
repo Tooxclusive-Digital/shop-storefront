@@ -5,6 +5,7 @@ import {
   resolvePolicyContent,
   hasPolicyContent,
 } from "@/features/policies/lib/resolve-policy-content";
+import { CookieChoices } from "@/features/integrations/ui/cookie-choices";
 import { PolicyPage } from "@/features/policies/ui/policy-page-client";
 
 // Title and description come from the store's own config rather than a
@@ -30,5 +31,9 @@ export default async function Page() {
   // unresolved {{placeholders}}, printed on its legal page.
   if (!hasPolicyContent("privacy", config)) notFound();
 
-  return <PolicyPage document={resolvePolicyContent("privacy", config)} />;
+  return (
+    <PolicyPage document={resolvePolicyContent("privacy", config)}>
+      <CookieChoices />
+    </PolicyPage>
+  );
 }
