@@ -19,3 +19,14 @@ export function trackEvent(
     // analytics must never break the shopping flow
   }
 }
+
+/**
+ * The analytics tag loads after the page, and trackEvent drops what comes
+ * before it. For something that happens as the page appears: wait for the
+ * tag, a few seconds at most.
+ */
+export function whenTagReady(fn: () => void, tries = 20) {
+  if (typeof window === "undefined") return;
+  if (window.__sfAnalytics?.track) return fn();
+  if (tries > 0) window.setTimeout(() => whenTagReady(fn, tries - 1), 500);
+}

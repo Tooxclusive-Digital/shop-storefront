@@ -1,6 +1,7 @@
 import type { StorefrontOrder } from "@/features/orders/types/storefront-order";
+import { trackEvent, whenTagReady } from "@/shared/analytics/track";
 import { gaEvent } from "../config/ga";
-import { sendTo, type TrackingTool } from "./tracking-tools";
+import { sendTo } from "./tracking-tools";
 
 // The steps of a sale, sent to the merchant's Google Analytics and Meta
 // Pixel together so the two never drift apart. Products, quantities and
@@ -93,7 +94,8 @@ export function trackCheckoutStarted(
 // The order page counts the sale, but it is also opened from the email, the
 // account page and by the store itself, long after and on other devices. So
 // checkout leaves a note that this browser just placed the order, and only
-// an order with a fresh note counts, once for each tool.
+// an order with a fresh note counts, once for each tool and once for
+// SalesCenta's own website stats (the funnel and Live view).
 
 const PLACED = "sf-order-placed:";
 const SENT = "sf-purchase-sent:";
@@ -168,6 +170,13 @@ export function trackPurchase(order: StorefrontOrder) {
     quantity: it.quantity,
   }));
 
+  once("salescenta", order.id, () =>
+    trackEvent("purchase", {
+      orderId: order.id,
+      path: window.location.pathname,
+      title: document.title || "",
+    }),
+  );
   once("ga4", order.id, () =>
     window.gtag?.("event", "purchase", {
       ...money,
@@ -193,11 +202,17 @@ export function trackPurchase(order: StorefrontOrder) {
 
 /** Marked as sent only when it really is: one held for the cookie banner
  * can still go if the shopper refreshes, then accepts. */
-function once(tool: TrackingTool, orderId: string, send: () => void) {
+function once(
+  tool: "ga4" | "meta_pixel" | "salescenta",
+  orderId: string,
+  send: () => void,
+) {
   const key = `${SENT}${tool}:${orderId}`;
-  sendTo(tool, () => {
+  const sendOnce = () => {
     if (recall(key)) return;
     remember(key, "1");
     send();
-  });
+  };
+  if (tool === "salescenta") whenTagReady(sendOnce);
+  else sendTo(tool, sendOnce);
 }
