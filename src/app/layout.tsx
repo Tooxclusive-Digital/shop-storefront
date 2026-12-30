@@ -32,6 +32,9 @@ import { AnnouncementBar } from "@/features/announcements/ui/announcement-bar";
 import { THEMES_WITH_TOP_BAR } from "@/features/announcements/lib/announcements";
 import { ShopNotice } from "@/features/preview/shop-notice";
 import { HIDE_SAMPLES_COOKIE } from "@/features/preview/preview-cookies";
+import { isEditMode } from "@/features/edit-mode/edit-mode";
+import { EditBridge } from "@/features/edit-mode/edit-bridge";
+import { Part } from "@/features/edit-mode/part";
 import { LeavePausedShop } from "@/features/preview/leave-paused-shop";
 
 // Self-hosted (the variable latin files from Google Fonts, in ./fonts)
@@ -86,11 +89,16 @@ export default async function RootLayout({
   // alone, with no way into the shop.
   const paused = !!config.meta?.paused;
   const showsShop = !isSystemPage && !paused;
+  // The merchant looking at their own shop isn't a visit.
+  const counts = !isSystemPage && !config.meta?.preview;
+  // Inside the customiser, where clicking a part opens it for changes.
+  const editing = await isEditMode(config);
   const theme = getTheme(config);
   const { SiteHeaderSwitch, SiteFooterSwitch } = theme;
   // Top bar messages from Announcements, for a theme without a bar.
   const sharedBar =
-    !THEMES_WITH_TOP_BAR.has(theme.key) && config.header?.topBar?.fromAnnouncements
+    !THEMES_WITH_TOP_BAR.has(theme.key) &&
+    config.header?.topBar?.fromAnnouncements
       ? config.header.topBar.slides
       : null;
 
@@ -110,21 +118,24 @@ export default async function RootLayout({
           <AppProviders config={config} displayCurrency={displayCurrency}>
             <QueryProvider>
               <ThemeClient themeKey={theme.key}>
-                {!isSystemPage && (config.meta?.preview || config.meta?.unopened) && (
-                  <ShopNotice
-                    preview={!!config.meta.preview}
-                    unopened={!!config.meta.unopened}
-                    samples={config.meta.samples === "marked"}
-                    samplesHidden={jar.has(HIDE_SAMPLES_COOKIE)}
-                  />
-                )}
+                {editing && <EditBridge />}
+                {!isSystemPage &&
+                  !editing &&
+                  (config.meta?.preview || config.meta?.unopened) && (
+                    <ShopNotice
+                      preview={!!config.meta.preview}
+                      unopened={!!config.meta.unopened}
+                      samples={config.meta.samples === "marked"}
+                      samplesHidden={jar.has(HIDE_SAMPLES_COOKIE)}
+                    />
+                  )}
                 {paused && <LeavePausedShop />}
-                {!isSystemPage && (
+                {counts && (
                   <Suspense fallback={null}>
                     <AnalyticsTagLoader />
                   </Suspense>
                 )}
-                {!isSystemPage && (
+                {counts && (
                   <AnalyticsScripts
                     integrations={integrations}
                     privacyHref={
@@ -136,7 +147,7 @@ export default async function RootLayout({
                 )}
 
                 {showsShop && <QuoteSheet />}
-                {showsShop && (
+                {showsShop && !editing && (
                   <StoreChat
                     teamIcon={teamIconOf(config)}
                     whatsapp={config.footer?.whatsapp}
@@ -145,10 +156,16 @@ export default async function RootLayout({
                   />
                 )}
                 {showsShop && sharedBar && (
-                  <AnnouncementBar slides={sharedBar} />
+                  <Part name={editing && "announcements"}>
+                    <AnnouncementBar slides={sharedBar} />
+                  </Part>
                 )}
-                {showsShop && <SiteHeaderSwitch config={config} />}
                 {showsShop && (
+                  <Part name={editing && "header"}>
+                    <SiteHeaderSwitch config={config} />
+                  </Part>
+                )}
+                {showsShop && !editing && (
                   <AnnouncementLayer
                     announcements={config.ui?.announcements ?? []}
                     themeNewsletter={config.pages?.newsletterPopup}
@@ -160,10 +177,18 @@ export default async function RootLayout({
 
                 <main className="flex-1">
                   <ScrollToTop />
-                  {isSystemPage ? <SystemPageClient config={config} /> : children}
+                  {isSystemPage ? (
+                    <SystemPageClient config={config} />
+                  ) : (
+                    children
+                  )}
                 </main>
 
-                {showsShop && <SiteFooterSwitch config={config} />}
+                {showsShop && (
+                  <Part name={editing && "footer"}>
+                    <SiteFooterSwitch config={config} />
+                  </Part>
+                )}
                 <Toaster position="top-right" />
               </ThemeClient>
             </QueryProvider>

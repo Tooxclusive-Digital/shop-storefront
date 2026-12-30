@@ -13,6 +13,7 @@
  * shows a complete homepage while the rest of the theme is built out.
  */
 import { Suspense } from "react";
+import { partOf } from "@/features/edit-mode/part";
 import type { HomeSectionV1 } from "@/config/types/pages/Home/home-sections.types";
 
 import TopCategories from "./categories/top-categories/top-categories";
@@ -40,120 +41,126 @@ export function HomeSections({ sections }: { sections?: HomeSectionV1[] }) {
 
   return (
     <div className="space-y-12">
-      {sections.map((section, idx) => {
-        const key =
-          section.type === "categoryShowcase"
-            ? `categoryShowcase-${section.id}`
-            : `${section.type}-${idx}`;
+      {sections.map(
+        partOf((section, idx) => {
+          const key =
+            section.type === "categoryShowcase"
+              ? `categoryShowcase-${section.id}`
+              : `${section.type}-${idx}`;
 
-        switch (section.type) {
-          case "topCategories":
-            if (section.enabled === false) return null;
-            return (
-              <Suspense
-                key={key}
-                fallback={<TopCategoriesSkeleton count={12} />}
-              >
-                <TopCategories key={key} config={section} />
-              </Suspense>
-            );
+          switch (section.type) {
+            case "topCategories":
+              if (section.enabled === false) return null;
+              return (
+                <Suspense
+                  key={key}
+                  fallback={<TopCategoriesSkeleton count={12} />}
+                >
+                  <TopCategories key={key} config={section} />
+                </Suspense>
+              );
 
-          case "featureShowcase":
-            if (section.enabled === false) return null;
-            return <FeatureShowcaseSection key={key} config={section} />;
+            case "featureShowcase":
+              if (section.enabled === false) return null;
+              return <FeatureShowcaseSection key={key} config={section} />;
 
-          case "brandCarousel":
-            return <BrandCarousel key={key} config={section} />;
+            case "brandCarousel":
+              if ("enabled" in section && section.enabled === false)
+                return null;
+              return <BrandCarousel key={key} config={section} />;
 
-          case "productTabs":
-            if (section.enabled === false) return null;
-            return <ProductTabsRailSection key={key} config={section} />;
+            case "productTabs":
+              if (section.enabled === false) return null;
+              return <ProductTabsRailSection key={key} config={section} />;
 
-          case "testimonials":
-            if (section.enabled === false) return null;
-            return <TestimonialsSection key={key} config={section} />;
+            case "testimonials":
+              if (section.enabled === false) return null;
+              return <TestimonialsSection key={key} config={section} />;
 
-          case "happyCustomers":
-            if (section.enabled === false) return null;
-            return <HappyCustomersSection key={key} config={section} />;
+            case "happyCustomers":
+              if (section.enabled === false) return null;
+              return <HappyCustomersSection key={key} config={section} />;
 
-          case "productCategoryGrid":
-            if (section.enabled === false) return null;
-            return (
-              <Suspense key={key} fallback={<CategoryGridSkeleton />}>
-                <ProductCategoryGridSection config={section} />
-              </Suspense>
-            );
+            case "productCategoryGrid":
+              if (section.enabled === false) return null;
+              return (
+                <Suspense key={key} fallback={<CategoryGridSkeleton />}>
+                  <ProductCategoryGridSection config={section} />
+                </Suspense>
+              );
 
-          case "featuredProduct":
-            if (section.enabled === false) return null;
-            return <FeaturedProductSection key={key} config={section} />;
+            case "featuredProduct":
+              if (section.enabled === false) return null;
+              return <FeaturedProductSection key={key} config={section} />;
 
-          case "latestProducts":
-            if (section.enabled === false) return null;
-            return (
-              <Suspense key={key} fallback={<ProductRailSkeleton />}>
-                <LatestProductsSection config={section} />
-              </Suspense>
-            );
+            case "latestProducts":
+              if (section.enabled === false) return null;
+              return (
+                <Suspense key={key} fallback={<ProductRailSkeleton />}>
+                  <LatestProductsSection config={section} />
+                </Suspense>
+              );
 
-          case "onSaleProducts":
-            if (section.enabled === false) return null;
-            return (
-              <Suspense
-                key={key}
-                fallback={<ProductRailSkeleton count={section.limit ?? 6} />}
-              >
-                <OnSaleProductsSection config={section} />
-              </Suspense>
-            );
+            case "onSaleProducts":
+              if (section.enabled === false) return null;
+              return (
+                <Suspense
+                  key={key}
+                  fallback={<ProductRailSkeleton count={section.limit ?? 6} />}
+                >
+                  <OnSaleProductsSection config={section} />
+                </Suspense>
+              );
 
-          case "bestSellersProducts":
-            if (section.enabled === false) return null;
-            return (
-              <Suspense
-                key={key}
-                fallback={<ProductRailSkeleton count={section.limit ?? 6} />}
-              >
-                <BestSellersProductsSection config={section} />
-              </Suspense>
-            );
+            case "bestSellersProducts":
+              if (section.enabled === false) return null;
+              return (
+                <Suspense
+                  key={key}
+                  fallback={<ProductRailSkeleton count={section.limit ?? 6} />}
+                >
+                  <BestSellersProductsSection config={section} />
+                </Suspense>
+              );
 
-          case "categoryShowcase":
-            if (section.enabled === false) return null;
-            return (
-              <Suspense
-                key={key}
-                fallback={<ProductRailSkeleton count={section.limit ?? 6} />}
-              >
-                <CategoryShowcaseSection config={section} />
-              </Suspense>
-            );
+            case "categoryShowcase":
+              if (section.enabled === false) return null;
+              return (
+                <Suspense
+                  key={key}
+                  fallback={<ProductRailSkeleton count={section.limit ?? 6} />}
+                >
+                  <CategoryShowcaseSection config={section} />
+                </Suspense>
+              );
 
-          // localGallery moved to src/themes/andrea/home/blocks — built for
-          // Emilia Duncan's bridal/beauty storefront, now owned by andrea.
+            // localGallery moved to src/themes/andrea/home/blocks — built for
+            // Emilia Duncan's bridal/beauty storefront, now owned by andrea.
 
-          case "pricingCards":
-            if (section.enabled === false) return null;
-            return <PricingCardsSection key={key} config={section} />;
+            case "pricingCards":
+              if (section.enabled === false) return null;
+              return <PricingCardsSection key={key} config={section} />;
 
-          case "featuredServices":
-            if (section.enabled === false) return null;
-            return (
-              <Suspense
-                key={key}
-                fallback={
-                  <ProductRailSkeleton count={section.services?.length ?? 4} />
-                }
-              >
-                <FeaturedServicesSection config={section} />
-              </Suspense>
-            );
+            case "featuredServices":
+              if (section.enabled === false) return null;
+              return (
+                <Suspense
+                  key={key}
+                  fallback={
+                    <ProductRailSkeleton
+                      count={section.services?.length ?? 4}
+                    />
+                  }
+                >
+                  <FeaturedServicesSection config={section} />
+                </Suspense>
+              );
 
-          default:
-            return null;
-        }
-      })}
+            default:
+              return null;
+          }
+        }),
+      )}
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { partName } from "@/features/edit-mode/part";
 import { Suspense, type ReactNode } from "react";
 import type { HomeSectionV1 } from "@/config/types/pages/Home/home-sections.types";
 import { ProductRowSkeleton } from "../product/product-skeletons";
@@ -85,7 +86,9 @@ export function HomeSections({ sections }: { sections?: HomeSectionV1[] }) {
         if ("enabled" in section && section.enabled === false) return null;
         const id = "id" in section && section.id ? section.id : i;
         return (
-          <Section key={`${section.type}-${id}`}>{render(section)}</Section>
+          <Section key={`${section.type}-${id}`} part={partName(section)}>
+            {render(section)}
+          </Section>
         );
       })}
     </div>
@@ -93,6 +96,14 @@ export function HomeSections({ sections }: { sections?: HomeSectionV1[] }) {
 }
 
 /** Lets a wide row scroll inside the column instead of stretching it. */
-const Section = ({ children }: { children: ReactNode }) => (
-  <div className="min-w-0 empty:hidden">{children}</div>
+const Section = ({
+  part,
+  children,
+}: {
+  part?: string;
+  children: ReactNode;
+}) => (
+  <div data-part={part} className="min-w-0 empty:hidden">
+    {children}
+  </div>
 );

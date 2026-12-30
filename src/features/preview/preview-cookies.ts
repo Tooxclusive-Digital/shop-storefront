@@ -18,10 +18,14 @@ export function previewHeadersFromCookies(): Record<string, string> {
       .split("; ")
       .find((c) => c.startsWith(`${name}=`))
       ?.slice(name.length + 1);
-  const token = read(PREVIEW_COOKIE);
+  // In the customiser's frame the token is in the address instead.
+  const kept = read(PREVIEW_COOKIE);
+  const token =
+    new URLSearchParams(window.location.search).get("preview_token") ??
+    (kept ? decodeURIComponent(kept) : null);
   if (!token) return {};
   return {
-    "X-Preview-Token": decodeURIComponent(token),
+    "X-Preview-Token": token,
     ...(read(HIDE_SAMPLES_COOKIE) ? { "X-Hide-Samples": "1" } : {}),
   };
 }

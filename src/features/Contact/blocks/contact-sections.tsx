@@ -1,5 +1,6 @@
 "use client";
 
+import { partOf } from "@/features/edit-mode/part";
 import type { ContactPageSectionV1 } from "@/config/types/pages/Contact/contact-sections.types";
 
 import HeroSection from "../../Hero/hero-section";
@@ -14,20 +15,22 @@ export function ContactSections({
 
   return (
     <div className="space-y-10">
-      {sections.map((section, idx) => {
-        if (section.enabled === false) return null;
+      {sections.map(
+        partOf((section, idx) => {
+          if (section.enabled === false) return null;
 
-        switch (section.type) {
-          case "Hero":
-            return <HeroSection key={idx} config={section} />;
+          switch (section.type) {
+            case "Hero":
+              return <HeroSection key={idx} config={section} />;
 
-          case "contact":
-            return <ContactSection key={idx} section={section} />;
+            case "contact":
+              return <ContactSection key={idx} section={section} />;
 
-          default:
-            return null;
-        }
-      })}
+            default:
+              return null;
+          }
+        }),
+      )}
     </div>
   );
 }

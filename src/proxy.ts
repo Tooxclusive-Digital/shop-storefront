@@ -17,6 +17,7 @@ import {
   PREVIEW_COOKIE,
   PREVIEW_SECONDS,
 } from "@/features/preview/preview-cookies";
+import { EDIT_HEADER, EDIT_PARAM } from "@/features/edit-mode/edit-mode";
 import { PATH_HEADER } from "@/features/preview/paused";
 import { isPausedForSearch } from "@/shared/seo/paused-for-search";
 
@@ -89,6 +90,11 @@ export default async function proxy(request: NextRequest) {
   const fresh = request.nextUrl.searchParams.get("preview_token");
   const token = fresh ?? request.cookies.get(PREVIEW_COOKIE)?.value;
   headers.delete("x-hide-samples");
+  // Inside the customiser the token stays in the address: no cookie, so the
+  // merchant's own visits to the shop don't turn into previews.
+  const editing = !!fresh && request.nextUrl.searchParams.has(EDIT_PARAM);
+  headers.delete(EDIT_HEADER);
+  if (editing) headers.set(EDIT_HEADER, "1");
   if (token) {
     headers.set("x-preview-token", token);
     if (request.cookies.has(HIDE_SAMPLES_COOKIE))
@@ -97,7 +103,7 @@ export default async function proxy(request: NextRequest) {
 
   const response = NextResponse.next({ request: { headers } });
   // Readable by the page: its own calls to the API send the token along.
-  if (fresh) {
+  if (fresh && !editing) {
     response.cookies.set(PREVIEW_COOKIE, fresh, {
       path: "/",
       sameSite: "lax",

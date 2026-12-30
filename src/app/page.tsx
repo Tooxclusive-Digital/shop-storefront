@@ -2,6 +2,8 @@ import { getStorefrontConfig } from "@/config/runtime/get-storefront-config";
 import { Metadata } from "next";
 import { buildMetadata } from "@/shared/seo/build-metadata";
 import { getTheme } from "@/themes/registry";
+import { isEditMode } from "@/features/edit-mode/edit-mode";
+import { nameSections, Part } from "@/features/edit-mode/part";
 
 export async function generateMetadata(): Promise<Metadata> {
   const config = await getStorefrontConfig();
@@ -27,6 +29,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function Home() {
   const config = await getStorefrontConfig();
   const { Hero, HomeSections, HomeContactSection } = getTheme(config);
+  const editing = await isEditMode(config);
 
   // The /contact page's contact section is the single source for contact
   // details (address/phone/email/social) — it is what the customiser
@@ -69,9 +72,15 @@ export default async function Home() {
   return (
     <div>
       {/* Config-driven hero */}
-      <Hero hero={config.pages?.home?.hero} />
-      <HomeSections sections={config.pages?.home?.sections} />
-      <HomeContactSection section={contactSection} />
+      <Part name={editing && "hero"}>
+        <Hero hero={config.pages?.home?.hero} />
+      </Part>
+      <HomeSections
+        sections={nameSections("home", config.pages?.home?.sections, editing)}
+      />
+      <Part name={editing && "homeContact"}>
+        <HomeContactSection section={contactSection} />
+      </Part>
     </div>
   );
 }
