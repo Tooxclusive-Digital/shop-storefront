@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { reportPageError } from "@/shared/errors/report-page-error";
 
 export default function Error({
   error,
@@ -11,6 +12,7 @@ export default function Error({
 }) {
   useEffect(() => {
     console.error(error);
+    reportPageError(error);
   }, [error]);
 
   return (
