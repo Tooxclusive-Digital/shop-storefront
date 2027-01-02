@@ -1,4 +1,4 @@
-import sharp from "sharp";
+import sharp, { type Sharp } from "sharp";
 import { getStorefrontConfig } from "@/config/runtime/get-storefront-config";
 import {
   fetchStoreImage,
@@ -21,7 +21,7 @@ import {
  */
 export const dynamic = "force-dynamic";
 
-const jpeg = (img: sharp.Sharp) =>
+const jpeg = (img: Sharp) =>
   img.jpeg({ quality: 82, mozjpeg: true }).toBuffer();
 
 /** A photo keeps its shape, at most 1200px, on white if transparent. */
